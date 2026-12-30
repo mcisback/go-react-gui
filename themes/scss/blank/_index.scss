@@ -1,0 +1,48 @@
+// The blank theme has no design. Elements work, react to the keyboard and show the
+// focus, but look plain.
+
+@forward "../core/base" show $font-size, $line-height, $font-family;
+@use "../core/base";
+
+$foreground: #000000 !default;
+$background: #ffffff !default;
+$dark-foreground: #ffffff !default;
+$dark-background: #101010 !default;
+
+@mixin -scheme($background, $foreground) {
+  --background: #{$background};
+  --foreground: #{$foreground};
+  --surface: #{$background};
+  --surface-hover: #{$background};
+  --border: #{$foreground};
+  --muted-foreground: #{$foreground};
+  --primary: #{$background};
+  --primary-hover: #{$background};
+  --primary-active: #{$background};
+  --primary-foreground: #{$foreground};
+  --danger: #{$background};
+  --danger-foreground: #{$foreground};
+}
+
+:root {
+  @include -scheme($background, $foreground);
+  --radius: 0px;
+  --spacing: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { @include -scheme($dark-background, $dark-foreground); }
+}
+
+window { background-color: var(--background); color: var(--foreground); }
+
+button { padding: 4px 8px; border: 1px solid currentColor; }
+
+button, checkbox, radio, switch {
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  &:disabled { opacity: 0.5; }
+}
+
+divider { background-color: currentColor; }
+
+popup.menu, popup.tooltip { background-color: var(--background); color: var(--foreground); border: 1px solid currentColor; }

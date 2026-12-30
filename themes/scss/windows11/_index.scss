@@ -1,0 +1,46 @@
+// An original theme for desktops in the style of Windows 11: quiet surfaces in layers,
+// an accent color, controls with a fine edge. It does not copy the system.
+
+$accent: #0067c0 !default;
+$dark-accent: #4cc2ff !default;
+$background: #f3f3f3 !default;
+$foreground: #1a1a1a !default;
+$radius: 4px !default;
+$font-size: 14px !default;
+$line-height: 1.43 !default;
+$font-family: system-ui !default;
+$control-height: 32px !default;
+$spacing-unit: 4px !default;
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 400, $focus-width: 2px, $focus-offset: 1px, $disabled-opacity: 0.4, $transition: 83ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    $background, $foreground, #ebebeb, #dcdcdc, #5d5d5d, $accent, #ffffff, #fdfdfd, $foreground,
+    $danger: #c42b1c, $success: #0f7b0f, $warning: #f7b500, $info: #005fb7, $ring: #1a1a1a, $card: #fbfbfb,
+    $selection: rgba(0, 0, 0, 0.055)
+  );
+  --acrylic: rgba(249, 249, 249, 0.72);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #202020, #ffffff, #2b2b2b, #3a3a3a, #c5c5c5, $dark-accent, #003350, #2f2f2f, #ffffff,
+      $danger: #ff99a4, $danger-foreground: #442726, $success: #6ccb5f, $success-foreground: #0b2a07, $warning: #fce100,
+      $info: #60cdff, $info-foreground: #00283d, $ring: #ffffff, $card: #2b2b2b, $dark: true, $selection: rgba(255, 255, 255, 0.075)
+    );
+    --acrylic: rgba(44, 44, 44, 0.72);
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+.card { border-radius: 8px; }
+.sidebar { background-color: transparent; }
+.sidebar > button { border-radius: 5px; }
+popup.menu { background-color: var(--acrylic); backdrop-filter: blur(24px); border-radius: 8px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18); }
+switch::part(indicator) { width: 40px; height: 20px; border-radius: 10px; padding: 3px; }
+switch:checked::part(thumb) { transform: translateX(20px); }

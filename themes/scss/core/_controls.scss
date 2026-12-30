@@ -1,0 +1,293 @@
+// The common design system of the built-in themes. It refers only to tokens, which each
+// theme defines with the mixin "tokens" below and can change at run time.
+
+@use "sass:color";
+
+$font-weight: 500 !default;
+$border-width: 1px !default;
+$disabled-opacity: 0.5 !default;
+$transition: 120ms !default;
+$focus-width: 2px !default;
+$focus-offset: 2px !default;
+
+// Defines the tokens of one color scheme from a few base colors.
+@mixin scheme(
+  $background, $foreground, $surface, $border, $muted-foreground,
+  $primary, $primary-foreground, $secondary: $surface, $secondary-foreground: $foreground,
+  $danger: #dc2626, $success: #16a34a, $warning: #f59e0b, $info: #0ea5e9,
+  $danger-foreground: #ffffff, $success-foreground: #ffffff, $warning-foreground: #1c1917, $info-foreground: #ffffff,
+  $dark: false, $card: $background, $ring: $primary, $selection: null
+) {
+  // Hovered and pressed colors move away from the background.
+  $away: if($dark, 1, -1);
+
+  --background: #{$background};
+  --foreground: #{$foreground};
+  --surface: #{$surface};
+  --surface-hover: #{color.adjust($surface, $lightness: $away * 5%)};
+  --surface-active: #{color.adjust($surface, $lightness: $away * 9%)};
+  --card: #{$card};
+  --border: #{$border};
+  --muted: #{$surface};
+  --muted-foreground: #{$muted-foreground};
+
+  --primary: #{$primary};
+  --primary-hover: #{color.adjust($primary, $lightness: $away * 6%)};
+  --primary-active: #{color.adjust($primary, $lightness: $away * 11%)};
+  --primary-foreground: #{$primary-foreground};
+  --secondary: #{$secondary};
+  --secondary-hover: #{color.adjust($secondary, $lightness: $away * 5%)};
+  --secondary-active: #{color.adjust($secondary, $lightness: $away * 9%)};
+  --secondary-foreground: #{$secondary-foreground};
+
+  @each $name, $c in (danger: $danger, success: $success, warning: $warning, info: $info) {
+    --#{$name}: #{$c};
+    --#{$name}-hover: #{color.adjust($c, $lightness: $away * 6%)};
+    --#{$name}-active: #{color.adjust($c, $lightness: $away * 11%)};
+    --#{$name}-subtle: #{rgba($c, if($dark, 0.18, 0.12))};
+    --#{$name}-text: #{if($dark, color.mix($c, #fff, 55%), color.mix($c, #000, 72%))};
+  }
+  --danger-foreground: #{$danger-foreground};
+  --success-foreground: #{$success-foreground};
+  --warning-foreground: #{$warning-foreground};
+  --info-foreground: #{$info-foreground};
+
+  --ring: #{$ring};
+  --selected: #{if($selection, $selection, rgba($primary, if($dark, 0.24, 0.12)))};
+  --shadow-color: #{rgba(#000, if($dark, 0.45, 0.14))};
+}
+
+// Defines the tokens that do not depend on the color scheme, for all densities.
+@mixin metrics($radius: 8px, $control-height: 32px, $spacing: 4px, $font-size: 14px) {
+  --radius: #{$radius};
+  --spacing: #{$spacing};
+  --font-size: #{$font-size};
+  --control-height: #{$control-height};
+  --control-padding: #{$spacing * 3.5};
+  --card-padding: #{$spacing * 5};
+  --item-padding: #{$spacing * 2};
+}
+
+@mixin densities($control-height: 32px, $spacing: 4px, $font-size: 14px) {
+  :root.compact {
+    --control-height: #{$control-height - 6px};
+    --control-padding: #{$spacing * 2.5};
+    --card-padding: #{$spacing * 3};
+    --item-padding: #{$spacing};
+    --font-size: #{$font-size - 1px};
+  }
+  :root.spacious {
+    --control-height: #{$control-height + 8px};
+    --control-padding: #{$spacing * 5};
+    --card-padding: #{$spacing * 7};
+    --item-padding: #{$spacing * 3};
+    --font-size: #{$font-size + 1px};
+  }
+}
+
+@mixin button-colors($name) {
+  background-color: var(--#{$name});
+  color: var(--#{$name}-foreground);
+
+  &:hover { background-color: var(--#{$name}-hover); }
+  &:active { background-color: var(--#{$name}-active); }
+}
+
+@mixin focus-ring {
+  &:focus-visible { outline: $focus-width solid var(--ring); outline-offset: $focus-offset; }
+}
+
+window {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: var(--font-size);
+}
+
+button {
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding);
+  gap: 8px;
+  border-radius: var(--radius);
+  font-weight: $font-weight;
+  transition: background-color $transition ease, border-color $transition ease;
+
+  @include focus-ring;
+
+  &:disabled { opacity: $disabled-opacity; }
+
+  @each $name in primary, danger, success, warning {
+    &.#{$name} { @include button-colors($name); }
+  }
+
+  &.secondary {
+    @include button-colors(secondary);
+    border: $border-width solid var(--border);
+  }
+
+  &.outline {
+    border: $border-width solid var(--border);
+    color: var(--foreground);
+
+    &:hover { background-color: var(--surface); }
+    &:active { background-color: var(--surface-hover); }
+  }
+
+  &.ghost {
+    color: var(--foreground);
+
+    &:hover { background-color: var(--surface); }
+    &:active { background-color: var(--surface-hover); }
+  }
+
+  &.link {
+    color: var(--primary);
+    padding: 0 4px;
+
+    &:hover { color: var(--primary-hover); }
+  }
+
+  &:selected { background-color: var(--selected); }
+}
+
+checkbox, radio, switch {
+  min-height: var(--control-height);
+
+  &:disabled { opacity: $disabled-opacity; }
+}
+
+checkbox, radio, switch {
+  @each $state in checked, indeterminate {
+    &:#{$state}::part(indicator) {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  &::part(indicator) {
+    border-color: var(--muted-foreground);
+    transition: background-color $transition ease, border-color $transition ease;
+  }
+
+  &:hover::part(indicator) { border-color: var(--primary); }
+  &:focus-visible::part(indicator) { outline: $focus-width solid var(--ring); outline-offset: $focus-offset; }
+  &:invalid::part(indicator) { border-color: var(--danger); }
+}
+
+checkbox::part(indicator) { border-radius: 4px; }
+switch::part(thumb) { background-color: var(--muted-foreground); transition: transform $transition ease, background-color $transition ease; }
+switch:checked::part(thumb) { background-color: var(--primary-foreground); }
+
+// For text fields, which GoReactGUI does not have yet.
+input {
+  min-height: var(--control-height);
+  padding: 0 var(--item-padding);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  cursor: text;
+
+  &:hover { border-color: var(--muted-foreground); }
+  &:focus { border-color: var(--ring); outline: 1px solid var(--ring); }
+  &:invalid { border-color: var(--danger); }
+  &:disabled { opacity: $disabled-opacity; }
+}
+input::part(placeholder) { color: var(--muted-foreground); }
+
+divider { background-color: var(--border); }
+
+.muted { color: var(--muted-foreground); }
+.title { font-size: 1.7em; font-weight: 700; line-height: 1.25; }
+.heading { font-size: 1.15em; font-weight: 700; }
+.small { font-size: 0.86em; }
+.code { font-family: monospace; }
+
+.card {
+  background-color: var(--card);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--card-padding);
+  gap: 12px;
+}
+
+.badge {
+  flex-direction: row;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 0.82em;
+  font-weight: 500;
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+
+  &.primary { background-color: var(--primary); color: var(--primary-foreground); }
+}
+
+.alert {
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: $border-width solid var(--border);
+  background-color: var(--surface);
+}
+
+@each $name in danger, success, warning, info {
+  .badge.#{$name} { background-color: var(--#{$name}); color: var(--#{$name}-foreground); }
+  .alert.#{$name} { background-color: var(--#{$name}-subtle); border-color: var(--#{$name}); color: var(--#{$name}-text); }
+}
+
+.toolbar {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background-color: var(--surface);
+}
+
+.sidebar {
+  width: 210px;
+  gap: 2px;
+  padding: 10px;
+  background-color: var(--surface);
+}
+
+.sidebar > button,
+.menu button {
+  justify-content: flex-start;
+  align-self: stretch;
+}
+
+.sidebar > button:selected { color: var(--foreground); background-color: var(--selected); }
+
+popup.menu {
+  gap: 2px;
+  padding: 4px;
+  background-color: var(--card);
+  color: var(--foreground);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius);
+}
+
+popup.tooltip {
+  padding: 4px 8px;
+  background-color: var(--foreground);
+  color: var(--background);
+  border-radius: 6px;
+  font-size: 0.86em;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  50% { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  button, .card, .alert, input { border: 2px solid var(--foreground); }
+  button:focus-visible { outline-width: 3px; }
+}

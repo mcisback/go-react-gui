@@ -1,0 +1,80 @@
+// What every element needs to be usable, without any design. All built-in themes,
+// including the blank one, start from here.
+
+$font-size: 14px !default;
+$line-height: 1.45 !default;
+$font-family: system-ui !default;
+
+:root {
+  color: var(--foreground);
+  font-family: $font-family;
+  font-size: $font-size;
+  line-height: $line-height;
+}
+
+button, checkbox, radio, switch {
+  cursor: pointer;
+
+  &:disabled { cursor: not-allowed; }
+}
+
+divider { height: 1px; align-self: stretch; }
+divider.vertical { width: 1px; height: auto; }
+
+// Controls consist of an indicator and a label.
+checkbox, radio, switch { gap: 8px; }
+
+checkbox::part(indicator),
+radio::part(indicator) {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+}
+
+radio::part(indicator) { border-radius: 8px; }
+
+checkbox::part(check-short),
+checkbox::part(check-long),
+checkbox::part(dash),
+radio::part(dot) {
+  display: none;
+  background-color: currentColor;
+}
+
+// The check mark consists of two rotated lines.
+checkbox::part(check-short) { width: 2px; height: 5px; transform: translate(0.5px, 1.5px) rotate(-45deg); }
+checkbox::part(check-long) { width: 2px; height: 9px; transform: translate(1.5px, 0) rotate(40deg); }
+checkbox::part(dash) { width: 8px; height: 2px; }
+radio::part(dot) { width: 6px; height: 6px; border-radius: 3px; }
+
+checkbox:checked::part(check-short),
+checkbox:checked::part(check-long),
+checkbox:indeterminate::part(dash),
+radio:checked::part(dot) {
+  display: flex;
+}
+
+checkbox:indeterminate::part(check-short),
+checkbox:indeterminate::part(check-long) {
+  display: none;
+}
+
+switch::part(indicator) {
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+}
+
+switch::part(thumb) {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background-color: currentColor;
+}
+
+switch:checked::part(thumb) { transform: translateX(14px); }

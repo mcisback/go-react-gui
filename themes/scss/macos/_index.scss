@@ -1,0 +1,48 @@
+// An original theme for desktops in the style of recent versions of macOS: soft
+// shadows, rounded controls, translucent side bars. It does not copy the system.
+
+$accent: #0a7aff !default;
+$background: #f6f6f7 !default;
+$foreground: #1d1d1f !default;
+$radius: 6px !default;
+$font-size: 13px !default;
+$line-height: 1.4 !default;
+$font-family: system-ui !default;
+$control-height: 26px !default;
+$spacing-unit: 4px !default;
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 400, $focus-width: 3px, $focus-offset: 0px, $transition: 80ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    $background, $foreground, #ececee, #d4d4d8, #6e6e73, $accent, #ffffff, #ffffff, $foreground,
+    $danger: #ff3b30, $success: #28b44b, $warning: #ff9f0a, $info: #32a4e6, $ring: rgba($accent, 0.45), $card: #ffffff
+  );
+  --panel: rgba(255, 255, 255, 0.62);
+  --panel-solid: #f0f0f2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #1e1e20, #f5f5f7, #2c2c2f, #3f3f44, #a1a1a6, $accent, #ffffff, #48484b, #f5f5f7,
+      $danger: #ff453a, $success: #30d158, $warning: #ffd60a, $info: #64d2ff, $info-foreground: #06283a, $success-foreground: #06280f,
+      $ring: rgba($accent, 0.6), $card: #29292c, $dark: true
+    );
+    --panel: rgba(44, 44, 48, 0.6);
+    --panel-solid: #29292c;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+button.primary, button.secondary, button.danger, button.success, button.warning { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16); }
+.card { border-radius: 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+.sidebar { background-color: var(--panel); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 12px; }
+popup.menu { background-color: var(--panel-solid); border-radius: 9px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  button:hover { background-color: var(--primary); color: var(--primary-foreground); } }
+.sidebar > button:selected { background-color: var(--primary); color: var(--primary-foreground); }
+switch::part(indicator) { border-width: 0; padding: 2px; background-color: var(--surface-active); }
+switch::part(thumb) { width: 14px; height: 14px; border-radius: 7px; background-color: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }

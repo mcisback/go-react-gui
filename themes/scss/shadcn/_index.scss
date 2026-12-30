@@ -1,0 +1,49 @@
+// A modern, minimal theme inspired by shadcn/ui: thin borders, subtle shadows, neutral
+// colors.
+
+$font-size: 14px !default;
+$line-height: 1.45 !default;
+$font-family: system-ui !default;
+$control-height: 34px !default;
+$spacing-unit: 4px !default;
+$radius: 8px !default;
+
+$background: #ffffff !default;
+$foreground: #18181b !default;
+$surface: #f4f4f5 !default;
+$border: #e0e0e4 !default;
+$muted-foreground: #5f5f69 !default;
+$primary: #18181b !default;
+$primary-foreground: #fafafa !default;
+$danger: #dc2626 !default;
+
+$dark-background: #09090b !default;
+$dark-foreground: #fafafa !default;
+$dark-surface: #1c1c1f !default;
+$dark-border: #303036 !default;
+$dark-muted-foreground: #a1a1aa !default;
+$dark-primary: #fafafa !default;
+$dark-primary-foreground: #18181b !default;
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as *;
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme($background, $foreground, $surface, $border, $muted-foreground, $primary, $primary-foreground, $danger: $danger);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      $dark-background, $dark-foreground, $dark-surface, $dark-border, $dark-muted-foreground, $dark-primary, $dark-primary-foreground,
+      $danger: #ef4444, $card: #0e0e11, $dark: true
+    );
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+.card { box-shadow: 0 1px 3px var(--shadow-color); }
+button.secondary { border-width: 0; }
+popup.menu { box-shadow: 0 4px 12px var(--shadow-color); }

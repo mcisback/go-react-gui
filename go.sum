@@ -10,6 +10,8 @@ github.com/go-text/typesetting-utils v0.0.0-20260419141703-4ffe8874dabc h1:8FGo2
 github.com/go-text/typesetting-utils v0.0.0-20260419141703-4ffe8874dabc/go.mod h1:3/62I4La/HBRX9TcTpBj4eipLiwzf+vhI+7whTc9V7o=
 github.com/hajimehoshi/ebiten/v2 v2.10.7 h1:oSGESCcFgHrFTbuy92zKvMuy3Hzu9koegaoo7AmQFnE=
 github.com/hajimehoshi/ebiten/v2 v2.10.7/go.mod h1:sUj89hH41Ph6bkTrdSrkKZYtGl0OENrkb7w1Y7xsJUc=
+github.com/shyim/go-sass v0.0.0-20260725131521-76ed371aa677 h1:ukKVqyr2kLty2zxIRYc8bCKn/E7LLyznw1oxtdhfnic=
+github.com/shyim/go-sass v0.0.0-20260725131521-76ed371aa677/go.mod h1:BHtGm9KCTg8FqXpEzfGqsiv32Ii6Qxh2q0TowmQxVsU=
 golang.design/x/clipboard v0.11.0 h1:kEKLOBEffOeIBNI7tyKnQzgSkKWX8XTHooVde1C8O7Q=
 golang.design/x/clipboard v0.11.0/go.mod h1:s0pwrtA3Q9fgnVtGDmP5ZK/pp55cQKB23esKsjwWhWM=
 golang.design/x/x11 v0.2.0 h1:Uiwu2guGihsJX/ZCzpoDPFz5gR/Qntm08mvoBCmRydo=
