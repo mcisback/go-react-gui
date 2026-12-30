@@ -110,6 +110,10 @@ type BoxProps struct {
 	OnText         func(*TextEvent)
 	OnFocus        func()
 	OnBlur         func()
+	// OnShortcut receives keys that no box around the focus wanted.
+	OnShortcut func(*KeyEvent)
+	Scroller   *Scroller    // makes the box scroll
+	Handle     *FocusHandle // lets the owner focus the box
 }
 
 // TextProps are the props of a run of text. Zero values are taken from the stylesheets.
@@ -120,6 +124,7 @@ type TextProps struct {
 	LineHeight float64
 	Align      layout.Align // Start, Center or End
 	Color      backend.Color
+	Edit       Edit
 }
 
 // ImageProps are the props of an image.
@@ -234,12 +239,14 @@ type Host struct {
 	// Portals are the existing portals in the order of their creation.
 	Portals []*Node
 
-	text   *text.Engine
-	images images
-	panics func(phase string, v any)
-	themes map[*style.Theme]uint64 // in use, with the version seen last
-	system style.Mode
-	styles int // changes when all styles have to be computed again
+	text      *text.Engine
+	images    images
+	panics    func(phase string, v any)
+	scrollers []*Node
+	wanted    *Node                   // to be focused
+	themes    map[*style.Theme]uint64 // in use, with the version seen last
+	system    style.Mode
+	styles    int // changes when all styles have to be computed again
 }
 
 var _ runtime.Host = (*Host)(nil)
@@ -277,9 +284,11 @@ func (h *Host) Create(kind string, props, context any) runtime.HostNode {
 	case *BoxProps:
 		n.box = p
 		n.setMeta(&p.Meta, "box")
+		h.bindBox(n)
 	case *TextProps:
 		n.text = p
 		n.setMeta(&p.Meta, "text")
+		h.bindText(n)
 		n.Layout.Measure = func(c layout.Constraint) geom.Size {
 			l := n.layoutText(h.text, c.W)
 			return geom.Size{W: l.W, H: l.H}
@@ -365,6 +374,7 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 	case *BoxProps:
 		o := n.box
 		n.box = p
+		h.bindBox(n)
 		n.updateMeta(&o.Meta, &p.Meta, "box")
 		if o.Layout != p.Layout || o.Paint != p.Paint || !sameStates(o.States, p.States) || o.Clip != p.Clip || o.Cursor != p.Cursor {
 			n.restyle()
@@ -378,6 +388,10 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 	case *TextProps:
 		o := n.text
 		n.text = p
+		h.bindText(n)
+		if o.Edit != p.Edit {
+			n.repaint()
+		}
 		n.updateMeta(&o.Meta, &p.Meta, "text")
 		if o.Text != p.Text {
 			n.Layout.MarkDirty()
@@ -461,6 +475,9 @@ func (h *Host) Remove(hn runtime.HostNode) {
 		s.stop(n)
 		s.paintDirty = true
 	}
+	if n.box != nil && n.box.Scroller != nil {
+		h.scrollers = slices.DeleteFunc(h.scrollers, func(o *Node) bool { return o == n })
+	}
 	if n.image != nil {
 		h.images.release(n.image.Bitmap)
 	}
@@ -498,6 +515,7 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 	s.updateStyles()
 	if s.Root.Layout.Dirty() {
 		layout.Compute(&s.Root.Layout, s.w, s.h)
+		s.placeScrolled()
 		s.paintDirty = true
 		s.hoverStale = true // content may have moved under a resting pointer
 	}
@@ -508,6 +526,7 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 		s.updateStyles()
 		if s.Root.Layout.Dirty() {
 			layout.Compute(&s.Root.Layout, s.w, s.h)
+			s.placeScrolled()
 		}
 	}
 	return s.paintDirty

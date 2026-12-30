@@ -361,13 +361,19 @@ func (s *Scene) show(n *Node, c *style.Computed) {
 	}
 }
 
-func (n *Node) layoutText(e *text.Engine, maxW float64) *text.Layout {
-	f := text.Font{Size: 14}
-	lh := 0.0
-	if n.shown != nil {
-		t := &n.shown.Text
-		f, lh = text.Font{Family: t.Family, Size: t.Size, Weight: t.Weight, Italic: t.Italic}, t.LineHeight
+func (n *Node) font() (f text.Font, lineHeight float64) {
+	if n.shown == nil {
+		return text.Font{Size: 14}, 0
 	}
+	t := &n.shown.Text
+	return text.Font{Family: t.Family, Size: t.Size, Weight: t.Weight, Italic: t.Italic}, t.LineHeight
+}
+
+func (n *Node) layoutText(e *text.Engine, maxW float64) *text.Layout {
+	if n.text.Edit.Editor != nil {
+		return n.layoutLine(e, n.text.Text)
+	}
+	f, lh := n.font()
 	return e.Layout(n.text.Text, f, lh, maxW)
 }
 

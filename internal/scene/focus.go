@@ -15,6 +15,37 @@ type focusState struct {
 	visible bool // focused through the keyboard, so the user needs to see it
 }
 
+// FocusHandle lets the owner of a box focus it.
+type FocusHandle struct {
+	node *Node
+	host *Host
+}
+
+// Focus requests the keyboard input for the box, once it is on screen.
+func (h *FocusHandle) Focus() {
+	if h.node != nil {
+		h.host.wanted = h.node
+		h.node.repaint()
+	}
+}
+
+// ApplyFocus carries out a request made with a FocusHandle. It reports whether handlers of
+// the application may have run.
+func (h *Host) ApplyFocus() bool {
+	n := h.wanted
+	h.wanted = nil
+	if n == nil {
+		return false
+	}
+	s := n.Scene()
+	if s == nil || !focusable(n) {
+		return false
+	}
+	s.setFocus(n, true)
+	s.reveal(n)
+	return true
+}
+
 func (s *Scene) setFocus(n *Node, visible bool) {
 	old := s.focus
 	s.focus = focusState{n, visible}
@@ -84,6 +115,7 @@ func (s *Scene) moveFocus(back bool) {
 		}
 		if focusable(order[next]) {
 			s.setFocus(order[next], true)
+			s.reveal(order[next])
 			return
 		}
 	}
@@ -108,6 +140,9 @@ func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (s
 	}
 	focused := s.focus.node
 	bubble(s, s.focusPath(), e, func(b *BoxProps) func(*KeyEvent) { return b.OnKeyDown })
+	if !e.stopped {
+		s.shortcut(s.Root, e)
+	}
 	if e.stopped {
 		return true
 	}
@@ -124,6 +159,19 @@ func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (s
 		}
 	}
 	return false
+}
+
+// shortcut offers a key to all boxes with OnShortcut until one of them stops it.
+func (s *Scene) shortcut(n *Node, e *KeyEvent) {
+	if n.shown != nil && n.shown.Hidden || n.box != nil && n.box.Disabled {
+		return
+	}
+	for _, c := range n.children {
+		if s.shortcut(c, e); e.stopped {
+			return
+		}
+	}
+	call(s, n, e, func(b *BoxProps) func(*KeyEvent) { return b.OnShortcut })
 }
 
 // TextTarget returns the bounds of the focused box if it accepts text.

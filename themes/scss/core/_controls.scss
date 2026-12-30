@@ -178,7 +178,6 @@ checkbox::part(indicator) { border-radius: 4px; }
 switch::part(thumb) { background-color: var(--muted-foreground); transition: transform $transition ease, background-color $transition ease; }
 switch:checked::part(thumb) { background-color: var(--primary-foreground); }
 
-// For text fields, which GoReactGUI does not have yet.
 input {
   min-height: var(--control-height);
   padding: 0 var(--item-padding);
@@ -187,12 +186,21 @@ input {
   background-color: var(--background);
   cursor: text;
 
+  transition: border-color $transition ease;
+
   &:hover { border-color: var(--muted-foreground); }
   &:focus { border-color: var(--ring); outline: 1px solid var(--ring); }
   &:invalid { border-color: var(--danger); }
   &:disabled { opacity: $disabled-opacity; }
 }
 input::part(placeholder) { color: var(--muted-foreground); }
+
+scroll::part(thumb) {
+  opacity: 0.35;
+  transition: opacity $transition ease;
+
+  &:hover, &:active { opacity: 0.7; }
+}
 
 divider { background-color: var(--border); }
 

@@ -246,6 +246,13 @@ func (p *painter) text(n *Node, r geom.Rect, in *inherited) {
 	}
 	content := contentRect(&n.Layout.Style, r)
 	l := n.layoutText(p.host.text, content.W)
+	if n.text.Edit.Editor != nil {
+		var caret geom.Rect
+		content, caret = p.edit(n, content, in)
+		if caret.W > 0 {
+			defer p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: caret, Color: color})
+		}
+	}
 	for i, line := range l.Lines {
 		lr := geom.Rect{X: content.X, Y: content.Y + float64(i)*l.LineHeight, W: line.Width, H: l.LineHeight}
 		switch c.Text.Align {

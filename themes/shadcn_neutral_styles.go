@@ -90,6 +90,19 @@ var ShadcnNeutralStyles = &style.Sheet{Name: "shadcn-neutral.scss", Rules: []sty
 	{Selectors: []style.Selector{{{Name: "switch", States: style.Checked, Part: "thumb"}}}, Decls: []style.Decl{
 		{Prop: style.TransformProp, Value: style.Value{Kind: style.KindTransform, More: &style.More{Transform: style.Transform{X: 14}}}},
 	}},
+	{Selectors: []style.Selector{{{Name: "input"}}}, Decls: []style.Decl{
+		{Prop: style.MinWidth, Value: style.Value{Kind: style.KindPx, Num: 120}},
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 28}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "input", States: style.Disabled}}}, Decls: []style.Decl{
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 5}},
+	}},
+	{Selectors: []style.Selector{{{Name: "scroll", Part: "thumb"}}}, Decls: []style.Decl{
+		{Prop: style.Width, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
 	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
@@ -253,6 +266,7 @@ var ShadcnNeutralStyles = &style.Sheet{Name: "shadcn-neutral.scss", Rules: []sty
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.TransitionProp, Value: style.Value{Kind: style.KindTransition, More: &style.More{Transitions: []style.Transition{{Prop: style.BorderColor, Duration: 120, Easing: style.Easing{X1: 0.25, Y1: 0.1, X2: 0.25, Y2: 1}}}}}},
 	}},
 	{Selectors: []style.Selector{{{Name: "input", States: style.Hover}}}, Decls: []style.Decl{
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
@@ -270,6 +284,13 @@ var ShadcnNeutralStyles = &style.Sheet{Name: "shadcn-neutral.scss", Rules: []sty
 	}},
 	{Selectors: []style.Selector{{{Name: "input", Part: "placeholder"}}}, Decls: []style.Decl{
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "scroll", Part: "thumb"}}}, Decls: []style.Decl{
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.35}},
+		{Prop: style.TransitionProp, Value: style.Value{Kind: style.KindTransition, More: &style.More{Transitions: []style.Transition{{Prop: style.Opacity, Duration: 120, Easing: style.Easing{X1: 0.25, Y1: 0.1, X2: 0.25, Y2: 1}}}}}},
+	}},
+	{Selectors: []style.Selector{{{Name: "scroll", Part: "thumb", PartStates: style.Hover}}, {{Name: "scroll", Part: "thumb", PartStates: style.Active}}}, Decls: []style.Decl{
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.7}},
 	}},
 	{Selectors: []style.Selector{{{Name: "divider"}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},

@@ -78,8 +78,11 @@ func (h *Handle) View() *View {
 // update evaluates components and brings the set of views and all layouts up to
 // date.
 func (e *Engine) update() {
-	e.runtime.Flush()
-	e.syncViews()
+	for again := true; again; {
+		e.runtime.Flush()
+		e.syncViews()
+		again = e.nodes.ApplyFocus()
+	}
 }
 
 // syncViews opens and closes views according to the portals in the tree.

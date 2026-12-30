@@ -83,6 +83,10 @@ func (c *Computed) setDefaults(e *Element) {
 		l.AlignSelf = layout.AlignStart
 	case "button":
 		l.Direction, l.Align, l.Justify = layout.Row, layout.AlignCenter, layout.JustifyCenter
+	case "input":
+		l.Direction, l.Align = layout.Row, layout.AlignCenter
+	case "scroll":
+		l.Grow, l.Shrink = 1, 1
 	case "checkbox", "radio", "switch":
 		l.Direction, l.Align, l.AlignSelf = layout.Row, layout.AlignCenter, layout.AlignStart
 	}

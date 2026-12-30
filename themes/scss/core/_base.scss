@@ -78,3 +78,12 @@ switch::part(thumb) {
 }
 
 switch:checked::part(thumb) { transform: translateX(14px); }
+
+input { min-width: 120px; min-height: 28px; cursor: text; }
+input:disabled { cursor: not-allowed; }
+
+scroll::part(thumb) {
+  width: 6px;
+  border-radius: 3px;
+  background-color: var(--muted-foreground);
+}

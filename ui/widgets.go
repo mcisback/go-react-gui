@@ -51,7 +51,23 @@ type BoxProps struct {
 	OnText    func(*TextEvent)
 	OnFocus   func()
 	OnBlur    func()
+
+	// OnShortcut receives keys that were not handled at the focus, wherever that is,
+	// for shortcuts of the whole window. Inner boxes come first.
+	OnShortcut func(*KeyEvent)
+
+	// Handle lets the component focus the box; see UseFocus.
+	Handle *FocusHandle
+
+	scroller *scene.Scroller
 }
+
+// FocusHandle focuses the box that it was given to.
+type FocusHandle = scene.FocusHandle
+
+// UseFocus returns a handle for BoxProps.Handle or TextFieldProps.Handle. Call its method
+// Focus in event handlers and effects.
+func UseFocus(ctx Context, id string) *FocusHandle { return UseRef(ctx, id, &FocusHandle{}).Current }
 
 // Box is a rectangle that can be styled, react to the pointer and arrange
 // children, from top to bottom unless its style says otherwise.
@@ -83,6 +99,9 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnText:         p.OnText,
 		OnFocus:        p.OnFocus,
 		OnBlur:         p.OnBlur,
+		OnShortcut:     p.OnShortcut,
+		Handle:         p.Handle,
+		Scroller:       p.scroller,
 	}, children)
 }
 
