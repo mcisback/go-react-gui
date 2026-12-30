@@ -17,10 +17,15 @@ everything that is supported.
 
 ## Using a theme
 
+<!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: var ThemeStyles, LoginButtonStyles, LoginOverrideStyles *ui.Stylesheet -->
+
 ```go
 var theme = themes.Bootstrap4Blue()
 
-ui.Run(ui.WindowOptions{Title: "My application", Theme: theme}, App)
+func main() {
+	ui.Run(ui.WindowOptions{Title: "My application", Theme: theme}, App)
+}
 ```
 
 | Function | Style |
@@ -312,8 +317,30 @@ The tool contains [go-sass](https://github.com/shyim/go-sass), a Sass compiler w
 is a young project, so the results for the built-in themes have been compared with Dart Sass
 2.3.0; they are identical. To use Dart Sass itself, add `-sass /path/to/sass`.
 
-Package [`devstyles`](../devstyles) reloads stylesheets in a running application during
-development.
+### Seeing changes immediately
+
+Package [`devstyles`](../devstyles) reloads stylesheets in a running application, which keeps its
+state. It contains the Sass compiler, so keep it out of releases with a build tag. In a file of its
+own, for example `dev.go`:
+
+```go
+//go:build dev
+
+package main
+
+import (
+	"github.com/mcisback/go-react-gui/devstyles"
+	"github.com/mcisback/go-react-gui/ui"
+)
+
+func init() {
+	devstyles.Watch(theme, map[string]*ui.Stylesheet{"theme.scss": ThemeStyles}, nil)
+}
+```
+
+Start the application with `go run -tags dev .` in the folder of the stylesheet. Mistakes are logged,
+and the last working version stays in use. The generated Go file is not updated, so run
+`styles build` in the end.
 
 ## How it works
 

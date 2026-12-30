@@ -4,6 +4,9 @@ A backend opens the window, reports input and draws. It implements the interface
 of the public package [`backend`](../backend), can live in its own repository, and is
 selected in one place:
 
+<!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: var custom struct{ New func() backend.Backend } -->
+
 ```go
 ui.Run(ui.WindowOptions{Title: "App", Backend: custom.New()}, App)
 ```
@@ -27,6 +30,15 @@ and [`backend/headless`](../backend/headless) shows the bookkeeping without any 
 6. Run the conformance suite.
 
 ## Lifecycle
+
+<!-- given: var app backend.Application -->
+<!-- given: var host backend.Host -->
+<!-- given: var input backend.Input -->
+<!-- given: var closed, contentsLost bool -->
+<!-- given: func draw([]backend.Command) {} -->
+<!-- given: func present() {} -->
+<!-- given: func waitForInputOrWake() {} -->
+<!-- given: func setCursor(backend.Cursor) {} -->
 
 ```go
 app.Start(host)          // once, when the window and the GPU can be used
@@ -126,6 +138,8 @@ refuses images that are larger than `MaxTextureSize` with an error, and applicat
 contract has no operations for it yet.
 
 ## Conformance
+
+<!-- given: var t *testing.T -->
 
 ```go
 for _, r := range backendtest.Check(custom.New()) {

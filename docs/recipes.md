@@ -1,0 +1,420 @@
+# Recipes
+
+- [Loading data](#loading-data)
+- [Waiting for a pause while typing](#waiting-for-a-pause-while-typing)
+- [Saving data](#saving-data)
+- [Undo](#undo)
+- [A form with validation](#a-form-with-validation)
+- [Asking for confirmation](#asking-for-confirmation)
+- [A message that disappears](#a-message-that-disappears)
+- [A dropdown](#a-dropdown)
+- [A tooltip](#a-tooltip)
+- [Pages and navigation](#pages-and-navigation)
+- [Sharing state in a larger application](#sharing-state-in-a-larger-application)
+- [Letting the user choose the theme](#letting-the-user-choose-the-theme)
+
+## Loading data
+
+Three things are needed: a goroutine, a state for each outcome, and a way to give up when the
+component is removed or something else is wanted.
+
+<!-- given: type Customer struct{ Name string } -->
+<!-- given: func fetchCustomer(ctx context.Context, id int) (Customer, error) { return Customer{}, nil } -->
+
+```go
+type loaded struct {
+	customer Customer
+	err      error
+	done     bool
+}
+
+func CustomerPage(ctx ui.Context, id int) ui.Node {
+	state := ui.UseState(ctx, "state", loaded{})
+
+	ui.UseEffect(ctx, "load", func() func() {
+		state.Set(loaded{})
+		request, cancel := context.WithCancel(context.Background())
+		go func() {
+			c, err := fetchCustomer(request, id)
+			if request.Err() == nil { // still wanted
+				state.Set(loaded{c, err, true})
+			}
+		}()
+		return cancel
+	}, ui.On(id))
+
+	switch s := state.Get(); {
+	case !s.done:
+		return ui.Text("Loading…")
+	case s.err != nil:
+		return ui.Text("Could not load the customer: " + s.err.Error())
+	default:
+		return ui.Text(s.customer.Name)
+	}
+}
+```
+
+One state with all fields is better than three separate ones: they can never contradict each other.
+
+## Waiting for a pause while typing
+
+The effect starts a timer after every change, and its cleanup stops the previous one:
+
+<!-- given: func runSearch(q string) {} -->
+<!-- given: var query ui.State[string] -->
+
+```go
+q := query.Get()
+ui.UseEffect(ctx, "search", func() func() {
+	timer := time.AfterFunc(300*time.Millisecond, func() { runSearch(q) })
+	return func() { timer.Stop() }
+}, ui.On(q))
+```
+
+`runSearch` is called on another goroutine there. That is fine for setting state.
+
+## Saving data
+
+Write to a temporary file first, so that a crash never leaves half a file:
+
+```go
+func saveJSON(file string, v any) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(file+".new", b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(file+".new", file)
+}
+```
+
+Save in an effect that depends on a version, since documents usually contain slices and cannot be
+compared:
+
+<!-- given: type Document struct{ Version int; Lines []string } -->
+<!-- given: var doc ui.State[Document] -->
+<!-- given: var problem ui.State[string] -->
+
+```go
+d := doc.Get()
+ui.UseEffect(ctx, "save", func() func() {
+	if d.Version > 0 { // not directly after loading
+		if err := saveJSON("document.json", d); err != nil {
+			problem.Set("Not saved: " + err.Error())
+		}
+	}
+	return nil
+}, ui.On(d.Version))
+```
+
+`os.UserConfigDir` returns the right folder on each system. If the file cannot be read at the start,
+say so and do not overwrite it. When decoding, use a fresh value: `json.Unmarshal` keeps old
+values of fields that the file omits.
+
+## Undo
+
+If values are replaced and never modified, undo is a list of earlier values:
+
+```go
+type History[T any] struct {
+	Now  T
+	Past []T
+}
+
+func (h History[T]) Change(v T) History[T] {
+	return History[T]{v, append(h.Past[:len(h.Past):len(h.Past)], h.Now)}
+}
+
+func (h History[T]) Undo() History[T] {
+	n := len(h.Past)
+	if n == 0 {
+		return h
+	}
+	return History[T]{h.Past[n-1], h.Past[:n-1]}
+}
+```
+
+The expression `s[:len(s):len(s)]` makes `append` copy instead of writing into an array that an
+older value still uses.
+
+[`examples/internal/kit`](../examples/internal/kit/kit.go) combines undo, saving and messages.
+
+## A form with validation
+
+Complain only after the first attempt to submit, and from then on immediately. Move the focus to
+the first problem.
+
+```go
+func SignUp(ctx ui.Context, onDone func(email string)) ui.Node {
+	email := ui.UseState(ctx, "email", "")
+	tried := ui.UseState(ctx, "tried", false)
+	field := ui.UseFocus(ctx, "field")
+
+	problem := ""
+	if !strings.Contains(email.Get(), "@") {
+		problem = "Enter an email address"
+	}
+	submit := func() {
+		tried.Set(true)
+		if problem != "" {
+			field.Focus()
+			return
+		}
+		onDone(email.Get())
+	}
+
+	var note ui.Node
+	if tried.Get() && problem != "" {
+		note = ui.TextWith(ui.TextProps{Classes: []string{"problem"}}, problem)
+	}
+	return ui.Column(ui.StackProps{Gap: 8},
+		ui.Text("Email"),
+		ui.TextField(ui.TextFieldProps{
+			Value: email.Get(), OnChange: email.Set, OnSubmit: submit,
+			Invalid: note != nil, Handle: field, AutoFocus: true,
+		}),
+		note,
+		ui.Button("Sign up", submit))
+}
+```
+
+## Asking for confirmation
+
+Undo is usually better than a question. If you need one, this works with every backend: the button
+turns into the question.
+
+```go
+type ConfirmProps struct {
+	Text     string
+	Question string
+	OnYes    func()
+}
+
+func ConfirmButton(ctx ui.Context, p ConfirmProps) ui.Node {
+	asking := ui.UseState(ctx, "asking", false)
+	var question ui.Node
+	if asking.Get() {
+		question = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, Gap: 4, OnDismiss: func() { asking.Set(false) }},
+			ui.Column(ui.StackProps{Gap: 8, Padding: 8},
+				ui.Text(p.Question),
+				ui.Row(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
+					ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel", OnClick: func() { asking.Set(false) }}),
+					ui.ButtonWith(ui.ButtonProps{Variant: ui.Danger, Text: p.Text, OnClick: func() { asking.Set(false); p.OnYes() }}))))
+	}
+	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, Text: p.Text, OnClick: func() { asking.Set(true) }}, question)
+}
+```
+
+With SDL, [`ShowMessage`](windows.md#native-dialogs) opens a dialog of the system instead.
+
+## A message that disappears
+
+The counter `ID` makes two equal messages in a row different, so that the timer starts again:
+
+```go
+type Message struct {
+	ID   int
+	Text string
+}
+
+func Toast(ctx ui.Context, message ui.State[Message]) ui.Node {
+	m := message.Get()
+	ui.UseEffect(ctx, "hide", func() func() {
+		if m.Text == "" {
+			return nil
+		}
+		t := time.AfterFunc(5*time.Second, func() {
+			message.Update(func(now Message) Message {
+				if now.ID == m.ID {
+					now.Text = ""
+				}
+				return now
+			})
+		})
+		return func() { t.Stop() }
+	}, ui.On(m.ID))
+	if m.Text == "" {
+		return nil
+	}
+	return ui.Keyed(m.ID, ui.Row(ui.StackProps{Classes: []string{"toast"}}, ui.Text(m.Text)))
+}
+```
+
+```scss
+.toast {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background-color: var(--foreground);
+  color: var(--background);
+  animation: rise 180ms ease-out;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+```
+
+Place it as the last child of the outer column, so that it appears at the bottom.
+
+## A dropdown
+
+```go
+type DropdownProps struct {
+	Options []string
+	Value   string
+	OnPick  func(string)
+}
+
+func Dropdown(ctx ui.Context, p DropdownProps) ui.Node {
+	open := ui.UseState(ctx, "open", false)
+	var menu ui.Node
+	if open.Get() {
+		var rows []ui.Node
+		for _, o := range p.Options {
+			var state ui.StyleState
+			if o == p.Value {
+				state = ui.StateSelected
+			}
+			rows = append(rows, ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Ghost, Text: o, State: state,
+				OnClick: func() { open.Set(false); p.OnPick(o) },
+			}))
+		}
+		menu = ui.Popup(ui.PopupProps{
+			Classes: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) },
+		}, rows...)
+	}
+	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: p.Value + " ▼", OnClick: func() { open.Set(true) }}, menu)
+}
+```
+
+The menu can be used with Tab and Enter. `Select` in
+[`examples/internal/kit`](../examples/internal/kit/kit.go) adds the arrow keys.
+
+## A tooltip
+
+```go
+type TooltipProps struct {
+	Text  string
+	Child ui.Node
+}
+
+func Tooltip(ctx ui.Context, p TooltipProps) ui.Node {
+	over := ui.UseState(ctx, "over", false)
+	var tip ui.Node
+	if over.Get() {
+		tip = ui.Popup(ui.PopupProps{Classes: []string{"tooltip"}, Placement: ui.PlaceAbove, Gap: 6, Passive: true}, ui.Text(p.Text))
+	}
+	return ui.Box(ui.BoxProps{
+		OnPointerEnter: func(*ui.PointerEvent) { over.Set(true) },
+		OnPointerLeave: func(*ui.PointerEvent) { over.Set(false) },
+	}, p.Child, tip)
+}
+```
+
+`Passive` matters: otherwise the tooltip would take the keyboard and the clicks.
+
+## Pages and navigation
+
+A page is a state and a `switch`:
+
+<!-- given: func Inbox(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: func Archive(ctx ui.Context) ui.Node { return nil } -->
+
+```go
+page := ui.UseState(ctx, "page", "inbox")
+
+var content ui.Node
+switch page.Get() {
+case "inbox":
+	content = ui.Component(Inbox)
+case "archive":
+	content = ui.Component(Archive)
+}
+```
+
+A page that is left loses its state, because it is removed. Keep what should survive, such as a
+search text, in the component above.
+
+## Sharing state in a larger application
+
+Give the data a type with methods, hold it in one `State`, and pass that through context:
+
+```go
+type Store struct{ customers ui.State[[]Customer] }
+
+func (s Store) All() []Customer { return s.customers.Get() }
+
+func (s Store) Add(c Customer) {
+	s.customers.Update(func(old []Customer) []Customer { return append(old[:len(old):len(old)], c) })
+}
+
+var storeContext = ui.NewContext("store", Store{})
+
+func Root(ctx ui.Context) ui.Node {
+	store := Store{ui.UseState(ctx, "customers", []Customer(nil))}
+	return storeContext.Provide(store, ui.Component(CustomerList))
+}
+
+func CustomerList(ctx ui.Context) ui.Node {
+	store := ui.UseContext(ctx, storeContext)
+	var rows []ui.Node
+	for _, c := range store.All() {
+		rows = append(rows, ui.Text(c.Name))
+	}
+	return ui.Column(ui.StackProps{}, append(rows, ui.Button("Add", func() { store.Add(Customer{"Ada"}) }))...)
+}
+```
+
+`Root` owns the state, so every change evaluates it and the components that it places. Use `Memo`
+for the parts that do not depend on it. Keep the logic in functions without `ui`, like
+[`examples/tasks/data.go`](../examples/tasks/data.go), and test them directly.
+
+## Letting the user choose the theme
+
+Change the settings of one theme with its methods; that keeps it cheap:
+
+```go
+var theme = themes.Default()
+
+func ModeSwitch(ctx ui.Context) ui.Node {
+	return ui.Switch(ui.CheckProps{Label: "Dark mode", Checked: ui.UseTheme(ctx).Dark, OnChange: func(dark bool) {
+		if dark {
+			theme.SetMode(ui.ThemeDark)
+		} else {
+			theme.SetMode(ui.ThemeLight)
+		}
+	}})
+}
+```
+
+To change to an entirely different theme, make it once with `UseMemo` and wrap the application in a
+`ThemeProvider`:
+
+<!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
+
+```go
+func Themed(ctx ui.Context) ui.Node {
+	name := ui.UseState(ctx, "theme", "Default")
+	current := ui.UseMemo(ctx, "current", func() *ui.Theme {
+		for _, t := range themes.All() {
+			if t.Name == name.Get() {
+				return t.New()
+			}
+		}
+		return themes.Default()
+	}, ui.On(name.Get()))
+	return ui.ThemeProvider(current,
+		ui.Box(ui.BoxProps{Classes: []string{"app"}}, ui.Component(App)))
+}
+```
+
+```scss
+// The window itself keeps the theme from WindowOptions, so cover it.
+.app { flex-grow: 1; background-color: var(--background); color: var(--foreground); }
+```
+
+[`examples/internal/kit/look.go`](../examples/internal/kit/look.go) has a complete page of settings,
+with a preview of each theme.

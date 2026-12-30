@@ -1,5 +1,15 @@
 # Architecture
 
+This page is for people who work on the framework. To use it, read
+[Components, state and effects](components.md) instead.
+
+- [Packages](#packages)
+- [A frame](#a-frame)
+- [An example: a click](#an-example-a-click)
+- [Decisions](#decisions)
+- [Backend: Ebitengine](#backend-ebitengine-2107)
+- [Backend: SDL](#backend-sdl-3422)
+
 ## Packages
 
 ```text
@@ -53,6 +63,28 @@ depends on has changed.
 
 Between several input events in one frame, steps 2 to 5 run as well, so that an
 event is never delivered to something an earlier event removed.
+
+## An example: a click
+
+What happens when somebody clicks "Increment" in the counter:
+
+1. The backend reports two events, `EventPointerButton` down and up, and calls `View.Frame`.
+2. `scene.PointerDown` finds the nodes at the position and marks them as pressed. If a rule contains
+   `:active`, the button gets a new style.
+3. `scene.PointerUp` calls `OnClick`, first of the button and then of the boxes around it, until one
+   stops the event. The handler of the application calls `count.Update`.
+4. `Update` swaps the value and calls `Instance.Invalidate`, which adds the component to the list of
+   the runtime and wakes the window.
+5. `Runtime.Flush` evaluates `Counter`. `reconcileChildren` finds the same instances as before and
+   updates each with its new props.
+6. The scene compares the props of each node. Only the text differs, so it marks that node for layout
+   and the scene for painting.
+7. `scene.UpdateLayout` measures what changed. Sizes of all other nodes come from their caches.
+8. `scene.Paint` writes the complete list of commands. The new digit is drawn into the glyph
+   texture if it was not there yet.
+9. The backend draws the list.
+
+After that, nothing is dirty, and following frames end after some comparisons.
 
 ## Decisions
 
@@ -117,6 +149,15 @@ differences, and the linker drops themes that are not used.
 textured triangles and additive blending, for every backend that provides the few methods of
 `mesh.Device`. Blur is a separated gaussian on a reduced picture. Its result agrees with the exact
 curve within the tolerance of the conformance suite, on both backends.
+
+**Scrolling moves boxes after the layout.** The scene places the content and the thumb of a scrolling
+box itself, so turning the wheel neither evaluates components nor lays anything out.
+`scene.Scroller` holds the position.
+
+**A text field is a component around an editable text.** `ui.TextField` keeps the caret, the selection
+and the history, and decides what keys do. The scene knows where characters are: it paints caret and
+selection, and finds the character under the pointer. The caret stops blinking after some seconds,
+so that a window with a focused field becomes idle, too.
 
 **Idle windows.** While something happens, frames follow the display's refresh rate.
 After 30 quiet frames the backend switches to a mode that blocks until an event

@@ -1,0 +1,182 @@
+# Windows, popups and dialogs
+
+- [The main window](#the-main-window)
+- [More windows](#more-windows)
+- [Popups](#popups)
+- [Native dialogs](#native-dialogs)
+- [Clipboard](#clipboard)
+- [Choosing a backend](#choosing-a-backend)
+- [What if something is not supported?](#what-if-something-is-not-supported)
+
+<!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: func Settings(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: var settingsOpen, menuOpen ui.State[bool] -->
+<!-- given: var status ui.State[string] -->
+<!-- given: func deleteAll() {} -->
+
+## The main window
+
+`ui.Run` opens it and returns when it is closed.
+
+| `WindowOptions` | |
+| --- | --- |
+| `Title`, `Width`, `Height` | the size is that of the content, in logical units; by default 800 × 600 |
+| `MinWidth`, `MinHeight`, `FixedSize` | limits for the user |
+| `Theme` | see [Styling](styling.md#using-a-theme) |
+| `Transparent` | the desktop shines through where nothing is opaque |
+| `Fonts` | additional fonts |
+| `Backend` | see [below](#choosing-a-backend) |
+| `OnError` | receives [errors](components.md#errors) |
+
+Components control the window that shows them through `UseWindow`:
+
+```go
+window := ui.UseWindow(ctx)
+return ui.Row(ui.StackProps{Gap: 8},
+	ui.Button("Fullscreen", func() { window.SetFullscreen(!window.Fullscreen()) }),
+	ui.Button("Quit", window.Close))
+```
+
+There are `SetTitle`, `Size`, `SetSize`, `Position`, `SetPosition`, `Fullscreen`, `SetFullscreen`,
+`Display`, `Capabilities` and `Close`. Call them in handlers and effects, not while a component is
+evaluated. From goroutines, go through `ui.Dispatch`. Wayland neither tells nor changes the
+position of windows.
+
+## More windows
+
+A `SubWindow` is open for as long as it is rendered. This needs a backend with the capability
+`MultiWindow`, such as SDL.
+
+```go
+var settings ui.Node
+if settingsOpen.Get() {
+	settings = ui.SubWindow(ui.WindowProps{
+		Title: "Settings", Width: 420, Height: 300, Modal: true,
+		OnClose: func() { settingsOpen.Set(false) },
+	}, ui.Component(Settings))
+}
+```
+
+Put it anywhere in the tree; it takes up no space there. State, context and theme reach into it.
+`OnClose` is a request: if you keep rendering the window, it stays open, for example to ask about
+unsaved changes. `Modal` blocks the window that opened it. Inside, `UseWindow` returns the
+new window.
+
+## Popups
+
+A `Popup` appears next to the **box that contains it**, above everything else. It works with every
+backend.
+
+```go
+var menu ui.Node
+if menuOpen.Get() {
+	menu = ui.Popup(ui.PopupProps{
+		Classes: []string{"menu"}, Gap: 4, OnDismiss: func() { menuOpen.Set(false) },
+	},
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Rename"}),
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}))
+}
+return ui.ButtonWith(ui.ButtonProps{Text: "More", OnClick: func() { menuOpen.Set(true) }}, menu)
+```
+
+| `PopupProps` | |
+| --- | --- |
+| `Placement` | `PlaceBelow` (the default), `PlaceAbove`, `PlaceRight`, `PlaceLeft`; it moves if there is no room |
+| `Gap` | distance from the box |
+| `MatchWidth` | at least as wide as the box, for dropdowns |
+| `Passive` | ignores all input, for tooltips |
+| `OnDismiss` | the user pressed Escape, clicked elsewhere or changed to another application |
+
+A popup receives the keyboard while it is open. The click that dismisses it does nothing else,
+so a button can open and close the same menu. Popups can contain popups, for submenus. The themes
+have the classes `menu` and `tooltip`.
+
+With SDL, popups are windows of the system and can extend beyond yours. With Ebitengine, they are
+drawn inside of it, so they need room there.
+
+## Native dialogs
+
+These need the capability `Dialogs`. The functions return at once, and the answer arrives on the UI
+thread:
+
+```go
+window := ui.UseWindow(ctx)
+
+confirm := func() {
+	window.ShowMessage(ui.MessageDialog{
+		Kind: ui.DialogWarning, Title: "Delete everything?", Text: "This cannot be undone.",
+		Buttons: []string{"Cancel", "Delete"},
+	}, func(button int, err error) {
+		if err == nil && button == 1 {
+			deleteAll()
+		}
+	})
+}
+
+open := func() {
+	window.ShowFileDialog(ui.FileDialog{
+		Mode: ui.FileOpen, Filters: []ui.FileFilter{{Name: "Text", Extensions: []string{"txt", "md"}}},
+	}, func(paths []string, err error) {
+		switch {
+		case err != nil:
+			status.Set(err.Error())
+		case len(paths) > 0: // otherwise the user canceled
+			status.Set("Opening " + paths[0])
+		}
+	})
+}
+```
+
+The first button is the default one. `button` is -1 if the dialog was closed in another way. The
+modes are `FileOpen`, `FileSave` and `FolderOpen`; `Multiple` allows several files. On Linux, file
+dialogs need a desktop portal or `zenity`.
+
+## Clipboard
+
+```go
+window := ui.UseWindow(ctx)
+paste := func() {
+	text, err := window.ReadClipboard()
+	if err != nil {
+		status.Set(err.Error())
+		return
+	}
+	status.Set(text)
+}
+```
+
+`WriteClipboard` replaces its content. Only text is supported. On Linux, the text is gone when the
+application ends, unless the desktop has a clipboard manager.
+
+## Choosing a backend
+
+```go
+import "github.com/mcisback/go-react-gui/backend/sdl"
+
+err := ui.Run(ui.WindowOptions{Title: "App", Backend: sdl.New()}, App)
+```
+
+| Use | if |
+| --- | --- |
+| Ebitengine (nothing to set) | one window is enough. Everything is written in Go. |
+| SDL | you need several windows, native dialogs, menus beyond the window, or Wayland without XWayland. |
+
+Components do not have to change. The [README](../README.md#backends) compares them in detail. To
+leave Ebitengine out of an application that uses SDL, build with `-tags nodefaultbackend`.
+
+## What if something is not supported?
+
+Nothing fails silently. Functions return `ui.ErrUnsupported`, and a `SubWindow` that cannot be opened
+is reported to `OnError`. To offer something else, ask first:
+
+```go
+caps := ui.UseWindow(ctx).Capabilities()
+if caps.Dialogs {
+	return ui.Button("Open…", nil)
+}
+return ui.Text("Drop the file into the folder.")
+```
+
+In a `SubWindow`, `Capabilities` is empty until the window has opened, which includes the first
+evaluation of its content. Ask in the component that opens it, or in handlers. The fields are documented in
+[`backend/backend.go`](../backend/backend.go).
