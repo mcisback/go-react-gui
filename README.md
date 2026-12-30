@@ -4,10 +4,12 @@ A GUI framework for desktop applications in Go, inspired by React. You describe 
 interface with ordinary Go functions, and it updates itself when state changes. Drawing
 happens on the GPU. There is no web view, no markup language and no CGO.
 
-![The counter example in a light and a dark theme](docs/images/counter.png)
+![The same application in four of the built-in themes](docs/images/themes.png)
 
 - **Components and hooks:** typed props, local state, effects, context, keyed lists
-- **Flexbox-like layout,** typed styles, and light and dark themes
+- **Themes in SCSS:** six built-in ones, light and dark mode, component stylesheets
+- **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur
+- **Flexbox-like layout** that responds to the size of the window
 - **Several windows,** menus, native dialogs, clipboard and keyboard focus
 - **Safe concurrency:** update state from any goroutine
 - **Testable without a display,** including whole applications
@@ -61,6 +63,7 @@ Or try the examples in this repository:
 
 | Command | Shows |
 | --- | --- |
+| `go run ./examples/showcase` | All elements, themes and effects; try `-backend sdl` too |
 | `go run ./examples/hello-world` | The smallest useful application |
 | `go run ./examples/counter` | State, reusable components, themes |
 | `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
@@ -121,34 +124,56 @@ a function on the UI thread, from any goroutine.
 
 | Function | Shows |
 | --- | --- |
-| `Text`, `StyledText` | Text that wraps to the available width |
-| `Button`, `ButtonWith` | A button; variants `Primary`, `Secondary`, `Ghost`, `Danger` |
+| `Text`, `StyledText`, `TextWith` | Text that wraps to the available width |
+| `Button`, `ButtonWith` | A button; variants `Primary`, `Secondary`, `Ghost`, `Danger` and more |
+| `Checkbox`, `Radio`, `Switch` | Controls with a label |
 | `Row`, `Column`, `Box` | Containers |
 | `Spacer`, `Divider`, `VerticalDivider` | Free space and lines between items |
 | `Image` | A picture made with `NewBitmap` |
 | `Popup`, `SubWindow` | Content above everything else, or in another window |
 | `Fragment`, `Keyed`, `Memo` | Grouping, identity and skipped evaluation |
+| `Scoped`, `ThemeProvider` | A stylesheet or theme for a part of the interface |
 
-### Styles and themes
+### Themes and stylesheets
 
-Styles are typed values in logical units, so they look the same on every display.
-Containers stretch their children across by default; use `Align` to change that. Hover,
-active and focus styles change only the appearance and never the layout.
+```go
+var theme = themes.Shadcn()
+
+ui.Run(ui.WindowOptions{Title: "App", Theme: theme}, App)
+
+theme.SetMode(ui.ThemeDark) // at any time; nothing loses its state
+```
+
+Without a theme, applications get a neutral one that follows the light or dark appearance of
+the system. Your own theme is an SCSS file that extends a built-in one:
+
+```scss
+@use "goreactgui/themes/bootstrap4-blue" with ($primary: #7c3aed);
+
+button { font-weight: 600; }
+.dashboard { flex-direction: row; }
+
+@media (max-width: 900px) {
+  .dashboard { flex-direction: column; }
+}
+```
+
+`go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build` compiles it to Go code, so
+applications contain no Sass. Elements are selected by name, class and ID, and
+components can have stylesheets that affect nothing else. **[docs/styling.md](docs/styling.md)
+describes all of it,** including what is not supported.
+
+![Gradients, translucent layers and blur](docs/images/effects.png)
+
+Single elements can also be styled in Go, which has priority over all stylesheets. Zero values
+mean "not set". Lengths are in logical units.
 
 ```go
 ui.Box(ui.BoxProps{
-	Style: ui.Style{
-		Width: ui.Px(300), Padding: ui.Insets(16),
-		Background: ui.Hex("#18181B"), TextColor: ui.Hex("#FAFAFA"),
-		BorderRadius: 12, BorderWidth: 1, BorderColor: ui.Hex("#27272A"),
-	},
-	Hover: ui.StateStyle{Background: ui.Hex("#27272A")},
+	Classes: []string{"card"},
+	Style:   ui.Style{Width: ui.Px(300), Padding: ui.Insets(16), Background: ui.Hex("#18181B")},
 }, ui.Text("Hello world"))
 ```
-
-Themes are values too: start from `ui.LightTheme()` or `ui.DarkTheme()`, change the
-tokens, and pass the result to `WindowOptions.Theme` or `ui.ThemeProvider`. Components read
-the current one with `ui.UseTheme(ctx)`.
 
 ### Input
 
@@ -262,7 +287,9 @@ Not implemented yet:
   NSAccessibility on macOS and AT-SPI on Linux.
 - Native menu bars and system tray icons.
 - Shortcuts that work regardless of the focus.
-- Absolute positioning, wrapping flex lines, grids, baseline alignment and animation.
+- Absolute positioning, wrapping flex lines, grids and baseline alignment.
+- Radial gradients and text shadows. The system's settings for reduced motion and high contrast
+  are not read; applications can set them.
 
 Restrictions of what exists:
 
@@ -271,8 +298,8 @@ Restrictions of what exists:
 - Color emoji are not drawn. Right-to-left text is ordered correctly, but interfaces are
   not mirrored.
 - Clipping is rectangular, even for boxes with rounded corners.
-- `Opacity` applies to each descendant separately, so overlapping translucent
-  children show through each other.
+- `opacity` applies to each descendant separately, so overlapping translucent
+  children show through each other, unless `isolation: isolate` is set.
 - Shadows approximate a gaussian blur.
 - Images are limited to 8190 pixels per side.
 - Popups have black instead of transparent corners on X11 without a compositor. Wayland
@@ -281,25 +308,29 @@ Restrictions of what exists:
 
 ## Performance
 
-Measured on Linux/arm64 in a 12-core VM with Go 1.26.12. Except for the last two rows, the
+Measured on Linux/arm64 in a 12-core VM with Go 1.26.12. Except for the last three rows, the
 numbers cover everything up to the finished drawing commands, using the headless backend.
 
 | Benchmark | Time | Allocated |
 | --- | --- | --- |
-| Frame in which nothing changed | 18 ns | 0 |
-| Counter: state change to drawing commands | 1.9 µs | 5.0 kB |
-| 1000 rows (8000 components), all evaluated | 1.6 ms | 5.2 MB |
-| 1000 memoized rows, one changed | 0.14 ms | 0.4 MB |
-| 1000 memoized rows, order reversed | 0.39 ms | 0.5 MB |
-| Layout of 1000 rows from scratch | 0.44 ms | 66 kB |
-| Ebitengine: submit 3000 commands, 1000 of them text | 2.7 ms | 1.0 MB |
+| Frame in which nothing changed | 56 ns | 0 |
+| Counter: state change to drawing commands | 1.3 µs | 2.0 kB |
+| 1000 rows (4000 elements), all evaluated | 0.9 ms | 2.6 MB |
+| 1000 memoized rows, one changed | 0.13 ms | 0.4 MB |
+| Layout of 1000 rows from scratch | 0.42 ms | 66 kB |
+| Style of an element, cached | 0.11 µs | 0 |
+| Pointer moves across two of 1000 buttons | 0.20 ms | 6 kB |
+| Light to dark for 1000 rows | 0.9 ms | 17 kB |
+| One step of 100 animations | 16 µs | 53 kB |
+| Ebitengine: submit 3000 commands, 1000 of them text | 2.4 ms | 1.0 MB |
 | The same including rendering, by a *software* renderer | 15 ms | |
+| Blur behind 400 × 300 pixels, by the same renderer | 7 to 9 ms | |
 
 An idle window blocks until there is an event and used no measurable CPU time, with either
 backend.
 
 ```sh
-go test -run xxx -bench . ./ui ./internal/layout
+go test -run xxx -bench . ./ui ./style ./internal/layout
 GOREACTGUI_GUI=loop go test -run xxx -bench . ./backend/ebitengine   # needs a display
 ```
 
@@ -308,6 +339,7 @@ GOREACTGUI_GUI=loop go test -run xxx -bench . ./backend/ebitengine   # needs a d
 ```sh
 go fmt ./... && go vet ./... && go test ./...
 go test -race ./...   # this one does need a C compiler
+go generate ./...     # after changing stylesheets
 GOREACTGUI_GUI=conformance go test ./backend/ebitengine   # opens a window
 GOREACTGUI_GUI=conformance go test ./backend/sdl          # opens several
 ```
@@ -315,9 +347,10 @@ GOREACTGUI_GUI=conformance go test ./backend/sdl          # opens several
 | Folder | Content |
 | --- | --- |
 | `ui` | The public API |
+| `themes`, `style`, `cmd`, `devstyles` | Built-in themes, compiled stylesheets, the style compiler, reloading during development |
 | `backend` | The contract for backends, the backends, and tools for writing and testing them |
 | `internal` | Component runtime, layout, text and scene |
-| `examples`, `docs` | [Architecture](docs/architecture.md) and [backend guide](docs/backends.md) |
+| `examples`, `docs` | [Styling](docs/styling.md), [architecture](docs/architecture.md), [backend guide](docs/backends.md) |
 
 ## Roadmap
 
@@ -325,6 +358,7 @@ GOREACTGUI_GUI=conformance go test ./backend/sdl          # opens several
 - [x] Keyed reconciliation, effects, context, batched updates
 - [x] Exchangeable backends, headless testing, keyboard focus
 - [x] Several windows, popups, dialogs, clipboard, SDL backend
+- [x] Themes, SCSS stylesheets, responsive layout, animations, blur
 - [ ] Test on real Windows, macOS and Linux desktops, then make SDL the default
 - [ ] Text fields with input methods, form controls, scroll areas, todo application
 - [ ] Virtualized lists, accessibility, component gallery

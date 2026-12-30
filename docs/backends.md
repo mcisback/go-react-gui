@@ -68,14 +68,12 @@ app.Stop()               // once, on every way out after Start
 - Skip commands of an unknown `Kind`; later versions may add some.
 
 The comments in [`backend/command.go`](../backend/command.go) define each command.
-Package [`backend/mesh`](../backend/mesh) does most of the work. `mesh.Builder` turns the
-list of commands into triangles with vertex colors and texture coordinates, grouped into
-as few batches as possible. A backend that can draw textured triangles with premultiplied
-alpha and a clip rectangle needs nothing else, not even shaders for rounded corners or
-antialiasing.
-
-There are deliberately no commands for transformations or layers, because no component
-could produce them yet.
+Package [`backend/mesh`](../backend/mesh) does most of the work. `mesh.Compositor` turns the list of
+commands into triangles with vertex colors and texture coordinates, in as few draw calls as
+possible, and implements layers, blur and transformations. A backend implements `mesh.Device`: draw
+textured triangles with premultiplied alpha, normally or additively, inside a clip rectangle, to
+the window or to a texture. It needs no shaders of its own. A backend without render targets can
+use `mesh.Builder` alone and leave `Capabilities.Layers` unset.
 
 ## Ownership
 

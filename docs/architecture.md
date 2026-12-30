@@ -16,6 +16,9 @@ ui                              public API: components, hooks, styles, widgets, 
     ├── backend/headless        records output and simulates input, for tests
     ├── backend/backendtest     conformance suite for all backends
     └── backend/mesh            commands to triangles, for use by backends
+style                           stylesheets as Go data, matching and computing styles
+themes                          the built-in themes; sources in themes/scss
+cmd/goreactgui                  compiles SCSS with internal/stylecompiler
 geom                            points, sizes and rectangles
 ```
 
@@ -41,12 +44,14 @@ depends on has changed.
 3. **Commit.** Changed child lists are passed to the scene. Then effects run: all
    cleanups first, then the new effects, children before parents. If they set
    state, steps 2 and 3 repeat before anything is shown, up to ten times.
-4. **Layout**, if any layout style, text or child list changed.
-5. **Painting** creates a new list of drawing commands if anything visible changed.
-6. **Drawing.** The backend receives the complete list, turns it into triangles and
+4. **Styles** are computed for elements whose names, states, surroundings or theme
+   changed, and running animations advance.
+5. **Layout**, if any layout style, text or child list changed.
+6. **Painting** creates a new list of drawing commands if anything visible changed.
+7. **Drawing.** The backend receives the complete list, turns it into triangles and
    submits them. It keeps the list and can draw it again without asking.
 
-Between several input events in one frame, steps 2 to 4 run as well, so that an
+Between several input events in one frame, steps 2 to 5 run as well, so that an
 event is never delivered to something an earlier event removed.
 
 ## Decisions
@@ -99,6 +104,19 @@ is the exception: it gives way in rows, but never loses lines in columns.
 
 **Shapes as triangles.** Edges are antialiased by a one-pixel transparent rim
 instead of shaders or multisampling.
+
+**Styles live in the scene.** Components only name their elements. Hovering, transitions,
+breakpoints and theme changes therefore never evaluate components, and state survives a change of
+the theme by itself. Theme and style scope reach the elements as a context that the
+runtime hands to its host, without extra boxes in the layout.
+
+**Compiled stylesheets are Go literals.** They need no decoding at startup, tools show their
+differences, and the linker drops themes that are not used.
+
+**Effects are built from triangles.** `mesh.Compositor` implements layers and blur with nothing but
+textured triangles and additive blending, for every backend that provides the few methods of
+`mesh.Device`. Blur is a separated gaussian on a reduced picture. Its result agrees with the exact
+curve within the tolerance of the conformance suite, on both backends.
 
 **Idle windows.** While something happens, frames follow the display's refresh rate.
 After 30 quiet frames the backend switches to a mode that blocks until an event
