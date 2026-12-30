@@ -208,8 +208,13 @@ func (p *parser) endOfItem() bool {
 	return p.done() || p.peek().kind == tokPunct && (p.peek().text == "," || p.peek().text == ")")
 }
 
+// isNone reports whether the whole value is "none", and consumes it then.
 func (p *parser) isNone() bool {
-	return len(p.toks) == 1 && p.toks[0].kind == tokIdent && p.toks[0].text == "none"
+	none := len(p.toks) == 1 && p.toks[0].kind == tokIdent && p.toks[0].text == "none"
+	if none {
+		p.i = 1
+	}
+	return none
 }
 
 func (p *parser) shadows() (style.Value, *problem) {

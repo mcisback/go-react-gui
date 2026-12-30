@@ -205,3 +205,11 @@ func TestDartSass(t *testing.T) {
 		}
 	}
 }
+
+func TestNone(t *testing.T) {
+	for _, p := range []string{"box-shadow", "filter", "backdrop-filter", "transform", "transition", "animation", "background-image", "background", "border", "outline"} {
+		if _, err := Compile("t.scss", []byte("a { "+p+": none }"), Options{}); err != nil {
+			t.Errorf("%s: %v", p, err)
+		}
+	}
+}
