@@ -1,0 +1,93 @@
+package ui
+
+import (
+	"github.com/mcisback/go-react-gui/internal/engine"
+	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/scene"
+)
+
+// WindowProps configures a SubWindow.
+type WindowProps struct {
+	Title string
+	// Width and Height are the initial size in logical units; 0 means 480 by 320.
+	// Changing them later resizes the window.
+	Width, Height       int
+	MinWidth, MinHeight int
+	FixedSize           bool
+	// Modal blocks the window that opened this one while it is open.
+	Modal bool
+	// OnClose is called when the user wants to close the window. It closes only
+	// if the application stops rendering it.
+	OnClose func()
+
+	children []Node
+}
+
+// SubWindow shows its children in another window for as long as it is rendered. It
+// belongs to the component tree like any other node: state, context and themes
+// reach into it, and removing it closes the window.
+//
+//	if settingsOpen.Get() {
+//		settings = ui.SubWindow(ui.WindowProps{
+//			Title:   "Settings",
+//			OnClose: func() { settingsOpen.Set(false) },
+//		}, ui.Component(Settings))
+//	}
+//
+// It requires a backend with the MultiWindow capability. Otherwise the error
+// ErrUnsupported is reported to WindowOptions.OnError and nothing is shown.
+func SubWindow(p WindowProps, children ...Node) Node {
+	p.children = children
+	return ComponentWith(subWindow, p)
+}
+
+func subWindow(ctx Context, p WindowProps) Node {
+	handle := UseRef(ctx, "handle", &engine.Handle{}).Current
+	set(&p.Width, 480)
+	set(&p.Height, 320)
+	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
+		Mode: scene.WindowPortal, Handle: handle,
+		Title: p.Title, Width: p.Width, Height: p.Height, MinWidth: p.MinWidth, MinHeight: p.MinHeight,
+		FixedSize: p.FixedSize, Modal: p.Modal, OnClose: p.OnClose,
+	}, []Node{
+		Box(BoxProps{Style: Style{Grow: 1, Background: UseTheme(ctx).Colors.Background}},
+			windowContext.Provide(Window{handle}, p.children...)),
+	})
+}
+
+// Placement is where a Popup goes relative to its anchor.
+type Placement = scene.Placement
+
+// Placements. If there is not enough room, a popup moves to where there is.
+const (
+	PlaceBelow = scene.PlaceBelow
+	PlaceAbove = scene.PlaceAbove
+	PlaceRight = scene.PlaceRight
+	PlaceLeft  = scene.PlaceLeft
+)
+
+// PopupProps configures a Popup.
+type PopupProps struct {
+	Placement  Placement
+	Gap        float64 // distance from the anchor
+	MatchWidth bool    // at least as wide as the anchor
+	// Passive popups, such as tooltips, ignore all input.
+	Passive bool
+	// OnDismiss is called when the user presses Escape or a mouse button outside
+	// of the popup, or changes to another application. The popup disappears only
+	// if the application stops rendering it.
+	OnDismiss func()
+}
+
+// Popup shows its children above everything else, next to the box that contains
+// it, without taking up room there. Its size follows from its content. Use it for
+// menus, lists of choices and tooltips. Popups can contain further ones.
+//
+// While a popup is open, it receives all keyboard input of the window. With a
+// backend that has the Popups capability, it can extend beyond the window.
+func Popup(p PopupProps, children ...Node) Node {
+	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
+		Mode: scene.PopupPortal, Placement: p.Placement, Gap: p.Gap,
+		MatchWidth: p.MatchWidth, Passive: p.Passive, OnClose: p.OnDismiss,
+	}, children)
+}

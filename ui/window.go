@@ -1,0 +1,296 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"log"
+	"slices"
+
+	"github.com/mcisback/go-react-gui/backend"
+	"github.com/mcisback/go-react-gui/internal/engine"
+	"github.com/mcisback/go-react-gui/internal/fonts"
+	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/text"
+)
+
+// FontFile is a TrueType or OpenType font. Registered families are also used for
+// characters that the selected font lacks.
+type FontFile = text.FontFile
+
+// WindowOptions configures the application window.
+type WindowOptions struct {
+	Title               string
+	Width, Height       int // logical units; 0 means 800 by 600
+	MinWidth, MinHeight int
+	FixedSize           bool // the user cannot resize the window
+
+	Theme *Theme // nil means LightTheme
+	Fonts []FontFile
+
+	// Backend opens the window and draws. nil means the default, Ebitengine.
+	Backend backend.Backend
+
+	// OnError receives panics of components, effects and event handlers as
+	// well as usage errors, on the UI thread. A component that failed shows an
+	// error message in its place until it is evaluated successfully; the rest
+	// of the application keeps running. By default errors go to the log.
+	OnError func(error)
+}
+
+// ComponentError is a panic in application code called by the framework.
+type ComponentError = runtime.ComponentError
+
+// Window controls a window. Its methods must be called on the UI thread, and not
+// while a component is being evaluated: use them in event handlers, in effects or
+// through Dispatch. They do nothing while the window is not open.
+type Window struct{ handle *engine.Handle }
+
+var windowContext = NewContext("window", Window{})
+
+// UseWindow returns the window that shows the component.
+func UseWindow(ctx Context) Window { return UseContext(ctx, windowContext) }
+
+// Display describes a monitor.
+type Display = backend.Display
+
+// Capabilities describes what the backend supports.
+type Capabilities = backend.Capabilities
+
+// ErrUnsupported is returned for operations that the backend does not support.
+var ErrUnsupported = backend.ErrUnsupported
+
+var errNotOpen = errors.New("the window is not open")
+
+// host returns the native window, or nil if it is not open.
+func (w Window) host() backend.Host {
+	if v := w.handle.View(); v != nil {
+		return v.Host()
+	}
+	return nil
+}
+
+// Capabilities returns what the backend supports.
+func (w Window) Capabilities() (c Capabilities) {
+	if v := w.handle.View(); v != nil {
+		c = v.Capabilities()
+	}
+	return c
+}
+
+// Size returns the size of the content in logical units.
+func (w Window) Size() (width, height float64) {
+	if v := w.handle.View(); v != nil {
+		return v.Size()
+	}
+	return 0, 0
+}
+
+// SetSize changes the size of the content.
+func (w Window) SetSize(width, height int) {
+	if h := w.host(); h != nil {
+		h.SetSize(width, height)
+	}
+}
+
+// SetTitle changes the title.
+func (w Window) SetTitle(title string) {
+	if h := w.host(); h != nil {
+		h.SetTitle(title)
+	}
+}
+
+// Position returns the position relative to the display. Wayland does not tell it.
+func (w Window) Position() (x, y int) {
+	if h := w.host(); h != nil {
+		return h.Position()
+	}
+	return 0, 0
+}
+
+// SetPosition moves the window. It has no effect on Wayland.
+func (w Window) SetPosition(x, y int) {
+	if h := w.host(); h != nil {
+		h.SetPosition(x, y)
+	}
+}
+
+// Fullscreen reports whether the window covers the whole display.
+func (w Window) Fullscreen() bool {
+	h := w.host()
+	return h != nil && h.Fullscreen()
+}
+
+// SetFullscreen turns fullscreen mode on or off.
+func (w Window) SetFullscreen(on bool) {
+	if h := w.host(); h != nil {
+		h.SetFullscreen(on)
+	}
+}
+
+// Display returns the display that shows the window.
+func (w Window) Display() (d Display) {
+	if h := w.host(); h != nil {
+		d = h.Display()
+	}
+	return d
+}
+
+// Close closes the main window, which ends Run. A SubWindow is closed by not
+// rendering it anymore.
+func (w Window) Close() {
+	if h := w.host(); h != nil {
+		h.CloseWindow()
+	}
+}
+
+// ReadClipboard returns the text on the clipboard, which is empty if it holds
+// something else. The error is ErrUnsupported if the backend has no clipboard.
+func (w Window) ReadClipboard() (string, error) {
+	switch h := w.host().(type) {
+	case nil:
+		return "", errNotOpen
+	case backend.Clipboard:
+		return h.ReadClipboard()
+	}
+	return "", ErrUnsupported
+}
+
+// WriteClipboard replaces the content of the clipboard with text. The error is
+// ErrUnsupported if the backend has no clipboard. On Linux, the text is available
+// only while the application runs, unless the desktop has a clipboard manager.
+func (w Window) WriteClipboard(text string) error {
+	switch h := w.host().(type) {
+	case nil:
+		return errNotOpen
+	case backend.Clipboard:
+		return h.WriteClipboard(text)
+	}
+	return ErrUnsupported
+}
+
+// MessageDialog is a native message box.
+type MessageDialog = backend.MessageDialog
+
+// Kinds of messages.
+const (
+	DialogInfo    = backend.DialogInfo
+	DialogWarning = backend.DialogWarning
+	DialogError   = backend.DialogError
+)
+
+// FileDialog is a native dialog for choosing files or folders.
+type FileDialog = backend.FileDialog
+
+// FileFilter limits the files that a FileDialog shows.
+type FileFilter = backend.FileFilter
+
+// Modes of a FileDialog.
+const (
+	FileOpen   = backend.FileOpen
+	FileSave   = backend.FileSave
+	FolderOpen = backend.FolderOpen
+)
+
+// ShowMessage shows a message box. done, which may be nil, receives the index of the
+// chosen button, or -1 if the box was closed in another way. It runs on the UI
+// thread. The error is ErrUnsupported if the backend has no dialogs.
+func (w Window) ShowMessage(m MessageDialog, done func(button int, err error)) {
+	if done == nil {
+		done = func(int, error) {}
+	}
+	v := w.handle.View()
+	if v == nil {
+		done(-1, errNotOpen)
+		return
+	}
+	d, ok := v.Host().(backend.Dialogs)
+	if !ok || !v.Capabilities().Dialogs {
+		done(-1, ErrUnsupported)
+		return
+	}
+	d.ShowMessage(m, func(button int, err error) { v.Dispatch(func() { done(button, err) }) })
+}
+
+// ShowFileDialog lets the user choose files or folders. done receives the paths, or
+// none if the user canceled. It runs on the UI thread. The error is ErrUnsupported
+// if the backend has no dialogs.
+func (w Window) ShowFileDialog(f FileDialog, done func(paths []string, err error)) {
+	v := w.handle.View()
+	if v == nil {
+		done(nil, errNotOpen)
+		return
+	}
+	d, ok := v.Host().(backend.Dialogs)
+	if !ok || !v.Capabilities().Dialogs {
+		done(nil, ErrUnsupported)
+		return
+	}
+	d.ShowFileDialog(f, func(paths []string, err error) { v.Dispatch(func() { done(paths, err) }) })
+}
+
+// Run opens a window that shows the given component and blocks until it is
+// closed. It must be called from the main goroutine.
+func Run(o WindowOptions, app func(Context) Node) error {
+	if o.Width <= 0 {
+		o.Width = 800
+	}
+	if o.Height <= 0 {
+		o.Height = 600
+	}
+	b := o.Backend
+	if b == nil {
+		if b = defaultBackend(); b == nil {
+			return errors.New("ui: WindowOptions.Backend is not set and this build has no default backend")
+		}
+	}
+	loaded, err := text.LoadFonts(append(slices.Clone(o.Fonts), fonts.Builtin()...))
+	if err != nil {
+		return fmt.Errorf("ui: %w", err)
+	}
+	err = b.Run(backend.WindowOptions{
+		Title: o.Title, Width: o.Width, Height: o.Height,
+		MinWidth: o.MinWidth, MinHeight: o.MinHeight, FixedSize: o.FixedSize,
+	}, newApplication(o, app, b.Capabilities(), loaded))
+	if err != nil {
+		return fmt.Errorf("ui: %w", err)
+	}
+	return nil
+}
+
+func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilities, f *text.Fonts) backend.Application {
+	theme := LightTheme()
+	if o.Theme != nil {
+		theme = *o.Theme
+	}
+	report := o.OnError
+	if report == nil {
+		report = logError
+	}
+	main := &engine.Handle{}
+	return engine.New(engine.Config{
+		Capabilities: c,
+		Fonts:        f,
+		Report:       report,
+		ErrorNode:    errorNode,
+		Main:         main,
+		Root: Box(BoxProps{Style: Style{Background: theme.Colors.Background}},
+			windowContext.Provide(Window{main}, ThemeProvider(theme, Component(app)))),
+	})
+}
+
+func logError(err error) {
+	var ce *ComponentError
+	if errors.As(err, &ce) {
+		log.Printf("ui: %v\n%s", ce, ce.Stack)
+		return
+	}
+	log.Printf("ui: %v", err)
+}
+
+// errorNode stands in for a component that failed.
+func errorNode(err error) Node {
+	return Box(BoxProps{Style: Style{
+		Padding: Insets(12), Background: Hex("#FEF2F2"), TextColor: Hex("#991B1B"),
+		BorderColor: Hex("#DC2626"), BorderWidth: 1, BorderRadius: 6,
+	}}, Text(err.Error()))
+}
