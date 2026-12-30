@@ -133,3 +133,9 @@ func InstanceOf(c Context) *Instance {
 	}
 	return c.inst
 }
+
+// WrongHookType panics because a hook was used with a different type before.
+func WrongHookType(c Context, kind HookKind, id string, have, want any) {
+	panic(fmt.Sprintf("%s(%q): in component %s this id holds a %T, not a %T; "+
+		"use a different id for a value of a different type", kind, id, c.inst.name(), have, want))
+}

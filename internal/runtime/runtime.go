@@ -30,9 +30,9 @@ type ComponentError struct {
 
 func (e *ComponentError) Error() string {
 	if e.Path == "" {
-		return fmt.Sprintf("%s: %v", e.Phase, e.Value)
+		return fmt.Sprintf("panic in %s: %v", e.Phase, e.Value)
 	}
-	return fmt.Sprintf("%s in %s: %v", e.Phase, e.Path, e.Value)
+	return fmt.Sprintf("panic in %s %s: %v", e.Phase, e.Path, e.Value)
 }
 
 // Unwrap returns the recovered value if it was an error.
@@ -63,7 +63,8 @@ type Instance struct {
 
 	subs map[*Instance]struct{} // providers only
 
-	matched bool // scratch flag of reconcileChildren
+	matched     bool // scratch flag of reconcileChildren
+	keyReported bool // a duplicate key was already reported
 
 	// Guarded by Runtime.mu.
 	dirty   bool
@@ -199,6 +200,7 @@ func (r *Runtime) Flush() {
 				r.evaluate(inst)
 			}
 		}
+		clear(r.work) // do not keep removed instances alive
 		r.commit()
 	}
 	if r.busy++; r.busy == maxBusyFlushes {
@@ -211,7 +213,6 @@ func (r *Runtime) Flush() {
 		r.report(fmt.Errorf("update loop: state keeps changing during evaluation or in effects of %s; "+
 			"make the update conditional or give the effect dependencies", strings.Join(names, ", ")))
 	}
-	clear(r.work)
 }
 
 // Close removes the whole tree and runs the remaining cleanups.
@@ -310,7 +311,7 @@ func (r *Runtime) commit() {
 	cleanups := r.cleanups
 	r.cleanups = nil
 	for _, c := range cleanups {
-		r.guard("effect cleanup", c.path, c.fn)
+		r.guard("effect cleanup of", c.path, c.fn)
 	}
 	for _, e := range effects {
 		if !e.inst.isMounted() || e.next == nil {
@@ -319,7 +320,7 @@ func (r *Runtime) commit() {
 		fn := e.next
 		e.next = nil
 		e.deps, e.hasDeps, e.ran = e.nextDeps, e.nextHas, true
-		r.guard(fmt.Sprintf("effect %q", e.id), e.inst.path, func() { e.cleanup = fn() })
+		r.guard(fmt.Sprintf("effect %q of", e.id), e.inst.path, func() { e.cleanup = fn() })
 	}
 }
 
@@ -560,6 +561,10 @@ func (r *Runtime) checkKeys(parent *Instance, matches []match) {
 			continue
 		}
 		if _, dup := r.byKey[m.key]; dup {
+			if parent.keyReported {
+				continue
+			}
+			parent.keyReported = true
 			r.report(fmt.Errorf("duplicate key %v among the children in %s; keys must be unique among siblings",
 				m.key, parent.path()))
 			continue
