@@ -35,6 +35,9 @@ jobs:
           deps=$(go list -deps -tags nodefaultbackend ./ui)
           if grep -E "ebiten/|backend/sdl" <<< "$deps"; then exit 1; fi
 
+      - name: Generated stylesheets are up to date
+        run: go run ./cmd/goreactgui styles build --check themes examples
+
       - name: Race detector
         if: runner.os == 'Linux'
         env:
