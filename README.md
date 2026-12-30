@@ -2,21 +2,37 @@
 
 A GUI framework for desktop applications in Go, inspired by React. You describe the
 interface with ordinary Go functions, and it updates itself when state changes. Drawing
-happens on the GPU. There is no web view, no markup language and no CGO.
+happens on the GPU. There is no web view, no JavaScript and no CGO: `go build` creates a
+single file for Windows, macOS or Linux.
 
-![The same application in four of the built-in themes](docs/images/themes.png)
-
-- **Components and hooks:** typed props, local state, effects, context, keyed lists
-- **Themes in SCSS:** six built-in ones, light and dark mode, component stylesheets
-- **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur
-- **Flexbox-like layout** that responds to the size of the window
-- **Several windows,** menus, native dialogs, clipboard and keyboard focus
-- **Safe concurrency:** update state from any goroutine
-- **Testable without a display,** including whole applications
-- **Idle windows use no CPU**
+![Two example applications in four themes](docs/images/apps.png)
 
 > **Status: early.** The foundation works and is tested, but it has not been used on
-> real Windows or macOS systems yet. The API may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
+> real Windows or macOS systems yet. The API may still change. See
+> [What is tested](#what-is-tested) and [Limitations](#limitations).
+
+**Contents:** [Features](#features) · [A complete application](#a-complete-application) ·
+[Installation](#installation) · [Examples](#examples) · [Documentation](#documentation) ·
+[A tour](#a-tour) · [Backends](#backends) · [Limitations](#limitations) ·
+[Performance](#performance) · [How it works](#how-it-works) · [Development](#development) ·
+[Roadmap](#roadmap) · [License](#license)
+
+## Features
+
+- **Components and hooks:** typed props, local state, effects, context and keyed lists. Hooks may be
+  called in conditions, and there are no stale closures.
+- **Controls:** buttons, text fields, checkboxes, switches, radio buttons, scrolling areas, images,
+  menus and tooltips. All of them work with the keyboard.
+- **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
+  and your own. Stylesheets are compiled to Go, and components can have private ones.
+- **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur.
+- **Flexbox-like layout** that responds to the size of the window.
+- **Desktop integration:** several windows, native dialogs, clipboard, and the light or dark mode of
+  the system. Some of it depends on the [backend](#backends).
+- **Safe concurrency:** update state from any goroutine.
+- **Testable:** whole applications run in unit tests, without a display.
+- **Economical:** idle windows use no CPU.
+- **Forgiving:** a panic in one component does not end the application.
 
 ## A complete application
 
@@ -50,7 +66,10 @@ func main() {
 }
 ```
 
-## Getting started
+`Counter` is an ordinary function. Clicking a button changes `count`, which evaluates `Counter` again,
+and only the text that differs is drawn anew. There is nothing to update by hand.
+
+## Installation
 
 You need Go 1.25 or newer, and no C compiler.
 
@@ -58,57 +77,94 @@ You need Go 1.25 or newer, and no C compiler.
 go get github.com/mcisback/go-react-gui
 ```
 
-Or try the examples in this repository:
-
-| Command | Shows |
-| --- | --- |
-| `go run ./examples/tasks` | A complete task manager: lists, search, editing, undo, keyboard, saving, all themes |
-| `go run ./examples/budget` | A complete expense tracker: charts, form with validation, budgets, all themes |
-| `go run ./examples/showcase` | All elements, themes and effects; try `-backend sdl` too |
-| `go run ./examples/hello-world` | The smallest useful application |
-| `go run ./examples/counter` | State, reusable components, themes |
-| `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
-| `go run ./examples/input` | Keyboard, wheel, clipboard, window functions; try `-backend sdl` too |
-| `go run ./examples/windows` | Menus, several windows, dialogs (uses SDL) |
-
 Applications cross-compile with `GOOS` and `GOARCH` as usual. Windows and macOS need nothing
 else. Linux needs the graphics libraries that desktop installations normally have: OpenGL
 and the X11 client libraries, or Wayland with the SDL backend.
+[Getting started](docs/getting-started.md) goes through everything step by step.
 
-## Guide
+## Examples
 
-### Components
+Clone the repository and start one. Always run the folder, not a single file.
 
-Components are functions. Place them with `Component` or `ComponentWith`:
+| Command | Shows |
+| --- | --- |
+| `go run ./examples/tasks` | **A complete task manager:** lists, search, editing, undo, keyboard, saving, all themes |
+| `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
+| `go run ./examples/showcase` | All elements, themes and effects |
+| `go run ./examples/shopping` | The result of the [tutorial](docs/getting-started.md) |
+| `go run ./examples/hello-world` | The smallest useful application |
+| `go run ./examples/counter` | State, reusable components, themes |
+| `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
+| `go run ./examples/input` | Keyboard, wheel, clipboard, window functions |
+| `go run ./examples/windows` | Menus, several windows, dialogs (uses SDL) |
+
+`tasks`, `budget`, `showcase` and `input` accept `-backend sdl`. The first three also accept
+`-theme "Windows 11"` and `-mode dark`.
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Getting started](docs/getting-started.md) | A tutorial from an empty folder to a tested application |
+| [Components, state and effects](docs/components.md) | How the framework thinks; also for people who know React |
+| [Widgets](docs/widgets.md) | Every element, and how to build your own |
+| [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
+| [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
+| [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
+| [Windows, popups and dialogs](docs/windows.md) | Also the clipboard and what backends support |
+| [Testing](docs/testing.md) | Components and whole applications without a display |
+| [Recipes](docs/recipes.md) | Loading, saving, undo, forms, dropdowns, messages |
+| [Troubleshooting](docs/troubleshooting.md) | Messages and surprises, with their causes |
+| [Architecture](docs/architecture.md), [backends](docs/backends.md), [contributing](CONTRIBUTING.md) | For work on the framework itself |
+
+`go doc github.com/mcisback/go-react-gui/ui` shows the reference. All examples in the documentation are
+compiled by a test.
+
+## A tour
+
+<!-- given: func Settings(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
+<!-- given: func save() {} -->
+<!-- given: var settingsOpen, menuOpen ui.State[bool] -->
+
+### Components, conditions and lists
+
+Components take typed props. Conditions and lists are plain Go; keys tie the state of a row to its
+item:
 
 ```go
-type GreetingProps struct{ Name string }
-
-func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
-	return ui.Text("Hello, " + p.Name)
+type Item struct {
+	ID    int
+	Label string
 }
 
-ui.ComponentWith(Greeting, GreetingProps{Name: "Ada"})
-```
-
-Children and slots are props of type `[]ui.Node` and `ui.Node`. `ui.Memo` skips
-evaluation while comparable props stay equal.
-
-Conditions and lists are plain Go. A nil node renders nothing but keeps its
-place. Give the items of changing lists a key, so their state follows them:
-
-```go
-var rows []ui.Node
-for _, item := range items {
-	rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(Row, item)))
+type RowProps struct {
+	Item     Item
+	OnRemove func()
 }
-return ui.Column(ui.StackProps{Gap: 8}, rows...)
+
+func Row(ctx ui.Context, p RowProps) ui.Node {
+	open := ui.UseState(ctx, "open", false)
+
+	var details ui.Node // nil renders nothing
+	if open.Get() {
+		details = ui.Text("Details")
+	}
+	return ui.Column(ui.StackProps{Gap: 4},
+		ui.Button(p.Item.Label, func() { open.Set(!open.Get()) }),
+		details)
+}
+
+func List(ctx ui.Context, items []Item) ui.Node {
+	var rows []ui.Node
+	for _, item := range items {
+		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(Row, RowProps{Item: item})))
+	}
+	return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
+}
 ```
 
 ### Hooks
-
-Hooks take an id that is unique within the component. Unlike in React, they
-may be called conditionally and in any order.
 
 | Hook | Purpose |
 | --- | --- |
@@ -117,73 +173,23 @@ may be called conditionally and in any order.
 | `UseMemo(ctx, id, fn, deps)` | Cached computation |
 | `UseRef(ctx, id, initial)` | Mutable value that does not cause updates |
 | `UseContext(ctx, c)` | Value from the nearest `c.Provide(value, children...)`; declare with `NewContext` |
+| `UseTheme`, `UseWindow`, `UseFocus` | Tokens of the theme, the window, and a handle for moving the focus |
 
-All updates between two frames cause one evaluation. `ui.Dispatch(ctx, fn)` runs
-a function on the UI thread, from any goroutine.
+This loads something in the background. No locks and no callbacks to the UI thread are needed:
 
-### Building blocks
-
-| Function | Shows |
-| --- | --- |
-| `Text`, `StyledText`, `TextWith` | Text that wraps to the available width |
-| `Button`, `ButtonWith` | A button; variants `Primary`, `Secondary`, `Ghost`, `Danger` and more |
-| `Checkbox`, `Radio`, `Switch` | Controls with a label |
-| `TextField` | A line of text with selection, clipboard and undo |
-| `ScrollView` | An area that scrolls: wheel, thumb, keys, and following the focus |
-| `Row`, `Column`, `Box` | Containers |
-| `Spacer`, `Divider`, `VerticalDivider` | Free space and lines between items |
-| `Image` | A picture made with `NewBitmap` |
-| `Popup`, `SubWindow` | Content above everything else, or in another window |
-| `Fragment`, `Keyed`, `Memo` | Grouping, identity and skipped evaluation |
-| `Scoped`, `ThemeProvider` | A stylesheet or theme for a part of the interface |
-
-### Themes and stylesheets
+<!-- given: func fetch() string { return "" } -->
 
 ```go
-var theme = themes.Shadcn()
-
-ui.Run(ui.WindowOptions{Title: "App", Theme: theme}, App)
-
-theme.SetMode(ui.ThemeDark) // at any time; nothing loses its state
+text := ui.UseState(ctx, "text", "Loading…")
+ui.UseEffect(ctx, "load", func() func() {
+	go func() { text.Set(fetch()) }()
+	return nil
+}, ui.Once())
 ```
 
-Without a theme, applications get a neutral one that follows the light or dark appearance of
-the system. Your own theme is an SCSS file that extends a built-in one:
+More: [Components, state and effects](docs/components.md).
 
-```scss
-@use "goreactgui/themes/bootstrap4-blue" with ($primary: #7c3aed);
-
-button { font-weight: 600; }
-.dashboard { flex-direction: row; }
-
-@media (max-width: 900px) {
-  .dashboard { flex-direction: column; }
-}
-```
-
-`go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build` compiles it to Go code, so
-applications contain no Sass. Elements are selected by name, class and ID, and
-components can have stylesheets that affect nothing else. **[docs/styling.md](docs/styling.md)
-describes all of it,** including what is not supported.
-
-![Gradients, translucent layers and blur](docs/images/effects.png)
-
-Single elements can also be styled in Go, which has priority over all stylesheets. Zero values
-mean "not set". Lengths are in logical units.
-
-```go
-ui.Box(ui.BoxProps{
-	Classes: []string{"card"},
-	Style:   ui.Style{Width: ui.Px(300), Padding: ui.Insets(16), Background: ui.Hex("#18181B")},
-}, ui.Text("Hello world"))
-```
-
-### Input
-
-Boxes have handlers for the pointer, the wheel, keys and text. Events go to
-the innermost box first and then outwards until `StopPropagation` is called. Boxes that
-are `Focusable`, such as buttons, are reached with Tab and clicked with Enter or Space.
-`OnShortcut` receives keys that nothing at the focus handled, wherever that is.
+### Forms and keyboard
 
 ```go
 name := ui.UseState(ctx, "name", "")
@@ -195,64 +201,100 @@ ui.TextField(ui.TextFieldProps{
 })
 ```
 
-[`examples/tasks`](examples/tasks) and [`examples/budget`](examples/budget) show how whole
-applications are made of this, with undo, saved data and a page for choosing the theme.
+Controls show the value they are given and report what the user wants. Boxes have handlers for the
+pointer, the wheel, keys and text, and `OnShortcut` for the whole window. More:
+[Widgets](docs/widgets.md), [Input and focus](docs/input.md).
 
-![The example applications in different themes](docs/images/apps.png)
+### Themes and stylesheets
 
-### Windows, menus and dialogs
+![The same application in four of the built-in themes](docs/images/themes.png)
+
+```go
+var theme = themes.Shadcn()
+
+func main() {
+	ui.Run(ui.WindowOptions{Title: "App", Theme: theme}, App)
+}
+
+func goDark() { theme.SetMode(ui.ThemeDark) } // at any time; nothing loses its state
+```
+
+Without a theme, applications get a neutral one that follows the light or dark appearance of
+the system. Your own theme is an SCSS file that extends a built-in one:
+
+```scss
+@use "goreactgui/themes/bootstrap4-blue" with ($primary: #7c3aed);
+
+button { font-weight: 600; }
+
+.card {
+  transition: transform 180ms ease-out;
+  &:hover { transform: translateY(-4px); }
+}
+
+@media (max-width: 900px) {
+  .dashboard { flex-direction: column; }
+}
+```
+
+```sh
+go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build
+```
+
+compiles it to Go code, so applications contain no Sass. What the framework does not support is an error
+with the line in your file. Single elements can also be styled in Go, which has priority:
+
+```go
+ui.Box(ui.BoxProps{
+	Classes: []string{"card"},
+	Style:   ui.Style{Width: ui.Px(300), Padding: ui.Insets(16), Background: ui.Hex("#18181B")},
+}, ui.Text("Hello world"))
+```
+
+![Gradients, translucent layers and blur](docs/images/effects.png)
+
+More: [Styling](docs/styling.md).
+
+### Windows and menus
 
 ![A menu with a submenu, and a second window that shares state](docs/images/windows.png)
 
-The window is controlled through `ui.UseWindow(ctx)`: title, size, position,
-fullscreen, display, clipboard, closing, and native message and file dialogs.
-
-Further windows are part of the component tree. State, context and themes reach into
-them, and a window is open for as long as it is rendered:
+Further windows and popups are part of the component tree. State, context and themes reach into
+them, and they are open for as long as they are rendered:
 
 ```go
-var settings ui.Node
+var settings, menu ui.Node
 if settingsOpen.Get() {
 	settings = ui.SubWindow(ui.WindowProps{
 		Title:   "Settings",
 		OnClose: func() { settingsOpen.Set(false) },
 	}, ui.Component(Settings))
 }
-```
-
-Popups such as menus and tooltips appear next to the box that contains them, also only
-while they are rendered:
-
-```go
-var menu ui.Node
 if menuOpen.Get() {
-	menu = ui.Popup(ui.PopupProps{Gap: 4, OnDismiss: func() { menuOpen.Set(false) }},
-		ui.Text("First entry"), ui.Text("Second entry"))
+	menu = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, OnDismiss: func() { menuOpen.Set(false) }},
+		ui.Button("Settings", func() { settingsOpen.Set(true) }))
 }
-return ui.Box(ui.BoxProps{}, ui.Button("File", func() { menuOpen.Set(true) }), menu)
 ```
 
-Further windows and native dialogs need the SDL backend, see [Backends](#backends).
+More: [Windows, popups and dialogs](docs/windows.md).
 
-### Testing
-
-Components and whole applications can be tested without a display:
+### Tests
 
 ```go
-b := headless.New(func(w *headless.Window) {
-	w.Click("Increment")
-	if w.Text() != "Count: 1|Increment|Reset" {
-		t.Error(w.Text())
+func TestCounter(t *testing.T) {
+	b := headless.New(func(w *headless.Window) {
+		w.Click("Increment")
+		if w.Text() != "Count: 1|Increment|Reset" {
+			t.Error(w.Text())
+		}
+	})
+	if err := ui.Run(ui.WindowOptions{Backend: b}, Counter); err != nil {
+		t.Fatal(err)
 	}
-})
-err := ui.Run(ui.WindowOptions{Backend: b}, Counter)
+}
 ```
 
-### Errors
-
-A panic in a component is reported with its path, for example
-`panic in component main.App > main.Row[7]: ...`, and shown in its place while the
-rest of the application keeps running. Set `WindowOptions.OnError` to handle it.
+More: [Testing](docs/testing.md).
 
 ## Backends
 
@@ -281,7 +323,9 @@ systems. At its first start, an application with the SDL backend unpacks the lib
 the entitlement that allows libraries signed by others. File dialogs on Linux need a
 desktop portal or `zenity`.
 
-To write your own backend, see [docs/backends.md](docs/backends.md).
+Components stay the same with every backend. [Windows, popups and dialogs](docs/windows.md) shows how
+to use these features and how to find out what is available. To write your own backend, see
+[docs/backends.md](docs/backends.md).
 
 ### What is tested
 
@@ -292,8 +336,8 @@ To write your own backend, see [docs/backends.md](docs/backends.md).
 | Conformance suite, SDL | yes | yes, on Sway | in CI, unproven | in CI, unproven |
 | Used by a person | **not yet** | **not yet** | **not yet** | **not yet** |
 
-All tests so far ran on Linux/arm64 with simulated input and a software renderer. The
-CI workflow has not run yet, so "in CI" describes what is set up, not a result. The
+All tests so far ran on Linux/arm64 with simulated input and a software renderer. No run of
+the CI workflow has finished yet, so "in CI" describes what is set up, not a result. The
 conformance suite compares the pixels that a backend draws and opens real windows.
 
 ## Limitations
@@ -352,35 +396,49 @@ go test -run xxx -bench . ./ui ./style ./internal/layout
 GOREACTGUI_GUI=loop go test -run xxx -bench . ./backend/ebitengine   # needs a display
 ```
 
-## Development
+## How it works
 
-```sh
-go fmt ./... && go vet ./... && go test ./...
-go test -race ./...   # this one does need a C compiler
-go generate ./...     # after changing stylesheets
-GOREACTGUI_GUI=conformance go test ./backend/ebitengine   # opens a window
-GOREACTGUI_GUI=conformance go test ./backend/sdl          # opens several
+```text
+input ─▶ handlers ─▶ state ─▶ components ─▶ differences ─▶ styles ─▶ layout ─▶ commands ─▶ GPU
+                              ui, runtime                  style    layout    scene       backend
 ```
+
+Each step runs only if something it depends on has changed. Hovering a button starts at the styles,
+scrolling repaints, and a frame in which nothing happened costs some nanoseconds. The framework shapes
+text and turns the interface into a list of simple drawing commands; a backend shows them.
+[Architecture](docs/architecture.md) explains the parts and the reasons behind them.
 
 | Folder | Content |
 | --- | --- |
-| `ui` | The public API |
-| `themes`, `style`, `cmd`, `devstyles` | Built-in themes, compiled stylesheets, the style compiler, reloading during development |
-| `backend` | The contract for backends, the backends, and tools for writing and testing them |
-| `internal` | Component runtime, layout, text and scene |
-| `examples`, `docs` | [Styling](docs/styling.md), [architecture](docs/architecture.md), [backend guide](docs/backends.md) |
+| [`ui`](ui) | The public API |
+| [`themes`](themes), [`style`](style) | Built-in themes, and compiled stylesheets at run time |
+| [`cmd/goreactgui`](cmd/goreactgui), [`devstyles`](devstyles) | The style compiler, and reloading during development |
+| [`backend`](backend) | The contract for backends, three backends, and tools for writing and testing them |
+| [`internal`](internal) | Component runtime, layout, text, scene, engine, Sass processing |
+| [`examples`](examples), [`docs`](docs) | Applications and documentation |
+
+## Development
+
+```sh
+go vet ./... && go test ./...
+go test -race ./...   # this one does need a C compiler
+go generate ./...     # after changing stylesheets
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the tests that open windows, and how to add a widget, a
+style property or a theme.
 
 ## Roadmap
 
-- [x] Components, layout, state, GPU rendering
-- [x] Keyed reconciliation, effects, context, batched updates
-- [x] Exchangeable backends, headless testing, keyboard focus
+- [x] Components, state, effects, context, layout, GPU rendering
+- [x] Exchangeable backends, headless testing
 - [x] Several windows, popups, dialogs, clipboard, SDL backend
 - [x] Themes, SCSS stylesheets, responsive layout, animations, blur
+- [x] Text field, form controls, scrolling, complete example applications
 - [ ] Test on real Windows, macOS and Linux desktops, then make SDL the default
-- [x] Text field, form controls, scroll area, complete example applications
 - [ ] Text areas, and input methods with a preview in the text
-- [ ] Virtualized lists, accessibility, component gallery
+- [ ] Virtualized lists, absolute positioning, more controls
+- [ ] Accessibility
 
 ## License
 
