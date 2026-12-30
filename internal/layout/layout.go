@@ -70,6 +70,14 @@ func Px(v float64) Dimension { return Dimension{v, unitPx} }
 // parent's own length is not known, the dimension behaves as automatic.
 func Percent(v float64) Dimension { return Dimension{v, unitPercent} }
 
+// MixDimensions returns the dimension between a and b if they have the same unit.
+func MixDimensions(a, b Dimension, t float64) (Dimension, bool) {
+	if a.unit != b.unit || a.unit == unitAuto {
+		return Dimension{}, false
+	}
+	return Dimension{a.value + (b.value-a.value)*t, a.unit}, true
+}
+
 // resolve returns the length in logical units. parent is infinite if unknown.
 func (d Dimension) resolve(parent float64) (float64, bool) {
 	switch d.unit {
