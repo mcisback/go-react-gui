@@ -1,0 +1,143 @@
+// Package engine connects the component runtime and the scenes to a backend and
+// defines the lifecycle of a frame.
+//
+// There is one component tree for the whole application. The main window, every
+// other window and every popup is a View with a scene of its own. Views that have
+// a native window are driven by the backend; popups without one are drawn on top of
+// the window that contains them.
+package engine
+
+import (
+	"fmt"
+	"runtime/debug"
+	"slices"
+
+	"github.com/mcisback/go-react-gui/backend"
+	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/text"
+)
+
+// Config describes the application to run.
+type Config struct {
+	Capabilities backend.Capabilities
+	Fonts        *text.Fonts
+	Report       func(error)
+	ErrorNode    func(error) runtime.Node
+	// Root is the outermost node, which must be a box.
+	Root runtime.Node
+	// Main will refer to the main window.
+	Main *Handle
+}
+
+// Engine owns the component tree and all views.
+type Engine struct {
+	config  Config
+	runtime *runtime.Runtime
+	nodes   *scene.Host
+	main    *View
+	views   []*View // of the portals, in the order of their creation
+}
+
+// New returns the application for the main window. The components are mounted when
+// the backend starts it.
+func New(c Config) backend.Application {
+	e := &Engine{config: c}
+	e.nodes = scene.NewHost(c.Fonts, func(phase string, v any) {
+		c.Report(&runtime.ComponentError{Phase: phase, Value: v, Stack: debug.Stack()})
+	})
+	e.main = &View{engine: e, native: true}
+	c.Main.view = e.main
+	return e.main
+}
+
+// start mounts the components.
+func (e *Engine) start(h backend.Host) {
+	e.runtime = runtime.New(runtime.Config{
+		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake,
+	}, e.config.Root)
+	e.main.scene = e.nodes.NewScene(e.runtime.Root().(*scene.Node))
+}
+
+// Handle refers to a window that may not be open yet or not anymore.
+type Handle struct{ view *View }
+
+// View returns the view while the window is open.
+func (h *Handle) View() *View {
+	if h == nil || h.view == nil || h.view.host == nil {
+		return nil
+	}
+	return h.view
+}
+
+// update evaluates components and brings the set of views and all layouts up to
+// date.
+func (e *Engine) update() {
+	e.runtime.Flush()
+	e.syncViews()
+}
+
+// syncViews opens and closes views according to the portals in the tree.
+func (e *Engine) syncViews() {
+	for i := 0; i < len(e.views); {
+		v := e.views[i]
+		if slices.Contains(e.nodes.Portals, v.portal) {
+			i++
+			continue
+		}
+		e.views = slices.Delete(e.views, i, i+1)
+		v.close()
+	}
+	for _, n := range e.nodes.Portals {
+		if slices.ContainsFunc(e.views, func(v *View) bool { return v.portal == n }) {
+			continue
+		}
+		parent := e.viewOf(n.Anchor())
+		if parent == nil {
+			continue // inside of something that is not shown
+		}
+		props, content := n.Portal()
+		v := &View{engine: e, scene: content, parent: parent, portal: n, popup: props.Mode == scene.PopupPortal}
+		if v.popup {
+			v.native = e.config.Capabilities.Popups
+		} else {
+			v.native = true
+			if h, ok := props.Handle.(*Handle); ok {
+				h.view = v
+			}
+		}
+		e.views = append(e.views, v)
+	}
+	e.main.scene.UpdateLayout()
+	for _, v := range e.views {
+		v.refresh()
+		v.scene.UpdateLayout()
+	}
+}
+
+// viewOf returns the view whose scene contains the node.
+func (e *Engine) viewOf(n *scene.Node) *View {
+	if n == nil {
+		return nil
+	}
+	s := n.Scene()
+	if s == e.main.scene {
+		return e.main
+	}
+	for _, v := range e.views {
+		if v.scene == s {
+			return v
+		}
+	}
+	return nil
+}
+
+func (v *View) openError(err error) {
+	props, _ := v.portal.Portal()
+	what := "popup"
+	if !v.popup {
+		what = fmt.Sprintf("window %q", props.Title)
+	}
+	v.failed = true
+	v.engine.config.Report(fmt.Errorf("%s cannot be opened: %w", what, err))
+}
