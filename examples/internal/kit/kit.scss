@@ -1,0 +1,99 @@
+// Styles that the larger examples share. They use only tokens, so they fit all themes.
+
+.app {
+  flex-grow: 1;
+  flex-direction: column;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.layout { flex-direction: row; flex: 1 1 0; }
+
+.main { flex: 1 1 0; }
+
+.screen::part(content) { padding: 24px; }
+
+.wrap { flex-direction: row; align-items: center; gap: 12px; }
+
+.brand { padding: 6px 10px 14px; font-size: 1.15em; font-weight: 700; }
+
+// The navigation moves from the side into a menu if the window is narrow.
+.narrow-only { display: none; }
+
+@media (max-width: 760px) {
+  .sidebar { display: none; }
+  .narrow-only { display: flex; }
+  .screen::part(content) { padding: 16px; }
+}
+
+.select {
+  justify-content: space-between;
+  font-weight: 400;
+
+  .arrow { font-size: 8px; color: var(--muted-foreground); }
+}
+
+// So that buttons in menus are aligned even though they are inside of another box.
+popup.menu button { align-self: stretch; justify-content: flex-start; font-weight: 400; }
+
+.notice {
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px 16px;
+  padding: 4px 14px;
+  border-radius: var(--radius);
+  background-color: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 6px 18px var(--shadow-color, rgba(0, 0, 0, 0.2));
+  animation: rise 180ms ease-out;
+
+  button.link, button.link:hover { color: var(--background); font-weight: 700; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.empty {
+  align-items: center;
+  gap: 6px;
+  padding: 48px 16px;
+}
+
+.themes { flex-direction: row; gap: 12px; }
+.filler { flex: 1 1 0; }
+
+themecard {
+  flex: 1 1 0;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: transform 140ms ease-out;
+
+  &:hover { transform: translateY(-2px); }
+  &:selected { outline: 2px solid var(--info, #0ea5e9); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+}
+
+.sample { flex-direction: row; gap: 6px; }
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--foreground);
+
+  &.strong { background-color: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  &.outlined { background-color: transparent; }
+}
+
+.dot { width: 14px; height: 14px; border-radius: 7px; background-color: var(--primary); }
+
+@media (max-width: 760px) {
+  .accents { gap: 0; }
+  .accents text { display: none; }
+}

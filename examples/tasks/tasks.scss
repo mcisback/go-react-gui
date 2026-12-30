@@ -1,0 +1,61 @@
+.group { padding: 14px 10px 4px; }
+
+.sidebar > button, .navmenu > button { font-weight: 400; }
+.count { font-size: 0.86em; opacity: 0.7; }
+.navmenu { width: 200px; gap: 2px; }
+.sidebar button.muted { color: var(--muted-foreground); }
+
+.header { gap: 14px; padding: 20px 24px 14px; }
+.search { width: 180px; }
+
+.progress {
+  flex: 1 1 0;
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.bar { height: 4px; border-radius: 2px; background-color: var(--primary); transition: width 240ms ease-out; }
+
+.add { gap: 8px; align-items: center; }
+.grow { flex: 1 1 0; }
+
+.tasks { flex: 1 1 0; }
+.tasks::part(content) { padding: 4px 24px 20px; }
+
+.task {
+  align-items: center;
+  gap: 10px;
+  padding: var(--item-padding, 8px) 12px;
+  animation: appear 160ms ease-out;
+
+  .body { flex: 1 1 0; gap: 2px; }
+  .meta { gap: 8px; align-items: center; }
+  .badge { align-self: center; }
+  .actions { gap: 0; }
+
+  // The buttons keep their place, so that nothing moves when they appear.
+  .actions button { opacity: 0; font-weight: 400; transition: opacity 100ms ease; }
+  &:hover .actions button, &:focus-within .actions button { opacity: 1; }
+
+  &.done { box-shadow: none; }
+  &.done .name { color: var(--muted-foreground); }
+  &.done .badge { opacity: 0.5; }
+}
+
+.donebar { padding: 8px 0 0; }
+
+.editor { gap: 10px; padding: 12px; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (max-width: 760px) {
+  .header { padding: 14px 16px 10px; }
+  .tasks::part(content) { padding: 4px 16px 16px; }
+  .topbar.narrow-only { padding: 14px 16px 0; }
+  .search { width: 130px; }
+  .select { padding: 0 8px; }
+}
