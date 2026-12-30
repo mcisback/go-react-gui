@@ -10,8 +10,9 @@ package layout
 
 import (
 	"math"
+	"slices"
 
-	"github.com/mcisback/go-react-gui/internal/geom"
+	"github.com/mcisback/go-react-gui/geom"
 )
 
 // Direction is the main axis of a container.
@@ -166,7 +167,27 @@ func (n *Node) Dirty() bool { return !n.clean }
 // Compute lays out the tree rooted at n in an area of the given size.
 func Compute(n *Node, w, h float64) {
 	n.Rect = geom.Rect{W: w, H: h}
-	n.arrange(w, h)
+	n.arrange(&scratch{}, w, h)
+}
+
+// scratch is a stack of working memory for the containers being flexed.
+type scratch struct{ items []item }
+
+// push returns n zeroed items. They stay valid even if the stack is moved by a
+// nested push, because only the returned slice refers to them.
+func (s *scratch) push(n int) []item {
+	base := len(s.items)
+	s.items = slices.Grow(s.items, n)[:base+n]
+	items := s.items[base : base+n : base+n]
+	clear(items)
+	return items
+}
+
+func (s *scratch) pop(n int) { s.items = s.items[:len(s.items)-n] }
+
+// Natural returns the size that n takes if its content may use up to maxW.
+func Natural(n *Node, maxW float64) geom.Size {
+	return n.measure(&scratch{}, Constraint{W: maxW, H: inf})
 }
 
 var inf = math.Inf(1)
@@ -177,7 +198,7 @@ func (n *Node) inset() geom.Size {
 	return geom.Size{W: n.Style.Padding.Horizontal() + b, H: n.Style.Padding.Vertical() + b}
 }
 
-func (n *Node) measure(c Constraint) geom.Size {
+func (n *Node) measure(st *scratch, c Constraint) geom.Size {
 	if c.ExactW && c.ExactH {
 		return geom.Size{W: c.W, H: c.H}
 	}
@@ -195,7 +216,7 @@ func (n *Node) measure(c Constraint) geom.Size {
 	case n.Measure != nil:
 		s = n.Measure(inner)
 	case len(n.Children) > 0:
-		s = n.contentSize(inner)
+		s = n.contentSize(st, inner)
 	}
 	s.W += in.W
 	s.H += in.H
@@ -214,9 +235,9 @@ func (n *Node) measure(c Constraint) geom.Size {
 	return s
 }
 
-func (n *Node) contentSize(c Constraint) geom.Size {
-	var buf [16]item
-	items := n.flex(c, buf[:0])
+func (n *Node) contentSize(st *scratch, c Constraint) geom.Size {
+	items := n.flex(st, c)
+	defer st.pop(len(items))
 	row := n.Style.Direction == Row
 	main, cross := n.gaps(), 0.0
 	for i := range items {
@@ -266,8 +287,10 @@ func limits(lo, hi Dimension, parent float64) (float64, float64) {
 
 func clamp(v, lo, hi float64) float64 { return max(lo, min(v, hi)) }
 
-// flex computes the size of every child in a content box described by c.
-func (n *Node) flex(c Constraint, items []item) []item {
+// flex computes the size of every child in a content box described by c. The
+// caller has to pop the result off the stack.
+func (n *Node) flex(st *scratch, c Constraint) []item {
+	items := st.push(len(n.Children))
 	row := n.Style.Direction == Row
 	// Percentages resolve only against known lengths.
 	knownW, knownH := inf, inf
@@ -279,9 +302,9 @@ func (n *Node) flex(c Constraint, items []item) []item {
 	}
 	total := n.gaps()
 
-	for _, ch := range n.Children {
+	for i, ch := range n.Children {
+		it := &items[i]
 		cc, lim := n.childConstraint(ch, c, knownW, knownH)
-		var it item
 		if row {
 			it.marginMain, it.marginCross = ch.Style.Margin.Horizontal(), ch.Style.Margin.Vertical()
 			it.minMain, it.maxMain = lim.minW, lim.maxW
@@ -293,11 +316,14 @@ func (n *Node) flex(c Constraint, items []item) []item {
 		if b, ok := ch.Style.Basis.resolve(knownMain); ok {
 			it.basis = b
 		} else {
-			it.basis, _ = split(row, ch.measure(cc))
+			it.basis, _ = split(row, ch.measure(st, cc))
+		}
+		if !row && ch.Measure != nil && ch.Style.MinHeight == (Dimension{}) {
+			// Shrinking narrows text, which then wraps, but never cuts lines off.
+			it.minMain = min(it.basis, it.maxMain)
 		}
 		it.main = clamp(it.basis, it.minMain, it.maxMain)
 		total += it.main + it.marginMain
-		items = append(items, it)
 	}
 
 	avail, exact := c.H, c.ExactH
@@ -314,10 +340,10 @@ func (n *Node) flex(c Constraint, items []item) []item {
 		cc, lim := n.childConstraint(ch, c, knownW, knownH)
 		if row {
 			cc.W, cc.ExactW = it.main, true
-			it.cross = clamp(ch.measure(cc).H, lim.minH, lim.maxH)
+			it.cross = clamp(ch.measure(st, cc).H, lim.minH, lim.maxH)
 		} else {
 			cc.H, cc.ExactH = it.main, true
-			it.cross = clamp(ch.measure(cc).W, lim.minW, lim.maxW)
+			it.cross = clamp(ch.measure(st, cc).W, lim.minW, lim.maxW)
 		}
 	}
 	return items
@@ -438,15 +464,15 @@ func (n *Node) alignOf(ch *Node) Align {
 }
 
 // arrange positions the children for the final border-box size of n.
-func (n *Node) arrange(w, h float64) {
+func (n *Node) arrange(st *scratch, w, h float64) {
 	n.clean = true
 	if len(n.Children) == 0 {
 		return
 	}
 	in := n.inset()
 	inner := Constraint{W: max(0, w-in.W), H: max(0, h-in.H), ExactW: true, ExactH: true}
-	var buf [16]item
-	items := n.flex(inner, buf[:0])
+	items := n.flex(st, inner)
+	defer st.pop(len(items))
 
 	row := n.Style.Direction == Row
 	availMain, availCross := split(row, geom.Size{W: inner.W, H: inner.H})
@@ -476,7 +502,7 @@ func (n *Node) arrange(w, h float64) {
 			W: size.W, H: size.H,
 		}
 		if !ch.clean || old.W != size.W || old.H != size.H {
-			ch.arrange(size.W, size.H)
+			ch.arrange(st, size.W, size.H)
 		}
 		pos += it.main + it.marginMain + n.Style.Gap + between
 	}

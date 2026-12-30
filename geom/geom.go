@@ -1,5 +1,5 @@
-// Package geom holds the small geometric value types shared by the internal
-// packages. Unless stated otherwise all values are in logical units.
+// Package geom holds the geometric value types used throughout the framework.
+// Unless stated otherwise all values are in logical units.
 package geom
 
 // Size is a width and a height.

@@ -1,44 +1,41 @@
-// Package text breaks strings into lines and caches the result. Shaping, which
-// needs font files, is delegated to a Shaper supplied by the backend.
+// Package text shapes text and breaks it into lines, and caches the result.
 package text
 
 import (
 	"math"
+	"slices"
 	"strings"
+	"unicode"
 
-	"github.com/go-text/typesetting/segmenter"
+	"github.com/go-text/typesetting/di"
+	"github.com/go-text/typesetting/font"
+	"github.com/go-text/typesetting/language"
+	"github.com/go-text/typesetting/shaping"
+	"golang.org/x/image/math/fixed"
+	"golang.org/x/text/unicode/bidi"
 )
 
-// Font selects a face. The zero Family is the built-in sans-serif font.
-type Font struct {
-	Family string
-	Size   float64
-	Weight int // 100 to 900; 0 means 400
-	Italic bool
-}
-
-// Metrics describes the vertical extent of a font.
-type Metrics struct{ Ascent, Descent, LineGap float64 }
-
-// Shaper measures single lines of text. Its methods are called only from the
-// UI thread.
-type Shaper interface {
-	Advance(f Font, s string) float64
-	Metrics(f Font) Metrics
+// Glyph is a positioned glyph.
+type Glyph struct {
+	ID   font.GID
+	Face uint16  // index in Fonts.Faces
+	X, Y float32 // logical units from the start of the baseline, y down
 }
 
 // Line is one line of laid out text.
 type Line struct {
-	Text  string
-	Width float64
+	Text   string
+	Width  float64
+	Glyphs []Glyph // from left to right
 }
 
 // Layout is a laid out paragraph. It must not be modified.
 type Layout struct {
-	Lines      []Line
-	W, H       float64
-	LineHeight float64
-	Baseline   float64 // from the top of a line
+	Lines           []Line
+	W, H            float64
+	LineHeight      float64
+	Baseline        float64 // from the top of a line
+	Ascent, Descent float64
 }
 
 type cacheKey struct {
@@ -51,18 +48,29 @@ type cacheKey struct {
 // maxCached bounds each of the two cache generations.
 const maxCached = 4096
 
+// Text is shaped at a fixed size and scaled afterwards, so that its proportions do
+// not depend on the size. An em then has 256*64 units.
+const (
+	shapeSize = 256
+	emUnits   = shapeSize * 64
+	unlimited = math.MaxInt32 / 2
+)
+
 // Engine lays out text.
 type Engine struct {
-	shaper Shaper
+	Fonts *Fonts
 	// Entries move from old to young when used. When young fills up it
 	// becomes old, which drops everything not used recently.
 	young, old map[cacheKey]*Layout
-	seg        segmenter.Segmenter
+
+	segmenter shaping.Segmenter
+	shaper    shaping.HarfbuzzShaper
+	wrapper   shaping.LineWrapper
 }
 
-// NewEngine returns an Engine that measures with the given Shaper.
-func NewEngine(s Shaper) *Engine {
-	return &Engine{shaper: s, young: map[cacheKey]*Layout{}}
+// NewEngine returns an Engine that uses the given fonts.
+func NewEngine(f *Fonts) *Engine {
+	return &Engine{Fonts: f, young: map[cacheKey]*Layout{}}
 }
 
 // Layout wraps s to maxW, which may be infinite. lineHeight is a multiple of
@@ -84,21 +92,21 @@ func (e *Engine) Layout(s string, f Font, lineHeight, maxW float64) *Layout {
 }
 
 func (e *Engine) layout(s string, f Font, lineHeight, maxW float64) *Layout {
-	m := e.shaper.Metrics(f)
+	faces := e.Fonts.match(f)
 	l := &Layout{LineHeight: lineHeight * f.Size}
-	if lineHeight <= 0 {
-		l.LineHeight = m.Ascent + m.Descent + m.LineGap
+	gap := 0.0
+	if ext, ok := faces.faces[0].FontHExtents(); ok {
+		em := f.Size / float64(faces.faces[0].Upem())
+		l.Ascent, l.Descent, gap = float64(ext.Ascender)*em, -float64(ext.Descender)*em, float64(ext.LineGap)*em
 	}
-	l.Baseline = (l.LineHeight-m.Ascent-m.Descent)/2 + m.Ascent
+	if lineHeight <= 0 {
+		l.LineHeight = l.Ascent + l.Descent + gap
+	}
+	l.Baseline = (l.LineHeight-l.Ascent-l.Descent)/2 + l.Ascent
 
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	for para := range strings.SplitSeq(s, "\n") {
-		w := e.shaper.Advance(f, para)
-		if fits(w, maxW) {
-			l.Lines = append(l.Lines, Line{para, w})
-		} else {
-			e.wrap(l, para, f, maxW)
-		}
+		e.paragraph(l, para, f, faces, maxW)
 	}
 	for _, line := range l.Lines {
 		l.W = max(l.W, line.Width)
@@ -107,51 +115,93 @@ func (e *Engine) layout(s string, f Font, lineHeight, maxW float64) *Layout {
 	return l
 }
 
-// fits allows for the rounding error of a width that went through layout.
-func fits(w, maxW float64) bool { return math.IsInf(maxW, 1) || w <= maxW+0.01 }
-
-// wrap breaks a paragraph greedily at the opportunities defined by the Unicode
-// line breaking algorithm. Words wider than a line are broken between
-// grapheme clusters.
-func (e *Engine) wrap(l *Layout, para string, f Font, maxW float64) {
-	var line string
-	emit := func() {
-		if line != "" {
-			t := strings.TrimRight(line, " \t")
-			l.Lines = append(l.Lines, Line{t, e.shaper.Advance(f, t)})
-			line = ""
+func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW float64) {
+	para = strings.ReplaceAll(para, "\t", "    ")
+	runes := []rune(para)
+	if len(runes) == 0 || f.Size <= 0 {
+		l.Lines = append(l.Lines, Line{Text: para})
+		return
+	}
+	for i, r := range runes {
+		if unicode.IsControl(r) {
+			runes[i] = ' '
 		}
 	}
-	// add appends a piece to the line and reports whether it fit.
-	add := func(piece string) bool {
-		if !fits(e.shaper.Advance(f, strings.TrimRight(line+piece, " \t")), maxW) {
-			return false
-		}
-		line += piece
-		return true
+	direction := baseDirection(runes)
+	runs := e.segmenter.Split(shaping.Input{
+		Text: runes, RunEnd: len(runes), Direction: direction,
+		Size: fixed.I(shapeSize), Language: language.DefaultLanguage(),
+	}, faces)
+	shaped := make([]shaping.Output, len(runs))
+	for i, run := range runs {
+		shaped[i] = e.shaper.Shape(run)
 	}
 
-	e.seg.Init([]rune(para))
-	var words []string
-	for it := e.seg.LineIterator(); it.Next(); {
-		words = append(words, string(it.Line().Text))
+	perUnit := f.Size / emUnits
+	limit := fixed.Int26_6(unlimited)
+	if !math.IsInf(maxW, 1) {
+		// Rounded up a little, for widths that went through layout.
+		limit = fixed.Int26_6(min(unlimited, (max(0, maxW)+0.01)/perUnit))
 	}
-	for _, word := range words {
-		if add(word) {
-			continue
-		}
-		emit()
-		if add(word) {
-			continue
-		}
-		e.seg.Init([]rune(word))
-		for it := e.seg.GraphemeIterator(); it.Next(); {
-			g := string(it.Grapheme().Text)
-			if !add(g) {
-				emit()
-				line = g // always make progress, however narrow the line
+	lines, _ := e.wrapper.WrapParagraphF(shaping.WrapConfig{Direction: direction}, limit, runes, shaping.NewSliceIterator(shaped))
+
+	for i, runs := range lines {
+		slices.SortFunc(runs, func(a, b shaping.Output) int { return int(a.VisualIndex - b.VisualIndex) })
+		line := Line{}
+		from, to := len(runes), 0
+		x, last := fixed.Int26_6(0), fixed.Int26_6(0)
+		for _, run := range runs {
+			from, to = min(from, run.Runes.Offset), max(to, run.Runes.Offset+run.Runes.Count)
+			face := faces.indexOf(run.Face)
+			for _, g := range run.Glyphs {
+				// Glyphs without extent, such as spaces, only take up room.
+				if g.Width != 0 {
+					line.Glyphs = append(line.Glyphs, Glyph{
+						ID: g.GlyphID, Face: face,
+						X: float32(float64(x+g.XOffset) * perUnit), Y: float32(-float64(g.YOffset) * perUnit),
+					})
+				}
+				x += g.Advance
+				last = g.Advance
 			}
 		}
+		line.Width = float64(x) * perUnit
+		if from < to {
+			line.Text = string(runes[from:to])
+		}
+		trimmed := strings.TrimRight(line.Text, " ")
+		if i < len(lines)-1 {
+			line.Text = trimmed
+		} else if len(trimmed) < len(line.Text) && last == 0 && math.IsInf(maxW, 1) {
+			// The wrapper may drop the last space of a line. At the end of the
+			// text it separates it from what follows.
+			if gid, ok := faces.faces[0].NominalGlyph(' '); ok {
+				line.Width += float64(faces.faces[0].HorizontalAdvance(gid)) / float64(faces.faces[0].Upem()) * f.Size
+			}
+		}
+		if line.Text == "" && len(lines) > 1 {
+			continue // nothing but the space at a break
+		}
+		l.Lines = append(l.Lines, line)
 	}
-	emit()
+}
+
+// baseDirection is the direction of the first character that has one.
+func baseDirection(runes []rune) di.Direction {
+	for _, r := range runes {
+		if r < 0x590 {
+			if unicode.IsLetter(r) {
+				return di.DirectionLTR
+			}
+			continue
+		}
+		p, _ := bidi.LookupRune(r)
+		switch p.Class() {
+		case bidi.L:
+			return di.DirectionLTR
+		case bidi.R, bidi.AL:
+			return di.DirectionRTL
+		}
+	}
+	return di.DirectionLTR
 }
