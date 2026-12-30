@@ -1,0 +1,11 @@
+.shopping { gap: 14px; padding: 24px; }
+
+.item {
+  align-items: center;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--radius);
+  transition: background-color 120ms ease;
+
+  &:hover { background-color: var(--surface); }
+  &.done { opacity: 0.5; }
+}
