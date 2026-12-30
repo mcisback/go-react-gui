@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Formatting
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+      - name: The core does not depend on a backend
+        run: |
+          deps=$(go list -deps -tags nodefaultbackend ./ui)
+          if grep -E "ebiten/|backend/sdl" <<< "$deps"; then exit 1; fi
+
+      - name: Race detector
+        if: runner.os == 'Linux'
+        env:
+          CGO_ENABLED: "1"
+        run: go test -race ./...
+
+      # Opens a real window. The Linux runner has no display, so it uses a virtual
+      # one with a software renderer.
+      - name: Backends in a window (Linux)
+        if: runner.os == 'Linux'
+        env:
+          GOREACTGUI_GUI: conformance
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libgles2 libgl1-mesa-dri libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1
+          xvfb-run -s "-screen 0 1280x900x24" go test -v -run Conformance ./backend/ebitengine
+          xvfb-run -s "-screen 0 1280x900x24" go test -v -run Conformance ./backend/sdl
+
+      # It is not known yet whether the hosted runners offer enough graphics
+      # support. Remove continue-on-error once this step has proven reliable.
+      - name: Ebitengine in a window (Windows, macOS)
+        if: runner.os != 'Linux'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GOREACTGUI_GUI: conformance
+        run: go test -v -run Conformance ./backend/ebitengine
+
+      - name: SDL in a window (Windows, macOS)
+        if: runner.os != 'Linux'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GOREACTGUI_GUI: conformance
+        run: go test -v -run Conformance ./backend/sdl
