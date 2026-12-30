@@ -15,9 +15,8 @@ happens on the GPU. There is no web view, no markup language and no CGO.
 - **Testable without a display,** including whole applications
 - **Idle windows use no CPU**
 
-> **Status: early.** The foundation works and is tested, but there are no text fields or
-> scroll areas yet, and it has not been used on real Windows or macOS systems. The API
-> may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
+> **Status: early.** The foundation works and is tested, but it has not been used on
+> real Windows or macOS systems yet. The API may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
 
 ## A complete application
 
@@ -63,6 +62,8 @@ Or try the examples in this repository:
 
 | Command | Shows |
 | --- | --- |
+| `go run ./examples/tasks` | A complete task manager: lists, search, editing, undo, keyboard, saving, all themes |
+| `go run ./examples/budget` | A complete expense tracker: charts, form with validation, budgets, all themes |
 | `go run ./examples/showcase` | All elements, themes and effects; try `-backend sdl` too |
 | `go run ./examples/hello-world` | The smallest useful application |
 | `go run ./examples/counter` | State, reusable components, themes |
@@ -127,6 +128,8 @@ a function on the UI thread, from any goroutine.
 | `Text`, `StyledText`, `TextWith` | Text that wraps to the available width |
 | `Button`, `ButtonWith` | A button; variants `Primary`, `Secondary`, `Ghost`, `Danger` and more |
 | `Checkbox`, `Radio`, `Switch` | Controls with a label |
+| `TextField` | A line of text with selection, clipboard and undo |
+| `ScrollView` | An area that scrolls: wheel, thumb, keys, and following the focus |
 | `Row`, `Column`, `Box` | Containers |
 | `Spacer`, `Divider`, `VerticalDivider` | Free space and lines between items |
 | `Image` | A picture made with `NewBitmap` |
@@ -180,6 +183,22 @@ ui.Box(ui.BoxProps{
 Boxes have handlers for the pointer, the wheel, keys and text. Events go to
 the innermost box first and then outwards until `StopPropagation` is called. Boxes that
 are `Focusable`, such as buttons, are reached with Tab and clicked with Enter or Space.
+`OnShortcut` receives keys that nothing at the focus handled, wherever that is.
+
+```go
+name := ui.UseState(ctx, "name", "")
+field := ui.UseFocus(ctx, "field") // field.Focus() moves the focus there
+
+ui.TextField(ui.TextFieldProps{
+	Value: name.Get(), OnChange: name.Set, OnSubmit: save,
+	Placeholder: "Name", Invalid: name.Get() == "", Handle: field,
+})
+```
+
+[`examples/tasks`](examples/tasks) and [`examples/budget`](examples/budget) show how whole
+applications are made of this, with undo, saved data and a page for choosing the theme.
+
+![The example applications in different themes](docs/images/apps.png)
 
 ### Windows, menus and dialogs
 
@@ -281,12 +300,11 @@ conformance suite compares the pixels that a backend draws and opens real window
 
 Not implemented yet:
 
-- Text fields, scroll containers and virtualized lists. The events for them exist.
-  Off-screen boxes are not drawn, but they are still evaluated and laid out.
+- Text areas with several lines, and virtualized lists. In a `ScrollView`, boxes that are
+  not visible are not drawn, but they are still evaluated and laid out. It scrolls only vertically.
 - Accessibility: neither backend offers anything. It needs UI Automation on Windows,
   NSAccessibility on macOS and AT-SPI on Linux.
 - Native menu bars and system tray icons.
-- Shortcuts that work regardless of the focus.
 - Absolute positioning, wrapping flex lines, grids and baseline alignment.
 - Radial gradients and text shadows. The system's settings for reduced motion and high contrast
   are not read; applications can set them.
@@ -360,7 +378,8 @@ GOREACTGUI_GUI=conformance go test ./backend/sdl          # opens several
 - [x] Several windows, popups, dialogs, clipboard, SDL backend
 - [x] Themes, SCSS stylesheets, responsive layout, animations, blur
 - [ ] Test on real Windows, macOS and Linux desktops, then make SDL the default
-- [ ] Text fields with input methods, form controls, scroll areas, todo application
+- [x] Text field, form controls, scroll area, complete example applications
+- [ ] Text areas, and input methods with a preview in the text
 - [ ] Virtualized lists, accessibility, component gallery
 
 ## License

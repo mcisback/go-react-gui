@@ -130,6 +130,8 @@ button { border-radius: 6px; }
 | `Checkbox` | `checkbox` | `indicator`, `check-short`, `check-long`, `dash`, `label` |
 | `Radio` | `radio` | `indicator`, `dot`, `label` |
 | `Switch` | `switch` | `indicator`, `thumb`, `label` |
+| `TextField` | `input` | `viewport`, `value`, `placeholder` |
+| `ScrollView` | `scroll` | `content`, `thumb` |
 | `Divider`, `Spacer`, `Image` | `divider` (and class `vertical`), `spacer`, `image` | |
 | windows and popups | `window`, `popup` | |
 
