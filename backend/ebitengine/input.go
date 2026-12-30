@@ -74,9 +74,29 @@ func (in *input) poll(scale float64, now time.Time) []backend.Event {
 	}
 	in.pollKeys(now)
 	if in.runes = ebiten.AppendInputChars(in.runes[:0]); len(in.runes) > 0 {
-		in.add(backend.Event{Kind: backend.EventText, Text: string(in.runes)})
+		in.events = insertText(in.events, string(in.runes))
 	}
 	return in.events
+}
+
+// insertText adds entered text to the events of a frame. Ebitengine does not tell in which
+// order keys and characters came. Somebody who types fast, or whose computer is slow, can
+// press Enter in the same frame as the last letter, which must not get lost then.
+func insertText(events []backend.Event, text string) []backend.Event {
+	at := slices.IndexFunc(events, func(e backend.Event) bool {
+		if e.Kind != backend.EventKey || !e.Down {
+			return false
+		}
+		switch e.Key {
+		case backend.KeyEnter, backend.KeyNumpadEnter, backend.KeyTab, backend.KeyEscape:
+			return true
+		}
+		return false
+	})
+	if at < 0 {
+		at = len(events)
+	}
+	return slices.Insert(events, at, backend.Event{Kind: backend.EventText, Text: text})
 }
 
 func (in *input) add(e backend.Event) { in.events = append(in.events, e) }

@@ -3,6 +3,8 @@ package ebitengine
 import (
 	"slices"
 	"testing"
+
+	"github.com/mcisback/go-react-gui/backend"
 )
 
 func TestEdges(t *testing.T) {
@@ -22,6 +24,22 @@ func TestEdges(t *testing.T) {
 	} {
 		if got := edges(c.was, c.pressed, c.released, c.is); !slices.Equal(got, c.want) {
 			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestTextComesBeforeTheKeyThatEndsIt(t *testing.T) {
+	key := func(k backend.Key) backend.Event { return backend.Event{Kind: backend.EventKey, Key: k, Down: true} }
+	k, enter, left := key(backend.KeyK), key(backend.KeyEnter), key(backend.KeyArrowLeft)
+	text := backend.Event{Kind: backend.EventText, Text: "k"}
+	for _, c := range []struct{ in, want []backend.Event }{
+		{nil, []backend.Event{text}},
+		{[]backend.Event{k}, []backend.Event{k, text}},
+		{[]backend.Event{k, enter}, []backend.Event{k, text, enter}},
+		{[]backend.Event{left, k}, []backend.Event{left, k, text}},
+	} {
+		if got := insertText(slices.Clone(c.in), "k"); !slices.Equal(got, c.want) {
+			t.Errorf("got %+v, want %+v", got, c.want)
 		}
 	}
 }
