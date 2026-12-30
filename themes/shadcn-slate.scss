@@ -1,0 +1,6 @@
+@use "goreactgui/themes/shadcn" with (
+  $background: #ffffff, $foreground: #0f172a, $surface: #f1f5f9, $border: #dbe3ec, $muted-foreground: #55637a,
+  $primary: #0f172a, $primary-foreground: #f8fafc,
+  $dark-background: #020617, $dark-foreground: #f8fafc, $dark-surface: #172033, $dark-border: #2c3a50, $dark-muted-foreground: #94a3b8,
+  $dark-primary: #f8fafc, $dark-primary-foreground: #0f172a
+);

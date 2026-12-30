@@ -1,0 +1,207 @@
+package stylecompiler
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/mcisback/go-react-gui/style"
+	"github.com/mcisback/go-react-gui/themes"
+)
+
+func TestDiagnostics(t *testing.T) {
+	for _, c := range []struct{ src, want string }{
+		{"a {\n  display: grid;\n}", "x.scss:2:3\n\nerror: Unsupported property \"display:grid\"\nThe current layout engine does not support CSS grid layout."},
+		{"$c: red;\na {\n  .b { colr: $c; }\n}", "x.scss:3:8\n\nerror: Unsupported property \"colr\""},
+		{"a { width: 10vw }", "unsupported unit \"vw\""},
+		{"a { color: 5px }", "invalid value \"5px\" for color, which needs a color"},
+		{"a { color: red !important }", "!important is not supported"},
+		{"a::before { color: red }", "unsupported pseudo-element"},
+		{"a:nth-child(2) { color: red }", "unsupported pseudo-class"},
+		{"a + b { color: red }", "unsupported combinator"},
+		{"a[href] { color: red }", "unsupported attribute selector"},
+		{"@media (min-resolution: 2dppx) { a { color: red } }", "unsupported media feature"},
+		{"@font-face { font-family: x }", "unsupported rule \"@font-face\""},
+		{"a { transform: skewX(3deg) }", "unsupported transformation"},
+		{"a { filter: grayscale(1) }", "Only blur() is supported"},
+		{"a { box-shadow: inset 0 0 1px red }", "inset shadows"},
+		{"a { transition: display 1s }", "cannot be animated"},
+		{"a { width: calc(100% - 3px) }", "unsupported function calc()"},
+		{"@keyframes x { from { display: none } }", "cannot be animated"},
+		{"a { background-image: url(x.png) }", "unsupported background image"},
+		{"a { color: $missing }", "ndefined variable"}, // from Sass itself
+	} {
+		_, err := Compile("x.scss", []byte(c.src), Options{})
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s\n got %v\nwant %s", c.src, err, c.want)
+		}
+	}
+}
+
+func TestErrorsInImportedFiles(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "_part.scss"), []byte("\n\nb { colour: red }"), 0o644)
+	main := filepath.Join(dir, "main.scss")
+	os.WriteFile(main, []byte("@use \"part\";\na { heigth: 1px }"), 0o644)
+	_, err := CompileFile(main, Options{})
+	if err == nil || !strings.Contains(err.Error(), "_part.scss:3:5") || !strings.Contains(err.Error(), "main.scss:2:5") {
+		t.Errorf("%v", err)
+	}
+}
+
+func decl(t *testing.T, value string) string {
+	t.Helper()
+	s, err := Compile("x.css", []byte("a { "+value+" }"), Options{})
+	if err != nil {
+		t.Fatalf("%s: %v", value, err)
+	}
+	code, err := Generate("p", "V", s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	for l := range strings.SplitSeq(string(code), "\n") {
+		if strings.Contains(l, "Prop: style.") {
+			lines = append(lines, strings.ReplaceAll(strings.TrimSpace(l), "style.", ""))
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+func TestValues(t *testing.T) {
+	for in, want := range map[string]string{
+		"color: rgb(255 255 255 / 15%)":  "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
+		"color: #ffffff26":               "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
+		"color: hsl(210, 100%, 50%)":     "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0x0080ffff}},",
+		"color: rebeccapurple":           "",
+		"opacity: 0":                     "{Prop: Opacity, Value: Value{Kind: KindNumber}},",
+		"margin: 1px 2px 3px":            "{Prop: MarginTop, Value: Value{Kind: KindPx, Num: 1}},\n{Prop: MarginRight, Value: Value{Kind: KindPx, Num: 2}},\n{Prop: MarginBottom, Value: Value{Kind: KindPx, Num: 3}},\n{Prop: MarginLeft, Value: Value{Kind: KindPx, Num: 2}},",
+		"border: none":                   "{Prop: BorderWidth, Value: Value{Kind: KindPx}},",
+		"flex: 1":                        "{Prop: FlexGrow, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexShrink, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexBasis, Value: Value{Kind: KindPx}},",
+		"width: 50%":                     "{Prop: Width, Value: Value{Kind: KindPercent, Num: 50}},",
+		"font-family: Inter, sans-serif": "{Prop: FontFamily, Value: Value{Kind: KindString, Str: \"Inter\"}},",
+		"font-weight: bold":              "{Prop: FontWeight, Value: Value{Kind: KindNumber, Num: 700}},",
+		"background-image: linear-gradient(to right, red, lime 25%, blue)": "{Prop: BackgroundImage, Value: Value{Kind: KindGradient, More: &More{Gradient: &Gradient{Angle: 90, Stops: []Stop{{Color: Value{Kind: KindColor, RGBA: 0xff0000ff}}, {Color: Value{Kind: KindColor, RGBA: 0x00ff00ff}, At: 0.25}, {Color: Value{Kind: KindColor, RGBA: 0x0000ffff}, At: 1}}}}}},",
+	} {
+		if want == "" {
+			if _, err := Compile("x.css", []byte("a { "+in+" }"), Options{}); err == nil {
+				t.Errorf("%s was accepted", in)
+			}
+			continue
+		}
+		if got := decl(t, in); got != want {
+			t.Errorf("%s\n got %s\nwant %s", in, got, want)
+		}
+	}
+}
+
+func TestExtendingATheme(t *testing.T) {
+	src := `@use "goreactgui/themes/bootstrap4-blue" with ($primary: #7c3aed, $border-radius: 9px);
+button { font-weight: 600; }`
+	s, err := Compile("theme.scss", []byte(src), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	theme := style.NewTheme("mine", s)
+	if c, _, _ := theme.Token("primary"); c != (style.Color{R: 0x7c, G: 0x3a, B: 0xed, A: 255}) {
+		t.Errorf("primary is %v", c)
+	}
+	if _, r, _ := theme.Token("radius"); r != 9 {
+		t.Errorf("radius is %v", r)
+	}
+	// The own rule wins over the more specific ones of the theme.
+	w := style.Window{}
+	button := &style.Element{Name: "button", Classes: []string{"primary"}, Parent: &style.Element{Name: "window"}}
+	c, _, _ := theme.Compute(button, w, theme.Root(w))
+	if c.Text.Weight != 600 || c.Radius != 9 || c.Background.R != 0x7c {
+		t.Errorf("%+v", c)
+	}
+	layers := map[style.Layer]int{}
+	for _, r := range s.Rules {
+		layers[r.Layer]++
+	}
+	if layers[style.LayerApp] != 1 || layers[style.LayerTheme] < 50 {
+		t.Errorf("rules per layer: %v", layers)
+	}
+}
+
+// The generated files of the built-in themes must fit their sources.
+func TestGeneratedThemes(t *testing.T) {
+	files, err := Find([]string{"../../themes", "../../examples"})
+	if err != nil || len(files) < 10 {
+		t.Fatalf("%d files, %v", len(files), err)
+	}
+	for _, f := range files {
+		s, err := CompileFile(f, Options{})
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		s.Name = filepath.Base(f)
+		target := TargetOf(f)
+		code, err := Generate(target.Package, target.Variable, s)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		if have, _ := os.ReadFile(target.File); string(have) != string(code) {
+			t.Errorf("%s is out of date; run go generate ./...", target.File)
+		}
+	}
+}
+
+// Every theme has to define the tokens that Go code and the other themes rely on.
+func TestThemesAreComplete(t *testing.T) {
+	for _, x := range themes.All() {
+		for _, mode := range []style.Mode{style.Light, style.Dark} {
+			theme := x.New().SetMode(mode)
+			theme.Warn = func(s string) { t.Error(s) }
+			for _, name := range strings.Fields("background foreground surface surface-hover border muted-foreground primary primary-hover primary-active primary-foreground danger danger-foreground radius spacing") {
+				if _, _, ok := theme.Token(name); !ok {
+					t.Errorf("%s: no token %s", x.Name, name)
+				}
+			}
+			// Text must be readable, by the ratio of the accessibility guidelines.
+			for _, pair := range [][2]string{{"background", "foreground"}, {"surface", "foreground"}, {"background", "muted-foreground"}} {
+				a, _, _ := theme.Token(pair[0])
+				b, _, _ := theme.Token(pair[1])
+				if r := contrast(a, b); r < 4.5 {
+					t.Errorf("%s, mode %d: the contrast between %s and %s is only %.1f", x.Name, mode, pair[0], pair[1], r)
+				}
+			}
+			w := style.Window{Width: 800, Height: 600}
+			for _, name := range []string{"window", "button", "checkbox", "divider", "popup"} {
+				theme.Compute(&style.Element{Name: name, Classes: []string{"primary", "menu"}}, w, theme.Root(w))
+			}
+		}
+	}
+}
+
+func TestDartSass(t *testing.T) {
+	sass := os.Getenv("GOREACTGUI_SASS")
+	if sass == "" {
+		if p, err := exec.LookPath("sass"); err == nil {
+			sass = p
+		} else {
+			t.Skip("needs Dart Sass in the path or in GOREACTGUI_SASS")
+		}
+	}
+	files, _ := Find([]string{"../../themes"})
+	for _, f := range files {
+		a, err := CompileFile(f, Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := CompileFile(f, Options{Sass: sass})
+		if err != nil {
+			t.Fatal(err)
+		}
+		x, _ := Generate("p", "V", a)
+		y, _ := Generate("p", "V", b)
+		if string(x) != string(y) {
+			t.Errorf("%s: the included compiler and Dart Sass differ", f)
+		}
+	}
+}
