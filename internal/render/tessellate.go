@@ -3,7 +3,7 @@ package render
 import (
 	"math"
 
-	"goreactgui/internal/geom"
+	"github.com/mcisback/go-react-gui/internal/geom"
 )
 
 // Vertex is a position in physical pixels and a premultiplied color.

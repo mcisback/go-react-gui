@@ -11,7 +11,7 @@ package layout
 import (
 	"math"
 
-	"goreactgui/internal/geom"
+	"github.com/mcisback/go-react-gui/internal/geom"
 )
 
 // Direction is the main axis of a container.

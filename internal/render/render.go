@@ -6,8 +6,8 @@ package render
 import (
 	"image"
 
-	"goreactgui/internal/geom"
-	"goreactgui/internal/text"
+	"github.com/mcisback/go-react-gui/internal/geom"
+	"github.com/mcisback/go-react-gui/internal/text"
 )
 
 // Color is a color with straight (not premultiplied) alpha. The zero Color
