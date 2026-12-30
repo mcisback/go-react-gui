@@ -2,14 +2,27 @@ package ui
 
 import (
 	"image"
+	"slices"
 
 	"github.com/mcisback/go-react-gui/internal/layout"
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/text"
 )
 
 // BoxProps configures a Box, the primitive behind all containers and controls.
 type BoxProps struct {
+	// ID, Classes and Name are for stylesheets: #id, .class and name. The Name of
+	// an ordinary box is "box".
+	ID      string
+	Classes []string
+	Name    string
+	// Part makes the box a part of the control or Scoped component around it, which
+	// is selected with ::part(name).
+	Part  string
+	State StyleState
+
+	// Style has priority over all stylesheets.
 	Style  Style
 	Hover  StateStyle // while the pointer is over the box
 	Active StateStyle // while the box is also pressed; applied on top of Hover
@@ -41,13 +54,16 @@ type BoxProps struct {
 }
 
 // Box is a rectangle that can be styled, react to the pointer and arrange
-// children, from top to bottom unless Style.Direction says otherwise.
-func Box(p BoxProps, children ...Node) Node {
+// children, from top to bottom unless its style says otherwise.
+func Box(p BoxProps, children ...Node) Node { return box(&p, false, children) }
+
+func box(p *BoxProps, composite bool, children []Node) Node {
 	var states *scene.States
 	if (p.Hover != StateStyle{} || p.Active != StateStyle{} || p.Focus != StateStyle{}) {
 		states = &scene.States{Hover: p.Hover.paint(), Active: p.Active.paint(), Focus: p.Focus.paint()}
 	}
 	return runtime.Primitive(scene.BoxKind, &scene.BoxProps{
+		Meta:           scene.Meta{Name: p.Name, ID: p.ID, Classes: p.Classes, Part: p.Part, State: p.State, Composite: composite},
 		Layout:         p.Style.layout(),
 		Paint:          p.Style.paint(),
 		States:         states,
@@ -70,9 +86,12 @@ func Box(p BoxProps, children ...Node) Node {
 	}, children)
 }
 
-// StackProps configures a Row or Column. The fields other than Style are
-// shorthands that take precedence over the same settings in Style.
+// StackProps configures a Row or Column. The fields after Classes are shorthands that
+// take precedence over the same settings in Style and in stylesheets.
 type StackProps struct {
+	ID      string
+	Classes []string
+
 	Gap     float64
 	Padding float64 // on all sides; use Style.Padding for individual sides
 	Align   Align
@@ -81,9 +100,8 @@ type StackProps struct {
 	Style   Style
 }
 
-func (p StackProps) box(d Direction, children []Node) Node {
+func (p *StackProps) box(name string, children []Node) Node {
 	s := p.Style
-	s.Direction = d
 	if p.Gap != 0 {
 		s.Gap = p.Gap
 	}
@@ -99,58 +117,50 @@ func (p StackProps) box(d Direction, children []Node) Node {
 	if p.Grow != 0 {
 		s.Grow = p.Grow
 	}
-	return Box(BoxProps{Style: s}, children...)
+	return box(&BoxProps{Name: name, ID: p.ID, Classes: p.Classes, Style: s}, false, children)
 }
 
-// Column arranges its children from top to bottom.
-func Column(p StackProps, children ...Node) Node { return p.box(DirectionColumn, children) }
+// Column arranges its children from top to bottom. Its name in stylesheets is "column".
+func Column(p StackProps, children ...Node) Node { return p.box("column", children) }
 
-// Row arranges its children from left to right.
-func Row(p StackProps, children ...Node) Node { return p.box(DirectionRow, children) }
+// Row arranges its children from left to right. Its name in stylesheets is "row".
+func Row(p StackProps, children ...Node) Node { return p.box("row", children) }
 
 // Spacer takes up the free space between its siblings.
-func Spacer() Node { return Box(BoxProps{Style: Style{Grow: 1}}) }
+func Spacer() Node { return Box(BoxProps{Name: "spacer"}) }
 
 // Divider draws a thin line between the items of a Column.
-func Divider() Node { return Memo(divider, false) }
+func Divider() Node { return Box(BoxProps{Name: "divider"}) }
 
-// VerticalDivider draws a thin line between the items of a Row.
-func VerticalDivider() Node { return Memo(divider, true) }
+var verticalClass = []string{"vertical"}
 
-func divider(ctx Context, vertical bool) Node {
-	s := Style{Background: UseTheme(ctx).Colors.Border, AlignSelf: AlignStretch}
-	if vertical {
-		s.Width = Px(1)
-	} else {
-		s.Height = Px(1)
-	}
-	return Box(BoxProps{Style: s})
+// VerticalDivider draws a thin line between the items of a Row. It is a divider with the
+// class "vertical".
+func VerticalDivider() Node { return Box(BoxProps{Name: "divider", Classes: verticalClass}) }
+
+// TextProps configures TextWith.
+type TextProps struct {
+	ID      string
+	Classes []string
+	Part    string
+	Style   TextStyle // has priority over stylesheets
 }
 
-type textProps struct {
-	style   TextStyle
-	content string
-}
-
-// Text shows text in the style of the theme. It wraps to the available width.
-func Text(s string) Node { return Memo(textComponent, textProps{content: s}) }
+// Text shows text, which wraps to the available width.
+func Text(s string) Node { return TextWith(TextProps{}, s) }
 
 // StyledText shows text in the given style.
-func StyledText(style TextStyle, s string) Node {
-	return Memo(textComponent, textProps{style, s})
-}
+func StyledText(style TextStyle, s string) Node { return TextWith(TextProps{Style: style}, s) }
 
-func textComponent(ctx Context, p textProps) Node {
-	th := UseTheme(ctx)
-	font, lineHeight := p.style.font(&th)
+// TextWith shows text that stylesheets can select. The name of all texts is "text".
+func TextWith(p TextProps, s string) Node {
 	return runtime.Primitive(scene.TextKind, &scene.TextProps{
-		Layout:     layout.Style{Shrink: 1},
-		Text:       p.content,
-		Font:       font,
-		LineHeight: lineHeight,
-		Align:      p.style.Align,
-		Color:      p.style.Color,
-		Fallback:   th.Colors.Text,
+		Meta:       scene.Meta{ID: p.ID, Classes: p.Classes, Part: p.Part},
+		Text:       s,
+		Font:       text.Font{Family: p.Style.Family, Size: p.Style.Size, Weight: int16(p.Style.Weight), Italic: p.Style.Italic},
+		LineHeight: p.Style.LineHeight,
+		Align:      p.Style.Align,
+		Color:      p.Style.Color,
 	}, nil)
 }
 
@@ -164,24 +174,26 @@ func NewBitmap(img image.Image) *Bitmap { return &Bitmap{Img: img} }
 // ImageProps configures an Image. If only one of width and height is given, the
 // other follows from the aspect ratio.
 type ImageProps struct {
+	ID            string
+	Classes       []string
 	Width, Height Dimension
 	Margin        Edges
 	AlignSelf     Align // AlignStart unless set, so that images are not stretched
 	Opacity       float64
 }
 
-// Image shows a bitmap, by default at one logical unit per pixel.
+// Image shows a bitmap, by default at one logical unit per pixel. Its name in stylesheets
+// is "image".
 func Image(b *Bitmap, p ImageProps) Node {
-	if p.AlignSelf == AlignAuto {
-		p.AlignSelf = AlignStart
-	}
 	return runtime.Primitive(scene.ImageKind, &scene.ImageProps{
+		Meta:   scene.Meta{ID: p.ID, Classes: p.Classes},
 		Layout: layout.Style{Width: p.Width, Height: p.Height, Margin: p.Margin, AlignSelf: p.AlignSelf},
 		Bitmap: b, Opacity: p.Opacity,
 	}, nil)
 }
 
-// Variant selects the look of a button.
+// Variant selects the look of a button. In stylesheets it is a class, such as
+// button.primary.
 type Variant uint8
 
 // Button variants.
@@ -190,88 +202,144 @@ const (
 	Secondary
 	Ghost
 	Danger
+	Success
+	Warning
+	Outlined
+	Link
 )
+
+var variantClasses = [...][]string{
+	Primary: {"primary"}, Secondary: {"secondary"}, Ghost: {"ghost"}, Danger: {"danger"},
+	Success: {"success"}, Warning: {"warning"}, Outlined: {"outline"}, Link: {"link"},
+}
 
 // ButtonProps configures a button.
 type ButtonProps struct {
+	ID       string
+	Classes  []string // in addition to the one of the Variant
 	Variant  Variant
+	State    StyleState
 	Disabled bool
 	OnClick  func()
+	// Text is shown before the children.
+	Text string
 
-	// Style overrides the look given by the variant. Fields that are not set
-	// keep their themed value.
+	// Style has priority over all stylesheets.
 	Style         Style
 	Hover, Active StateStyle
 	Focus         StateStyle
-
-	children []Node
 }
 
 // Button shows a push button in the primary style of the theme.
 func Button(label string, onClick func()) Node {
-	return ButtonWith(ButtonProps{OnClick: onClick}, Text(label))
+	return ButtonWith(ButtonProps{Text: label, OnClick: onClick})
 }
 
-// ButtonWith shows a push button with arbitrary content.
+// ButtonWith shows a push button with arbitrary content. Its name in stylesheets is
+// "button".
 func ButtonWith(p ButtonProps, children ...Node) Node {
-	p.children = children
-	return ComponentWith(button, p)
+	classes := variantClasses[p.Variant]
+	if len(p.Classes) > 0 {
+		classes = append(slices.Clone(classes), p.Classes...)
+	}
+	if p.Text != "" {
+		children = append([]Node{Text(p.Text)}, children...)
+	}
+	return box(&BoxProps{
+		Name: "button", ID: p.ID, Classes: classes, State: p.State,
+		Style: p.Style, Hover: p.Hover, Active: p.Active, Focus: p.Focus,
+		Focusable: true, Disabled: p.Disabled, OnClick: clicked(p.OnClick),
+	}, true, children)
 }
 
-func button(ctx Context, p ButtonProps) Node {
-	th := UseTheme(ctx)
-	c := &th.Colors
+// clicked adapts a handler of a control, which does not pass clicks on.
+func clicked(fn func()) func(*PointerEvent) {
+	return func(e *PointerEvent) {
+		e.StopPropagation()
+		if fn != nil {
+			fn()
+		}
+	}
+}
 
-	s := p.Style
-	hover, active := StateStyle{}, StateStyle{}
-	var background, foreground, border Color
-	switch p.Variant {
-	case Secondary:
-		background, foreground, border = c.Surface, c.Text, c.Border
-		hover.Background, active.Background = c.SurfaceHot, c.Border
-	case Ghost:
-		foreground = c.Text
-		hover.Background, active.Background = c.Surface, c.SurfaceHot
-	case Danger:
-		background, foreground = c.Danger, c.OnDanger
-		hover.Opacity, active.Opacity = 0.9, 0.8
-	default:
-		background, foreground = c.Accent, c.OnAccent
-		hover.Background, active.Background = c.AccentHot, c.AccentActive
-	}
-	set(&s.Background, background)
-	set(&s.TextColor, foreground)
-	if border.IsSet() {
-		set(&s.BorderColor, border)
-		set(&s.BorderWidth, 1)
-	}
-	set(&s.BorderRadius, th.Radius)
-	set(&s.Padding, InsetsXY(4*th.Spacing, 2*th.Spacing))
-	set(&s.Gap, 2*th.Spacing)
-	s.Direction = DirectionRow
-	set(&s.Align, AlignCenter)
-	set(&s.Justify, JustifyCenter)
-	cursor := CursorPointer
-	if p.Disabled {
-		s.Opacity = 0.5
-		cursor = CursorNotAllowed
-	}
+// CheckProps configures a Checkbox or Switch.
+type CheckProps struct {
+	ID      string
+	Classes []string
+	Label   string
+	Checked bool
+	// Indeterminate shows neither of the two states, for example for a group of
+	// which only some are checked.
+	Indeterminate bool
+	Disabled      bool
+	// OnChange receives the new value. The control changes only if the application
+	// passes it back as Checked.
+	OnChange func(bool)
+}
 
-	return Box(BoxProps{
-		Style:     s,
-		Hover:     override(hover, p.Hover),
-		Active:    override(active, p.Active),
-		Focus:     override(StateStyle{Outline: Outline{Color: c.Accent, Width: 2, Offset: 2}}, p.Focus),
-		Cursor:    cursor,
-		Focusable: true,
-		Disabled:  p.Disabled,
-		OnClick: func(e *PointerEvent) {
-			e.StopPropagation()
-			if p.OnClick != nil {
-				p.OnClick()
-			}
-		},
-	}, p.children...)
+func (p *CheckProps) state() (s StyleState) {
+	if p.Checked {
+		s |= StateChecked
+	}
+	if p.Indeterminate {
+		s |= StateIndeterminate
+	}
+	return s
+}
+
+// control builds a labeled control with an indicator.
+func control(name, id string, classes []string, label string, st StyleState, disabled bool, onClick func(), mark ...Node) Node {
+	children := []Node{box(&BoxProps{Part: "indicator", State: st}, false, mark), nil}
+	if label != "" {
+		children[1] = TextWith(TextProps{Part: "label"}, label)
+	}
+	return box(&BoxProps{
+		Name: name, ID: id, Classes: classes, State: st, Focusable: true, Disabled: disabled, OnClick: clicked(onClick),
+	}, true, children)
+}
+
+// Checkbox shows a box that can be checked, with a label. Its name in stylesheets is
+// "checkbox"; its parts are indicator, check-short, check-long, dash and label.
+func Checkbox(p CheckProps) Node {
+	return control("checkbox", p.ID, p.Classes, p.Label, p.state(), p.Disabled, func() {
+		if p.OnChange != nil {
+			p.OnChange(!p.Checked)
+		}
+	}, Box(BoxProps{Part: "check-short"}), Box(BoxProps{Part: "check-long"}), Box(BoxProps{Part: "dash"}))
+}
+
+// Switch shows an on/off switch with a label. Its name in stylesheets is "switch"; its
+// parts are indicator, thumb and label.
+func Switch(p CheckProps) Node {
+	return control("switch", p.ID, p.Classes, p.Label, p.state(), p.Disabled, func() {
+		if p.OnChange != nil {
+			p.OnChange(!p.Checked)
+		}
+	}, Box(BoxProps{Part: "thumb"}))
+}
+
+// RadioProps configures a Radio.
+type RadioProps struct {
+	ID       string
+	Classes  []string
+	Label    string
+	Checked  bool
+	Disabled bool
+	OnSelect func()
+}
+
+// Radio shows one of several choices. The application makes sure that only one of them is
+// Checked. Its name in stylesheets is "radio"; its parts are indicator, dot and label.
+func Radio(p RadioProps) Node {
+	var st StyleState
+	if p.Checked {
+		st = StateChecked
+	}
+	return control("radio", p.ID, p.Classes, p.Label, st, p.Disabled, func() {
+		if !p.Checked && p.OnSelect != nil {
+			p.OnSelect()
+		}
+	}, Box(BoxProps{Part: "dot"}))
 }
 
 // set assigns v unless the field already has a value.
@@ -280,16 +348,4 @@ func set[T comparable](field *T, v T) {
 	if *field == zero {
 		*field = v
 	}
-}
-
-func override(base, o StateStyle) StateStyle {
-	set(&o.Background, base.Background)
-	set(&o.Gradient, base.Gradient)
-	set(&o.BorderColor, base.BorderColor)
-	set(&o.BorderRadius, base.BorderRadius)
-	set(&o.Shadow, base.Shadow)
-	set(&o.Outline, base.Outline)
-	set(&o.Opacity, base.Opacity)
-	set(&o.TextColor, base.TextColor)
-	return o
 }

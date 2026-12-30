@@ -164,11 +164,12 @@ func TestClipping(t *testing.T) {
 func TestTextColorAndTheme(t *testing.T) {
 	red := RGB(255, 0, 0)
 	var dark State[bool]
+	light, night := LightTheme(), DarkTheme()
 	w := open(t, func(ctx Context) Node {
 		dark = UseState(ctx, "dark", false)
-		th := LightTheme()
+		th := light
 		if dark.Get() {
-			th = DarkTheme()
+			th = night
 		}
 		return ThemeProvider(th,
 			Text("themed"),
@@ -183,13 +184,13 @@ func TestTextColorAndTheme(t *testing.T) {
 		}
 		return Color{}
 	}
-	if color("themed") != LightTheme().Colors.Text || color("inherited") != red.WithAlpha(0.5) ||
+	if color("themed") != tokensOf(light).Colors.Text || color("inherited") != red.WithAlpha(0.5) ||
 		color("own") != RGB(1, 2, 3).WithAlpha(0.5) {
 		t.Error("wrong colors:", color("themed"), color("inherited"), color("own"))
 	}
 	dark.Set(true)
 	w.Frame()
-	if color("themed") != DarkTheme().Colors.Text {
+	if color("themed") != tokensOf(night).Colors.Text {
 		t.Error("theme change did not reach the text")
 	}
 }

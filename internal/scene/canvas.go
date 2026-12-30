@@ -48,6 +48,7 @@ type Canvas struct {
 	images   *images
 	textures backend.Textures
 	limit    int
+	layers   bool // the backend can draw layers
 	report   func(error)
 	scale    float64
 	glyphs   []backend.Glyph // of all text commands
@@ -58,9 +59,9 @@ type Canvas struct {
 
 // NewCanvas returns a canvas whose textures are no larger than limit, if that is
 // not 0.
-func (h *Host) NewCanvas(t backend.Textures, limit int, report func(error)) *Canvas {
+func (h *Host) NewCanvas(t backend.Textures, limit int, layers bool, report func(error)) *Canvas {
 	return &Canvas{
-		images: &h.images, textures: t, limit: limit, report: report, scale: 1,
+		images: &h.images, textures: t, limit: limit, layers: layers, report: report, scale: 1,
 		atlas:   glyph.NewAtlas(t, h.text.Fonts, limit),
 		bitmaps: map[*Bitmap]*texture{},
 	}
@@ -88,7 +89,8 @@ func (c *Canvas) Paint(scale float64, draw func()) {
 		c.report(fmt.Errorf("text cannot be shown: %w", err))
 	}
 	for i := range c.Commands {
-		if c.Commands[i].Kind != backend.KindImage {
+		switch c.Commands[i].Kind {
+		case backend.KindFill, backend.KindStroke, backend.KindShadow, backend.KindText:
 			c.Commands[i].Texture = atlas
 		}
 	}
@@ -178,15 +180,4 @@ func padded(img image.Image) *image.RGBA {
 	copy(out.Pix[:out.Stride], out.Pix[out.Stride:])
 	copy(out.Pix[(h+1)*out.Stride:], out.Pix[h*out.Stride:(h+1)*out.Stride])
 	return out
-}
-
-// Paint draws the scene with its top-left corner at x, y.
-func (s *Scene) Paint(c *Canvas, x, y float64) {
-	s.paintDirty = false
-	p := painter{scene: s, canvas: c}
-	if len(c.Commands) > 0 {
-		// Another scene was painted before and may have left its clip.
-		c.add(backend.Command{Kind: backend.KindClip, Rect: geom.Rect{X: x, Y: y, W: s.w, H: s.h}})
-	}
-	p.node(s.Root, x, y, inherited{clip: geom.Rect{X: x, Y: y, W: s.w, H: s.h}, opacity: 1})
 }

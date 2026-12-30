@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"runtime/debug"
 	"slices"
+	"time"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/style"
 )
 
 // Config describes the application to run.
@@ -26,6 +28,8 @@ type Config struct {
 	ErrorNode    func(error) runtime.Node
 	// Root is the outermost node, which must be a box.
 	Root runtime.Node
+	// Context belongs to Root.
+	Context *scene.Context
 	// Main will refer to the main window.
 	Main *Handle
 }
@@ -36,6 +40,7 @@ type Engine struct {
 	runtime *runtime.Runtime
 	nodes   *scene.Host
 	main    *View
+	system  backend.Appearance
 	views   []*View // of the portals, in the order of their creation
 }
 
@@ -54,7 +59,7 @@ func New(c Config) backend.Application {
 // start mounts the components.
 func (e *Engine) start(h backend.Host) {
 	e.runtime = runtime.New(runtime.Config{
-		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake,
+		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake, Context: e.config.Context,
 	}, e.config.Root)
 	e.main.scene = e.nodes.NewScene(e.runtime.Root().(*scene.Node))
 }
@@ -112,6 +117,25 @@ func (e *Engine) syncViews() {
 	for _, v := range e.views {
 		v.refresh()
 		v.scene.UpdateLayout()
+	}
+}
+
+// animate advances the animations of all windows, so that they stay in step.
+func (e *Engine) animate(now time.Time) {
+	e.main.scene.Animate(now)
+	for _, v := range e.views {
+		v.scene.Animate(now)
+	}
+}
+
+// appearance tells the themes when the operating system switches between light
+// and dark.
+func (e *Engine) appearance(a backend.Appearance) {
+	if a != e.system {
+		e.system = a
+		e.nodes.SetSystemMode(map[backend.Appearance]style.Mode{
+			backend.AppearanceLight: style.Light, backend.AppearanceDark: style.Dark,
+		}[a])
 	}
 }
 

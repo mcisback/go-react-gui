@@ -1,9 +1,11 @@
 package scene
 
 import (
+	"math"
 	"slices"
 
 	"github.com/mcisback/go-react-gui/backend"
+	"github.com/mcisback/go-react-gui/style"
 )
 
 type pointerState struct {
@@ -17,16 +19,36 @@ type pointerState struct {
 	held    bool
 }
 
+// toLocal converts a position relative to the parent to one relative to the node,
+// undoing its transformation.
+func (n *Node) toLocal(x, y float64) (float64, float64) {
+	r := n.Layout.Rect
+	x, y = x-r.X, y-r.Y
+	if n.shown != nil && n.shown.Transform != (style.Transform{}) {
+		t := n.shown.Transform
+		sx, sy := float64(1+t.ScaleX), float64(1+t.ScaleY)
+		if sx == 0 || sy == 0 {
+			return outside, outside
+		}
+		x, y = x-float64(t.X)-r.W/2, y-float64(t.Y)-r.H/2
+		sin, cos := math.Sincos(-float64(t.Rotate) * math.Pi / 180)
+		x, y = (x*cos-y*sin)/sx+r.W/2, (x*sin+y*cos)/sy+r.H/2
+	}
+	return x, y
+}
+
+// outside is a position that no node contains.
+const outside = -1e6
+
 // hit returns the innermost node at a window position and its ancestors. Later
 // siblings are on top.
 func (s *Scene) hit(x, y float64) []*Node {
 	var found *Node
 	var visit func(n *Node, x, y float64) bool
 	visit = func(n *Node, x, y float64) bool {
-		x -= n.Layout.Rect.X
-		y -= n.Layout.Rect.Y
+		x, y = n.toLocal(x, y)
 		inside := x >= 0 && y >= 0 && x < n.Layout.Rect.W && y < n.Layout.Rect.H
-		if n.box != nil && n.box.Clip && !inside {
+		if n.shown == nil || n.shown.Hidden || n.shown.Clip && !inside {
 			return false
 		}
 		for _, c := range slices.Backward(n.children) {
@@ -84,24 +106,16 @@ func (s *Scene) refreshHover() {
 	p.path = next
 	for _, n := range prev {
 		if !slices.Contains(next, n) {
-			n.hovered = false
-			s.stateChanged(n)
+			n.setState(style.Hover|style.Active, false)
 			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerLeave })
 		}
 	}
 	for _, n := range slices.Backward(next) {
 		if !slices.Contains(prev, n) {
-			n.hovered = true
-			s.stateChanged(n)
+			n.setState(style.Hover, true)
+			n.setState(style.Active, n.pressed)
 			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerEnter })
 		}
-	}
-}
-
-// stateChanged repaints if the node looks different when hovered or pressed.
-func (s *Scene) stateChanged(n *Node) {
-	if n.box != nil && n.box.States != nil {
-		s.paintDirty = true
 	}
 }
 
@@ -116,7 +130,7 @@ func (s *Scene) PointerDown(b backend.MouseButton) {
 		s.focusFromPointer(p.pressed[b])
 		for _, n := range p.pressed[b] {
 			n.pressed = true
-			s.stateChanged(n)
+			n.setState(style.Active, n.el.State&style.Hover != 0)
 		}
 	}
 	bubble(s, p.pressed[b], &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
@@ -134,10 +148,10 @@ func (s *Scene) PointerUp(b backend.MouseButton) {
 	if b == backend.ButtonPrimary {
 		for _, n := range pressed {
 			n.pressed = false
-			s.stateChanged(n)
+			n.setState(style.Active, false)
 		}
 	}
-	clicked := slices.DeleteFunc(slices.Clone(pressed), func(n *Node) bool { return !n.hovered })
+	clicked := slices.DeleteFunc(slices.Clone(pressed), func(n *Node) bool { return n.el.State&style.Hover == 0 })
 	bubble(s, pressed, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
 	if b == backend.ButtonPrimary {
 		bubble(s, clicked, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
@@ -170,8 +184,8 @@ func (s *Scene) Cursor() backend.Cursor {
 		path = s.pointer.pressed[s.pointer.captor]
 	}
 	for _, n := range path {
-		if n.box != nil && n.box.Cursor != backend.CursorAuto {
-			return n.box.Cursor
+		if n.shown != nil && n.shown.Cursor != backend.CursorAuto {
+			return n.shown.Cursor
 		}
 	}
 	return backend.CursorDefault

@@ -5,6 +5,7 @@ import (
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
+	"github.com/mcisback/go-react-gui/style"
 )
 
 // focusState says which box receives keyboard input. A box that becomes disabled
@@ -18,7 +19,12 @@ func (s *Scene) setFocus(n *Node, visible bool) {
 	old := s.focus
 	s.focus = focusState{n, visible}
 	if s.focus != old {
-		s.paintDirty = true
+		if old.node != nil {
+			old.node.setFocusState(false, false)
+		}
+		if n != nil {
+			n.setFocusState(true, visible)
+		}
 	}
 	if old.node == n {
 		return
@@ -31,7 +37,15 @@ func (s *Scene) setFocus(n *Node, visible bool) {
 	}
 }
 
-func focusable(n *Node) bool { return n.box != nil && n.box.Focusable && enabled(n) }
+func (n *Node) setFocusState(on, visible bool) {
+	n.setState(style.Focus, on)
+	n.setState(style.FocusVisible, on && visible)
+	for p := n; p != nil; p = p.parent {
+		p.setState(style.FocusWithin, on)
+	}
+}
+
+func focusable(n *Node) bool { return n.box != nil && n.box.Focusable && enabled(n) && n.displayed() }
 
 // focusFromPointer focuses the innermost focusable box of a path, if any.
 func (s *Scene) focusFromPointer(path []*Node) {
@@ -51,6 +65,9 @@ func (s *Scene) moveFocus(back bool) {
 	visit = func(n *Node) {
 		if n == s.focus.node {
 			at = len(order)
+		}
+		if n.shown != nil && n.shown.Hidden {
+			return
 		}
 		if n == s.focus.node || focusable(n) {
 			order = append(order, n)

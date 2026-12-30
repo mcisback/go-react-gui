@@ -6,7 +6,6 @@ package scene
 import (
 	"fmt"
 	"image"
-	"math"
 	"slices"
 
 	"github.com/mcisback/go-react-gui/backend"
@@ -14,6 +13,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/layout"
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/style"
 )
 
 // Names of the primitives.
@@ -50,49 +50,20 @@ type Outline struct {
 	Offset float64 // distance from the box
 }
 
-// Paint is the part of a box's appearance that does not influence layout.
+// Paint is an appearance given in Go. Zero values are not set.
 type Paint struct {
 	Background  backend.Color
 	Gradient    Gradient
 	BorderColor backend.Color
-	TextColor   backend.Color // inherited by the text inside
+	TextColor   backend.Color
 	Radius      float64
 	Shadow      Shadow
 	Outline     Outline
-	Opacity     float64 // 0 means not set
+	Opacity     float64
 }
 
-// merge returns p with the values that are set in o.
-func (p Paint) merge(o Paint) Paint {
-	if o.Background.IsSet() {
-		p.Background, p.Gradient = o.Background, Gradient{}
-	}
-	if o.Gradient != (Gradient{}) {
-		p.Gradient = o.Gradient
-	}
-	if o.BorderColor.IsSet() {
-		p.BorderColor = o.BorderColor
-	}
-	if o.TextColor.IsSet() {
-		p.TextColor = o.TextColor
-	}
-	if o.Radius != 0 {
-		p.Radius = o.Radius
-	}
-	if o.Shadow != (Shadow{}) {
-		p.Shadow = o.Shadow
-	}
-	if o.Outline != (Outline{}) {
-		p.Outline = o.Outline
-	}
-	if o.Opacity != 0 {
-		p.Opacity = o.Opacity
-	}
-	return p
-}
-
-// States holds the changes to the paint of a box in certain states. It is kept
-// apart from BoxProps because most boxes have none.
+// States are appearances given in Go for certain states. They are kept apart from
+// BoxProps because most boxes have none.
 type States struct {
 	Hover, Active Paint
 	Focus         Paint // while focused through the keyboard
@@ -102,8 +73,24 @@ func sameStates(a, b *States) bool {
 	return a == b || a != nil && b != nil && *a == *b
 }
 
-// BoxProps are the props of a box.
+// Meta is what stylesheets know about a primitive.
+type Meta struct {
+	Name      string
+	ID        string
+	Classes   []string
+	Part      string
+	State     style.State // beyond what the scene finds out itself
+	Composite bool
+}
+
+func (m *Meta) equal(o *Meta) bool {
+	return m.Name == o.Name && m.ID == o.ID && m.Part == o.Part && m.State == o.State && m.Composite == o.Composite &&
+		slices.Equal(m.Classes, o.Classes)
+}
+
+// BoxProps are the props of a box. Styles given here have priority over stylesheets.
 type BoxProps struct {
+	Meta
 	Layout         layout.Style
 	Paint          Paint
 	States         *States // nil if the box always looks the same
@@ -125,19 +112,19 @@ type BoxProps struct {
 	OnBlur         func()
 }
 
-// TextProps are the props of a run of text.
+// TextProps are the props of a run of text. Zero values are taken from the stylesheets.
 type TextProps struct {
-	Layout     layout.Style
+	Meta
 	Text       string
 	Font       text.Font
 	LineHeight float64
-	Align      layout.Align  // Start, Center or End
-	Color      backend.Color // wins over an inherited color
-	Fallback   backend.Color // used if no color is inherited
+	Align      layout.Align // Start, Center or End
+	Color      backend.Color
 }
 
 // ImageProps are the props of an image.
 type ImageProps struct {
+	Meta
 	Layout  layout.Style
 	Bitmap  *Bitmap
 	Opacity float64 // 0 means not set
@@ -166,7 +153,9 @@ const (
 type PortalProps struct {
 	Mode PortalMode
 	// Handle belongs to the owner of the portal.
-	Handle any
+	Handle  any
+	ID      string
+	Classes []string
 
 	// Windows only.
 	Title               string
@@ -184,11 +173,18 @@ type PortalProps struct {
 	OnClose func()
 }
 
+// Context is what primitives learn from the components around them.
+type Context struct {
+	Theme *style.Theme
+	Scope *style.Scope
+}
+
 // Node is a retained primitive.
 type Node struct {
 	Layout   layout.Node
 	parent   *Node
 	children []*Node
+	portals  []*Node // that have this node as anchor
 
 	box    *BoxProps // exactly one of these is set
 	text   *TextProps
@@ -198,7 +194,8 @@ type Node struct {
 	inner *Scene // of a portal
 	scene *Scene // set only for the root of a scene
 
-	hovered, pressed bool
+	pressed bool
+	styling
 }
 
 // Portal returns the props and the content of a portal node.
@@ -240,13 +237,16 @@ type Host struct {
 	text   *text.Engine
 	images images
 	panics func(phase string, v any)
+	themes map[*style.Theme]uint64 // in use, with the version seen last
+	system style.Mode
+	styles int // changes when all styles have to be computed again
 }
 
 var _ runtime.Host = (*Host)(nil)
 
 // NewHost returns a Host. panics receives panics of event handlers.
 func NewHost(f *text.Fonts, panics func(phase string, v any)) *Host {
-	return &Host{text: text.NewEngine(f), images: images{users: map[*Bitmap]int{}}, panics: panics}
+	return &Host{text: text.NewEngine(f), images: images{users: map[*Bitmap]int{}}, panics: panics, themes: map[*style.Theme]uint64{}}
 }
 
 // Scene is the content of one window or popup.
@@ -259,6 +259,7 @@ type Scene struct {
 	hoverStale bool // the nodes under the pointer may have changed
 	pointer    pointerState
 	focus      focusState
+	animator
 }
 
 // NewScene returns a scene with the given root, which must be a box.
@@ -269,29 +270,71 @@ func (h *Host) NewScene(root *Node) *Scene {
 }
 
 // Create implements runtime.Host.
-func (h *Host) Create(kind string, props any) runtime.HostNode {
+func (h *Host) Create(kind string, props, context any) runtime.HostNode {
 	n := &Node{}
+	n.styleDirty = true
 	switch p := props.(type) {
 	case *BoxProps:
-		n.box, n.Layout.Style = p, p.Layout
+		n.box = p
+		n.setMeta(&p.Meta, "box")
 	case *TextProps:
-		n.text, n.Layout.Style = p, p.Layout
+		n.text = p
+		n.setMeta(&p.Meta, "text")
 		n.Layout.Measure = func(c layout.Constraint) geom.Size {
-			l := h.text.Layout(n.text.Text, n.text.Font, n.text.LineHeight, c.W)
+			l := n.layoutText(h.text, c.W)
 			return geom.Size{W: l.W, H: l.H}
 		}
 	case *ImageProps:
-		n.image, n.Layout.Style = p, p.Layout
+		n.image = p
+		n.setMeta(&p.Meta, "image")
 		h.images.retain(p.Bitmap)
 		n.Layout.Measure = n.measureImage
 	case *PortalProps:
 		n.portal = p
-		n.inner = h.NewScene(&Node{box: &BoxProps{}})
+		root := &Node{box: &BoxProps{}}
+		root.styleDirty = true
+		n.inner = h.NewScene(root)
+		n.setPortalMeta()
 		h.Portals = append(h.Portals, n)
 	default:
 		panic(fmt.Sprintf("scene: unknown primitive %q", kind))
 	}
+	h.SetContext(n, context)
 	return n
+}
+
+// SetContext implements runtime.Host.
+func (h *Host) SetContext(hn runtime.HostNode, context any) {
+	n := hn.(*Node)
+	n.ctx = context.(*Context)
+	n.el.Scope = n.ctx.Scope
+	if n.inner != nil {
+		n.inner.Root.ctx, n.inner.Root.el.Scope = n.ctx, n.ctx.Scope
+		n.inner.Root.restyleAll()
+	}
+	if _, known := h.themes[n.ctx.Theme]; !known {
+		n.ctx.Theme.SetSystemMode(h.system)
+		h.themes[n.ctx.Theme] = n.ctx.Theme.Version()
+	}
+	n.restyleAll()
+}
+
+// SetSystemMode tells all themes whether the system appears light or dark.
+func (h *Host) SetSystemMode(m style.Mode) {
+	h.system = m
+	for t := range h.themes {
+		t.SetSystemMode(m)
+	}
+}
+
+// setPortalMeta names the root of the scene behind a portal.
+func (n *Node) setPortalMeta() {
+	m := &Meta{Name: "window", ID: n.portal.ID, Classes: n.portal.Classes}
+	if n.portal.Mode == PopupPortal {
+		m.Name = "popup"
+	}
+	n.inner.Root.el.Detached = n.portal.Mode == WindowPortal
+	n.inner.Root.setMeta(m, "")
 }
 
 // measureImage keeps the aspect ratio when one side is given.
@@ -322,52 +365,48 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 	case *BoxProps:
 		o := n.box
 		n.box = p
-		if o.Paint != p.Paint || !sameStates(o.States, p.States) || o.Clip != p.Clip {
-			n.repaint()
+		n.updateMeta(&o.Meta, &p.Meta, "box")
+		if o.Layout != p.Layout || o.Paint != p.Paint || !sameStates(o.States, p.States) || o.Clip != p.Clip || o.Cursor != p.Cursor {
+			n.restyle()
 		}
 		if p.Disabled != o.Disabled {
+			n.setState(style.Disabled, p.Disabled)
 			if s := n.Scene(); s != nil {
 				s.hoverStale, s.paintDirty = true, true
 			}
 		}
-		n.setStyle(p.Layout)
 	case *TextProps:
 		o := n.text
-		if *o == *p {
-			return
-		}
 		n.text = p
-		if o.Text != p.Text || o.Font != p.Font || o.LineHeight != p.LineHeight {
+		n.updateMeta(&o.Meta, &p.Meta, "text")
+		if o.Text != p.Text {
 			n.Layout.MarkDirty()
+			n.repaint()
 		}
-		n.setStyle(p.Layout)
-		n.repaint()
+		if o.Font != p.Font || o.LineHeight != p.LineHeight || o.Align != p.Align || o.Color != p.Color {
+			n.restyle()
+		}
 	case *ImageProps:
 		o := n.image
-		if *o == *p {
-			return
-		}
 		n.image = p
+		n.updateMeta(&o.Meta, &p.Meta, "image")
 		if o.Bitmap != p.Bitmap {
 			h.images.retain(p.Bitmap)
 			h.images.release(o.Bitmap)
 			n.Layout.MarkDirty()
+			n.repaint()
 		}
-		n.setStyle(p.Layout)
-		n.repaint()
+		if o.Layout != p.Layout || o.Opacity != p.Opacity {
+			n.restyle()
+		}
 	case *PortalProps:
+		o := n.portal
 		n.portal = p
+		if o.ID != p.ID || !slices.Equal(o.Classes, p.Classes) {
+			n.setPortalMeta()
+			n.inner.Root.restyleAll()
+		}
 	}
-}
-
-func (n *Node) setStyle(st layout.Style) {
-	if n.Layout.Style == st {
-		return
-	}
-	n.Layout.Style = st
-	n.Layout.MarkDirty()
-	// Margin, size and alignment are read by the parent, which MarkDirty
-	// has invalidated as an ancestor.
 }
 
 // SetChildren implements runtime.Host.
@@ -376,17 +415,42 @@ func (h *Host) SetChildren(hn runtime.HostNode, children []runtime.HostNode) {
 	if n.inner != nil {
 		n = n.inner.Root
 	}
-	n.children = make([]*Node, 0, len(children))
-	boxes := make([]*layout.Node, 0, len(children))
+	n.children, n.portals = make([]*Node, 0, len(children)), nil
+	dirty := false
 	for _, c := range children {
 		cn := c.(*Node)
-		cn.parent = n
-		if cn.portal == nil { // the content of a portal is elsewhere
-			n.children, boxes = append(n.children, cn), append(boxes, &cn.Layout)
+		if cn.parent != n {
+			cn.parent, cn.el.Parent = n, &n.el
+			cn.restyleAll() // ancestors matter for selectors
+		}
+		dirty = dirty || cn.styleDirty || cn.innerDirty
+		if cn.portal == nil {
+			n.children = append(n.children, cn)
+			continue
+		}
+		// The content of a portal is elsewhere.
+		n.portals = append(n.portals, cn)
+		if root := cn.inner.Root; cn.portal.Mode == PopupPortal && root.el.Parent != &n.el {
+			root.el.Parent = &n.el
+			root.restyleAll()
+		}
+	}
+	if dirty {
+		n.markOuter(true)
+	}
+	n.relink()
+	n.repaint()
+}
+
+// relink gives the layout the children that are displayed.
+func (n *Node) relink() {
+	boxes := make([]*layout.Node, 0, len(n.children))
+	for _, c := range n.children {
+		if c.shown == nil || !c.shown.Hidden {
+			boxes = append(boxes, &c.Layout)
 		}
 	}
 	n.Layout.SetChildren(boxes)
-	n.repaint()
 }
 
 // Remove implements runtime.Host.
@@ -394,6 +458,7 @@ func (h *Host) Remove(hn runtime.HostNode) {
 	n := hn.(*Node)
 	if s := n.Scene(); s != nil {
 		s.forget(n)
+		s.stop(n)
 		s.paintDirty = true
 	}
 	if n.image != nil {
@@ -402,7 +467,7 @@ func (h *Host) Remove(hn runtime.HostNode) {
 	if n.portal != nil {
 		h.Portals = slices.DeleteFunc(h.Portals, func(o *Node) bool { return o == n })
 	}
-	n.parent = nil
+	n.parent, n.el.Parent = nil, nil
 }
 
 // Resize sets the size of the window.
@@ -414,17 +479,23 @@ func (s *Scene) Resize(w, h float64) {
 }
 
 // Natural returns the size that the content takes if it may be up to maxW wide.
-func (s *Scene) Natural(maxW float64) geom.Size { return layout.Natural(&s.Root.Layout, maxW) }
+func (s *Scene) Natural(maxW float64) geom.Size {
+	s.updateStyles()
+	return layout.Natural(&s.Root.Layout, maxW)
+}
 
 // Repaint requests to paint the scene again.
 func (s *Scene) Repaint() { s.paintDirty = true }
 
 // Dirty reports whether the scene has to be laid out or painted.
-func (s *Scene) Dirty() bool { return s.paintDirty || s.hoverStale || s.Root.Layout.Dirty() }
+func (s *Scene) Dirty() bool {
+	return s.paintDirty || s.hoverStale || s.Root.Layout.Dirty() || s.Root.styleDirty || s.Root.innerDirty
+}
 
-// UpdateLayout brings the layout up to date and reports whether the scene has to be
+// UpdateLayout brings styles and layout up to date and reports whether the scene has to be
 // painted again.
 func (s *Scene) UpdateLayout() (repaint bool) {
+	s.updateStyles()
 	if s.Root.Layout.Dirty() {
 		layout.Compute(&s.Root.Layout, s.w, s.h)
 		s.paintDirty = true
@@ -433,166 +504,11 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 	if s.hoverStale {
 		s.hoverStale = false
 		s.refreshHover()
+		// Hovering may have changed styles, though rarely the layout.
+		s.updateStyles()
+		if s.Root.Layout.Dirty() {
+			layout.Compute(&s.Root.Layout, s.w, s.h)
+		}
 	}
 	return s.paintDirty
-}
-
-type inherited struct {
-	clip    geom.Rect
-	opacity float64
-	color   backend.Color
-}
-
-type painter struct {
-	scene  *Scene
-	canvas *Canvas
-}
-
-func (p *painter) node(n *Node, x, y float64, in inherited) {
-	r := n.Layout.Rect
-	r.X += x
-	r.Y += y
-	switch {
-	case n.box != nil:
-		p.box(n, r, in)
-	case n.text != nil:
-		p.text(n, r, in)
-	case n.image != nil:
-		if n.image.Opacity != 0 {
-			in.opacity *= n.image.Opacity
-		}
-		if !visible(r, in.clip) {
-			return
-		}
-		if t, source := p.canvas.texture(n.image.Bitmap); t != 0 {
-			p.canvas.add(backend.Command{
-				Kind: backend.KindImage, Rect: contentRect(n, r), Texture: t, Source: source,
-				Color: backend.Color{R: 255, G: 255, B: 255, A: 255}.Fade(in.opacity),
-			})
-		}
-	}
-}
-
-func visible(r, clip geom.Rect) bool { return !r.Intersect(clip).Empty() }
-
-func contentRect(n *Node, r geom.Rect) geom.Rect {
-	st := &n.Layout.Style
-	r = r.Inset(st.Border)
-	return geom.Rect{
-		X: r.X + st.Padding.Left, Y: r.Y + st.Padding.Top,
-		W: r.W - st.Padding.Horizontal(), H: r.H - st.Padding.Vertical(),
-	}
-}
-
-func (p *painter) box(n *Node, r geom.Rect, in inherited) {
-	b := n.box
-	paint := b.Paint
-	if b.States != nil && !b.Disabled {
-		if n.hovered {
-			paint = paint.merge(b.States.Hover)
-			if n.pressed {
-				paint = paint.merge(b.States.Active)
-			}
-		}
-		if p.scene.focus.node == n && p.scene.focus.visible {
-			paint = paint.merge(b.States.Focus)
-		}
-	}
-	if paint.Opacity != 0 {
-		in.opacity *= paint.Opacity
-	}
-	if paint.TextColor.IsSet() {
-		in.color = paint.TextColor
-	}
-
-	if sh := paint.Shadow; sh.Color.A > 0 {
-		sr := r
-		sr.X += sh.OffsetX
-		sr.Y += sh.OffsetY
-		if visible(sr.Inset(-sh.Blur), in.clip) {
-			p.canvas.add(backend.Command{
-				Kind: backend.KindShadow, Rect: sr, Radius: paint.Radius, Width: sh.Blur, Color: sh.Color.Fade(in.opacity),
-			})
-		}
-	}
-	if visible(r, in.clip) {
-		if g := paint.Gradient; g != (Gradient{}) {
-			angle := 180.0
-			if g.Horizontal {
-				angle = 90
-			}
-			p.canvas.add(backend.Command{
-				Kind: backend.KindFill, Rect: r, Radius: paint.Radius, Color: backend.Color{A: 255},
-				Gradient: &backend.Gradient{Angle: angle, Stops: []backend.GradientStop{
-					{Color: g.From.Fade(in.opacity)}, {Color: g.To.Fade(in.opacity), At: 1},
-				}},
-			})
-		} else if paint.Background.A > 0 {
-			p.canvas.add(backend.Command{
-				Kind: backend.KindFill, Rect: r, Radius: paint.Radius, Color: paint.Background.Fade(in.opacity),
-			})
-		}
-		if w := b.Layout.Border; w > 0 && paint.BorderColor.A > 0 {
-			p.canvas.add(backend.Command{
-				Kind: backend.KindStroke, Rect: r, Radius: paint.Radius, Width: w, Color: paint.BorderColor.Fade(in.opacity),
-			})
-		}
-	}
-
-	if o := paint.Outline; o.Width > 0 && o.Color.A > 0 {
-		grow := o.Offset + o.Width
-		if or := r.Inset(-grow); visible(or, in.clip) {
-			p.canvas.add(backend.Command{
-				Kind: backend.KindStroke, Rect: or, Radius: paint.Radius + grow, Width: o.Width, Color: o.Color.Fade(in.opacity),
-			})
-		}
-	}
-
-	outer := in.clip
-	if b.Clip {
-		in.clip = in.clip.Intersect(r.Inset(b.Layout.Border))
-		if in.clip.Empty() {
-			return
-		}
-		p.canvas.add(backend.Command{Kind: backend.KindClip, Rect: in.clip})
-	}
-	for _, c := range n.children {
-		p.node(c, r.X, r.Y, in)
-	}
-	if b.Clip {
-		p.canvas.add(backend.Command{Kind: backend.KindClip, Rect: outer})
-	}
-}
-
-func (p *painter) text(n *Node, r geom.Rect, in inherited) {
-	t := n.text
-	color := t.Color
-	if !color.IsSet() {
-		color = in.color
-	}
-	if !color.IsSet() {
-		color = t.Fallback
-	}
-	color = color.Fade(in.opacity)
-	if color.A == 0 {
-		return
-	}
-	content := contentRect(n, r)
-	l := p.scene.host.text.Layout(t.Text, t.Font, t.LineHeight, content.W)
-	for i, line := range l.Lines {
-		lr := geom.Rect{X: content.X, Y: content.Y + float64(i)*l.LineHeight, W: line.Width, H: l.LineHeight}
-		switch t.Align {
-		case layout.AlignCenter:
-			lr.X += (content.W - line.Width) / 2
-		case layout.AlignEnd:
-			lr.X += content.W - line.Width
-		}
-		// Glyphs may reach a little beyond their line.
-		if line.Text == "" || !visible(lr.Inset(-math.Ceil(t.Font.Size/2)), in.clip) {
-			continue
-		}
-		baseline := lr.Y + l.Baseline
-		lr.Y, lr.H = baseline-l.Ascent, l.Ascent+l.Descent
-		p.canvas.text(lr, baseline, line, t.Font.Size, color)
-	}
 }

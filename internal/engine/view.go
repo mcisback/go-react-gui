@@ -2,6 +2,8 @@ package engine
 
 import (
 	"math"
+	"slices"
+	"time"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
@@ -156,6 +158,8 @@ func (v *View) place(p *scene.PortalProps) {
 			limit = float64(d.Width)
 		}
 	}
+	media := v.window()
+	v.scene.SetWindow(media.w, media.h)
 	size := v.scene.Natural(limit)
 	w, h := math.Ceil(size.W), math.Ceil(size.H)
 	if p.MatchWidth {
@@ -223,7 +227,7 @@ func (v *View) close() {
 func (v *View) Start(h backend.Host) {
 	e := v.engine
 	v.host, v.opening = h, false
-	v.canvas = e.nodes.NewCanvas(h, e.config.Capabilities.MaxTextureSize, e.config.Report)
+	v.canvas = e.nodes.NewCanvas(h, e.config.Capabilities.MaxTextureSize, e.config.Capabilities.Layers, e.config.Report)
 	if v == e.main {
 		e.start(h)
 	} else if v.failed {
@@ -254,8 +258,15 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 	}
 	if !v.popup {
 		v.w, v.h = in.Width, in.Height
+		v.scene.SetWindow(v.w, v.h)
 	}
 	v.scene.Resize(v.w, v.h)
+	now := in.Time
+	if now.IsZero() {
+		now = time.Now()
+	}
+	e.appearance(in.Appearance)
+	e.animate(now)
 	e.update()
 	for i := range in.Events {
 		v.handle(&in.Events[i])
@@ -284,6 +295,9 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 	}
 	v.updateTextInput()
 	e.wakeOthers(v)
+	if v.host != nil && (v.scene.Moving() || slices.ContainsFunc(overlays, func(o *View) bool { return o.scene.Moving() })) {
+		v.host.Wake() // for the next step of the animation
+	}
 
 	cursor := v.scene.Cursor()
 	if v.last != nil && v.last != v {
@@ -444,4 +458,13 @@ func (v *View) updateTextInput() {
 		v.typing = typing
 		ti.SetTextInput(typing, area)
 	}
+}
+
+// Restyled returns how many styles were computed so far, for tests and measurements.
+func (v *View) Restyled() int {
+	n := v.engine.main.scene.Restyled
+	for _, o := range v.engine.views {
+		n += o.scene.Restyled
+	}
+	return n
 }

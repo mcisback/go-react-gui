@@ -10,7 +10,6 @@ import (
 	"github.com/mcisback/go-react-gui/internal/fonts"
 	"github.com/mcisback/go-react-gui/internal/layout"
 	"github.com/mcisback/go-react-gui/internal/scene"
-	"github.com/mcisback/go-react-gui/internal/text"
 )
 
 // All lengths are in logical units, which the framework converts to physical
@@ -216,7 +215,7 @@ const (
 const FamilyMonospace = fonts.Monospace
 
 // TextStyle describes the appearance of text. Unset fields are taken from the
-// theme.
+// stylesheets.
 type TextStyle struct {
 	Family     string
 	Size       float64
@@ -225,19 +224,4 @@ type TextStyle struct {
 	LineHeight float64 // multiple of Size
 	Color      Color
 	Align      Align // AlignStart, AlignCenter or AlignEnd
-}
-
-func (t *TextStyle) font(th *Theme) (text.Font, float64) {
-	f := text.Font{Family: t.Family, Size: t.Size, Weight: int16(t.Weight), Italic: t.Italic}
-	if f.Family == "" {
-		f.Family = th.Typography.Family
-	}
-	if f.Size == 0 {
-		f.Size = th.Typography.Size
-	}
-	lh := t.LineHeight
-	if lh == 0 {
-		lh = th.Typography.LineHeight
-	}
-	return f, lh
 }

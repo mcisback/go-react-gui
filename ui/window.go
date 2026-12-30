@@ -10,7 +10,9 @@ import (
 	"github.com/mcisback/go-react-gui/internal/engine"
 	"github.com/mcisback/go-react-gui/internal/fonts"
 	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/scene"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/themes"
 )
 
 // FontFile is a TrueType or OpenType font. Registered families are also used for
@@ -24,8 +26,13 @@ type WindowOptions struct {
 	MinWidth, MinHeight int
 	FixedSize           bool // the user cannot resize the window
 
-	Theme *Theme // nil means LightTheme
-	Fonts []FontFile
+	// Theme is the appearance; nil means themes.Default, which follows the light or
+	// dark appearance of the system.
+	Theme *Theme
+	// Transparent lets the desktop show through where the window is not opaque, if the
+	// backend has the WindowTransparency capability.
+	Transparent bool
+	Fonts       []FontFile
 
 	// Backend opens the window and draws. nil means the default, Ebitengine.
 	Backend backend.Backend
@@ -250,6 +257,7 @@ func Run(o WindowOptions, app func(Context) Node) error {
 	err = b.Run(backend.WindowOptions{
 		Title: o.Title, Width: o.Width, Height: o.Height,
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, FixedSize: o.FixedSize,
+		Transparent: o.Transparent,
 	}, newApplication(o, app, b.Capabilities(), loaded))
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)
@@ -258,14 +266,15 @@ func Run(o WindowOptions, app func(Context) Node) error {
 }
 
 func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilities, f *text.Fonts) backend.Application {
-	theme := LightTheme()
-	if o.Theme != nil {
-		theme = *o.Theme
+	theme := o.Theme
+	if theme == nil {
+		theme = themes.Default()
 	}
 	report := o.OnError
 	if report == nil {
 		report = logError
 	}
+	theme.Warn = func(s string) { report(errors.New(s)) }
 	main := &engine.Handle{}
 	return engine.New(engine.Config{
 		Capabilities: c,
@@ -273,7 +282,8 @@ func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilit
 		Report:       report,
 		ErrorNode:    errorNode,
 		Main:         main,
-		Root: Box(BoxProps{Style: Style{Background: theme.Colors.Background}},
+		Context:      &scene.Context{Theme: theme},
+		Root: Box(BoxProps{Name: "window"},
 			windowContext.Provide(Window{main}, ThemeProvider(theme, Component(app)))),
 	})
 }

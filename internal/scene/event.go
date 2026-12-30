@@ -53,10 +53,14 @@ func (e *PointerEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) 
 func (e *ScrollEvent) locate(s *Scene, n *Node)  { e.position = s.positionIn(n) }
 
 func (s *Scene) positionIn(n *Node) position {
-	p := position{s.pointer.x, s.pointer.y, s.pointer.x, s.pointer.y}
+	p := position{WindowX: s.pointer.x, WindowY: s.pointer.y}
+	var path []*Node
 	for ; n != nil; n = n.parent {
-		p.X -= n.Layout.Rect.X
-		p.Y -= n.Layout.Rect.Y
+		path = append(path, n)
+	}
+	p.X, p.Y = p.WindowX, p.WindowY
+	for i := len(path) - 1; i >= 0; i-- {
+		p.X, p.Y = path[i].toLocal(p.X, p.Y)
 	}
 	return p
 }

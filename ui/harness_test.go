@@ -6,6 +6,7 @@ import (
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/internal/engine"
 	"github.com/mcisback/go-react-gui/internal/fonts"
 	"github.com/mcisback/go-react-gui/internal/text"
 )
@@ -15,6 +16,7 @@ type window struct {
 	*headless.Window
 	t    testing.TB
 	errs []string
+	view *engine.View
 }
 
 func open(t testing.TB, app func(Context) Node) *window {
@@ -22,13 +24,18 @@ func open(t testing.TB, app func(Context) Node) *window {
 }
 
 func openWith(t testing.TB, c backend.Capabilities, app func(Context) Node) *window {
+	return openThemed(t, c, nil, app)
+}
+
+func openThemed(t testing.TB, c backend.Capabilities, theme *Theme, app func(Context) Node) *window {
 	t.Helper()
 	w := &window{t: t}
 	loaded, err := text.LoadFonts(fonts.Builtin())
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := newApplication(WindowOptions{OnError: func(err error) { w.errs = append(w.errs, err.Error()) }}, app, c, loaded)
+	e := newApplication(WindowOptions{Theme: theme, OnError: func(err error) { w.errs = append(w.errs, err.Error()) }}, app, c, loaded)
+	w.view = e.(*engine.View)
 	w.Window = headless.Open(backend.WindowOptions{Width: 400, Height: 300}, e)
 	t.Cleanup(func() {
 		w.Close()

@@ -27,7 +27,6 @@ type MenuProps struct {
 
 // Menu is a button that opens a list of actions. It uses itself for submenus.
 func Menu(ctx ui.Context, p MenuProps) ui.Node {
-	theme := ui.UseTheme(ctx)
 	open := ui.UseState(ctx, "open", false)
 	done := func() {
 		open.Set(false)
@@ -54,10 +53,9 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 				},
 			}, ui.Text(item.Label), ui.Spacer()))
 		}
-		popup = ui.Popup(ui.PopupProps{Gap: 4, Placement: p.Placement, MatchWidth: true, OnDismiss: func() { open.Set(false) }},
-			ui.Column(ui.StackProps{Padding: 4, Style: ui.Style{
-				Background: theme.Colors.Background, BorderColor: theme.Colors.Border, BorderWidth: 1, BorderRadius: 8,
-			}}, rows...))
+		popup = ui.Popup(ui.PopupProps{
+			Classes: []string{"menu"}, Gap: 4, Placement: p.Placement, MatchWidth: true, OnDismiss: func() { open.Set(false) },
+		}, rows...)
 	}
 	return ui.Box(ui.BoxProps{},
 		ui.ButtonWith(ui.ButtonProps{

@@ -13,7 +13,10 @@ type HostNode any
 
 // Host maintains the retained tree of primitives.
 type Host interface {
-	Create(kind string, props any) HostNode
+	// Create makes a node. context is the value of the nearest HostContext.
+	Create(kind string, props, context any) HostNode
+	// SetContext is called when that value changes.
+	SetContext(n HostNode, context any)
 	Update(n HostNode, props any)
 	SetChildren(n HostNode, children []HostNode)
 	Remove(n HostNode)
@@ -52,6 +55,7 @@ type Instance struct {
 	children []*Instance
 
 	host         HostNode // primitives only
+	context      any      // for the host nodes below
 	childrenDirt bool     // the host children need to be collected again
 
 	// Components only.
@@ -88,6 +92,8 @@ type Runtime struct {
 	wake      func()
 	root      *Instance
 
+	rootContext any
+
 	mu    sync.Mutex
 	dirty []*Instance
 	queue []func()
@@ -115,6 +121,8 @@ type Config struct {
 	ErrorNode func(error) Node
 	// Wake is called, from any goroutine, when there is work for Flush.
 	Wake func()
+	// Context is the host context of the root.
+	Context any
 }
 
 // New mounts root, which must be a primitive.
@@ -123,6 +131,7 @@ func New(c Config, root Node) *Runtime {
 		host: c.Host, report: c.Report, errorNode: c.ErrorNode, wake: c.Wake,
 		byKey: map[any]*Instance{},
 	}
+	r.rootContext = c.Context
 	r.root = r.mount(nil, root, nil, 0)
 	r.commit()
 	return r
@@ -356,10 +365,13 @@ func (r *Runtime) mount(parent *Instance, elem Node, key any, slot int) *Instanc
 	inst := &Instance{rt: r, parent: parent, elem: elem, key: key, slot: slot, mounted: true}
 	if parent != nil {
 		inst.depth = parent.depth + 1
+		inst.context = parent.context
+	} else {
+		inst.context = r.rootContext
 	}
 	switch e := elem.(type) {
 	case *hostElem:
-		inst.host = r.host.Create(e.kind, e.props)
+		inst.host = r.host.Create(e.kind, e.props, inst.context)
 		r.reconcileChildren(inst, e.children)
 	case *componentElem:
 		r.evaluate(inst)
@@ -367,8 +379,25 @@ func (r *Runtime) mount(parent *Instance, elem Node, key any, slot int) *Instanc
 		r.reconcileChildren(inst, e.children)
 	case *providerElem:
 		r.reconcileChildren(inst, e.children)
+	case *contextElem:
+		inst.context = e.derive(inst.context)
+		r.reconcileChildren(inst, e.children)
 	}
 	return inst
+}
+
+// setContext passes a changed host context down the tree.
+func (r *Runtime) setContext(inst *Instance, context any) {
+	if e, ok := inst.elem.(*contextElem); ok {
+		context = e.derive(context)
+	}
+	inst.context = context
+	if inst.host != nil {
+		r.host.SetContext(inst.host, context)
+	}
+	for _, c := range inst.children {
+		r.setContext(c, context)
+	}
 }
 
 // update moves inst to a new description of the same type.
@@ -395,6 +424,11 @@ func (r *Runtime) update(inst *Instance, elem Node) {
 			for sub := range inst.subs {
 				sub.Invalidate()
 			}
+		}
+		r.reconcileChildren(inst, e.children)
+	case *contextElem:
+		if e.token != prev.(*contextElem).token {
+			r.setContext(inst, inst.parent.context)
 		}
 		r.reconcileChildren(inst, e.children)
 	}
@@ -435,6 +469,9 @@ func sameType(a, b Node) bool {
 	case *providerElem:
 		a, ok := a.(*providerElem)
 		return ok && a.key == b.key
+	case *contextElem:
+		_, ok := a.(*contextElem)
+		return ok
 	}
 	return false
 }

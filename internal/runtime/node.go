@@ -44,6 +44,13 @@ type providerElem struct {
 	children []Node
 }
 
+// contextElem changes what the host learns about the place of the primitives below.
+type contextElem struct {
+	derive   func(outer any) any
+	children []Node
+	token    any
+}
+
 type keyedElem struct {
 	key  any
 	node Node
@@ -54,6 +61,7 @@ func (*componentElem) isNode() {}
 func (*fragmentElem) isNode()  {}
 func (*providerElem) isNode()  {}
 func (*keyedElem) isNode()     {}
+func (*contextElem) isNode()   {}
 
 // Primitive describes an element that is implemented by the Host.
 func Primitive(kind string, props any, children []Node) Node {
@@ -79,6 +87,13 @@ func Fragment(children []Node) Node { return &fragmentElem{children} }
 // Provider makes a value available to descendants through UseContext.
 func Provider(key, value any, same func(prev any) bool, children []Node) Node {
 	return &providerElem{key, value, same, children}
+}
+
+// HostContext passes a value to the Host along with all primitives below. derive
+// computes it from the value further out. It is called again only if token changes,
+// which must be comparable.
+func HostContext(token any, derive func(outer any) any, children []Node) Node {
+	return &contextElem{derive: derive, children: children, token: token}
 }
 
 // Keyed gives a node an identity among its siblings.
