@@ -25,31 +25,65 @@ const white = 1.5
 type Mesh struct {
 	Vertices []Vertex
 	Indices  []uint32
+	// Zoom is by how much the result will be enlarged. The rim gets thinner
+	// accordingly, so that it is one pixel wide in the end. 0 means 1.
+	Zoom float64
+}
+
+// rim returns half the width of the rim.
+func (m *Mesh) rim() float64 {
+	if m.Zoom > 0 {
+		return 0.5 / m.Zoom
+	}
+	return 0.5
 }
 
 // Reset empties the mesh but keeps its memory.
 func (m *Mesh) Reset() { m.Vertices, m.Indices = m.Vertices[:0], m.Indices[:0] }
 
 type shade struct {
-	from, to backend.Color
-	gradient backend.Gradient
+	color    backend.Color
+	gradient *backend.Gradient
 	bounds   geom.Rect
 }
 
+// position returns where a point lies on the gradient, from 0 to 1.
+func (s *shade) position(x, y float64) float64 {
+	sin, cos := math.Sincos(s.gradient.Angle * math.Pi / 180)
+	length := math.Abs(s.bounds.W*sin) + math.Abs(s.bounds.H*cos)
+	if length == 0 {
+		return 0
+	}
+	cx, cy := s.bounds.X+s.bounds.W/2, s.bounds.Y+s.bounds.H/2
+	return ((x-cx)*sin-(y-cy)*cos)/length + 0.5
+}
+
 func (s *shade) at(x, y, alpha float64) (r, g, b, a float32) {
-	cr, cg, cb, ca := float64(s.from.R), float64(s.from.G), float64(s.from.B), float64(s.from.A)
-	if s.gradient != backend.GradientNone {
-		t := 0.0
-		if s.gradient == backend.GradientHorizontal {
-			t = (x - s.bounds.X) / s.bounds.W
-		} else {
-			t = (y - s.bounds.Y) / s.bounds.H
+	c := s.color
+	cr, cg, cb, ca := float64(c.R), float64(c.G), float64(c.B), float64(c.A)
+	if s.gradient != nil && len(s.gradient.Stops) > 0 {
+		stops := s.gradient.Stops
+		t := s.position(x, y)
+		i := 0
+		for i < len(stops)-2 && t > stops[i+1].At {
+			i++
 		}
-		t = max(0, min(1, t))
-		cr += (float64(s.to.R) - cr) * t
-		cg += (float64(s.to.G) - cg) * t
-		cb += (float64(s.to.B) - cb) * t
-		ca += (float64(s.to.A) - ca) * t
+		p, q := stops[i], stops[min(i+1, len(stops)-1)]
+		k := 0.0
+		if q.At > p.At {
+			k = max(0, min(1, (t-p.At)/(q.At-p.At)))
+		} else if t >= q.At {
+			k = 1
+		}
+		// Mixed with premultiplied alpha.
+		pa, qa := float64(p.Color.A)*(1-k), float64(q.Color.A)*k
+		if sum := pa + qa; sum > 0 {
+			mix := func(a, b uint8) float64 { return (float64(a)*pa + float64(b)*qa) / sum }
+			cr, cg, cb = mix(p.Color.R, q.Color.R), mix(p.Color.G, q.Color.G), mix(p.Color.B, q.Color.B)
+			ca = sum * ca / 255
+		} else {
+			ca = 0
+		}
 	}
 	k := ca / 255 * alpha
 	return float32(cr / 255 * k), float32(cg / 255 * k), float32(cb / 255 * k), float32(k)
@@ -105,19 +139,85 @@ func (m *Mesh) fan(a uint32, segs int) {
 	}
 }
 
-// Fill adds a filled rounded rectangle, given in physical pixels. The color to is
-// used only with a gradient.
-func (m *Mesh) Fill(r geom.Rect, radius float64, from, to backend.Color, g backend.Gradient) {
+// Fill adds a filled rounded rectangle, given in physical pixels. The gradient may be
+// nil.
+func (m *Mesh) Fill(r geom.Rect, radius float64, c backend.Color, g *backend.Gradient) {
 	if r.Empty() {
 		return
 	}
 	radius = min(radius, r.W/2, r.H/2)
-	s := &shade{from, to, g, r}
+	s := &shade{c, g, r}
 	segs := segments(radius)
-	outer := m.loop(r.Inset(-0.5), radius+0.5, segs, s, 0)
-	inner := m.loop(r.Inset(0.5), radius-0.5, segs, s, 1)
+	rim := m.rim()
+	outer := m.loop(r.Inset(-rim), radius+rim, segs, s, 0)
+	inner := m.loop(r.Inset(rim), radius-rim, segs, s, 1)
 	m.ring(outer, inner, segs)
-	m.fan(inner, segs)
+	if g == nil || len(g.Stops) == 2 && g.Stops[0].At == 0 && g.Stops[1].At == 1 {
+		// Colors between the vertices are interpolated by the GPU.
+		m.fan(inner, segs)
+		return
+	}
+	m.slices(inner, segs, s)
+}
+
+// slices fills a loop in strips between the stops of a gradient, since colors change
+// evenly only there.
+func (m *Mesh) slices(loop uint32, segs int, s *shade) {
+	type point struct{ x, y, t float64 }
+	var polygon []point
+	for _, v := range m.Vertices[loop : loop+uint32(4*(segs+1))] {
+		x, y := float64(v.X), float64(v.Y)
+		polygon = append(polygon, point{x, y, s.position(x, y)})
+	}
+	// keep returns the part of a convex polygon on one side of a position.
+	keep := func(in []point, at float64, above bool) (out []point) {
+		inside := func(p point) bool { return p.t >= at == above || p.t == at }
+		for i, p := range in {
+			q := in[(i+1)%len(in)]
+			if inside(p) {
+				out = append(out, p)
+			}
+			if inside(p) != inside(q) {
+				k := (at - p.t) / (q.t - p.t)
+				out = append(out, point{p.x + (q.x-p.x)*k, p.y + (q.y-p.y)*k, at})
+			}
+		}
+		return out
+	}
+	stops := s.gradient.Stops
+	for i := 0; i <= len(stops); i++ {
+		part := polygon
+		if i > 0 {
+			part = keep(part, stops[i-1].At, true)
+		}
+		if i < len(stops) {
+			part = keep(part, stops[i].At, false)
+		}
+		if len(part) < 3 || i > 0 && i < len(stops) && stops[i-1].At == stops[i].At {
+			continue
+		}
+		first := uint32(len(m.Vertices))
+		for _, p := range part {
+			// Evaluated slightly inside of the strip, where two stops share a
+			// position.
+			strip := *s
+			g := *s.gradient
+			switch {
+			case i == 0:
+				g.Stops = []backend.GradientStop{{Color: stops[0].Color}, {Color: stops[0].Color, At: 1}}
+			case i == len(stops):
+				g.Stops = []backend.GradientStop{{Color: stops[i-1].Color}, {Color: stops[i-1].Color, At: 1}}
+			default:
+				g.Stops = stops[i-1 : i+1]
+			}
+			strip.gradient = &g
+			r, gr, b, a := strip.at(p.x, p.y, 1)
+			m.Vertices = append(m.Vertices, Vertex{float32(p.x), float32(p.y), r, gr, b, a, white, white})
+		}
+		for j := uint32(1); j < uint32(len(part))-1; j++ {
+			m.Indices = append(m.Indices, first, first+j, first+j+1)
+		}
+	}
 }
 
 // Stroke adds a border of the given width that lies inside r.
@@ -126,13 +226,14 @@ func (m *Mesh) Stroke(r geom.Rect, radius, width float64, c backend.Color) {
 		return
 	}
 	if 2*width >= min(r.W, r.H) {
-		m.Fill(r, radius, c, c, backend.GradientNone)
+		m.Fill(r, radius, c, nil)
 		return
 	}
 	radius = min(radius, r.W/2, r.H/2)
-	s := &shade{from: c, bounds: r}
+	s := &shade{color: c, bounds: r}
 	segs := segments(radius)
-	offsets := [4]float64{-0.5, 0.5, width - 0.5, width + 0.5}
+	rim := m.rim()
+	offsets := [4]float64{-rim, rim, width - rim, width + rim}
 	alphas := [4]float64{0, 1, 1, 0}
 	var prev uint32
 	for i, d := range offsets {
@@ -151,11 +252,11 @@ func (m *Mesh) Shadow(r geom.Rect, radius, blur float64, c backend.Color) {
 		return
 	}
 	if blur < 1 {
-		m.Fill(r, radius, c, c, backend.GradientNone)
+		m.Fill(r, radius, c, nil)
 		return
 	}
 	const steps = 8
-	s := &shade{from: c, bounds: r}
+	s := &shade{color: c, bounds: r}
 	segs := segments(radius + blur)
 	inside := min(blur, r.W/2, r.H/2)
 	var prev uint32

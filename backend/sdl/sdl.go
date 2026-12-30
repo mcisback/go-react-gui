@@ -47,15 +47,18 @@ func (b *Backend) Name() string { return "sdl" }
 // Capabilities implements backend.Backend.
 func (b *Backend) Capabilities() backend.Capabilities {
 	return backend.Capabilities{
-		GPUAcceleration: true,
-		HighDPI:         true,
-		VSync:           true,
-		MultiWindow:     true,
-		Popups:          true,
-		Dialogs:         true,
-		OffscreenRender: true,
-		Clipboard:       true,
-		MaxTextureSize:  maxTextureSize,
+		GPUAcceleration:    true,
+		HighDPI:            true,
+		VSync:              true,
+		MultiWindow:        true,
+		Popups:             true,
+		Dialogs:            true,
+		OffscreenRender:    true,
+		Layers:             true,
+		WindowTransparency: true,
+		SystemAppearance:   true,
+		Clipboard:          true,
+		MaxTextureSize:     maxTextureSize,
 	}
 }
 
@@ -70,6 +73,7 @@ type loop struct {
 	cursor    backend.Cursor
 	cursors   [cursorCount]uintptr
 	focusLost bool
+	add       uint32 // see addMode
 	inFrame   bool
 
 	interval time.Duration // between two frames that draw
@@ -223,6 +227,12 @@ func (l *loop) handle(e *event) {
 		l.windows[0].add(backend.Event{Kind: backend.EventCloseRequest})
 		return
 	}
+	if kind == evSystemTheme {
+		for _, w := range l.windows {
+			w.due.Store(true)
+		}
+		return
+	}
 	if kind >= evUser {
 		return // only ends the wait
 	}
@@ -280,6 +290,15 @@ func (l *loop) handle(e *event) {
 			w.add(backend.Event{Kind: backend.EventText, Text: s})
 		}
 	}
+}
+
+// addMode returns the blend mode that adds colors and alpha.
+func (l *loop) addMode() uint32 {
+	if l.add == 0 {
+		const one, operationAdd = 2, 1 // SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD
+		l.add = api.ComposeCustomBlendMode(one, one, operationAdd, one, one, operationAdd)
+	}
+	return l.add
 }
 
 func modifiers(m uint16) (out backend.Modifiers) {

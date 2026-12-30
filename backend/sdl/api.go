@@ -41,6 +41,7 @@ func (e *event) window() uint32 { return e.u32(16) } // of all events used here
 
 const (
 	evQuit                = 0x100
+	evSystemTheme         = 0x108
 	evWindowFirst         = 0x202
 	evWindowExposed       = 0x204
 	evWindowResized       = 0x206
@@ -196,6 +197,8 @@ var api struct {
 	SetTextureBlendMode    func(t texturePtr, mode uint32) bool
 	SetTextureScaleMode    func(t texturePtr, mode int32) bool
 	DestroyTexture         func(t texturePtr)
+	ComposeCustomBlendMode func(srcColor, dstColor, colorOp, srcAlpha, dstAlpha, alphaOp int32) uint32
+	GetSystemTheme         func() int32
 }
 
 // functions returns a pointer to each function under its name in SDL.
@@ -266,6 +269,8 @@ func functions() map[string]any {
 		"UpdateTexture":          &api.UpdateTexture,
 		"SetTextureBlendMode":    &api.SetTextureBlendMode,
 		"SetTextureScaleMode":    &api.SetTextureScaleMode,
+		"ComposeCustomBlendMode": &api.ComposeCustomBlendMode,
+		"GetSystemTheme":         &api.GetSystemTheme,
 		"DestroyTexture":         &api.DestroyTexture,
 	}
 }

@@ -5,6 +5,7 @@ package ebitengine
 
 import (
 	"errors"
+	"log"
 	"sync/atomic"
 	"time"
 
@@ -39,12 +40,15 @@ func (b *Backend) Name() string { return "ebitengine" }
 // Capabilities implements backend.Backend.
 func (b *Backend) Capabilities() backend.Capabilities {
 	return backend.Capabilities{
-		GPUAcceleration: true,
-		HighDPI:         true,
-		VSync:           true,
-		OffscreenRender: true,
-		Clipboard:       true,
-		MaxTextureSize:  maxTextureSize,
+		GPUAcceleration:    true,
+		HighDPI:            true,
+		VSync:              true,
+		OffscreenRender:    true,
+		Layers:             true,
+		WindowTransparency: true,
+		SystemAppearance:   true,
+		Clipboard:          true,
+		MaxTextureSize:     maxTextureSize,
 	}
 }
 
@@ -79,6 +83,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 		ApplePressAndHoldEnabled: true,
 		X11ClassName:             o.Title,
 		X11InstanceName:          o.Title,
+		ScreenTransparent:        o.Transparent,
 	})
 }
 
@@ -94,6 +99,7 @@ type host struct {
 
 	w, h, scale float64
 	redraw      bool
+	warned      bool
 
 	quiet    int  // consecutive frames in which nothing happened
 	sleeping bool // frames are produced only for events
@@ -179,6 +185,7 @@ func (g game) Update() error {
 		h.app.Start(h)
 	}
 	h.in.Width, h.in.Height, h.in.Scale = h.w, h.h, h.scale
+	h.in.Appearance = appearance()
 	h.in.Events = h.input.poll(h.scale, time.Now())
 	cursor := h.output.Cursor
 	h.output = h.app.Frame(&h.in)
@@ -202,7 +209,10 @@ func (g game) Draw(screen *ebiten.Image) {
 	}
 	g.h.redraw = false
 	screen.Clear()
-	g.h.draw(screen, g.h.output.Commands, g.h.scale)
+	if err := g.h.draw(screen, g.h.output.Commands, g.h.scale); err != nil && !g.h.warned {
+		g.h.warned = true // the picture is complete, but lacks effects
+		log.Printf("ebitengine: %v", err)
+	}
 }
 
 var cursors = [...]ebiten.CursorShapeType{
@@ -246,4 +256,14 @@ func (h *host) pace(active bool) {
 	if h.awake.Load() {
 		h.pace(true)
 	}
+}
+
+func appearance() backend.Appearance {
+	switch ebiten.SystemColorMode() {
+	case ebiten.ColorModeLight:
+		return backend.AppearanceLight
+	case ebiten.ColorModeDark:
+		return backend.AppearanceDark
+	}
+	return backend.AppearanceUnknown
 }

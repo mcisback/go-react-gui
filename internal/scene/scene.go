@@ -517,13 +517,15 @@ func (p *painter) box(n *Node, r geom.Rect, in inherited) {
 	}
 	if visible(r, in.clip) {
 		if g := paint.Gradient; g != (Gradient{}) {
-			dir := backend.GradientVertical
+			angle := 180.0
 			if g.Horizontal {
-				dir = backend.GradientHorizontal
+				angle = 90
 			}
 			p.canvas.add(backend.Command{
-				Kind: backend.KindFill, Rect: r, Radius: paint.Radius, Gradient: dir,
-				Color: g.From.Fade(in.opacity), ColorTo: g.To.Fade(in.opacity),
+				Kind: backend.KindFill, Rect: r, Radius: paint.Radius, Color: backend.Color{A: 255},
+				Gradient: &backend.Gradient{Angle: angle, Stops: []backend.GradientStop{
+					{Color: g.From.Fade(in.opacity)}, {Color: g.To.Fade(in.opacity), At: 1},
+				}},
 			})
 		} else if paint.Background.A > 0 {
 			p.canvas.add(backend.Command{

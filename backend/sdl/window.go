@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"log"
 	"math"
 	"slices"
 	"sync/atomic"
@@ -42,18 +43,24 @@ type window struct {
 	scale          float64 // physical pixels per logical unit
 	unit           float64 // SDL's window coordinates per logical unit
 
-	textures map[backend.Texture]*texture
-	next     backend.Texture
-	builder  mesh.Builder
-	vertices []vertex
-	indices  []int32
-	typing   bool
+	textures   map[backend.Texture]*texture
+	next       backend.Texture
+	compositor *mesh.Compositor
+	targets    map[mesh.Target]*texture
+	nextTarget mesh.Target
+	final      texturePtr // the destination of the current drawing
+	size       image.Point
+	warned     bool
+	vertices   []vertex
+	indices    []int32
+	typing     bool
 }
 
 type texture struct {
 	ptr    texturePtr
 	w, h   int
 	linear bool
+	add    bool
 }
 
 var (
@@ -91,6 +98,9 @@ func (w *window) create() error {
 		if !o.FixedSize {
 			flags |= windowResizable
 		}
+		if o.Transparent {
+			flags |= windowTransparent
+		}
 		w.ptr = api.CreateWindow(o.Title, roundInt(float64(o.Width)*unit), roundInt(float64(o.Height)*unit), flags)
 		if w.ptr != 0 && (o.MinWidth > 0 || o.MinHeight > 0) {
 			api.SetWindowMinimumSize(w.ptr, roundInt(float64(o.MinWidth)*unit), roundInt(float64(o.MinHeight)*unit))
@@ -110,6 +120,7 @@ func (w *window) create() error {
 		api.DestroyWindow(w.ptr)
 		return err
 	}
+	w.compositor, w.targets = mesh.NewCompositor(w), map[mesh.Target]*texture{}
 	w.x, w.y = -1, -1
 	w.measure()
 	return nil
@@ -132,6 +143,16 @@ func (w *window) createRenderer() error {
 	}
 	api.SetRenderDrawBlendMode(w.renderer, blendPremultiplied)
 	return nil
+}
+
+func appearance() backend.Appearance {
+	switch api.GetSystemTheme() {
+	case 1:
+		return backend.AppearanceLight
+	case 2:
+		return backend.AppearanceDark
+	}
+	return backend.AppearanceUnknown
 }
 
 func (w *window) destroy() {
@@ -190,6 +211,7 @@ func (w *window) move(x, y float64) {
 
 func (w *window) frame() {
 	l := w.loop
+	start := time.Now()
 	l.inFrame = true
 	defer func() { l.inFrame = false }()
 	if w.redraw {
@@ -199,12 +221,15 @@ func (w *window) frame() {
 		w.lost = false
 		api.DestroyRenderer(w.renderer)
 		clear(w.textures)
+		clear(w.targets)
+		w.compositor.Lost()
 		if err := w.createRenderer(); err != nil {
 			w.err, w.closing = err, true
 			return
 		}
 		w.in.TexturesLost, w.redraw = true, true
 	}
+	w.in.Appearance = appearance()
 	w.in.Width, w.in.Height, w.in.Scale = float64(w.pixelW)/w.scale, float64(w.pixelH)/w.scale, w.scale
 	// Events that arrive during the frame belong to the next one.
 	w.in.Events, w.events = w.events, w.in.Events[:0]
@@ -215,9 +240,12 @@ func (w *window) frame() {
 	}
 	if w.output.Changed || w.redraw {
 		w.redraw = false
-		w.draw(w.output.Commands, w.scale, int(w.pixelW), int(w.pixelH))
+		if err := w.draw(0, w.output.Commands, w.scale, int(w.pixelW), int(w.pixelH)); err != nil && !w.warned {
+			w.warned = true // the picture is complete, but lacks effects
+			log.Print(err)
+		}
 		api.RenderPresent(w.renderer)
-		l.drew = time.Now()
+		l.drew = start
 	}
 	if !w.shown {
 		w.shown = true
@@ -228,53 +256,93 @@ func (w *window) frame() {
 	}
 }
 
-// draw renders to the current target.
-func (w *window) draw(commands []backend.Command, scale float64, width, height int) {
+// draw renders to a texture, or to the window if final is 0.
+func (w *window) draw(final texturePtr, commands []backend.Command, scale float64, width, height int) error {
+	w.final, w.size = final, image.Pt(width, height)
+	w.Clear(0)
+	err := w.compositor.Render(0, commands, scale, width, height)
+	api.SetRenderTarget(w.renderer, 0)
+	api.SetRenderClipRect(w.renderer, nil)
+	return err
+}
+
+// NewTarget implements mesh.Device.
+func (w *window) NewTarget(width, height int) (mesh.Target, error) {
+	ptr := api.CreateTexture(w.renderer, pixelFormatRGBA32, textureTarget, int32(width), int32(height))
+	if ptr == 0 {
+		return 0, sdlError("create layer")
+	}
+	api.SetTextureBlendMode(ptr, blendPremultiplied)
+	api.SetTextureScaleMode(ptr, scaleNearest)
+	w.nextTarget++
+	w.targets[w.nextTarget] = &texture{ptr: ptr, w: width, h: height}
+	return w.nextTarget, nil
+}
+
+// FreeTarget implements mesh.Device.
+func (w *window) FreeTarget(t mesh.Target) {
+	if x := w.targets[t]; x != nil {
+		api.DestroyTexture(x.ptr)
+		delete(w.targets, t)
+	}
+}
+
+// use directs drawing to a target.
+func (w *window) use(t mesh.Target) {
+	ptr := w.final
+	if x := w.targets[t]; x != nil {
+		ptr = x.ptr
+	}
+	api.SetRenderTarget(w.renderer, ptr)
+}
+
+// Clear implements mesh.Device.
+func (w *window) Clear(t mesh.Target) {
+	w.use(t)
 	api.SetRenderClipRect(w.renderer, nil)
 	api.SetRenderDrawColor(w.renderer, 0, 0, 0, 0)
 	api.RenderClear(w.renderer)
-	b := &w.builder
-	b.Build(commands, scale, width, height)
-	if len(b.Batches) == 0 {
-		return
+}
+
+// Draw implements mesh.Device.
+func (w *window) Draw(d mesh.Draw) {
+	w.use(d.To)
+	t := w.targets[d.From]
+	if t == nil {
+		t = w.textures[d.Texture]
 	}
-	w.indices = w.indices[:0]
-	for _, i := range b.Indices {
-		w.indices = append(w.indices, int32(i))
-	}
-	w.vertices = slices.Grow(w.vertices[:0], len(b.Vertices))[:len(b.Vertices)]
-	clip := image.Rectangle{}
-	for _, batch := range b.Batches {
-		t := w.textures[batch.Texture]
-		var ptr texturePtr
-		su, sv := float32(0), float32(0)
-		if t != nil {
-			ptr, su, sv = t.ptr, 1/float32(t.w), 1/float32(t.h)
-			if t.linear != batch.Scaled {
-				t.linear = batch.Scaled
-				mode := int32(scaleNearest)
-				if t.linear {
-					mode = scaleLinear
-				}
-				api.SetTextureScaleMode(t.ptr, mode)
+	var ptr texturePtr
+	su, sv := float32(0), float32(0)
+	if t != nil {
+		ptr, su, sv = t.ptr, 1/float32(t.w), 1/float32(t.h)
+		if t.linear != d.Filter {
+			t.linear = d.Filter
+			mode := int32(scaleNearest)
+			if d.Filter {
+				mode = scaleLinear
 			}
+			api.SetTextureScaleMode(ptr, mode)
 		}
-		// The vertices of a batch are contiguous, but its indices count from the
-		// beginning of the list.
-		part := w.indices[batch.First:batch.Last]
-		from, to := slices.Min(part), slices.Max(part)+1
-		for i, v := range b.Vertices[from:to] {
-			w.vertices[int(from)+i] = vertex{v.X, v.Y, v.R, v.G, v.B, v.A, v.U * su, v.V * sv}
+		if t.add != d.Add {
+			t.add = d.Add
+			mode := uint32(blendPremultiplied)
+			if d.Add {
+				mode = w.loop.addMode()
+			}
+			api.SetTextureBlendMode(ptr, mode)
 		}
-		for i := range part {
-			part[i] -= from
-		}
-		if batch.Clip != clip {
-			clip = batch.Clip
-			api.SetRenderClipRect(w.renderer, &rect{int32(clip.Min.X), int32(clip.Min.Y), int32(clip.Dx()), int32(clip.Dy())})
-		}
-		api.RenderGeometry(w.renderer, ptr, pointer(w.vertices[from:to]), to-from, pointer(part), int32(len(part)))
 	}
+	dx, dy := float32(d.Offset.X), float32(d.Offset.Y)
+	w.vertices, w.indices = w.vertices[:0], w.indices[:0]
+	for i := range d.Vertices {
+		v := &d.Vertices[i]
+		w.vertices = append(w.vertices, vertex{v.X + dx, v.Y + dy, v.R, v.G, v.B, v.A, v.U * su, v.V * sv})
+	}
+	for _, i := range d.Indices {
+		w.indices = append(w.indices, int32(i-d.Base))
+	}
+	api.SetRenderClipRect(w.renderer, &rect{int32(d.Clip.Min.X), int32(d.Clip.Min.Y), int32(d.Clip.Dx()), int32(d.Clip.Dy())})
+	api.RenderGeometry(w.renderer, ptr, pointer(w.vertices), int32(len(w.vertices)), pointer(w.indices), int32(len(w.indices)))
 }
 
 // Capture implements backend.Capturer.
@@ -287,11 +355,11 @@ func (w *window) Capture(commands []backend.Command, width, height int, scale fl
 		return nil, sdlError("create render target")
 	}
 	defer api.DestroyTexture(target)
-	if !api.SetRenderTarget(w.renderer, target) {
-		return nil, sdlError("set render target")
-	}
 	defer api.SetRenderTarget(w.renderer, 0)
-	w.draw(commands, scale, width, height)
+	if err := w.draw(target, commands, scale, width, height); err != nil {
+		return nil, err
+	}
+	api.SetRenderTarget(w.renderer, target)
 	raw := api.RenderReadPixels(w.renderer, nil)
 	if raw == nil {
 		return nil, sdlError("read pixels")
@@ -345,6 +413,7 @@ func (w *window) UpdateTexture(t backend.Texture, x, y int, img *image.RGBA) err
 	if !api.UpdateTexture(dst.ptr, &area, &img.Pix[img.PixOffset(img.Rect.Min.X, img.Rect.Min.Y)], int32(img.Stride)) {
 		return sdlError("update texture")
 	}
+	w.compositor.TextureChanged()
 	return nil
 }
 

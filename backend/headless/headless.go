@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
@@ -51,7 +52,7 @@ func (b *Backend) Capabilities() backend.Capabilities {
 	if b.Limit != nil {
 		return *b.Limit
 	}
-	return backend.Capabilities{Clipboard: true, MultiWindow: true, Popups: true, Dialogs: true}
+	return backend.Capabilities{Clipboard: true, MultiWindow: true, Popups: true, Dialogs: true, Layers: true, SystemAppearance: true}
 }
 
 // Run implements backend.Backend.
@@ -76,6 +77,10 @@ type Window struct {
 	// Messages and Files are the open dialogs. Call Done to answer one.
 	Messages []Message
 	Files    []Files
+	// Time is what animations see. It stands still unless it is changed.
+	Time time.Time
+	// Appearance is the color scheme of the simulated system.
+	Appearance backend.Appearance
 	// TextInput reports whether text is expected.
 	TextInput bool
 
@@ -121,7 +126,7 @@ func Open(o backend.WindowOptions, app backend.Application) *Window {
 }
 
 func newWindow(o backend.WindowOptions, app backend.Application) *Window {
-	w := &Window{Options: o, Title: o.Title, Textures: map[backend.Texture]*image.RGBA{}, app: app, x: o.X, y: o.Y}
+	w := &Window{Options: o, Title: o.Title, Textures: map[backend.Texture]*image.RGBA{}, app: app, x: o.X, y: o.Y, Time: time.Unix(1_000_000, 0)}
 	w.in.Width, w.in.Height, w.in.Scale = float64(o.Width), float64(o.Height), 1
 	return w
 }
@@ -155,39 +160,65 @@ func (w *Window) Closing() bool { return w.closing }
 // drew something new. Afterwards it also runs frames of the other windows that were
 // opened or woken.
 func (w *Window) Frame(events ...backend.Event) (changed bool) {
-	w.woken.Store(false)
-	w.in.Events = events
-	w.Output = w.app.Frame(&w.in)
-	w.in.TexturesLost = false
-	changed = w.Output.Changed
-
+	changed = w.frame(events)
 	root := w
 	for root.parent != nil {
 		root = root.parent
 	}
-	root.settle(w)
-	return changed
+	// Windows may wake each other, but while something is animated they would go on
+	// forever, since time stands still.
+	for current := w; ; current = nil {
+		again := root.settle(current)
+		if !again || current == nil {
+			return changed
+		}
+	}
 }
 
-// settle opens, closes and updates windows after a frame of the given window.
-func (w *Window) settle(current *Window) {
+func (w *Window) frame(events []backend.Event) (changed bool) {
+	w.woken.Store(false)
+	w.in.Events, w.in.Time, w.in.Appearance = events, w.Time, w.Appearance
+	w.Output = w.app.Frame(&w.in)
+	w.in.TexturesLost = false
+	return w.Output.Changed
+}
+
+// Advance lets time pass and shows the next frame.
+func (w *Window) Advance(d time.Duration) (changed bool) {
+	w.Time = w.Time.Add(d)
+	return w.Frame()
+}
+
+// settle opens and closes windows, and runs frames of woken ones other than current. It
+// reports whether there was anything to do.
+func (w *Window) settle(current *Window) (any bool) {
 	pending := w.pending
 	w.pending = nil
 	for _, o := range pending {
+		any = true
 		w.Windows = append(w.Windows, o)
-		o.start()
+		o.Time, o.Appearance = w.Time, w.Appearance
+		o.app.Start(o)
+		o.frame(nil)
 	}
 	for _, o := range slices.Clone(w.Windows) {
-		o.settle(current)
+		o.Time, o.Appearance = w.Time, w.Appearance
+		if o.settle(current) {
+			any = true
+		}
 		if o.closing {
+			any = true
 			o.Close()
 		} else if o != current && !o.closed && o.woken.Load() {
-			o.Frame()
+			any = true
+			o.frame(nil)
 		}
 	}
 	if w.parent == nil && w != current && w.woken.Load() {
-		w.Frame()
+		any = true
+		w.frame(nil)
 	}
+	return any
 }
 
 // Woken reports whether Wake was called since the last frame began.

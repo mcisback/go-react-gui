@@ -192,6 +192,8 @@ type WindowOptions struct {
 	Width, Height       int // logical units
 	MinWidth, MinHeight int // 0 means no limit
 	FixedSize           bool
+	// Transparent lets the desktop show through where nothing opaque is drawn.
+	Transparent bool
 
 	// Modal blocks the parent window. Only for OpenWindow.
 	Modal bool
@@ -215,8 +217,13 @@ type Capabilities struct {
 	Popups          bool // OpenWindow supports WindowOptions.Popup
 	Dialogs         bool // the Host implements Dialogs
 	OffscreenRender bool // the Host is a Capturer
-	CustomShaders   bool
-	Clipboard       bool // the Host is a Clipboard
-	TextComposition bool // text input through input method editors
-	MaxTextureSize  int  // longest side of a texture in pixels; 0 means no limit
+	// Layers tells that KindLayer and KindBackdrop work. Without it, elements are
+	// drawn without blur and translucent groups element by element.
+	Layers             bool
+	WindowTransparency bool // WindowOptions.Transparent works
+	SystemAppearance   bool // Input.Appearance is reported
+	CustomShaders      bool
+	Clipboard          bool // the Host is a Clipboard
+	TextComposition    bool // text input through input method editors
+	MaxTextureSize     int  // longest side of a texture in pixels; 0 means no limit
 }

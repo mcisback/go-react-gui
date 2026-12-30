@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"math"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
@@ -29,6 +30,10 @@ const tolerance = 3
 
 func fill(x, y, w, h float64, c backend.Color) backend.Command {
 	return backend.Command{Kind: backend.KindFill, Rect: geom.Rect{X: x, Y: y, W: w, H: h}, Color: c}
+}
+
+func fade(angle float64, from, to backend.Color) *backend.Gradient {
+	return &backend.Gradient{Angle: angle, Stops: []backend.GradientStop{{Color: from}, {Color: to, At: 1}}}
 }
 
 func (p *probe) capture(scale float64, commands ...backend.Command) (*image.RGBA, error) {
@@ -66,7 +71,7 @@ func (p *probe) pixelSteps() []step {
 	}
 	r := geom.Rect{X: 8, Y: 8, W: 40, H: 40}
 
-	return []step{
+	steps := []step{
 		check("empty frame is transparent", 1, list(), pixel{0, 0, none}, pixel{63, 63, none}),
 		check("fill has sharp edges", 1, list(fill(8, 8, 10, 10, red)),
 			pixel{8, 8, red}, pixel{17, 17, red}, pixel{7, 12, none}, pixel{18, 12, none}, pixel{12, 7, none}, pixel{12, 18, none}),
@@ -85,10 +90,10 @@ func (p *probe) pixelSteps() []step {
 		check("thin strokes stay visible", 1, list(backend.Command{Kind: backend.KindStroke, Rect: r, Width: 0.1, Color: red}),
 			pixel{28, 8, red}, pixel{28, 9, none}),
 		check("vertical gradient", 1, list(backend.Command{Kind: backend.KindFill, Rect: geom.Rect{W: 64, H: 64},
-			Gradient: backend.GradientVertical, Color: red, ColorTo: blue}),
+			Color: white, Gradient: fade(180, red, blue)}),
 			pixel{5, 0, backend.Color{R: 253, B: 2, A: 255}}, pixel{50, 32, backend.Color{R: 126, B: 129, A: 255}}, pixel{5, 63, backend.Color{R: 2, B: 253, A: 255}}),
 		check("horizontal gradient", 1, list(backend.Command{Kind: backend.KindFill, Rect: geom.Rect{W: 64, H: 64},
-			Gradient: backend.GradientHorizontal, Color: red, ColorTo: blue}),
+			Color: white, Gradient: fade(90, red, blue)}),
 			pixel{0, 5, backend.Color{R: 253, B: 2, A: 255}}, pixel{63, 5, backend.Color{R: 2, B: 253, A: 255}}),
 		check("clip is replaced, not combined", 1, list(
 			backend.Command{Kind: backend.KindClip, Rect: geom.Rect{W: 20, H: 64}}, fill(0, 0, 64, 32, red),
@@ -128,6 +133,19 @@ func (p *probe) pixelSteps() []step {
 			}
 			return []backend.Command{{Kind: backend.KindText, Texture: t, Color: red, Glyphs: []backend.Glyph{{Source: backend.Region{W: 6, H: 6}}}}}, err
 		}, pixel{2, 2, red}, pixel{3, 2, none}, pixel{3, 3, none}, pixel{3, 4, red}, pixel{4, 2, red}),
+		check("diagonal gradient", 1, list(backend.Command{Kind: backend.KindFill, Rect: geom.Rect{W: 64, H: 64}, Color: white, Gradient: fade(135, red, blue)}),
+			pixel{0, 0, backend.Color{R: 253, B: 2, A: 255}}, pixel{63, 63, backend.Color{R: 2, B: 253, A: 255}}, pixel{63, 0, backend.Color{R: 128, B: 128, A: 255}}, pixel{0, 63, backend.Color{R: 128, B: 128, A: 255}}),
+		check("gradient with three colors", 1, list(backend.Command{Kind: backend.KindFill, Rect: geom.Rect{W: 64, H: 64}, Color: white.WithAlpha(0.5),
+			Gradient: &backend.Gradient{Angle: 90, Stops: []backend.GradientStop{{Color: red}, {Color: green, At: 0.25}, {Color: blue, At: 1}}}}),
+			pixel{0, 9, backend.Color{R: 125, G: 4, A: 128}}, pixel{16, 9, backend.Color{G: 127, B: 1, A: 128}}, pixel{63, 9, backend.Color{G: 1, B: 127, A: 128}}, pixel{40, 60, backend.Color{G: 63, B: 65, A: 128}}),
+		check("transform", 2, list(
+			backend.Command{Kind: backend.KindTransform, Matrix: &backend.Matrix{A: 2, D: 2, X: 4, Y: 0}}, fill(1, 1, 4, 4, red),
+			backend.Command{Kind: backend.KindTransform}, fill(0, 20, 4, 4, green)),
+			pixel{12, 4, red}, pixel{27, 19, red}, pixel{10, 6, none}, pixel{29, 12, none}, pixel{1, 41, green}, pixel{9, 41, none}),
+		check("clip is not transformed", 1, list(
+			backend.Command{Kind: backend.KindClip, Rect: geom.Rect{W: 10, H: 64}},
+			backend.Command{Kind: backend.KindTransform, Matrix: &backend.Matrix{A: 1, D: 1, X: 5}}, fill(0, 0, 40, 40, red)),
+			pixel{4, 9, none}, pixel{6, 9, red}, pixel{11, 9, none}),
 		{"pixels: shadow", func() (bool, error) {
 			img, err := p.capture(1, backend.Command{Kind: backend.KindShadow, Rect: geom.Rect{X: 20, Y: 20, W: 24, H: 24}, Width: 10, Color: red})
 			if err != nil {
@@ -147,4 +165,71 @@ func (p *probe) pixelSteps() []step {
 			return true, nil
 		}},
 	}
+	if !p.caps.Layers {
+		return steps
+	}
+	layer := func(r geom.Rect, opacity, blur float64) backend.Command {
+		return backend.Command{Kind: backend.KindLayer, Rect: r, Color: white.WithAlpha(opacity), Width: blur}
+	}
+	end := backend.Command{Kind: backend.KindLayerEnd}
+	all := geom.Rect{W: 64, H: 64}
+	return append(steps,
+		check("layer hides what is covered inside", 1, list(fill(0, 0, 64, 64, white),
+			layer(geom.Rect{X: 8, Y: 8, W: 40, H: 40}, 0.5, 0), fill(8, 8, 40, 40, red), fill(20, 20, 10, 10, blue), end, fill(60, 60, 4, 4, green)),
+			pixel{10, 10, backend.Color{R: 255, G: 127, B: 127, A: 255}}, pixel{25, 25, backend.Color{R: 127, G: 127, B: 255, A: 255}},
+			pixel{50, 50, white}, pixel{62, 62, green}),
+		check("nested layers", 1, list(
+			layer(all, 0.5, 0), fill(0, 0, 32, 64, red), layer(geom.Rect{X: 16, W: 32, H: 32}, 0.5, 0), fill(16, 0, 32, 32, blue), end, end),
+			pixel{5, 5, backend.Color{R: 128, A: 128}}, pixel{40, 5, backend.Color{B: 64, A: 64}}, pixel{40, 40, none},
+			pixel{20, 5, backend.Color{R: 64, B: 64, A: 128}}),
+		check("layers respect the clip", 1, list(backend.Command{Kind: backend.KindClip, Rect: geom.Rect{W: 20, H: 64}},
+			layer(all, 1, 0), fill(0, 0, 64, 64, red), end), pixel{19, 5, red}, pixel{21, 5, none}),
+		p.blurStep("small blur", 1, 3),
+		p.blurStep("large blur", 1, 9),
+		check("blur keeps plain areas", 1, list(layer(all, 1, 2), fill(0, 0, 64, 64, backend.Color{R: 200, G: 100, B: 50, A: 255}), end),
+			pixel{32, 32, backend.Color{R: 200, G: 100, B: 50, A: 255}}, pixel{12, 50, backend.Color{R: 200, G: 100, B: 50, A: 255}}),
+		step{"pixels: backdrop", func() (bool, error) {
+			// Stripes disappear behind the shape and stay sharp next to it.
+			var c []backend.Command
+			for x := 0.0; x < 64; x += 4 {
+				c = append(c, fill(x, 0, 2, 64, white), fill(x+2, 0, 2, 64, backend.Color{A: 255}))
+			}
+			c = append(c, backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 16, Y: 16, W: 32, H: 32}, Radius: 10, Width: 5})
+			img, err := p.capture(1, c...)
+			if err != nil {
+				return true, err
+			}
+			gray := backend.Color{R: 128, G: 128, B: 128, A: 255}
+			for x := 28; x < 36; x++ {
+				for _, d := range [...]int{int(img.RGBAAt(x, 32).R) - 128, int(img.RGBAAt(x, 32).A) - 255} {
+					if d < -8 || d > 8 {
+						return true, fmt.Errorf("behind the shape, pixel (%d, 32) is %v, want about %v", x, img.RGBAAt(x, 32), gray)
+					}
+				}
+			}
+			return true, compare(img, []pixel{{8, 32, white}, {10, 32, backend.Color{A: 255}}, {17, 17, white}, {52, 32, white}})
+		}},
+	)
+}
+
+// blurStep checks the edge of a blurred half plane against the exact result.
+func (p *probe) blurStep(name string, scale, sigma float64) step {
+	return step{"pixels: " + name, func() (bool, error) {
+		img, err := p.capture(scale,
+			backend.Command{Kind: backend.KindLayer, Rect: geom.Rect{W: 64, H: 64}, Color: white, Width: sigma}, fill(0, 0, 32, 64, red),
+			backend.Command{Kind: backend.KindLayerEnd})
+		if err != nil {
+			return true, err
+		}
+		for x := 12; x < 60; x++ {
+			want := 255 * 0.5 * math.Erfc((float64(x)+0.5-32)/(sigma*math.Sqrt2))
+			// The left side of the window counts as transparent.
+			want -= 255 * 0.5 * math.Erfc((float64(x)+0.5)/(sigma*math.Sqrt2))
+			got := float64(img.RGBAAt(x, 32).A)
+			if math.Abs(got-want) > 14 {
+				return true, fmt.Errorf("at x=%d the edge has alpha %v, want %.0f", x, got, want)
+			}
+		}
+		return true, nil
+	}}
 }

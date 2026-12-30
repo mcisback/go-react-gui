@@ -34,7 +34,7 @@ func near(a, b float64) bool { return math.Abs(a-b) < 0.02 }
 
 func TestFillIsSharpOnThePixelGrid(t *testing.T) {
 	var m Mesh
-	m.Fill(geom.Rect{X: 10, Y: 10, W: 20, H: 8}, 0, backend.Color{A: 255}, backend.Color{}, backend.GradientNone)
+	m.Fill(geom.Rect{X: 10, Y: 10, W: 20, H: 8}, 0, backend.Color{A: 255}, nil)
 	// Sampled slightly off the pixel centers to avoid shared triangle edges.
 	const e = 0.501
 	for _, c := range []struct{ x, y, want float64 }{
@@ -49,7 +49,7 @@ func TestFillIsSharpOnThePixelGrid(t *testing.T) {
 
 func TestRoundedCornerIsCutOff(t *testing.T) {
 	var m Mesh
-	m.Fill(geom.Rect{W: 40, H: 40}, 12, backend.Color{A: 255}, backend.Color{}, backend.GradientNone)
+	m.Fill(geom.Rect{W: 40, H: 40}, 12, backend.Color{A: 255}, nil)
 	if a := alphaAt(&m, 1.5, 1.4); !near(a, 0) {
 		t.Errorf("corner is covered: %v", a)
 	}
@@ -86,7 +86,7 @@ func TestShadowFadesOutwards(t *testing.T) {
 
 func TestGradient(t *testing.T) {
 	var m Mesh
-	m.Fill(geom.Rect{W: 100, H: 10}, 0, backend.Color{A: 255}, backend.Color{R: 255}, backend.GradientHorizontal)
+	m.Fill(geom.Rect{W: 100, H: 10}, 0, backend.Color{A: 255}, &backend.Gradient{Angle: 90, Stops: []backend.GradientStop{{Color: backend.Color{A: 255}}, {Color: backend.Color{R: 255}, At: 1}}})
 	for _, x := range []float64{10, 50, 90} {
 		if a := alphaAt(&m, x, 5.2); !near(a, 1-x/100) {
 			t.Errorf("alpha at %v is %v", x, a)
@@ -96,12 +96,12 @@ func TestGradient(t *testing.T) {
 
 func TestDegenerateShapes(t *testing.T) {
 	var m Mesh
-	m.Fill(geom.Rect{W: 0, H: 10}, 5, backend.Color{A: 255}, backend.Color{}, backend.GradientNone)
+	m.Fill(geom.Rect{W: 0, H: 10}, 5, backend.Color{A: 255}, nil)
 	m.Stroke(geom.Rect{W: 10, H: 10}, 5, 0, backend.Color{A: 255})
 	if len(m.Indices) != 0 {
 		t.Error("empty shapes produced triangles")
 	}
-	m.Fill(geom.Rect{W: 1, H: 1}, 99, backend.Color{A: 255}, backend.Color{}, backend.GradientNone)
+	m.Fill(geom.Rect{W: 1, H: 1}, 99, backend.Color{A: 255}, nil)
 	m.Stroke(geom.Rect{W: 3, H: 3}, 1, 10, backend.Color{A: 255})
 	m.Shadow(geom.Rect{W: 4, H: 4}, 9, 30, backend.Color{A: 255})
 	for _, v := range m.Vertices {

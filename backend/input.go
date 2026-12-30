@@ -1,17 +1,33 @@
 package backend
 
-import "runtime"
+import (
+	"runtime"
+	"time"
+)
 
 // Input is everything that happened since the previous frame.
 type Input struct {
 	Width, Height float64 // of the window, in logical units
 	Scale         float64 // physical pixels per logical unit
+	// Time is the current time for animations; the zero Time means time.Now.
+	Time time.Time
+	// Appearance is the color scheme of the operating system.
+	Appearance Appearance
 	// Events are in the order in which they happened, as far as the backend
 	// can tell.
 	Events []Event
 	// TexturesLost reports that all textures became invalid.
 	TexturesLost bool
 }
+
+// Appearance is a color scheme.
+type Appearance uint8
+
+const (
+	AppearanceUnknown Appearance = iota
+	AppearanceLight
+	AppearanceDark
+)
 
 // EventKind selects which fields of an Event are used.
 type EventKind uint8

@@ -307,10 +307,13 @@ func (p *probe) drawAll() (bool, error) {
 	p.output.Commands = []backend.Command{
 		{Kind: backend.KindShadow, Rect: r, Radius: 5, Width: 8, Color: black},
 		{Kind: backend.KindFill, Rect: r, Radius: 5, Color: black},
-		{Kind: backend.KindFill, Rect: r, Gradient: backend.GradientVertical, Color: black, ColorTo: backend.Color{R: 255, A: 255}},
+		{Kind: backend.KindFill, Rect: r, Color: white, Gradient: fade(180, black, red)},
 		{Kind: backend.KindClip, Rect: r},
 		{Kind: backend.KindStroke, Rect: r, Radius: 5, Width: 1, Color: black},
 		{Kind: backend.KindImage, Rect: r, Texture: t, Source: backend.Region{X: 1, Y: 1, W: 4, H: 4}, Color: black},
+		{Kind: backend.KindTransform, Matrix: &backend.Matrix{A: 1, B: 0.2, C: -0.2, D: 1, X: 3}},
+		{Kind: backend.KindFill, Rect: r, Color: black},
+		{Kind: backend.KindTransform},
 		{Kind: backend.KindClip}, // everything is hidden
 		{Kind: backend.KindText, Texture: t, Text: "x", Glyphs: []backend.Glyph{{X: 5, Y: 5, Source: backend.Region{W: 3, H: 3}}}, Color: black},
 	}
