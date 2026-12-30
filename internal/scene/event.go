@@ -1,0 +1,112 @@
+package scene
+
+import "github.com/mcisback/go-react-gui/backend"
+
+// propagation is embedded in all events that travel from the innermost box
+// outwards until a handler calls StopPropagation.
+type propagation struct{ stopped bool }
+
+// StopPropagation keeps the event from reaching the enclosing boxes. For keys,
+// it also prevents the default action.
+func (p *propagation) StopPropagation() { p.stopped = true }
+
+func (p *propagation) isStopped() bool { return p.stopped }
+
+// position is embedded in events that belong to a place in the window.
+type position struct {
+	X, Y             float64 // relative to the box whose handler is running
+	WindowX, WindowY float64
+}
+
+// PointerEvent describes a mouse event.
+type PointerEvent struct {
+	propagation
+	position
+	Button backend.MouseButton // for down, up and click
+}
+
+// ScrollEvent describes a turn of the mouse wheel or a scroll gesture. DX and DY
+// say how far to move towards the end of the content, in logical units.
+type ScrollEvent struct {
+	propagation
+	position
+	DX, DY float64
+}
+
+// KeyEvent describes a key going down or up.
+type KeyEvent struct {
+	propagation
+	Key    backend.Key
+	Mods   backend.Modifiers
+	Repeat bool // the key is being held
+}
+
+// TextEvent describes entered text.
+type TextEvent struct {
+	propagation
+	Text string
+}
+
+func (p *propagation) locate(*Scene, *Node) {}
+
+func (e *PointerEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) }
+func (e *ScrollEvent) locate(s *Scene, n *Node)  { e.position = s.positionIn(n) }
+
+func (s *Scene) positionIn(n *Node) position {
+	p := position{s.pointer.x, s.pointer.y, s.pointer.x, s.pointer.y}
+	for ; n != nil; n = n.parent {
+		p.X -= n.Layout.Rect.X
+		p.Y -= n.Layout.Rect.Y
+	}
+	return p
+}
+
+type event interface {
+	locate(*Scene, *Node)
+	StopPropagation()
+	isStopped() bool
+}
+
+// bubble delivers an event to a node and the ones around it, innermost first.
+func bubble[E event](s *Scene, path []*Node, e E, handler func(*BoxProps) func(E)) {
+	for _, n := range path {
+		call(s, n, e, handler)
+		// A disabled box swallows events instead of passing them on.
+		if e.isStopped() || (n.box != nil && n.box.Disabled) {
+			return
+		}
+	}
+}
+
+func call[E event](s *Scene, n *Node, e E, handler func(*BoxProps) func(E)) {
+	if n.box == nil || !enabled(n) {
+		return
+	}
+	if fn := handler(n.box); fn != nil {
+		e.locate(s, n)
+		if !s.guard(func() { fn(e) }) {
+			e.StopPropagation()
+		}
+	}
+}
+
+// guard runs a handler and reports whether it returned normally.
+func (s *Scene) guard(fn func()) (ok bool) {
+	defer func() {
+		if v := recover(); v != nil {
+			s.host.panics("event handler", v)
+		}
+	}()
+	fn()
+	return true
+}
+
+// enabled reports whether neither n nor any box around it is disabled.
+func enabled(n *Node) bool {
+	for ; n != nil; n = n.parent {
+		if n.box != nil && n.box.Disabled {
+			return false
+		}
+	}
+	return true
+}

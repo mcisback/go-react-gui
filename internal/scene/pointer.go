@@ -1,0 +1,178 @@
+package scene
+
+import (
+	"slices"
+
+	"github.com/mcisback/go-react-gui/backend"
+)
+
+type pointerState struct {
+	x, y float64
+	seen bool
+	path []*Node // hovered nodes, innermost first
+	// pressed holds, per button, the nodes under the pointer at the time the
+	// button went down. They receive all events until it is released.
+	pressed [3][]*Node
+	captor  int // index of the button that captured the pointer, or -1
+	held    bool
+}
+
+// hit returns the innermost node at a window position and its ancestors. Later
+// siblings are on top.
+func (s *Scene) hit(x, y float64) []*Node {
+	var found *Node
+	var visit func(n *Node, x, y float64) bool
+	visit = func(n *Node, x, y float64) bool {
+		x -= n.Layout.Rect.X
+		y -= n.Layout.Rect.Y
+		inside := x >= 0 && y >= 0 && x < n.Layout.Rect.W && y < n.Layout.Rect.H
+		if n.box != nil && n.box.Clip && !inside {
+			return false
+		}
+		for _, c := range slices.Backward(n.children) {
+			if visit(c, x, y) {
+				return true
+			}
+		}
+		if inside {
+			found = n
+		}
+		return inside
+	}
+	visit(s.Root, x, y)
+
+	var path []*Node
+	for n := found; n != nil; n = n.parent {
+		path = append(path, n)
+		if n.box != nil && n.box.Disabled {
+			// Neither a disabled box nor its contents take part.
+			path = path[:0]
+			path = append(path, n)
+		}
+	}
+	return path
+}
+
+// PointerMove handles a new pointer position.
+func (s *Scene) PointerMove(x, y float64) {
+	p := &s.pointer
+	if p.seen && p.x == x && p.y == y {
+		return
+	}
+	p.x, p.y, p.seen = x, y, true
+	s.refreshHover()
+	target := p.path
+	if p.held {
+		target = p.pressed[p.captor]
+	}
+	bubble(s, target, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerMove })
+}
+
+// Captured reports whether a button is held that was pressed in this scene.
+func (s *Scene) Captured() bool { return s.pointer.held }
+
+func (s *Scene) refreshHover() {
+	p := &s.pointer
+	if !p.seen {
+		return
+	}
+	next := s.hit(p.x, p.y)
+	prev := p.path
+	if slices.Equal(prev, next) {
+		return
+	}
+	p.path = next
+	for _, n := range prev {
+		if !slices.Contains(next, n) {
+			n.hovered = false
+			s.stateChanged(n)
+			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerLeave })
+		}
+	}
+	for _, n := range slices.Backward(next) {
+		if !slices.Contains(prev, n) {
+			n.hovered = true
+			s.stateChanged(n)
+			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerEnter })
+		}
+	}
+}
+
+// stateChanged repaints if the node looks different when hovered or pressed.
+func (s *Scene) stateChanged(n *Node) {
+	if n.box != nil && n.box.States != nil {
+		s.paintDirty = true
+	}
+}
+
+// PointerDown handles a button press at the current position.
+func (s *Scene) PointerDown(b backend.MouseButton) {
+	p := &s.pointer
+	p.pressed[b] = slices.Clone(p.path)
+	if !p.held {
+		p.held, p.captor = true, int(b)
+	}
+	if b == backend.ButtonPrimary {
+		s.focusFromPointer(p.pressed[b])
+		for _, n := range p.pressed[b] {
+			n.pressed = true
+			s.stateChanged(n)
+		}
+	}
+	bubble(s, p.pressed[b], &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
+}
+
+// PointerUp handles a button release. A click is delivered to the boxes that
+// were under the pointer both when the button went down and now.
+func (s *Scene) PointerUp(b backend.MouseButton) {
+	p := &s.pointer
+	pressed := p.pressed[b]
+	p.pressed[b] = nil
+	if p.held && p.captor == int(b) {
+		p.held = false
+	}
+	if b == backend.ButtonPrimary {
+		for _, n := range pressed {
+			n.pressed = false
+			s.stateChanged(n)
+		}
+	}
+	clicked := slices.DeleteFunc(slices.Clone(pressed), func(n *Node) bool { return !n.hovered })
+	bubble(s, pressed, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
+	if b == backend.ButtonPrimary {
+		bubble(s, clicked, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
+	}
+}
+
+// Scroll handles a turn of the mouse wheel or a scroll gesture.
+func (s *Scene) Scroll(dx, dy float64) {
+	bubble(s, s.pointer.path, &ScrollEvent{DX: dx, DY: dy},
+		func(b *BoxProps) func(*ScrollEvent) { return b.OnScroll })
+}
+
+// forget drops all input state of a node that was removed.
+func (s *Scene) forget(n *Node) {
+	if s.focus.node == n {
+		s.focus = focusState{}
+	}
+	is := func(o *Node) bool { return o == n }
+	for i := range s.pointer.pressed {
+		s.pointer.pressed[i] = slices.DeleteFunc(s.pointer.pressed[i], is)
+	}
+	s.pointer.path = slices.DeleteFunc(s.pointer.path, is)
+}
+
+// Cursor returns the pointer shape for the current position. A captured
+// pointer keeps the shape of the box that captured it.
+func (s *Scene) Cursor() backend.Cursor {
+	path := s.pointer.path
+	if s.pointer.held {
+		path = s.pointer.pressed[s.pointer.captor]
+	}
+	for _, n := range path {
+		if n.box != nil && n.box.Cursor != backend.CursorAuto {
+			return n.box.Cursor
+		}
+	}
+	return backend.CursorDefault
+}
