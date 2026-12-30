@@ -1,0 +1,106 @@
+// Styles of the showcase itself, for all themes.
+
+.page {
+  flex-direction: row;
+  flex-grow: 1;
+}
+
+.content {
+  flex-grow: 1;
+  flex-shrink: 1;
+  gap: 14px;
+  padding: 16px;
+}
+
+.columns {
+  flex-direction: row;
+  gap: 14px;
+
+  > .card { flex: 1 1 0; }
+}
+
+.wrap { flex-direction: row; gap: 8px; align-items: center; }
+
+@media (max-width: 760px) {
+  .columns { flex-direction: column; }
+  .sidebar .small { display: none; }
+  .sidebar { width: 150px; }
+}
+
+.stage {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  height: 120px;
+  padding: 0 24px;
+  border-radius: var(--radius);
+  background-image: linear-gradient(115deg, #2563eb, #7c3aed 45%, #f97316);
+  overflow: hidden;
+}
+
+.stripes {
+  flex-direction: row;
+  gap: 6px;
+
+  > box { width: 6px; height: 120px; background-color: rgba(255, 255, 255, 0.55); }
+}
+
+.glass {
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 76px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.blurred { filter: blur(3px); color: #ffffff; font-size: 20px; font-weight: 700; }
+
+.group {
+  flex-direction: row;
+  opacity: 0.6;
+  isolation: isolate;
+
+  > box { width: 34px; height: 34px; border-radius: 17px; background-color: #ffffff; }
+  > .front { background-color: #f43f5e; margin-left: -12px; }
+}
+
+.lift {
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 56px;
+  border-radius: 10px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 12px 24px var(--shadow-color);
+  }
+  &:active { transform: scale(0.97); }
+}
+
+.spin {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background-color: var(--primary);
+  animation: spin 1600ms ease-in-out infinite;
+}
+
+.pulse { width: 26px; height: 26px; border-radius: 13px; background-color: var(--success); animation: pulse 1400ms ease infinite; }
+
+.appear { animation: fade-in 260ms ease-out; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(180deg); }
+}

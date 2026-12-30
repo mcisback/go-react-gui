@@ -1,0 +1,18 @@
+// The stylesheet of the component LoginButton. It has no effect outside of it.
+:host {
+  background-color: #16a34a;
+  border-radius: 20px;
+  padding: 0 20px;
+
+  &:hover { background-color: #15803d; }
+  &:active { background-color: #166534; }
+}
+
+.icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: #bbf7d0;
+}
+
+:host(:hover) .icon { background-color: #ffffff; }
