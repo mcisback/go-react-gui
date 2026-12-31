@@ -300,7 +300,14 @@ func buildProject(greg, dir, binary string, s shot) error {
 		return err
 	}
 	defer os.WriteFile(file, original, 0o644)
-	code := regexp.MustCompile(`Width: \d+, Height: \d+,\n(\t\tMinWidth: \d+, MinHeight: \d+,\n)?`).ReplaceAllString(string(original), "Width: "+s.Width+", Height: "+s.Height+",\n")
+	code := string(original)
+	for _, size := range [][2]string{{"Width", s.Width}, {"Height", s.Height}, {"MinWidth", "0"}, {"MinHeight", "0"}} {
+		p := regexp.MustCompile(`\b` + size[0] + `:(\s+)\d+`)
+		if !p.MatchString(code) {
+			return fmt.Errorf("%s: main.go has no %s", s.Name, size[0])
+		}
+		code = p.ReplaceAllString(code, size[0]+":${1}"+size[1])
+	}
 	if !strings.Contains(s.Actions, "windows") {
 		code = strings.Replace(code, "ui.Run(ui.WindowOptions{\n", "ui.Run(ui.WindowOptions{\nBackend: ebitengine.New(),\n", 1)
 		code = strings.Replace(code, "import (\n", "import (\n\"github.com/mcisback/go-react-gui/backend/ebitengine\"\n", 1)
