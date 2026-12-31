@@ -216,41 +216,6 @@ func (c *cli) foreground(cmd *exec.Cmd) error {
 // errDone ends the tool without an error.
 var errDone = errors.New("done")
 
-// delegated is set for the version of greg that a project pins.
-const delegated = "GREG_DELEGATED"
-
-// pinned runs the command with the version of the tool that belongs to the framework of the
-// project, if it is another one. Then everybody who works on it gets the same results, whatever
-// they have installed.
-func (c *cli) pinned(cmd *command, args []string) error {
-	if c.former || cmd.alone || os.Getenv(delegated) != "" {
-		return nil
-	}
-	p, err := locate(c.from)
-	if err != nil || !p.tool || p.module == framework || !p.replaced && p.framework == published() {
-		return nil // the command reports errors
-	}
-	if text := handover(p, published()); text != "" {
-		fmt.Fprintf(c.errs, "%s\n\n", c.paint(c.errs, bold, text)) // not in the output, which a program may read
-	}
-	leaveWorkspace(p.root)
-	tool := exec.Command("go", append([]string{"tool", toolPath}, args...)...)
-	tool.Env = append(os.Environ(), delegated+"=1")
-	if err := c.foreground(tool); err != nil {
-		return err
-	}
-	return errDone
-}
-
-// handover returns what to tell the user if the greg of the project is older than the installed one,
-// and so does not know everything that they may expect.
-func handover(p *project, installed string) string {
-	if p.replaced || !newer(installed, p.framework) {
-		return ""
-	}
-	return fmt.Sprintf("This project uses greg %s, which is older than the installed %s.\nTo use the new one here, too: greg upgrade %[2]s", p.framework, installed)
-}
-
 // newer reports whether version a comes after b. Both look like v1.2.3 or v1.2.3-pre.
 func newer(a, b string) bool {
 	parse := func(v string) (n [3]int, pre string, ok bool) {

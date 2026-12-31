@@ -153,6 +153,51 @@ func TestHandover(t *testing.T) {
 	}
 }
 
+// An installed greg that is older than the project says so, and shows what the one of the project can do.
+func TestOlderInstallation(t *testing.T) {
+	if s := outdated(&project{framework: "v0.7.0"}, "v0.5.0"); !strings.Contains(s, "greg is v0.5.0") || !strings.Contains(s, "uses v0.7.0") || !strings.Contains(s, "go install "+toolPath+"@v0.7.0") {
+		t.Error(s)
+	}
+	for _, p := range []*project{{framework: "v0.5.0"}, {framework: "v0.4.0"}, {framework: "v0.7.0", replaced: true}} {
+		if s := outdated(p, "v0.5.0"); s != "" {
+			t.Errorf("%+v: %s", p, s)
+		}
+	}
+	if s := outdated(&project{framework: "v0.7.0"}, ""); s != "" {
+		t.Errorf("for a development version: %s", s)
+	}
+	bin, other := t.TempDir(), t.TempDir()
+	if s := elsewhere(filepath.Join(bin, "greg"), bin); s != "" {
+		t.Error(s)
+	}
+	if s := elsewhere(filepath.Join(other, "greg"), bin); !strings.Contains(s, "PATH") {
+		t.Error(s)
+	}
+	if testing.Short() {
+		t.Skip("compiles the tool")
+	}
+	t.Parallel()
+	dir := create(t, "older", "-template", "blank")
+	old := filepath.Join(t.TempDir(), "greg.exe")
+	if out, err := exec.Command("go", "build", "-ldflags", "-X "+framework+"/internal/greg.release=v0.0.1", "-o", old, toolPath).CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	for _, args := range [][]string{{}, {"help"}, {"--help"}, {"version"}} {
+		for _, in := range []string{dir, other} {
+			out, err := program(in, old, args...).CombinedOutput()
+			// Only version tells about the installed one. The others tell about what runs the commands here.
+			own := in != dir || slices.Contains(args, "version")
+			if err != nil || strings.HasPrefix(string(out), "greg v0.0.1 ") != own {
+				t.Errorf("greg %v in %s: %v\n%s", args, in, err, out)
+			}
+		}
+	}
+	// This version does not know the command, but the one of the project might. Here, it does not either.
+	if out, err := program(dir, old, "make:unknown").CombinedOutput(); err == nil || strings.Count(string(out), "has no command") != 1 {
+		t.Errorf("%v\n%s", err, out)
+	}
+}
+
 func TestUpgradeInTheWrongFolder(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the compiled tool")

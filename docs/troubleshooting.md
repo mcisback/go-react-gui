@@ -24,6 +24,10 @@ your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 **`unknown field Classes in struct literal of type ui.StackProps`.** Since version 0.8.0, this property is called `CSSClasses`. greg changes it in your code. Install the new greg, and then upgrade the project:
 `go install github.com/mcisback/go-react-gui/greg@latest`, `greg upgrade`. If greg is older than the project, `go tool greg upgrade` followed by the version in `go.mod` does the same; the message shows the complete command. By hand, replace `Classes:` with `CSSClasses:` in your views. Stylesheets stay as they are.
 
+**`greg has no command …`, or the list of `greg` lacks a command from the documentation.** The installed greg is older than the project. Up to version 0.7.0, greg does not tell you. Compare the two lines of `greg version`, and update the installed one:
+`go install github.com/mcisback/go-react-gui/greg@latest`. If `greg version` still shows the old number afterwards, there are two of them, and the terminal finds the wrong one: `which -a greg` lists them (`where greg` on Windows). Delete the old one. Until then, `go tool greg …` always
+uses the version of the project.
+
 **Something cannot be dropped, although the box has a `Drop`.** The type has to fit exactly. `List`, `DataGrid` and `Sortable` send a slice, so `ui.Drop(func(t Task, …) …)` gets nothing from them: write `func(tasks []Task, …)`. See [Which data goes where](drag-and-drop.md#which-data-goes-where).
 
 **greg asks nothing, but creates an empty component.** Perhaps the project uses greg 0.4.0 or older, which had no questions; see above. Also, greg only asks in a terminal. In other programs, say what you want: `greg make:component --button LoginButton`.

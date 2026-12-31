@@ -103,6 +103,12 @@ func (c *cli) printVersion([]string) error {
 	fmt.Fprintf(c.out, "greg %s (%s, %s/%s)\n", c.version(), runtime.Version(), runtime.GOOS, runtime.GOARCH)
 	if p, err := locate(c.from); err == nil && p.framework != "" {
 		fmt.Fprintf(c.out, "GoReactGUI %s in this project\n", p.uses())
+		if text := outdated(p, published()); text != "" {
+			fmt.Fprintf(c.out, "\n%s\n", text)
+			if text := misplaced(); text != "" {
+				fmt.Fprintln(c.out, text)
+			}
+		}
 	}
 	return nil
 }
@@ -176,6 +182,12 @@ func (c *cli) doctor(args []string) error {
 		ok("the project %s uses GoReactGUI %s", p.module, p.uses())
 		if p.replaced || p.framework != published() {
 			warn("the project does not say which version of greg it needs: greg upgrade")
+		}
+	}
+	if text := outdated(p, published()); text != "" {
+		warn("%s", strings.ReplaceAll(text, "\n", "\n         "))
+		if text := misplaced(); text != "" {
+			warn("%s", strings.ReplaceAll(text, "\n", "\n         "))
 		}
 	}
 	if !p.replaced {
@@ -308,16 +320,21 @@ func (c *cli) upgrade(args []string) error {
 	if _, err := goOutput(".", "tool", toolPath, "styles", "build"); err != nil && !strings.Contains(err.Error(), errNoStyles.Error()) {
 		return err
 	}
-	if err := c.updateCode("."); err != nil {
+	if newer(now.framework, published()) {
+		// This version cannot know everything that has another name in a newer one.
+		if err := c.handOver(now, []string{"upgrade", now.framework}); !errors.Is(err, errDone) {
+			return err
+		}
+	} else if err := c.updateCode("."); err != nil {
 		return err
+	}
+	if os.Getenv(delegated) != "" {
+		return nil // the version that has asked reports the rest
 	}
 	if now.framework == p.framework {
 		fmt.Fprintf(c.out, "The project uses GoReactGUI %s already.\n", p.framework)
 	} else {
 		fmt.Fprintf(c.out, "GoReactGUI %s -> %s\n", p.framework, now.framework)
 	}
-	if v := published(); v != now.framework {
-		c.note("For the tool itself: go install %s@latest", toolPath)
-	}
-	return nil
+	return c.updateTool(now)
 }

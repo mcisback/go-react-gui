@@ -371,7 +371,8 @@ hands over to the noted one. So everybody who works on a project gets the same r
 
 - `greg upgrade` changes the version of the project. If properties have new names in the new version, it also changes them in your code, and says in which files. It only touches the
   places that do not compile anymore. Commit before, so that you can look at the changes with `git diff`.
-- `go install github.com/mcisback/go-react-gui/greg@latest` changes the one that is installed.
+- `go install github.com/mcisback/go-react-gui/greg@latest` changes the one that is installed. `greg upgrade` asks whether to do that, too, if it is older than the project.
+- `greg version` shows both. In a project, `greg` lists the commands of the version that the project uses, and tells you if yours is another one.
 - In CI, nothing needs to be installed: `go tool greg test`.
 
 ## In a project without greg

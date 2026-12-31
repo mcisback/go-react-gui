@@ -64,9 +64,10 @@ func Former(args []string) int {
 }
 
 func (c *cli) main(args []string) int {
+	c.from, _ = os.Getwd()
+	os.Unsetenv("GO111MODULE") // projects are modules, whatever was usual once
 	if len(args) == 0 {
-		c.overview(c.out)
-		return 0
+		return c.commands(args)
 	}
 	name, rest := args[0], args[1:]
 	switch name {
@@ -81,24 +82,40 @@ func (c *cli) main(args []string) int {
 		}
 	}
 	if name == "help" || name == "list" {
+		if len(rest) == 0 {
+			return c.commands(args)
+		}
+		topic := rest[0]
+		if (topic == "make" || topic == "list") && len(rest) > 1 {
+			topic += ":" + rest[1]
+		}
+		if err := c.pinned(find(topic), args); err != nil {
+			return c.result(err, nil)
+		}
 		return c.help(rest)
 	}
 	cmd := find(name)
 	if cmd == nil {
+		// Perhaps the project has a newer version, which knows it.
+		if err := c.pinned(nil, args); err != nil {
+			return c.result(err, nil)
+		}
 		fmt.Fprintf(c.errs, "%s has no command %q.%s\nRun \"%s help\" for a list.\n", c.name, name, suggest(name), c.name)
 		return 2
+	}
+	if err := c.pinned(cmd, args); err != nil {
+		return c.result(err, cmd)
 	}
 	before, _, _ := cut(rest)
 	if slices.ContainsFunc(before, func(s string) bool { return s == "-h" || s == "--help" || s == "-help" }) {
 		c.describe(c.out, cmd)
 		return 0
 	}
-	c.from, _ = os.Getwd()
-	os.Unsetenv("GO111MODULE") // projects are modules, whatever was usual once
-	err := c.pinned(cmd, args)
-	if err == nil {
-		err = cmd.run(c, rest)
-	}
+	return c.result(cmd.run(c, rest), cmd)
+}
+
+// result reports how a command ended, and returns the exit code.
+func (c *cli) result(err error, cmd *command) int {
 	var code exitError
 	switch {
 	case err == nil || errors.Is(err, errDone):

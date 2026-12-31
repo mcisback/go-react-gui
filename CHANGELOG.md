@@ -25,6 +25,8 @@ Code that is easier to read. One property has a new name, and `greg upgrade` cha
 
 ### Fixed
 
+- An installed greg that is older than the project hid what the project can do: `greg` listed its own, older commands, and newer ones such as `make:controller` did not
+  exist. Now the version of the project answers, and greg says that the installed one is older. `greg upgrade` asks whether to update it, too.
 - `greg upgrade` without a version does not replace a development version by an older release anymore. `greg upgrade latest` still does.
 
 ## 0.7.0 (2026-12-31)
