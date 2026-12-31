@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mcisback/go-react-gui/backend"
@@ -19,6 +20,7 @@ import (
 	"github.com/mcisback/go-react-gui/examples/showcase/components"
 	"github.com/mcisback/go-react-gui/themes"
 	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
 )
 
 //go:generate go run ../../greg styles build showcase.scss login-override.scss
@@ -316,19 +318,16 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		return ui.TextWithProps(ui.TextProps{CSSClasses: class("muted", "small")}, t)
 	}
 
-	nav := []ui.Node{}
+	names := []widgets.NavItem{}
 	for i, t := range themes.All() {
-		st := ui.StyleState(0)
-		if i == s.Theme {
-			st = ui.StateSelected
-		}
-		nav = append(nav, ui.ButtonWithProps(ui.ButtonProps{
-			Variant: ui.Ghost,
-			Text:    t.Name,
-			State:   st,
-			OnClick: func() { change(func(s *Settings) { s.Theme = i }) },
-		}))
+		names = append(names, widgets.NavItem{ID: strconv.Itoa(i), Label: t.Name})
 	}
+	nav := widgets.NavList(widgets.NavListProps{
+		Items: names,
+		Value: ui.Bind(strconv.Itoa(s.Theme), func(id string) {
+			change(func(s *Settings) { s.Theme, _ = strconv.Atoi(id) })
+		}),
+	})
 	options := []ui.Node{
 		ui.Checkbox(ui.CheckProps{
 			Label:    "Override",
@@ -351,7 +350,7 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 	}[p.Page.Get()]
 	return ui.BoxWithProps(ui.BoxProps{CSSClasses: class("page")},
 		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("sidebar")},
-			ui.ScrollView(nav...),
+			ui.ScrollView(nav),
 			ui.Fragment(options...),
 		),
 		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("content")},
