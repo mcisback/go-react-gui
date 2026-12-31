@@ -3,7 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.6.0 (2026-12-31)
+
+Drag and drop: rows, cards, tree entries, and files from other applications. Applications made with 0.5.0 compile without
+changes.
 
 ### Added
 
@@ -22,6 +25,7 @@ may change the API; changes that break applications are listed here.
 
 ### Changed
 
+- The method `Press` of the headless backend also releases the modifiers. Before, they stayed held for everything that followed.
 - `List.OnMove` is called once when the user lets go, and not for each row on the way. A line shows the new place. Several selected rows move
   together.
 

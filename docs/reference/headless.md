@@ -110,7 +110,7 @@ Window drives an application and records its output.
 | `Move(x, y float64)` | Move moves the pointer. |
 | `OpenWindow(o backend.WindowOptions, app backend.Application) error` | OpenWindow implements backend.WindowOpener. |
 | `Position() (x, y int)` | Position implements backend.Window. |
-| `Press(k backend.Key, mods backend.Modifiers)` | Press presses and releases a key. |
+| `Press(k backend.Key, mods backend.Modifiers)` | Press presses and releases a key, while the given modifiers are held. Afterwards they are not. |
 | `ReadClipboard() (string, error)` | ReadClipboard implements backend.Clipboard. |
 | `SetFullscreen(on bool)` | SetFullscreen implements backend.Window. |
 | `SetPosition(x, y int)` | SetPosition implements backend.Window. |
