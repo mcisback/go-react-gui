@@ -22,7 +22,8 @@ const newHelp = `
   greg new TodoList -template sidebar -theme windows11 -module github.com/me/todo-list
 
 Creates a folder with a small application that runs: code, styles, a test, an icon and the
-settings for packages. "greg new ." uses the current folder, which must be empty.
+settings for packages. Without a name, greg asks for everything. "greg new ." uses the current
+folder, which must be empty.
 
 templates:
   starter   one page with a component of its own (the default)
@@ -46,6 +47,11 @@ func (c *cli) new(args []string) error {
 	args, err := parse(f, args)
 	if err != nil {
 		return err
+	}
+	if len(args) == 0 && interactive() {
+		if args, err = c.askNew(kind, theme); err != nil {
+			return err
+		}
 	}
 	if len(args) != 1 {
 		return c.usagef("Give the application a name.")
@@ -206,6 +212,32 @@ func reserved(name string) bool {
 		first, _, _ := strings.Cut(p, "/")
 		return first == name
 	})
+}
+
+// askNew asks for everything that a new project needs.
+func (c *cli) askNew(kind, theme *string) (args []string, err error) {
+	p := c.prompter()
+	name, err := p.input("What is the name of the application?", "TodoList")
+	if err != nil {
+		return nil, err
+	}
+	if name == "" {
+		return nil, errCanceled
+	}
+	i, err := p.choose("How should it begin?", []string{"starter: one page with a component of its own", "sidebar: a sidebar with pages, settings and messages", "blank: almost nothing"})
+	if err != nil {
+		return nil, err
+	}
+	*kind = projectTemplates[i]
+	var looks []string
+	for _, t := range builtinThemes {
+		looks = append(looks, t.name+": "+t.about)
+	}
+	if i, err = p.choose("What should it look like?", looks); err != nil {
+		return nil, err
+	}
+	*theme = builtinThemes[i].name
+	return []string{name}, nil
 }
 
 // git creates a repository, unless the folder is in one already or Git is not installed.

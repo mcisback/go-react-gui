@@ -69,20 +69,47 @@ func suffix(goos string) string {
 	return ""
 }
 
-const buildHelp = `
-The result is a single file in the folder bin. For an application with an icon that can be
-installed, use "greg package".
+var buildHelp = `
+  greg build                                   for this computer, in bin/
+  greg build -target windows                   for another one, in bin/windows/
+  greg build -target macos,windows,linux       for several
+
+The result is a single file. For an application with an icon that can be installed, use
+"greg package".
 
 flags:
-  -os text        darwin (macOS), windows or linux; the default is this system
-  -arch text      amd64 or arm64; the default is that of this computer
-  -o file         where to put the result
+` + targetsHelp() + `
+  -o file         where to put the result; a folder if there are several targets
   -tags list      for go build
-  -ldflags text   additional ones for go build`
+  -ldflags text   additional ones for go build
+  -os, -arch      a target in the words of Go, such as -os linux -arch arm64`
+
+// product is what to make for a target, and where.
+type product struct {
+	name string // of the target, or "" for the one that -os and -arch say
+	goos string
+	arch string
+}
+
+// outputs returns what the flags -target, -os and -arch ask for.
+func (c *cli) outputs(names, goos, arch string) ([]product, error) {
+	if names == "" {
+		return []product{{"", cmp.Or(goos, runtime.GOOS), cmp.Or(arch, runtime.GOARCH)}}, nil
+	}
+	if goos != "" || arch != "" {
+		return nil, c.usagef("Use either -target, or -os and -arch.")
+	}
+	chosen, err := c.chosenTargets(names)
+	var out []product
+	for _, t := range chosen {
+		out = append(out, product{t.name, t.goos, t.arch})
+	}
+	return out, err
+}
 
 func (c *cli) build(args []string) error {
 	f := c.flags()
-	goos, arch := f.String("os", runtime.GOOS, ""), f.String("arch", runtime.GOARCH, "")
+	names, goos, arch := f.String("target", "", ""), f.String("os", "", ""), f.String("arch", "", "")
 	to, tags, ldflags := f.String("o", "", ""), f.String("tags", "", ""), f.String("ldflags", "", "")
 	if rest, err := parse(f, args); err != nil {
 		return err
@@ -93,25 +120,39 @@ func (c *cli) build(args []string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := c.projectStyles(); err != nil {
-		return err
-	}
-	file := filepath.Join("bin", p.program()+suffix(*goos))
-	if *to != "" {
-		file = c.path(*to)
-	}
-	all := "-s -w"
-	if *goos == "windows" {
-		all += " -H windowsgui" // no console
-	}
-	if err := c.goBuild(p, file, *tags, strings.TrimSpace(all+" "+*ldflags), packager.Target(*goos, *arch)...); err != nil {
-		return err
-	}
-	info, err := os.Stat(file)
+	outputs, err := c.outputs(*names, *goos, *arch)
 	if err != nil {
 		return err
 	}
-	c.done("built", fmt.Sprintf("%s (%s/%s, %.1f MB)", file, *goos, *arch, float64(info.Size())/1e6))
+	if _, err := c.projectStyles(); err != nil {
+		return err
+	}
+	for _, o := range outputs {
+		program := p.program() + suffix(o.goos)
+		file := filepath.Join("bin", o.name, program)
+		if *to != "" {
+			if file = c.path(*to); len(outputs) > 1 {
+				file = filepath.Join(file, o.name, program)
+			}
+		}
+		all := "-s -w"
+		if o.goos == "windows" {
+			all += " -H windowsgui" // no console
+		}
+		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+			return err
+		}
+		if err := packager.Compile(o.goos, o.arch, file, func(to string, env []string) error {
+			return c.goBuild(p, to, *tags, strings.TrimSpace(all+" "+*ldflags), env...)
+		}); err != nil {
+			return err
+		}
+		info, err := os.Stat(file)
+		if err != nil {
+			return err
+		}
+		c.done("built", fmt.Sprintf("%s (%s/%s, %.1f MB)", file, o.goos, o.arch, float64(info.Size())/1e6))
+	}
 	return nil
 }
 
@@ -137,22 +178,25 @@ func (c *cli) test(args []string) error {
 	return c.foreground(exec.Command("go", all...))
 }
 
-const packageHelp = `
+var packageHelp = `
+  greg package                                 for this computer, in dist/
+  greg package -target macos,windows,linux     for others, in dist/macos/ and so on
+
 Makes an application with an icon: Name.app for macOS, Name.exe for Windows, or a folder with a
 menu entry and install.sh for Linux. All of them can be made on any system. Name, identifier,
 version and icon come from greg.json, unless they are given here.
 
 flags:
+` + targetsHelp() + `
   -name text      the name that users see, such as "My Notes"
   -icon file      a PNG or JPEG image, best with 1024 x 1024 pixels; the default is icon.png in
                   the folder of the program, or else the logo of GoReactGUI
   -id text        identifies the application, such as com.example.notes; it should never change
   -version text   up to three numbers; the default is 1.0.0
-  -os text        darwin (macOS), windows or linux; the default is this system
-  -arch text      amd64 or arm64; the default is that of this computer
   -o folder       where to put the result; the default is dist
   -tags list      for go build
-  -ldflags text   additional ones for go build`
+  -ldflags text   additional ones for go build
+  -os, -arch      a target in the words of Go, such as -os linux -arch arm64`
 
 func (c *cli) pack(args []string) error {
 	var o packager.Options
@@ -161,6 +205,7 @@ func (c *cli) pack(args []string) error {
 	f.StringVar(&o.Icon, "icon", "", "")
 	f.StringVar(&o.ID, "id", "", "")
 	f.StringVar(&o.Version, "version", "", "")
+	names := f.String("target", "", "")
 	f.StringVar(&o.OS, "os", "", "")
 	f.StringVar(&o.Arch, "arch", "", "")
 	f.StringVar(&o.Output, "o", "", "")
@@ -196,10 +241,18 @@ func (c *cli) pack(args []string) error {
 	} else if o.Package = "."; len(rest) == 1 {
 		o.Package = rest[0]
 	}
-	result, err := packager.Build(o)
+	outputs, err := c.outputs(*names, o.OS, o.Arch)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(c.out, result)
+	folder := cmp.Or(o.Output, "dist")
+	for _, t := range outputs {
+		o.OS, o.Arch, o.Output = t.goos, t.arch, filepath.Join(folder, t.name)
+		result, err := packager.Build(o)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(c.out, result)
+	}
 	return nil
 }

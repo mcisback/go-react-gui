@@ -9,6 +9,7 @@ require (
 	github.com/shyim/go-sass v0.0.0-20260725131521-76ed371aa677
 	golang.design/x/clipboard v0.11.0
 	golang.org/x/image v0.45.0
+	golang.org/x/term v0.45.0
 	golang.org/x/text v0.41.0
 )
 

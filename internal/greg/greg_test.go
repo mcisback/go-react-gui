@@ -317,7 +317,7 @@ func TestGenerators(t *testing.T) {
 		"make:test Startup",
 	} {
 		out := greg(t, 0, filepath.Join(dir, "components"), strings.Fields(args)...) // from any folder
-		if !strings.Contains(out, "created") || !strings.Contains(out, "Use it:") {
+		if !strings.Contains(out, "created") || !strings.Contains(out, "Use it:") && !strings.Contains(out, "1. Import the package") {
 			t.Errorf("greg %s:\n%s", args, out)
 		}
 	}

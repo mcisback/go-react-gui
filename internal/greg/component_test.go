@@ -1,0 +1,555 @@
+package greg
+
+import (
+	"debug/macho"
+	"errors"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// TestCatalogIsComplete compares the catalog with the source code and the guide.
+func TestCatalogIsComplete(t *testing.T) {
+	placed := []string{"Component", "ComponentWith", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider", "ButtonWith"}
+	exists := map[string]bool{}
+	for _, pkg := range []string{"ui", "widgets", "charts", "files"} {
+		files, _ := filepath.Glob("../../" + pkg + "/*.go")
+		for _, name := range files {
+			if strings.HasSuffix(name, "_test.go") {
+				continue
+			}
+			f, err := parser.ParseFile(token.NewFileSet(), name, nil, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, d := range f.Decls {
+				d, ok := d.(*ast.FuncDecl)
+				if !ok || d.Recv != nil || !d.Name.IsExported() || slices.Contains(placed, d.Name.Name) {
+					continue
+				}
+				node := isUI(results(d), "Node")
+				if i, ok := results(d).(*ast.Ident); ok && pkg == "ui" && i.Name == "Node" {
+					node = true
+				}
+				if node {
+					exists[pkg+"."+d.Name.Name] = true
+				}
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for _, w := range catalog {
+		name := w.pkg + "." + w.name
+		if seen[key(w.name)] {
+			t.Errorf("%s is listed twice", name)
+		}
+		seen[key(w.name)] = true
+		if !exists[name] && w.name != "Form" {
+			t.Errorf("%s does not exist", name)
+		}
+		delete(exists, name)
+		if w.about == "" || w.group == "" || w.words == "" || w.code == "" && w.make == "" {
+			t.Errorf("%s is not described completely", name)
+		}
+		page, anchor, _ := strings.Cut(w.page, "#")
+		text, err := os.ReadFile("../../docs/widgets/" + page)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		heading := func(line string) string {
+			return strings.NewReplacer(" ", "-", ",", "").Replace(strings.ToLower(strings.TrimPrefix(line, "## ")))
+		}
+		if anchor != "" && !slices.ContainsFunc(strings.Split(string(text), "\n"), func(l string) bool { return strings.HasPrefix(l, "## ") && heading(l) == anchor }) {
+			t.Errorf("%s: %s has no heading %s", name, page, anchor)
+		}
+	}
+	for name := range exists {
+		t.Errorf("%s is missing in the catalog", name)
+	}
+}
+
+func TestGuess(t *testing.T) {
+	for name, want := range map[string]string{
+		"LoginButton":        "button: Button ActionButton",
+		"LoginTextArea":      "text area: TextArea",
+		"NameInputText":      "input text: Input TextArea",
+		"NameTextInput":      "text input: Input TextArea",
+		"SaveIconButton":     "icon button: IconButton",
+		"UserEmail":          "email: Input",
+		"BirthdayDatePicker": "date picker: DatePicker",
+		"LoginForm":          "form: Form",
+		"DeleteDialog":       "dialog: Dialog ConfirmDialog",
+		"SalesBarChart":      "bar chart: Chart",
+		"UsersTable":         "table: DataGrid",
+		"ProductCard":        "card: Card StatCard",
+		"MainSidebar":        "sidebar: NavList",
+		"ButtonLabel":        "label: Label",
+		"volume_slider":      "slider: Slider RangeSlider",
+		"Counter":            "",
+		"Something":          "",
+	} {
+		what, found := guess(name)
+		got := ""
+		if len(found) > 0 {
+			got = what + ":"
+			for _, w := range found[:min(2, len(found))] {
+				got += " " + w.name
+			}
+		}
+		if got != want && !(len(found) > 1 && strings.HasPrefix(got, want)) {
+			t.Errorf("%s: got %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestQuestionTexts(t *testing.T) {
+	for name, want := range map[string]string{
+		"LoginButton":  "LoginButton sounds like a button. Do you want to create a button?",
+		"NoteTextArea": "NoteTextArea sounds like a text area. Do you want to create a text area?",
+		"UserEmail":    `UserEmail has to do with "email". Do you want to create an Input, a field for a text, with a label?`,
+		"BirthdayDate": `BirthdayDate has to do with "date". Do you want to start from a ready-made component, such as DatePicker?`,
+	} {
+		what, found := guess(name)
+		if got := question(name, what, found); got != want {
+			t.Errorf("%s", got)
+		}
+	}
+	// Words that describe a content have to belong to a widget.
+	for _, w := range contents {
+		if _, found := guess(w); len(found) == 0 {
+			t.Errorf("nothing is recognized by %q", w)
+		}
+	}
+}
+
+func TestTargets(t *testing.T) {
+	for name, want := range map[string]string{
+		"macos": "darwin/universal", "macos-silicon": "darwin/arm64", "macOS-ARM64": "darwin/arm64", "darwin/amd64": "darwin/amd64", "macos_x86_64": "darwin/amd64",
+		"windows": "windows/amd64", "windows-x86_64": "windows/amd64", "windows-x86": "windows/386", "win64": "windows/amd64", "windows-arm64": "windows/arm64",
+		"linux": "linux/amd64", "linux-x86_64": "linux/amd64", "linux-aarch64": "linux/arm64", "linux/386": "linux/386", "amiga": "/",
+	} {
+		if got, _ := findTarget(name); got.goos+"/"+got.arch != want {
+			t.Errorf("%s: %s/%s", name, got.goos, got.arch)
+		}
+	}
+	if x, ok := findTarget("x86_64"); !ok || x.goos != runtime.GOOS || x.arch != "amd64" {
+		t.Errorf("x86_64 is %+v", x)
+	}
+	seen := map[string]string{}
+	for _, x := range targets {
+		for _, n := range append(strings.Fields(x.also), x.name) {
+			if seen[n] != "" {
+				t.Errorf("%s means %s and %s", n, seen[n], x.name)
+			}
+			seen[n] = x.name
+		}
+	}
+}
+
+// fast calls greg without looking for the version that the project notes.
+func fast(t *testing.T, dir, input string, args ...string) (string, int) {
+	t.Helper()
+	cmd := program(dir, tool, args...)
+	cmd.Env = append(cmd.Env, delegated+"=1")
+	if input != "" {
+		cmd.Env = append(cmd.Env, promptsName+"=plain")
+		cmd.Stdin = strings.NewReader(input)
+	}
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return string(out), exit.ExitCode()
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	return string(out), 0
+}
+
+// TestEveryWidget creates a component from each widget, once with events inside and once with everything as
+// properties, and uses it like the instructions say.
+func TestEveryWidget(t *testing.T) {
+	t.Parallel()
+	dir := create(t, "every", "-template", "blank")
+	var code strings.Builder
+	count := 0
+	for _, w := range catalog {
+		if w.inline || w.make != "" {
+			continue
+		}
+		for _, outside := range []bool{false, true} {
+			name, folder := "My"+w.name, "inside"
+			args := []string{"make:component", "inside/" + name, "--" + kebab(w.name), "-test"}
+			if outside {
+				name, folder = "Other"+w.name, "outside"
+				args = []string{"make:component", "-props", "-style", "-test", "--" + key(w.name), "outside/" + name, "extra:int"}
+			}
+			out, exit := fast(t, dir, "", args...)
+			if exit != 0 || !strings.Contains(out, "All about "+w.name) || !strings.Contains(out, "import \"every/components/"+folder+"\"") {
+				t.Fatalf("%s: exit code %d\n%s", strings.Join(args, " "), exit, out)
+			}
+			g := &generated{Name: name, Title: title(name), Kebab: kebab(name), Private: private(name), Package: folder, Import: "every/components/" + folder}
+			if outside {
+				g.Fields = []field{{Name: "Extra", Type: "int"}}
+			}
+			b := &blueprint{generated: g, widget: w, outside: outside}
+			if err := b.complete(); err != nil {
+				t.Fatal(err)
+			}
+			// What was printed is what is tested here.
+			s := b.steps()
+			for _, part := range []string{s.setup, s.node, s.handled, s.hover} {
+				if !strings.Contains(strings.Join(strings.Fields(out), " "), strings.Join(strings.Fields(part), " ")) {
+					t.Errorf("%s: the instructions do not contain:\n%s", name, part)
+				}
+			}
+			count++
+			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.Column(ui.StackProps{Gap: 12},\nui.Text(%q),\n%s,\n", count, s.setup, name, s.node)
+			for _, more := range []string{s.handled, s.hover} {
+				if more != "" && !w.open {
+					code.WriteString(more + ",\n")
+				}
+			}
+			code.WriteString(")\n}\n\n")
+		}
+	}
+	for args, name := range map[string]string{"page Extra": "Extra", "dialog Ask": "AskDialog", "window Second": "SecondWindow", "form Entry text:text day:date": "EntryForm"} {
+		kind, _, _ := strings.Cut(args, " ")
+		out, exit := fast(t, dir, "", append(strings.Fields("make:"+args), "-dir", "components/inside")...)
+		if exit != 0 {
+			t.Fatal(out)
+		}
+		for _, k := range kinds {
+			if k.name != kind {
+				continue
+			}
+			g := &generated{Name: name, Title: title(name), Kebab: kebab(name), Private: private(name), Package: "inside", Import: "every/components/inside", Data: strings.TrimSuffix(name, k.suffix)}
+			s := k.steps(g)
+			for _, part := range []string{s.setup, s.node, s.handled} {
+				if !strings.Contains(strings.Join(strings.Fields(out), " "), strings.Join(strings.Fields(part), " ")) {
+					t.Errorf("%s: the instructions do not contain:\n%s", args, part)
+				}
+			}
+			count++
+			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.Column(ui.StackProps{Gap: 12},\n%s,\n", count, s.setup, s.node)
+			if s.handled != "" {
+				code.WriteString(s.handled + ",\n")
+			}
+			code.WriteString(")\n}\n\n")
+		}
+	}
+	fmt.Fprintf(&code, "var picture *ui.Bitmap\n\nvar all = []func(ui.Context) ui.Node{")
+	for i := range count {
+		fmt.Fprintf(&code, "use%d, ", i+1)
+	}
+	code.WriteString("}\n")
+	write(t, dir, "use.go", "package main\n\nimport (\n"+importLines(importsOf(code.String(), "ui"))+"\n\"every/components/inside\"\n\"every/components/outside\"\n)\n\n"+code.String())
+	write(t, dir, "use_test.go", `package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/ui"
+)
+
+func TestUse(t *testing.T) {
+	for i, use := range all {
+		t.Run(fmt.Sprint(i+1), func(t *testing.T) {
+			b := headless.New(func(w *headless.Window) { w.Frame(); w.Frame() })
+			if err := ui.Run(ui.WindowOptions{Backend: b, OnError: func(err error) { t.Error(err) }}, use); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+`)
+	if out, err := program(dir, "gofmt", "-l", "components").CombinedOutput(); err != nil || len(out) > 0 {
+		t.Errorf("not formatted: %v %s", err, out)
+	}
+	if out, err := program(dir, "go", "vet", "./...").CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if out, exit := fast(t, dir, "", "test"); exit != 0 {
+		t.Error(out)
+	}
+	if count < 150 {
+		t.Errorf("only %d components", count)
+	}
+}
+
+func importLines(groups [][]string) string {
+	s := ""
+	for _, g := range groups {
+		for _, p := range g {
+			s += fmt.Sprintf("%q\n", p)
+		}
+	}
+	return s
+}
+
+func TestQuestions(t *testing.T) {
+	t.Parallel()
+	dir := create(t, "asked", "-template", "blank")
+	read := func(file string) string {
+		data, _ := os.ReadFile(filepath.Join(dir, filepath.FromSlash(file)))
+		return string(data)
+	}
+	for _, c := range []struct {
+		input, args string
+		code        int
+		out         string // in the output
+		file, has   string // the result
+	}{
+		// Yes, and the first of several.
+		{"y\n\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
+		{"\n2\n", "make:component SaveButton", 0, "ActionButton", "components/save_button.go", "icons.Save"},
+		// Custom is the last one of the group, and the first one of all.
+		{"y\n9\n", "make:component OwnButton", 0, "9  Custom component", "components/own_button.go", `ui.Text("Own Button")`},
+		{"n\n1\n", "make:component NoButton", 0, "What is NoButton?", "components/no_button.go", `ui.Text("No Button")`},
+		{"n\n3\n", "make:component Wrong/OtherButton", 0, "ActionButton", "components/Wrong/other_button.go", "widgets.ActionButton("},
+		// Only one possibility.
+		{"y\n", "make:component NoteTextArea", 0, "a text area", "components/note_text_area.go", "ui.TextArea("},
+		// A name that says nothing.
+		{"1\n", "make:component Thing", 0, "What is Thing?", "components/thing.go", `ui.Text("Thing")`},
+		// Without a name.
+		{"HelpLink\ny\n", "make:component", 0, "What is the name of the component?", "components/help_link.go", "widgets.Link("},
+		{"Team\n", "make:page", 0, "What is the name of the page?", "pages/team.go", "func Team("},
+		// Other generators.
+		{"y\nname:text email:email\n", "make:component ContactForm", 0, "Which fields", "components/contact_form.go", "widgets.UseForm("},
+		{"y\n1\n", "make:component RenameDialog", 0, "Which one?", "components/rename_dialog.go", "widgets.Dialog("},
+		{"y\n", "make:component PreviewWindow", 0, "a window", "components/preview_window.go", "ui.SubWindow("},
+		// The user has gone.
+		{" ", "make:component GoneButton", 130, "nothing was changed", "components/gone_button.go", ""},
+		{"maybe\nn\n999\n", "make:component GoneButton", 130, "nothing was changed", "components/gone_button.go", ""},
+	} {
+		out, code := fast(t, dir, c.input, strings.Fields(c.args)...)
+		if code != c.code || !strings.Contains(out, c.out) {
+			t.Errorf("%s: exit code %d, want %q:\n%s", c.args, code, c.out, out)
+		}
+		if got := read(c.file); c.has == "" && got != "" || !strings.Contains(got, c.has) {
+			t.Errorf("%s: %s should contain %q:\n%s", c.args, c.file, c.has, got)
+		}
+	}
+
+	// Without anybody to ask, nothing is guessed, but there is a hint. -yes accepts the guess.
+	if out, _ := fast(t, dir, "", "make:component", "HintButton"); !strings.Contains(out, "greg make:component --button HintButton") || !strings.Contains(read("components/hint_button.go"), "ui.Text(") {
+		t.Error(out)
+	}
+	fast(t, dir, "", "make:component", "-yes", "YesButton")
+	if s := read("components/yes_button.go"); !strings.Contains(s, "ui.ButtonWith(") {
+		t.Error(s)
+	}
+	// Folders.
+	for args, file := range map[string]string{
+		"--button forms/SendButton": "components/forms/send_button.go", "--button components/forms/BackButton": "components/forms/back_button.go",
+		"--button -dir parts DirButton": "parts/dir_button.go", "--button ./here/HereButton": "here/here_button.go",
+	} {
+		if out, code := fast(t, dir, "", append([]string{"make:component"}, strings.Fields(args)...)...); code != 0 || read(file) == "" {
+			t.Errorf("%s: %s is missing\n%s", args, file, out)
+		}
+	}
+	if out, code := fast(t, dir, "", "make:page", "admin/Users"); code != 0 || !strings.Contains(read("pages/admin/users.go"), "package admin") {
+		t.Error(out)
+	}
+	for args, want := range map[string]string{
+		"make:component --button --slider X": "Choose only one kind", "make:component --button X value:nothing": "unknown type", "make:component --buton X": "buton",
+	} {
+		if out, code := fast(t, dir, "", strings.Fields(args)...); code != 2 || !strings.Contains(out, want) {
+			t.Errorf("%s: exit code %d: %s", args, code, out)
+		}
+	}
+	for args, want := range map[string]string{
+		"make:component --widget nothing X": "no widget", "make:component --text-area X value:int": "", "make:component ../../X": "outside of the project",
+	} {
+		if out, code := fast(t, dir, "", strings.Fields(args)...); code == 0 || !strings.Contains(out, want) {
+			t.Errorf("%s: exit code %d: %s", args, code, out)
+		}
+	}
+	if out, _ := fast(t, dir, "", "make:component", "--divider", "Line"); !strings.Contains(out, "ui.Divider()") || read("components/line.go") != "" {
+		t.Error(out)
+	}
+	healthy(t, dir)
+
+	out, code := fast(t, filepath.Join(dir, "pages"), "", "list:components")
+	for _, want := range []string{"App ", "ui.Component(components.LoginButton)", "components/login_button.go:", "ui.ComponentWith(components.NoteTextArea, …)", "admin.Users", "Lists, trees and tables", "DataGrid"} {
+		if code != 0 || !strings.Contains(out, want) {
+			t.Errorf("list:components lacks %q:\n%s", want, out)
+		}
+	}
+	if out, _ := fast(t, dir, "", "list", "components", "login"); !strings.Contains(out, "LoginButton") || strings.Contains(out, "SaveButton") {
+		t.Error(out)
+	}
+	if out, code := fast(t, dir, "", "list:widgets", "date"); code != 0 || !strings.Contains(out, "widgets.DatePicker") || strings.Contains(out, "ui.Button ") {
+		t.Error(out)
+	}
+}
+
+func TestNewAsks(t *testing.T) {
+	if testing.Short() {
+		t.Skip("creates a project")
+	}
+	t.Parallel()
+	repo, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	out, code := fast(t, dir, "MyNotes\n2\n8\n", "new", "-framework", repo, "-no-git")
+	if code != 0 {
+		t.Fatal(out)
+	}
+	theme, _ := os.ReadFile(filepath.Join(dir, "MyNotes", "styles", "theme.go"))
+	if _, err := os.Stat(filepath.Join(dir, "MyNotes", "pages", "home.go")); err != nil || !strings.Contains(string(theme), "themes.MacOS()") {
+		t.Errorf("%v\n%s", err, theme)
+	}
+}
+
+func TestBuildForTargets(t *testing.T) {
+	t.Parallel()
+	dir := create(t, "Everywhere", "-template", "blank")
+	write(t, dir, "main.go", "package main\n\nimport (\n\t\"os\"\n\n\t_ \"everywhere/styles\"\n)\n\nfunc main() { println(len(os.Args)) }\n")
+	if out, code := fast(t, dir, "", "build", "-target", "macos,windows-x86,linux-arm"); code != 0 {
+		t.Fatal(out)
+	}
+	fat, err := macho.OpenFat(filepath.Join(dir, "bin", "macos", "everywhere"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fat.Arches) != 2 || fat.Arches[0].Cpu != macho.CpuAmd64 || fat.Arches[1].Cpu != macho.CpuArm64 {
+		t.Errorf("%+v", fat.Arches)
+	}
+	fat.Close()
+	if runtime.GOOS == "darwin" {
+		if out, err := exec.Command(filepath.Join(dir, "bin", "macos", "everywhere")).CombinedOutput(); err != nil {
+			t.Errorf("the universal program does not start: %v %s", err, out)
+		}
+	}
+	for _, file := range []string{"bin/windows-x86/everywhere.exe", "bin/linux-arm/everywhere"} {
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(file))); err != nil {
+			t.Error(err)
+		}
+	}
+	// The user chooses the first and the fourth.
+	out, code := fast(t, dir, "1 4\n", "package", "-target", "choose")
+	if code != 0 || !strings.Contains(out, filepath.Join("dist", "macos", "Everywhere.app")) || !strings.Contains(out, filepath.Join("dist", "windows", "Everywhere.exe")) {
+		t.Errorf("exit code %d\n%s", code, out)
+	}
+	if out, code := fast(t, dir, "", "package", "-target", "windows-x86"); code != 0 {
+		t.Error(out)
+	}
+	for args, want := range map[string]string{"build -target amiga": "there is no target", "build -target choose": "nobody is here", "build -target windows -os linux": "either -target", "package -target ,": "no target"} {
+		if out, code := fast(t, dir, "", strings.Fields(args)...); code == 0 || !strings.Contains(out, want) {
+			t.Errorf("%s: %s", args, out)
+		}
+	}
+}
+
+// gumSource is a program that answers like gum does. It writes down how it was called.
+const gumSource = `package main
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	log, _ := os.OpenFile(os.Getenv("GUM_LOG"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	fmt.Fprintf(log, "%q\n", os.Args[1:])
+	answer, _ := os.ReadFile(os.Getenv("GUM_LOG") + ".answers")
+	first, rest, _ := strings.Cut(string(answer), "\n")
+	os.WriteFile(os.Getenv("GUM_LOG")+".answers", []byte(rest), 0o644)
+	if code, err := strconv.Atoi(first); err == nil {
+		os.Exit(code)
+	}
+	fmt.Println(strings.ReplaceAll(first, "|", "\n"))
+}
+`
+
+func TestGum(t *testing.T) {
+	if testing.Short() {
+		t.Skip("compiles a program")
+	}
+	dir := t.TempDir()
+	write(t, dir, "gum.go", gumSource)
+	gum := filepath.Join(dir, "gum.exe")
+	if out, err := exec.Command("go", "build", "-o", gum, filepath.Join(dir, "gum.go")).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	t.Setenv("GUM_LOG", filepath.Join(dir, "log"))
+	p := &prompter{gum: gum, c: &cli{}}
+	answers := func(s ...string) { write(t, dir, "log.answers", strings.Join(s, "\n")+"\n") }
+
+	answers("0", "1", "130")
+	for _, want := range []bool{true, false} {
+		if got, err := p.confirm("Sure?"); err != nil || got != want {
+			t.Errorf("confirm: %v %v", got, err)
+		}
+	}
+	if _, err := p.confirm("Sure?"); !errors.Is(err, errCanceled) {
+		t.Errorf("interrupted: %v", err)
+	}
+	many := make([]string, 30)
+	for i := range many {
+		many[i] = fmt.Sprintf("Option %d: --text", i)
+	}
+	answers("two", "Option 17: --text", "1", "name:text email:email", "three|one")
+	if i, err := p.choose("Which?", []string{"one", "two", "three"}); err != nil || i != 1 {
+		t.Errorf("choose: %d %v", i, err)
+	}
+	if i, err := p.choose("Which?", many); err != nil || i != 17 {
+		t.Errorf("filter: %d %v", i, err)
+	}
+	if _, err := p.choose("Which?", many); !errors.Is(err, errCanceled) {
+		t.Errorf("escape: %v", err)
+	}
+	if s, err := p.input("What?", "x"); err != nil || s != "name:text email:email" {
+		t.Errorf("input: %q %v", s, err)
+	}
+	if s, err := p.several("Which?", []string{"one", "two", "three"}); err != nil || !slices.Equal(s, []int{0, 2}) {
+		t.Errorf("several: %v %v", s, err)
+	}
+	log, _ := os.ReadFile(filepath.Join(dir, "log"))
+	for _, want := range []string{`["confirm" "Sure?"]`, `["choose" "--header" "Which?"`, `["filter" "--header" "Which?"`, `["input" "--header" "What?"`, `"--no-limit"`} {
+		if !strings.Contains(string(log), want) {
+			t.Errorf("gum was not called with %s:\n%s", want, log)
+		}
+	}
+}
+
+// TestGumInstallation installs the real gum. It needs a network: GREG_NETWORK=1 go test -run Installation
+func TestGumInstallation(t *testing.T) {
+	if os.Getenv("GREG_NETWORK") == "" {
+		t.Skip("needs a network")
+	}
+	bin := t.TempDir()
+	t.Setenv("GOBIN", bin)
+	t.Setenv("GOOS", "plan9") // the user builds for another system at the moment
+	goTool, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", filepath.Dir(goTool))
+	c := &cli{errs: os.Stderr}
+	gum := c.findGum()
+	if filepath.Dir(gum) != bin {
+		t.Fatalf("found %q", gum)
+	}
+	out, err := exec.Command(gum, "--version").CombinedOutput()
+	if err != nil || !strings.Contains(string(out), gumVersion) {
+		t.Errorf("%v %s", err, out)
+	}
+	if again := c.findGum(); again != gum {
+		t.Errorf("found %q", again)
+	}
+}

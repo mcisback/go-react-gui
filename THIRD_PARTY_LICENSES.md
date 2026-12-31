@@ -183,7 +183,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Go, golang.org/x/image, golang.org/x/sys, golang.org/x/text
+## Go, golang.org/x/image, golang.org/x/sys, golang.org/x/term, golang.org/x/text
 
 The Go runtime and libraries. BSD 3-clause license.
 

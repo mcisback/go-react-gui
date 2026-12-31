@@ -35,6 +35,27 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - run: go test ./...
+      - name: greg installs gum
+        env:
+          GREG_NETWORK: "1"
+        run: go test -v -run GumInstallation ./internal/greg
+
+      # Programs for old 32-bit systems are offered by greg, so they have to work.
+      - name: 32-bit programs (Linux)
+        if: runner.os == 'Linux'
+        env:
+          GOARCH: "386"
+        run: go test ./ui ./widgets ./internal/layout ./internal/text ./internal/appicon
+
+      - name: 32-bit programs in a window (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 8
+        env:
+          GOARCH: "386"
+          GOREACTGUI_GUI: conformance
+        run: |
+          go test ./ui ./widgets
+          go test -v -run Conformance ./backend/ebitengine
       - name: The core does not depend on a backend
         run: |
           deps=$(go list -deps -tags nodefaultbackend ./ui)

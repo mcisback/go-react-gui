@@ -11,7 +11,6 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -58,8 +57,9 @@ type kind struct {
 	example string // arguments
 	details string
 	fields  bool // takes a list of fields
-	// use explains how to use the result.
-	use func(g *generated) string
+	// use explains how to use the result, and steps does so for components.
+	use   func(g *generated) string
+	steps func(g *generated) steps
 }
 
 // generated is what templates can refer to.
@@ -69,6 +69,7 @@ type generated struct {
 	Data                        string // a form for a Contact is a ContactForm
 	Package, Import             string
 	Imports                     []string
+	Groups                      [][]string // imports of the test
 	Fields                      []field
 	Style                       bool
 	Sheet                       string // the variable with the styles
@@ -98,21 +99,34 @@ Fields are given as name:type. Types: text, email, password, longtext, number, b
 It generates a type for the values, the form, and a function that checks the values.`
 
 var kinds = []*kind{
-	{name: "component", folder: "components", about: "a component", example: "PriceTag amount:float currency:string", fields: true,
-		details: fieldHelp + "\n\n  -style         with a stylesheet of its own\n  -test          with a test",
-		use:     func(g *generated) string { return importLine(g) + g.Call }},
 	{name: "page", folder: "pages", about: "a page", example: "Reports",
 		details: "\n  -test          with a test",
-		use: func(g *generated) string {
-			return importLine(g) + g.Call + "\n\nIn a project with a sidebar, add it to navigation in app.go:\n\n" +
-				fmt.Sprintf("{%q, icons.File, %s.%s},", g.Title, g.Package, g.Name)
+		steps: func(g *generated) steps {
+			s := g.steps("ui.Component("+g.place()+")", "README.md")
+			s.custom = true
+			s.extra = "In a project with a sidebar, add it to navigation in app.go instead:\n\n" + fmt.Sprintf("    {%q, icons.File, %s},", g.Title, g.place())
+			return s
 		}},
 	{name: "dialog", folder: "components", about: "a dialog", suffix: "Dialog", example: "Rename",
-		use: func(g *generated) string { return importLine(g) + openWhile(g) }},
+		steps: func(g *generated) steps {
+			return g.whileOpen("overlays.md#dialog", event{"Confirm", "func()", "when the user agrees with OK"})
+		}},
 	{name: "window", folder: "components", about: "a second window", suffix: "Window", example: "Preferences",
-		use: func(g *generated) string { return importLine(g) + openWhile(g) }},
+		steps: func(g *generated) steps { return g.whileOpen("overlays.md#subwindow") }},
 	{name: "form", folder: "components", about: "a form with validation", suffix: "Form", example: "Contact name:text email:email born:date", fields: true,
-		details: formHelp, use: func(g *generated) string { return importLine(g) + g.Call }},
+		details: formHelp,
+		steps: func(g *generated) steps {
+			s := g.steps("ui.ComponentWith("+g.place()+", "+g.place()+"Props{})", "forms.md")
+			data := strings.TrimSuffix(g.place(), g.Name) + g.Data
+			s.handled = fmt.Sprintf(`ui.ComponentWith(%s, %[1]sProps{
+	Initial: %s{}, // what is in the fields at the beginning
+	Save: func(v %[2]s) error { log.Print("save ", v); return nil },
+	OnSaved: func(v %[2]s) { log.Print("saved") },
+})`, g.place(), data)
+			s.reports = []event{{"Saved", "", "after Save has returned without an error, for example to close a dialog"}}
+			s.extra = "Save stores the values, in a file or on a server. It may take its time.\nWhat it returns as an error is shown in the form."
+			return s
+		}},
 	{name: "store", folder: "stores", about: "data that several components share", example: "Cart",
 		use: func(g *generated) string {
 			return importLine(g) + fmt.Sprintf("return %[1]s.Provide%[2]s(ctx, children...)   // in App\n\n%[3]s := %[1]s.Use%[2]s(ctx)   // in components below", g.Package, g.Name, g.Private)
@@ -136,21 +150,43 @@ var kinds = []*kind{
 
 func importLine(g *generated) string { return fmt.Sprintf("import %q\n\n", g.Import) }
 
-func openWhile(g *generated) string {
-	return fmt.Sprintf(`open := ui.UseState(ctx, %q, false)
-var %s ui.Node
-if open.Get() {
-	%[2]s = ui.ComponentWith(%s.%[4]s, %[3]s.%[4]sProps{OnClose: func() { open.Set(false) }})
+// place returns the name of a component as it is written in another package.
+func (g *generated) place() string {
+	if g.Package == "main" {
+		return g.Name
+	}
+	return g.Package + "." + g.Name
 }
-// Render %[2]s next to the button that opens it with open.Set(true).`, g.Kebab, g.Private, g.Package, g.Name)
+
+func (g *generated) steps(node, page string) steps {
+	s := steps{name: g.Name, node: node, more: "How to go on: " + guide + page}
+	if g.Package != "main" {
+		s.imports = fmt.Sprintf("import %q", g.Import)
+	}
+	return s
+}
+
+// whileOpen returns the instructions for a dialog or window.
+func (g *generated) whileOpen(page string, events ...event) steps {
+	s := g.steps(g.Private, page)
+	s.open = true
+	lines := ""
+	for _, e := range events {
+		lines += "On" + e.name + ": " + strings.Join(strings.Fields(e.handler(g.Name)), " ") + ", "
+	}
+	call := "ui.ComponentWith(" + g.place() + ", " + g.place() + "Props{" + lines + "OnClose: func() { open.Set(false) }})"
+	s.setup = whileOpen(g.Kebab, g.Private, "ui.ComponentWith("+g.place()+", "+g.place()+"Props{OnClose: func() { open.Set(false) }})")
+	s.handled = call
+	s.reports = append(events, event{"Close", "func()", "when the user wants to close it; stop rendering it then"})
+	return s
 }
 
 func makeCommands() []*command {
-	var out []*command
+	out := []*command{{name: "make:component", args: "[dir/]<Name> [name:type ...] [flags]", about: "create a component, from any ready-made one or empty", details: componentHelp, run: (*cli).makeComponent}}
 	for _, k := range kinds {
-		args := "<Name> [flags]"
+		args := "[dir/]<Name> [flags]"
 		if k.fields {
-			args = "<Name> [name:type ...] [flags]"
+			args = "[dir/]<Name> [name:type ...] [flags]"
 		}
 		details := fmt.Sprintf("  greg make:%s %s\n%s\n", k.name, k.example, k.details)
 		if !strings.Contains(k.details, "  -") {
@@ -166,12 +202,9 @@ func makeCommands() []*command {
 func (c *cli) make(k *kind, args []string) error {
 	f := c.flags()
 	dir, force := f.String("dir", "", ""), f.Bool("force", false, "")
-	var style, test bool
+	var test bool
 	base := "shadcn"
 	switch k.name {
-	case "component":
-		f.BoolVar(&style, "style", false, "")
-		f.BoolVar(&test, "test", false, "")
 	case "page":
 		f.BoolVar(&test, "test", false, "")
 	case "theme":
@@ -182,31 +215,37 @@ func (c *cli) make(k *kind, args []string) error {
 		return err
 	}
 	if len(args) == 0 {
-		return c.usagef("The name is missing.")
-	}
-	name := args[0]
-	if !identifier(name) || strings.ContainsAny(name, `/\.:`) {
-		return c.usagef("%q cannot be a name in Go. Use one like PriceTag, and -dir for another folder.", name)
+		if !interactive() {
+			return c.usagef("The name is missing.")
+		}
+		example, _, _ := strings.Cut(k.example, " ")
+		name, err := c.prompter().input("What is the name of the "+k.name+"?", example)
+		if err != nil {
+			return err
+		}
+		if args = strings.Fields(name); len(args) == 0 {
+			return errCanceled
+		}
 	}
 	if len(args) > 1 && !k.fields {
 		return c.usagef("Unknown argument %q.", args[1])
 	}
-	p, err := c.open()
+	t, err := c.target(args[0], k.folder, *dir)
 	if err != nil {
 		return err
 	}
-	folder := k.folder
-	if k.name == "test" {
-		folder = p.Main
-	}
-	if *dir != "" {
-		if folder = c.path(*dir); !filepath.IsLocal(folder) {
-			return fmt.Errorf("the folder %s is outside of the project", *dir)
+	folder := t.folder
+	if k.name == "form" && len(args) == 1 && interactive() {
+		answer, err := c.prompter().input("Which fields does it have?", "name:text email:email born:date")
+		if err != nil {
+			return err
 		}
+		args = append(args, strings.Fields(answer)...)
 	}
-	folder = filepath.Clean(folder)
-
-	g := &generated{Name: exported(name), Title: title(name), Data: exported(name), Style: style}
+	g, err := t.generated()
+	if err != nil {
+		return err
+	}
 	if s := strings.TrimSuffix(g.Name, k.suffix); k.suffix != "" && s != "" {
 		g.Data, g.Title, g.Name = s, title(s), s+k.suffix
 	}
@@ -218,10 +257,6 @@ func (c *cli) make(k *kind, args []string) error {
 	}
 	g.Kebab, g.Private = kebab(g.Name), private(g.Name)
 	g.Article, g.Article2 = article(g.Name), article(g.Data)
-	if g.Package, err = packageOf(folder); err != nil {
-		return err
-	}
-	g.Import = path.Join(p.module, filepath.ToSlash(folder))
 	if k.name == "style" {
 		g.Import = filepath.ToSlash(folder)
 	}
@@ -233,14 +268,7 @@ func (c *cli) make(k *kind, args []string) error {
 		g.Call = fmt.Sprintf("ui.ComponentWith(%s, %sProps{})", g.Name, g.Name)
 	}
 
-	file := snake(g.Name)
-	switch path.Base(file) {
-	case "test", "main":
-		file += "_" // a name with a meaning for Go
-	}
-	if strings.HasSuffix(file, "_test") {
-		file += "_"
-	}
+	file := goFile(g.Name)
 	files := map[string][]byte{}
 	add := func(template, name string) {
 		if err == nil {
@@ -261,13 +289,9 @@ func (c *cli) make(k *kind, args []string) error {
 	case "test":
 		add("test.go", snake(g.Name)+"_test.go")
 	default:
-		if style {
-			sheet = filepath.Join(folder, g.Kebab+".scss")
-			g.Sheet = stylecompiler.TargetOf(sheet).Variable
-			add("component.scss", g.Kebab+".scss")
-		}
 		add(k.name+".go", file+".go")
 		if test {
+			g.Groups = [][]string{{"testing"}, {framework + "/backend/headless", framework + "/ui"}}
 			add("component_test.go", snake(g.Name)+"_test.go")
 		}
 	}
@@ -287,6 +311,12 @@ func (c *cli) make(k *kind, args []string) error {
 	}
 	// From outside, names belong to the package.
 	g.Call = strings.ReplaceAll(g.Call, g.Name, g.Package+"."+g.Name)
+	if k.steps != nil {
+		s := k.steps(g)
+		s.file = filepath.ToSlash(filepath.Join(folder, file+".go"))
+		c.explain(s)
+		return nil
+	}
 	fmt.Fprintf(c.out, "\nUse it:\n\n    %s\n", strings.ReplaceAll(k.use(g), "\n", "\n    "))
 	return nil
 }

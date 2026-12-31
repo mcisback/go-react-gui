@@ -1,0 +1,9 @@
+package {{.Package}}
+
+import (
+{{- range $i, $group := .Imports}}
+{{if $i}}
+{{end}}{{range $group}}	"{{.}}"
+{{end}}{{end}})
+
+{{.Code}}

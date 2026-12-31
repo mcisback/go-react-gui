@@ -24,6 +24,7 @@ type cli struct {
 	former    bool   // called by its former name: there is no project
 	from      string // the folder in which the user called it
 	root      string // that of the project, after open
+	prompts   *prompter
 }
 
 // command is an entry of the help.
@@ -73,10 +74,10 @@ func (c *cli) main(args []string) int {
 		name = "help"
 	case "-v", "--version", "-version":
 		name = "version"
-	case "make":
+	case "make", "list":
 		// "greg make component X" is the same as "greg make:component X".
 		if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
-			name, rest = "make:"+rest[0], rest[1:]
+			name, rest = name+":"+rest[0], rest[1:]
 		}
 	}
 	if name == "help" || name == "list" {
@@ -104,6 +105,9 @@ func (c *cli) main(args []string) int {
 		return 0
 	case errors.As(err, &code):
 		return int(code)
+	case errors.Is(err, errCanceled):
+		fmt.Fprintf(c.errs, "%s\n", sentence(err.Error()))
+		return 130
 	case errors.Is(err, errUsage):
 		c.describe(c.errs, cmd)
 		return 2
@@ -140,8 +144,8 @@ func (c *cli) help(args []string) int {
 		return 0
 	}
 	name := args[0]
-	if name == "make" && len(args) > 1 {
-		name = "make:" + args[1]
+	if (name == "make" || name == "list") && len(args) > 1 {
+		name += ":" + args[1]
 	}
 	cmd := find(name)
 	if cmd == nil {
@@ -165,7 +169,7 @@ func sentence(s string) string { return strings.ToUpper(s[:1]) + s[1:] + "." }
 var synonyms = map[string]string{
 	"start": "dev", "serve": "dev", "watch": "dev", "init": "new", "create": "new", "create-app": "new", "compile": "build",
 	"bundle": "package", "dist": "package", "update": "upgrade", "generate": "make:component", "scaffold": "make:component",
-	"check": "doctor", "make": "make:component",
+	"check": "doctor", "make": "make:component", "make:widget": "make:component", "make:button": "make:component --button", "widgets": "list:widgets", "components": "list:components",
 }
 
 // suggest returns a hint if name looks like a mistyped command.
