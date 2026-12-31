@@ -447,25 +447,43 @@ func (p *parser) transform() (style.Value, *problem) {
 	return style.Value{Kind: style.KindTransform, More: m}, nil
 }
 
-// blur parses the value of filter and backdrop-filter.
-func (p *parser) blur() (style.Value, *problem) {
+// filter parses the value of filter and backdrop-filter. Only the latter can bend light.
+func (p *parser) filter(backdrop bool) (blur, refraction style.Value, err *problem) {
+	blur, refraction = style.Value{Kind: style.KindPx}, style.Value{Kind: style.KindPx}
 	if p.isNone() {
-		return style.Value{Kind: style.KindPx}, nil
+		return blur, refraction, nil
 	}
-	f := p.next()
-	if f.kind != tokFunc || f.text != "blur" {
-		return style.Value{}, &problem{f.at, fmt.Sprintf("unsupported filter %q", f.text), "Only blur() is supported."}
+	supported := "Only blur() is supported."
+	if backdrop {
+		supported = "Supported are blur() and refract()."
 	}
-	p.space()
-	v, err := p.single()
-	if err != nil {
-		return v, err
+	seen := map[string]bool{}
+	for first := true; first || !p.done(); first = false {
+		f := p.next()
+		if f.kind != tokFunc || f.text != "blur" && (f.text != "refract" || !backdrop) {
+			return blur, refraction, &problem{f.at, fmt.Sprintf("unsupported filter %q", f.text), supported}
+		}
+		if seen[f.text] {
+			return blur, refraction, fail(f.at, "%s() can be used only once", f.text)
+		}
+		seen[f.text] = true
+		p.space()
+		v, err := p.single()
+		if err != nil {
+			return blur, refraction, err
+		}
+		p.space()
+		if !isLength(v) || !p.punct(")") {
+			return blur, refraction, fail(f.at, "%s() needs a length", f.text)
+		}
+		if f.text == "blur" {
+			blur = v
+		} else {
+			refraction = v
+		}
+		p.space()
 	}
-	p.space()
-	if !isLength(v) || !p.punct(")") {
-		return v, fail(f.at, "blur() needs a length")
-	}
-	return v, nil
+	return blur, refraction, nil
 }
 
 var easings = map[string]style.Easing{

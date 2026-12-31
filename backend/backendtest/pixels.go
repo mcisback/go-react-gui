@@ -217,6 +217,14 @@ func (p *probe) pixelSteps() []step {
 			}
 			return true, compare(img, []pixel{{8, 32, white}, {10, 32, backend.Color{A: 255}}, {17, 17, white}, {52, 32, white}})
 		}},
+		// The edge of the glass shows what lies further inside: the red and blue parts instead of the white one.
+		check("bent light", 1, list(fill(0, 0, 64, 64, white), fill(20, 0, 22, 64, red), fill(42, 0, 22, 64, blue),
+			backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 8, Y: 8, W: 48, H: 48}, Radius: 4, Bend: 16}),
+			pixel{4, 32, white}, pixel{8, 32, red}, pixel{12, 32, red}, pixel{26, 32, red}, pixel{38, 32, red}, pixel{48, 32, blue}, pixel{60, 32, blue}),
+		check("no shadow inside of the element", 1, list(fill(0, 0, 64, 64, white),
+			backend.Command{Kind: backend.KindHole, Rect: geom.Rect{X: 16, Y: 16, W: 32, H: 32}, Radius: 4},
+			backend.Command{Kind: backend.KindShadow, Rect: geom.Rect{X: 16, Y: 20, W: 32, H: 32}, Radius: 4, Width: 6, Color: backend.Color{A: 255}}),
+			pixel{32, 32, white}, pixel{32, 46, white}, pixel{17, 32, white}, pixel{32, 49, backend.Color{R: 53, G: 53, B: 53, A: 255}}, pixel{62, 32, white}),
 	)
 }
 

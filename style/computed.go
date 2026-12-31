@@ -32,7 +32,8 @@ type Computed struct {
 	Background  Color
 	Gradient    *backend.Gradient
 	BorderColor Color
-	SideColors  [4]Color // of Layout.Sides, beginning at the top, clockwise
+	BorderImage *backend.Gradient // instead of BorderColor
+	SideColors  [4]Color          // of Layout.Sides, beginning at the top, clockwise
 	Radius      float64
 	Shadows     []BoxShadow
 
@@ -43,6 +44,7 @@ type Computed struct {
 	Isolate   bool
 	Blur      float64 // of the element itself
 	Backdrop  float64 // blur of what is behind it
+	Refract   float64 // width of the rim that bends what is behind it
 	Transform Transform
 
 	Cursor      backend.Cursor
@@ -136,6 +138,13 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 		return num
 	}
 	color := func(v Value) Color { return c.color(v, missing) }
+	gradient := func(v Value) *backend.Gradient {
+		g := &backend.Gradient{Angle: float64(v.More.Gradient.Angle)}
+		for _, s := range v.More.Gradient.Stops {
+			g.Stops = append(g.Stops, backend.GradientStop{Color: color(s.Color), At: float64(s.At)})
+		}
+		return g
+	}
 	dimension := func() layout.Dimension {
 		switch v.Kind {
 		case KindPx, KindEm, KindNumber:
@@ -238,11 +247,12 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 	case BackgroundImage:
 		c.Gradient = nil
 		if v.Kind == KindGradient {
-			g := &backend.Gradient{Angle: float64(v.More.Gradient.Angle)}
-			for _, s := range v.More.Gradient.Stops {
-				g.Stops = append(g.Stops, backend.GradientStop{Color: color(s.Color), At: float64(s.At)})
-			}
-			c.Gradient = g
+			c.Gradient = gradient(v)
+		}
+	case BorderImage:
+		c.BorderImage = nil
+		if v.Kind == KindGradient {
+			c.BorderImage = gradient(v)
 		}
 	case BorderColor:
 		c.BorderColor = color(v)
@@ -272,6 +282,8 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 		c.Blur = length()
 	case BackdropFilter:
 		c.Backdrop = length()
+	case BackdropRefraction:
+		c.Refract = length()
 	case TransformProp:
 		c.Transform = Transform{}
 		if v.Kind == KindTransform {
@@ -401,6 +413,10 @@ func Copy(dst, src *Computed, p Prop) {
 		dst.Blur = src.Blur
 	case BackdropFilter:
 		dst.Backdrop = src.Backdrop
+	case BackdropRefraction:
+		dst.Refract = src.Refract
+	case BorderImage:
+		dst.BorderImage = src.BorderImage
 	default:
 		if f := lengthOf(&dst.Layout, p); f != nil {
 			*f = *lengthOf(&src.Layout, p)
@@ -477,7 +493,7 @@ func dimensionOf(l *layout.Style, p Prop) *layout.Dimension {
 // Animatable are the properties that can change gradually.
 var Animatable = []Prop{
 	BackgroundColor, BackgroundImage, BorderColor, OutlineColor, OutlineWidth, OutlineOffset, AccentColor, TextColor,
-	Opacity, TransformProp, BorderRadius, ShadowProp, Filter, BackdropFilter,
+	Opacity, TransformProp, BorderRadius, ShadowProp, Filter, BackdropFilter, BackdropRefraction, BorderImage,
 	Gap, PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, MarginTop, MarginRight, MarginBottom, MarginLeft,
 	BorderWidth, FlexGrow, Width, Height, MinWidth, MinHeight, MaxWidth, MaxHeight, FlexBasis, Top, Right, Bottom, Left,
 }
@@ -519,6 +535,10 @@ func Same(a, b *Computed, p Prop) bool {
 		return a.Blur == b.Blur
 	case BackdropFilter:
 		return a.Backdrop == b.Backdrop
+	case BackdropRefraction:
+		return a.Refract == b.Refract
+	case BorderImage:
+		return a.BorderImage == b.BorderImage
 	}
 	if f := lengthOf(&a.Layout, p); f != nil {
 		return *f == *lengthOf(&b.Layout, p)
@@ -568,6 +588,8 @@ func Mix(dst, a, b *Computed, p Prop, t float64) {
 		dst.Blur = max(0, num(a.Blur, b.Blur))
 	case BackdropFilter:
 		dst.Backdrop = max(0, num(a.Backdrop, b.Backdrop))
+	case BackdropRefraction:
+		dst.Refract = max(0, num(a.Refract, b.Refract))
 	case TransformProp:
 		x, y := a.Transform, b.Transform
 		mix := func(x, y float32) float32 { return float32(num(float64(x), float64(y))) }

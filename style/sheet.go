@@ -272,6 +272,8 @@ const (
 	BorderRightColor
 	BorderBottomColor
 	BorderLeftColor
+	BorderImage
+	BackdropRefraction // a part of backdrop-filter
 
 	propCount
 )
@@ -296,6 +298,7 @@ var names = [propCount]string{
 	BorderRightWidth: "border-right-width", BorderRightColor: "border-right-color",
 	BorderBottomWidth: "border-bottom-width", BorderBottomColor: "border-bottom-color",
 	BorderLeftWidth: "border-left-width", BorderLeftColor: "border-left-color",
+	BorderImage: "border-image", BackdropRefraction: "backdrop-refraction",
 }
 
 // String returns the name of the property in CSS.

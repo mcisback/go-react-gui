@@ -215,7 +215,7 @@ func (n *Node) withExplicit(c, parent *style.Computed) *style.Computed {
 		}
 		x := *c
 		if accent.IsSet() {
-			x.Background, x.BorderColor, x.Gradient = accent, accent, nil
+			x.Background, x.BorderColor, x.Gradient, x.BorderImage = accent, accent, nil, nil
 		}
 		x.Layout = mergeLayout(c.Layout, b.Layout)
 		x.Clip = c.Clip || b.Clip
@@ -289,7 +289,7 @@ func (p *Paint) apply(c *style.Computed) {
 		c.Gradient = g
 	}
 	if p.BorderColor.IsSet() {
-		c.BorderColor = p.BorderColor
+		c.BorderColor, c.BorderImage = p.BorderColor, nil
 	}
 	if p.TextColor.IsSet() {
 		c.Text.Color, c.ColorSet = p.TextColor, true

@@ -25,6 +25,7 @@ type Batch struct {
 	FirstVertex, LastVertex int
 
 	Blur    float64 // standard deviation in physical pixels
+	Bend    float64 // how far away the picture behind may be taken from
 	Opacity float64
 }
 
@@ -69,9 +70,14 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 		case backend.KindFill:
 			b.Fill(Snap(c.Rect, scale), c.Radius*scale, c.Color, c.Gradient)
 		case backend.KindStroke:
-			b.Stroke(Snap(c.Rect, scale), c.Radius*scale, max(1, math.Floor(c.Width*scale+0.5)), c.Color)
+			b.StrokeGradient(Snap(c.Rect, scale), c.Radius*scale, max(1, math.Floor(c.Width*scale+0.5)), c.Color, c.Gradient)
 		case backend.KindShadow:
-			b.Shadow(Snap(c.Rect, scale), c.Radius*scale, c.Width*scale, c.Color)
+			if i > 0 && commands[i-1].Kind == backend.KindHole {
+				hole := &commands[i-1]
+				b.ShadowAround(Snap(c.Rect, scale), c.Radius*scale, c.Width*scale, c.Color, Snap(hole.Rect, scale), hole.Radius*scale)
+			} else {
+				b.Shadow(Snap(c.Rect, scale), c.Radius*scale, c.Width*scale, c.Color)
+			}
 		case backend.KindText:
 			r, g, bl, a := premultiplied(c.Color)
 			for _, gl := range c.Glyphs {
@@ -115,7 +121,7 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 		case backend.KindBackdrop:
 			b.Layered, b.Backdrop = true, true
 			step = StepBackdrop
-			b.Fill(Snap(c.Rect, scale), c.Radius*scale, backend.Color{R: 255, G: 255, B: 255, A: 255}, nil)
+			b.Lens(Snap(c.Rect, scale), c.Radius*scale, float64(c.Bend)*scale)
 		}
 		if len(b.Indices) == first {
 			continue
@@ -137,6 +143,10 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 				v := &b.Vertices[j]
 				vx, vy := float64(v.X), float64(v.Y)
 				v.X, v.Y = float32(matrix.A*vx+matrix.C*vy+x), float32(matrix.B*vx+matrix.D*vy+y)
+				if step == StepBackdrop {
+					u, w := float64(v.U), float64(v.V)
+					v.U, v.V = float32(matrix.A*u+matrix.C*w), float32(matrix.B*u+matrix.D*w)
+				}
 			}
 		}
 		if n := len(b.Batches); n > 0 && step == StepDraw {
@@ -147,7 +157,7 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 		}
 		b.Batches = append(b.Batches, Batch{
 			Step: step, Texture: c.Texture, Clip: clip, Scaled: scaled, First: first, Last: len(b.Indices),
-			FirstVertex: firstVertex, LastVertex: len(b.Vertices), Blur: c.Width * scale,
+			FirstVertex: firstVertex, LastVertex: len(b.Vertices), Blur: c.Width * scale, Bend: float64(c.Bend) * scale,
 		})
 	}
 }

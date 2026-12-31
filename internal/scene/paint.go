@@ -2,6 +2,7 @@ package scene
 
 import (
 	"math"
+	"slices"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
@@ -214,28 +215,43 @@ func grown(radius, d float64) float64 {
 	return max(0, radius+d)
 }
 
+// opaque reports whether nothing of what is behind an element is visible.
+func opaque(c *style.Computed) bool {
+	if c.Background.A == 255 {
+		return true
+	}
+	return c.Gradient != nil && !slices.ContainsFunc(c.Gradient.Stops, func(s backend.GradientStop) bool { return s.Color.A < 255 })
+}
+
 func (p *painter) box(c *style.Computed, r geom.Rect, in *inherited) {
+	translucent := !(in.opacity >= 1 && opaque(c))
+	if (c.Backdrop > 0 || c.Refract > 0) && p.canvas.layers && translucent && visible(r, in) {
+		// Before the shadows, which do not belong to what is behind the element.
+		p.canvas.add(backend.Command{Kind: backend.KindBackdrop, Rect: r, Radius: c.Radius, Width: c.Backdrop, Bend: float32(c.Refract)})
+	}
 	// The first shadow is on top.
 	for i := len(c.Shadows) - 1; i >= 0; i-- {
 		s := &c.Shadows[i]
 		sr := geom.Rect{X: r.X + s.X, Y: r.Y + s.Y, W: r.W, H: r.H}.Inset(-s.Spread)
 		if s.Color.A > 0 && c != p.flat && !sr.Empty() && visible(sr.Inset(-s.Blur), in) {
+			if translucent {
+				p.canvas.add(backend.Command{Kind: backend.KindHole, Rect: r, Radius: c.Radius})
+			}
 			p.canvas.add(backend.Command{
 				Kind: backend.KindShadow, Rect: sr, Radius: grown(c.Radius, s.Spread), Width: s.Blur, Color: s.Color.Fade(in.opacity),
 			})
 		}
 	}
 	if visible(r, in) {
-		if c.Backdrop > 0 && p.canvas.layers {
-			p.canvas.add(backend.Command{Kind: backend.KindBackdrop, Rect: r, Radius: c.Radius, Width: c.Backdrop})
-		}
 		if c.Background.A > 0 {
 			p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: r, Radius: c.Radius, Color: c.Background.Fade(in.opacity)})
 		}
 		if c.Gradient != nil {
 			p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: r, Radius: c.Radius, Gradient: c.Gradient, Color: white(in.opacity)})
 		}
-		if w := c.Layout.Border; w > 0 && c.BorderColor.A > 0 {
+		if w := c.Layout.Border; w > 0 && c.BorderImage != nil {
+			p.canvas.add(backend.Command{Kind: backend.KindStroke, Rect: r, Radius: c.Radius, Width: w, Gradient: c.BorderImage, Color: white(in.opacity)})
+		} else if w > 0 && c.BorderColor.A > 0 {
 			p.canvas.add(backend.Command{Kind: backend.KindStroke, Rect: r, Radius: c.Radius, Width: w, Color: c.BorderColor.Fade(in.opacity)})
 		}
 	}

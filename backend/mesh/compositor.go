@@ -271,10 +271,10 @@ func (c *Compositor) backdrop(to Target, l *layer, b *Batch, cacheable bool) err
 		minX, minY = min(minX, float64(v.X)), min(minY, float64(v.Y))
 		maxX, maxY = max(maxX, float64(v.X)), max(maxY, float64(v.Y))
 	}
-	margin := int(math.Ceil(3 * b.Blur))
+	margin := int(math.Ceil(3*b.Blur + b.Bend))
 	area := image.Rect(int(math.Floor(minX)), int(math.Floor(minY)), int(math.Ceil(maxX)), int(math.Ceil(maxY)))
 	area = area.Intersect(b.Clip).Inset(-margin).Intersect(l.area)
-	if area.Empty() || b.Blur <= 0 {
+	if area.Empty() || b.Blur <= 0 && b.Bend <= 0 {
 		return nil
 	}
 	key := backdropKey{c.below, area, b.Blur}
@@ -309,9 +309,15 @@ func (c *Compositor) backdrop(to Target, l *layer, b *Batch, cacheable bool) err
 
 // drawBackdrop draws the shape, textured with the blurred picture.
 func (c *Compositor) drawBackdrop(to Target, l *layer, b *Batch, shape []uint32, area image.Rectangle, from *target, f float32) {
-	for _, i := range shape {
+	w, h := float32(area.Dx()), float32(area.Dy())
+	for i := b.FirstVertex; i < b.LastVertex; i++ {
 		v := &c.Vertices[i]
-		v.U, v.V = (v.X-float32(area.Min.X))/f, (v.Y-float32(area.Min.Y))/f
+		if v.U != 0 || v.V != 0 { // bent, but not to where there is no picture
+			v.U, v.V = max(0.5, min(w-0.5, v.X+v.U-float32(area.Min.X))), max(0.5, min(h-0.5, v.Y+v.V-float32(area.Min.Y)))
+		} else {
+			v.U, v.V = v.X-float32(area.Min.X), v.Y-float32(area.Min.Y)
+		}
+		v.U, v.V = v.U/f, v.V/f
 	}
 	c.device.Draw(c.into(to, l, Draw{
 		Vertices: c.Vertices[b.FirstVertex:b.LastVertex], Base: uint32(b.FirstVertex), Indices: shape, Clip: b.Clip, From: from.id, Filter: true,

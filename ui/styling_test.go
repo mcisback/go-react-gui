@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -322,6 +323,35 @@ func TestLayersAreUsedOnlyWhenNeeded(t *testing.T) {
 	w = openThemed(t, backend.Capabilities{}, NewTheme("t", css(t, src)), app)
 	if len(w.Commands(backend.KindLayer))+len(w.Commands(backend.KindBackdrop)) != 0 || w.fill(1).A != 128 || w.fill(3).A != 51 {
 		t.Error("the fallback is wrong")
+	}
+}
+
+func TestGlass(t *testing.T) {
+	src := `
+		box { height: 20px; border: 1px solid #000000; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) }
+		.glass { backdrop-filter: blur(8px) refract(12px); background-color: rgba(255,255,255,.2); border-image: linear-gradient(#ffffff, #000000) }
+		.solid { background-color: #ffffff }
+		.plain { backdrop-filter: none; border-image: none; box-shadow: none }
+	`
+	w := styled(t, src, func(ctx Context) Node {
+		return column(BoxWithProps(BoxProps{CSSClasses: []string{"glass"}}), BoxWithProps(BoxProps{CSSClasses: []string{"solid"}}),
+			BoxWithProps(BoxProps{CSSClasses: []string{"glass", "plain"}}),
+			BoxWithProps(BoxProps{CSSClasses: []string{"glass", "plain"}, Style: Style{BorderColor: Hex("#ff0000")}}))
+	})
+	if b := w.Commands(backend.KindBackdrop); len(b) != 1 || b[0].Width != 8 || b[0].Bend != 12 {
+		t.Errorf("backdrop: %+v", b)
+	}
+	if s := w.Commands(backend.KindStroke); len(s) != 4 || s[0].Gradient == nil || s[1].Gradient != nil || s[2].Gradient != nil || s[3].Color.R != 255 {
+		t.Errorf("borders: %+v", s)
+	}
+	// Its own shadow is not behind the glass.
+	first := slices.IndexFunc(w.Output.Commands, func(c backend.Command) bool { return c.Kind == backend.KindBackdrop || c.Kind == backend.KindShadow })
+	if first < 0 || w.Output.Commands[first].Kind != backend.KindBackdrop {
+		t.Error("the shadow of the glass is drawn before what is behind it was blurred")
+	}
+	// Only the shadow of the translucent element needs a hole.
+	if h, s := w.Commands(backend.KindHole), w.Commands(backend.KindShadow); len(h) != 1 || h[0].Rect.H != 20 || len(s) != 2 {
+		t.Errorf("holes %+v, shadows %+v", h, s)
 	}
 }
 

@@ -39,10 +39,10 @@ const (
 	KindFill Kind = iota
 	// KindStroke draws a border of the given Width inside the edge of Rect,
 	// whose outer corners are rounded by Radius. It is at least one physical
-	// pixel wide.
+	// pixel wide. A Gradient replaces the color, as for KindFill.
 	KindStroke
 	// KindShadow fills Rect like KindFill, but with an edge that fades over a
-	// distance of Width to either side.
+	// distance of Width to either side. See KindHole.
 	KindShadow
 	// KindText draws Glyphs in Color. Rect, Text and the order of the glyphs are
 	// informative.
@@ -66,11 +66,16 @@ const (
 	KindLayerEnd
 	// KindBackdrop blurs what has been drawn so far inside of Rect, rounded by
 	// Radius. Width is the standard deviation, as for KindLayer. Within a layer
-	// it only sees that layer.
+	// it only sees that layer. Bend is the width of a rim in which the picture is distorted,
+	// as by the edge of a lens.
 	KindBackdrop
 	// KindMesh draws the triangles of Mesh, multiplied by the alpha of Color. Rect is
 	// informative.
 	KindMesh
+	// KindHole leaves out Rect, rounded by Radius, when the next KindShadow is drawn. It is
+	// the shape of the element that throws the shadow, which would otherwise shine through
+	// a translucent one.
+	KindHole
 )
 
 // Gradient is a linear color gradient across a shape. An angle of 0 points up and 90 to
@@ -154,6 +159,7 @@ type Command struct {
 	Texture  Texture
 	Source   Region
 	Kind     Kind
+	Bend     float32
 	Gradient *Gradient
 	Matrix   *Matrix
 	Mesh     *Mesh

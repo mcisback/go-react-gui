@@ -431,9 +431,32 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 	case "transform":
 		v, err := p.transform()
 		return one(style.TransformProp, v, err)
-	case "filter", "backdrop-filter":
-		v, err := p.blur()
-		return one(style.PropByName(name), v, err)
+	case "border-image":
+		if t := p.peek(); t.kind == tokFunc && t.text == "var" {
+			v, err := p.single()
+			return one(style.BorderImage, v, err)
+		}
+		v, err := p.gradient()
+		if p.space(); err == nil && p.peek().kind == tokNumber {
+			// The usual "1" after the gradient, which says which part of a picture belongs to the border.
+			if t := p.next(); t.text != "1" {
+				return nil, &problem{t.at, "unsupported border-image", "Write only a gradient, or a gradient and 1."}
+			}
+		}
+		return one(style.BorderImage, v, err)
+	case "filter":
+		v, _, err := p.filter(false)
+		return one(style.Filter, v, err)
+	case "backdrop-filter":
+		blur, refraction, err := p.filter(true)
+		if err != nil {
+			return nil, err
+		}
+		out, err := one(style.BackdropFilter, blur, nil)
+		if err != nil {
+			return nil, err
+		}
+		return append(out, style.Decl{Prop: style.BackdropRefraction, Value: refraction}), nil
 	case "transition":
 		v, err := p.transitions()
 		return one(style.TransitionProp, v, err)
