@@ -59,7 +59,7 @@ list := func(tasks ui.State[[]string]) ui.Node {
 		},
 	})
 }
-return ui.Row(ui.StackProps{Gap: 16, Grow: 1}, list(open), list(done))
+return ui.RowWithProps(ui.StackProps{Gap: 16, Grow: 1}, list(open), list(done))
 ```
 
 | Property | |
@@ -247,8 +247,8 @@ columns := []widgets.Column[Person]{
 	{Title: "City", Value: func(p Person) string { return p.City }},
 }
 layout := ui.UseState(ctx, "layout", widgets.GridLayout{})
-return ui.Column(ui.StackProps{Gap: 10},
-	ui.Row(ui.StackProps{}, widgets.ColumnMenu(columns, layout.Bind())),
+return ui.ColumnWithProps(ui.StackProps{Gap: 10},
+	ui.Row(widgets.ColumnMenu(columns, layout.Bind())),
 	widgets.DataGrid(widgets.DataGridProps[Person, int]{
 		Rows:    people,
 		Key:     func(p Person) int { return p.ID },
@@ -292,13 +292,13 @@ func CardBoard(ctx ui.Context) ui.Node {
 			c.Column = name
 			cards.Set(append(others, slices.Insert(mine, at, c)...))
 		}
-		return ui.Column(ui.StackProps{Gap: 8, Grow: 1},
+		return ui.ColumnWithProps(ui.StackProps{Gap: 8, Grow: 1},
 			widgets.Heading(4, name),
 			widgets.Sortable(widgets.SortableProps[Card, string]{
 				Items: mine,
 				Key:   func(c Card) string { return c.Title },
 				Item: func(c Card) ui.Node {
-					return widgets.Card(widgets.CardProps{},
+					return widgets.Card(
 						ui.Text(c.Title),
 					)
 				},
@@ -309,7 +309,7 @@ func CardBoard(ctx ui.Context) ui.Node {
 			}),
 		)
 	}
-	return ui.Row(ui.StackProps{Gap: 16, Grow: 1},
+	return ui.RowWithProps(ui.StackProps{Gap: 16, Grow: 1},
 		column("To do"),
 		column("Doing"),
 		column("Done"),

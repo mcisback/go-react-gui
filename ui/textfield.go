@@ -435,8 +435,8 @@ func textField(ctx Context, p fieldProps) Node {
 		}
 		height := Px(float64(rows) * areaLine(ctx))
 		view := Style{Height: height, Basis: height}
-		content = []Node{ScrollView(ScrollProps{CSSClasses: []string{"viewport"}, Style: view},
-			Stack(StackProps{}, value, placeholder))}
+		content = []Node{ScrollViewWithProps(ScrollProps{CSSClasses: []string{"viewport"}, Style: view},
+			Stack(value, placeholder))}
 	}
 	return box(&BoxProps{
 		Name: name, ID: p.ID, CSSClasses: p.CSSClasses, State: state, Style: p.Style, secret: p.Password || p.Secret,

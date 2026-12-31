@@ -51,7 +51,7 @@ func AccountForm(ctx ui.Context) ui.Node {
 	email := widgets.FormField(form, "email", func(a *Account) *string { return &a.Email })
 	news := widgets.FormField(form, "news", func(a *Account) *bool { return &a.News })
 
-	return ui.Column(ui.StackProps{Gap: 12},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 		widgets.Input(widgets.InputProps{
 			Label:  "Name",
 			Value:  name.Value,
@@ -71,13 +71,13 @@ func AccountForm(ctx ui.Context) ui.Node {
 			OnChange: news.Value.Set,
 		}),
 		widgets.ErrorText(form.Problem()),
-		ui.Row(ui.StackProps{Gap: 8},
+		ui.RowWithProps(ui.StackProps{Gap: 8},
 			widgets.ActionButton(widgets.ActionButtonProps{
 				Text:    "Register",
 				Loading: form.Sending(),
 				OnClick: form.Submit,
 			}),
-			ui.ButtonWith(ui.ButtonProps{
+			ui.ButtonWithProps(ui.ButtonProps{
 				Variant:  ui.Ghost,
 				Text:     "Reset",
 				Disabled: !form.Dirty() || form.Sending(),
@@ -129,7 +129,7 @@ Everything that has a `Value` can be part of a form. If a control has no `Error`
 day := widgets.FormField(form, "day", func(e *Event) *time.Time { return &e.Day })
 seats := widgets.FormField(form, "seats", func(e *Event) *float64 { return &e.Seats })
 kind := widgets.FormField(form, "kind", func(e *Event) *string { return &e.Kind })
-return ui.Column(ui.StackProps{Gap: 12},
+return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 	widgets.Field(widgets.FieldProps{Label: "Day", Error: day.Error},
 		widgets.DatePicker(widgets.DatePickerProps{Value: day.Value}),
 	),
@@ -199,7 +199,7 @@ case form.Succeeded():
 	})
 }
 
-return ui.Column(ui.StackProps{Gap: 12},
+return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 	message,
 	fields,
 	loginButton,

@@ -36,7 +36,7 @@ func TestMoves(t *testing.T) {
 
 // fixed gives a component a size.
 func fixed(width, height float64, n ui.Node) ui.Node {
-	return ui.Column(ui.StackProps{Style: ui.Style{Width: ui.Px(width), Height: ui.Px(height)}}, n)
+	return ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Width: ui.Px(width), Height: ui.Px(height)}}, n)
 }
 
 func names(s string) []string { return strings.Fields(s) }
@@ -69,7 +69,7 @@ func TestListsExchangeRows(t *testing.T) {
 	}
 	app := func(ctx ui.Context) ui.Node {
 		left, right = ui.UseState(ctx, "left", names("a b c d e")), ui.UseState(ctx, "right", []string(nil))
-		return page(ui.Row(ui.StackProps{}, list(left, "left", true), list(right, "right", false)))
+		return page(ui.Row(list(left, "left", true), list(right, "right", false)))
 	}
 	run(t, app, func(w window) {
 		expect := func(step, l, r string) {
@@ -192,13 +192,13 @@ func TestGridRows(t *testing.T) {
 	var dropped string
 	run(t, func(ctx ui.Context) ui.Node {
 		rows = ui.UseState(ctx, "rows", names("c a b"))
-		return page(ui.Row(ui.StackProps{}, fixed(300, 250, DataGrid(DataGridProps[string, string]{
+		return page(ui.Row(fixed(300, 250, DataGrid(DataGridProps[string, string]{
 			Rows: rows.Get(), Key: func(s string) string { return s }, Mode: SelectOne, RowHeight: 30, Drag: true,
 			Columns: []Column[string]{{Title: "Frozen", Frozen: true, Width: 100, Value: func(s string) string { return s }}, {Title: "Other", Width: 120, Value: func(s string) string { return s + s }}},
 			OnMove:  func(from, to int) { rows.Set(Move(rows.Get(), from, to)) },
 			Accept:  ui.AcceptsFiles,
 			OnDrop:  func(e *ui.DropEvent, at int) { dropped = fmt.Sprint(e.Files, at) },
-		})), ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(80), Height: ui.Px(100)}, Drop: ui.Drop(func(s []string, _ *ui.DropEvent) { dropped = strings.Join(s, " ") })}, ui.Text("target"))))
+		})), ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(80), Height: ui.Px(100)}, Drop: ui.Drop(func(s []string, _ *ui.DropEvent) { dropped = strings.Join(s, " ") })}, ui.Text("target"))))
 	}, func(w window) {
 		c, b := w.Find("cc"), w.Find("bb")
 		w.Drag(c.X, c.Y+5, c.X, b.Y+b.H+5)
@@ -238,7 +238,7 @@ func TestTreeDrag(t *testing.T) {
 	limit := false
 	run(t, func(ctx ui.Context) ui.Node {
 		kids = ui.UseState(ctx, "kids", map[string][]string{"": names("docs src go.mod"), "docs": names("guide"), "src": names("ui main"), "ui": names("box text")})
-		return page(ui.Row(ui.StackProps{}, fixed(220, 300, Tree(TreeProps[string]{
+		return page(ui.Row(fixed(220, 300, Tree(TreeProps[string]{
 			Roots: kids.Get()[""], Children: func(k string) []string { return kids.Get()[k] }, Label: func(k string) string { return k },
 			Default: names("src ui"), RowHeight: 40, Mode: SelectMany, Drag: true,
 			OnMove: func(keys []string, to TreePlace[string]) {
@@ -254,7 +254,7 @@ func TestTreeDrag(t *testing.T) {
 			OnDrop:  func(e *ui.DropEvent, to TreePlace[string]) { log = append(log, fmt.Sprint(e.Files, to)) },
 			Accept:  func(e *ui.DropEvent, to TreePlace[string]) bool { return e.External && to.Into },
 			OnTaken: func(keys []string) { log = append(log, "taken "+strings.Join(keys, "+")) },
-		})), ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(80), Height: ui.Px(100)}, Drop: ui.Drop(func([]string, *ui.DropEvent) {})}, ui.Text("bin"))))
+		})), ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(80), Height: ui.Px(100)}, Drop: ui.Drop(func([]string, *ui.DropEvent) {})}, ui.Text("bin"))))
 	}, func(w window) {
 		step := func(name, want string) {
 			t.Helper()
@@ -371,20 +371,20 @@ func TestSortable(t *testing.T) {
 				}
 				cards.Set(slices.Insert(rest, i, c))
 			}
-			return ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(170), Height: ui.Px(300)}}, Sortable(SortableProps[card, string]{
+			return ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(170), Height: ui.Px(300)}}, Sortable(SortableProps[card, string]{
 				Items: mine, Key: func(c card) string { return c.name }, Horizontal: horizontal, Drag: true, Style: ui.Style{Grow: 1}, Gap: 10,
 				Item: func(c card) ui.Node {
 					h := 30.0
 					if c.name == "b" {
 						h = 90
 					}
-					return ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(h), Width: ui.Px(40)}}, ui.Text(c.name))
+					return ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Height: ui.Px(h), Width: ui.Px(40)}}, ui.Text(c.name))
 				},
 				OnMove: func(from, to int) { put(mine[from], to) }, Empty: ui.Text("empty"),
 				OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]card)[0], at) },
 			}))
 		}
-		return page(ui.Row(ui.StackProps{}, column(0), column(1)))
+		return page(ui.Row(column(0), column(1)))
 	}
 	order := func() string {
 		s := ""

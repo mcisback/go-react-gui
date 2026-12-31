@@ -257,13 +257,13 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 				at.Set(spot{})
 			}))
 		}
-		legend = ui.Box(ui.BoxProps{Part: "legend"}, entries...)
+		legend = ui.BoxWithProps(ui.BoxProps{Part: "legend"}, entries...)
 	}
 	var title ui.Node
 	if p.Title != "" {
-		title = ui.TextWith(ui.TextProps{Part: "title"}, p.Title)
+		title = ui.TextWithProps(ui.TextProps{Part: "title"}, p.Title)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "chart", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true,
 		OnBlur: func() { set(spot{}) },
 		OnKeyDown: func(e *ui.KeyEvent) {
@@ -286,7 +286,7 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 			}
 			e.StopPropagation()
 		},
-	}, title, ui.Column(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}}, plot, tip), legend)
+	}, title, ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}}, plot, tip), legend)
 }
 
 func entry(name string, c ui.Color, on bool, toggle func()) ui.Node {
@@ -294,8 +294,8 @@ func entry(name string, c ui.Color, on bool, toggle func()) ui.Node {
 	if on {
 		st = ui.StateChecked
 	}
-	return ui.Box(ui.BoxProps{Part: "entry", State: st, OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); toggle() }},
-		ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: c}}), ui.Text(name))
+	return ui.BoxWithProps(ui.BoxProps{Part: "entry", State: st, OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); toggle() }},
+		ui.BoxWithProps(ui.BoxProps{Part: "mark", Style: ui.Style{Background: c}}), ui.Text(name))
 }
 
 // data is a chart during one evaluation.
@@ -581,12 +581,12 @@ func (d *data) tip() ui.Node {
 	} else {
 		x = float64(at.index)
 	}
-	rows := []ui.Node{ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, d.formatX(x, at.index))}
+	rows := []ui.Node{ui.TextWithProps(ui.TextProps{CSSClasses: []string{"strong"}}, d.formatX(x, at.index))}
 	add := func(j int, value string) {
 		name := d.p.Series[j].Name
-		rows = append(rows, ui.Box(ui.BoxProps{Part: "tiprow"},
-			ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: d.colors[j]}}), ui.Text(name), ui.Spacer(),
-			ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, value)))
+		rows = append(rows, ui.BoxWithProps(ui.BoxProps{Part: "tiprow"},
+			ui.BoxWithProps(ui.BoxProps{Part: "mark", Style: ui.Style{Background: d.colors[j]}}), ui.Text(name), ui.Spacer(),
+			ui.TextWithProps(ui.TextProps{CSSClasses: []string{"strong"}}, value)))
 	}
 	for j := range d.p.Series {
 		o := &d.p.Series[j]
@@ -610,7 +610,7 @@ func (d *data) tip() ui.Node {
 				name string
 				v    float64
 			}{{"Open", c.Open}, {"High", c.High}, {"Low", c.Low}, {"Close", c.Close}} {
-				rows = append(rows, ui.Box(ui.BoxProps{Part: "tiprow"}, ui.Text(v.name), ui.Spacer(), ui.Text(d.formatY(v.v))))
+				rows = append(rows, ui.BoxWithProps(ui.BoxProps{Part: "tiprow"}, ui.Text(v.name), ui.Spacer(), ui.Text(d.formatY(v.v))))
 			}
 			continue
 		}
@@ -635,7 +635,7 @@ func (d *data) tip() ui.Node {
 	if position > middle && !f.horizontal {
 		style.Left, style.Right = ui.Dimension{}, ui.Px(max(4, f.x+f.w-position+14))
 	}
-	return ui.Box(ui.BoxProps{Part: "tip", Style: style}, rows...)
+	return ui.BoxWithProps(ui.BoxProps{Part: "tip", Style: style}, rows...)
 }
 
 // WriteCSV exports the values of a chart, with a column for each series.

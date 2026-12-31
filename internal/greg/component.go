@@ -863,7 +863,7 @@ func (c *cli) explain(s steps) {
 		code(s.setup)
 		fmt.Fprintln(c.out)
 	}
-	code("return ui.Column(ui.StackProps{Gap: 12},\n\tui.Text(\"Something above\"),\n\t" + strings.ReplaceAll(s.node, "\n", "\n\t") + ", // here\n)")
+	code("return ui.ColumnWithProps(ui.StackProps{Gap: 12},\n\tui.Text(\"Something above\"),\n\t" + strings.ReplaceAll(s.node, "\n", "\n\t") + ", // here\n)")
 	if s.open {
 		fmt.Fprintf(c.out, "\n    It is visible as long as open is true. A button opens it:\n\n")
 		code("ui.Button(\"Open\", func() { open.Set(true) })")

@@ -17,5 +17,5 @@ func App(ctx ui.Context) ui.Node {
 			ui.Button("Log out", c.OnLogOut),
 		)
 	}
-	return ui.Column(ui.StackProps{Padding: 24, Gap: 16, Grow: 1}, content)
+	return ui.ColumnWithProps(ui.StackProps{Padding: 24, Gap: 16, Grow: 1}, content)
 }

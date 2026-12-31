@@ -73,9 +73,9 @@ the whole space instead of only the rest, and become equally wide:
 
 ```go
 equal := ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)} // flex: 1 1 0
-return ui.Row(ui.StackProps{Gap: 16},
-	ui.Box(ui.BoxProps{Style: equal}, ui.Text("One")),
-	ui.Box(ui.BoxProps{Style: equal}, ui.Text("Two, with much more text")),
+return ui.RowWithProps(ui.StackProps{Gap: 16},
+	ui.BoxWithProps(ui.BoxProps{Style: equal}, ui.Text("One")),
+	ui.BoxWithProps(ui.BoxProps{Style: equal}, ui.Text("Two, with much more text")),
 )
 ```
 
@@ -94,7 +94,7 @@ What still does not fit is drawn beyond the edge, unless the box has `Clip: true
 differ:
 
 ```go
-return ui.Column(ui.StackProps{
+return ui.ColumnWithProps(ui.StackProps{
 	Grow:    1,
 	Align:   ui.AlignCenter,
 	Justify: ui.JustifyCenter,
@@ -117,9 +117,9 @@ Children of a column are stretched, so a button in a column is as wide as the co
 | `Style.Aspect` | width divided by height, if only the width is known |
 
 ```go
-return ui.Box(ui.BoxProps{},
+return ui.Box(
 	content,
-	ui.Box(ui.BoxProps{Style: ui.Style{
+	ui.BoxWithProps(ui.BoxProps{Style: ui.Style{
 		Absolute: true,
 		Top:      ui.Px(8),
 		Right:    ui.Px(8),
@@ -135,9 +135,9 @@ return ui.Box(ui.BoxProps{},
 height, it takes the rest:
 
 ```go
-return ui.Column(ui.StackProps{Grow: 1}, // as high as the window
+return ui.ColumnWithProps(ui.StackProps{Grow: 1}, // as high as the window
 	header,
-	ui.ScrollView(ui.ScrollProps{}, rows...), // what the header leaves
+	ui.ScrollView(rows...), // what the header leaves
 )
 ```
 
@@ -147,11 +147,11 @@ the free space, but not more:
 
 ```go
 bounded := ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}
-return ui.Row(ui.StackProps{Grow: 1},
+return ui.RowWithProps(ui.StackProps{Grow: 1},
 	sidebar,
-	ui.Column(ui.StackProps{Style: bounded},
+	ui.ColumnWithProps(ui.StackProps{Style: bounded},
 		header,
-		ui.ScrollView(ui.ScrollProps{}, rows...),
+		ui.ScrollView(rows...),
 	),
 )
 ```
@@ -182,9 +182,9 @@ it; [Testing](testing.md#sizes-and-themes) shows how.
 **A window with a toolbar, a sidebar and a status bar**
 
 ```go
-return ui.Column(ui.StackProps{Grow: 1},
+return ui.ColumnWithProps(ui.StackProps{Grow: 1},
 	toolbar,
-	ui.Box(ui.BoxProps{
+	ui.BoxWithProps(ui.BoxProps{
 		Style: ui.Style{
 			Direction: ui.DirectionRow,
 			Grow:      1,
@@ -193,7 +193,11 @@ return ui.Column(ui.StackProps{Grow: 1},
 		},
 	},
 		sidebar,
-		ui.Column(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+		ui.ColumnWithProps(ui.StackProps{Style: ui.Style{
+			Grow:   1,
+			Shrink: 1,
+			Basis:  ui.Px(0),
+		}},
 			content,
 		),
 	),
@@ -204,8 +208,8 @@ return ui.Column(ui.StackProps{Grow: 1},
 **A centered form of limited width**
 
 ```go
-return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
-	ui.Column(ui.StackProps{
+return ui.ColumnWithProps(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
+	ui.ColumnWithProps(ui.StackProps{
 		Gap:   12,
 		Style: ui.Style{Width: ui.Percent(100), MaxWidth: ui.Px(420)},
 	},
@@ -217,9 +221,9 @@ return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
 **Buttons at the end**
 
 ```go
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	ui.Spacer(),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel"}),
 	ui.Button("Save"),
 )
 ```
@@ -227,7 +231,7 @@ return ui.Row(ui.StackProps{Gap: 8},
 **A grid of cards**, with as many columns as fit:
 
 ```go
-return ui.Grid(ui.GridProps{MinColumn: 240, Gap: 12}, cards...)
+return ui.GridWithProps(ui.GridProps{MinColumn: 240, Gap: 12}, cards...)
 ```
 
 ## Differences from CSS

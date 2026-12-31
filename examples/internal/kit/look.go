@@ -75,17 +75,21 @@ func Appearance(ctx ui.Context) ui.Node {
 	current := findTheme(l.Theme)
 	var cards []ui.Node
 	for i, t := range themes.All() {
-		cards = append(cards, ui.ThemeProvider(previews()[i], ui.Box(ui.BoxProps{
+		cards = append(cards, ui.ThemeProvider(previews()[i], ui.BoxWithProps(ui.BoxProps{
 			Name:      "themecard",
 			State:     selected(i == current),
 			Focusable: true,
 			Cursor:    ui.CursorPointer,
 			OnClick:   func(*ui.PointerEvent) { change(func(l *Look) { l.Theme = t.Name }) },
 		},
-			ui.Row(ui.StackProps{CSSClasses: Class("sample")},
-				ui.Box(ui.BoxProps{CSSClasses: Class("chip strong")}, ui.Text("Aa")),
-				ui.Box(ui.BoxProps{CSSClasses: Class("chip")}, ui.Text("Aa")),
-				ui.Box(ui.BoxProps{CSSClasses: Class("chip outlined")}, ui.Text("Aa")),
+			ui.RowWithProps(ui.StackProps{CSSClasses: Class("sample")},
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: Class("chip strong")},
+					ui.Text("Aa"),
+				),
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: Class("chip")}, ui.Text("Aa")),
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: Class("chip outlined")},
+					ui.Text("Aa"),
+				),
 			),
 			ui.Text(t.Name),
 		)))
@@ -95,9 +99,9 @@ func Appearance(ctx ui.Context) ui.Node {
 	for i := 0; i < len(cards); i += perRow {
 		row := cards[i:min(i+perRow, len(cards))]
 		for len(row) < perRow {
-			row = append(row[:len(row):len(row)], ui.Box(ui.BoxProps{CSSClasses: Class("filler")}))
+			row = append(row[:len(row):len(row)], ui.BoxWithProps(ui.BoxProps{CSSClasses: Class("filler")}))
 		}
-		rows = append(rows, ui.Row(ui.StackProps{CSSClasses: Class("themes")}, row...))
+		rows = append(rows, ui.RowWithProps(ui.StackProps{CSSClasses: Class("themes")}, row...))
 	}
 
 	var colors []ui.Node
@@ -106,12 +110,12 @@ func Appearance(ctx ui.Context) ui.Node {
 		if a.color != "" {
 			dot.Style.Background = ui.Hex(a.color)
 		}
-		colors = append(colors, ui.ButtonWith(ui.ButtonProps{
+		colors = append(colors, ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Ghost,
 			State:   selected(l.Accent == a.color),
 			OnClick: func() { change(func(l *Look) { l.Accent = a.color }) },
 		},
-			ui.Box(dot),
+			ui.BoxWithProps(dot),
 			ui.Text(a.name),
 		))
 	}
@@ -124,16 +128,16 @@ func Appearance(ctx ui.Context) ui.Node {
 				OnSelect: func() { change(func(l *Look) { set(l, o.Value) }) },
 			}))
 		}
-		return ui.Row(ui.StackProps{CSSClasses: Class("wrap")}, out...)
+		return ui.RowWithProps(ui.StackProps{CSSClasses: Class("wrap")}, out...)
 	}
 	mode := l.Mode
 	if mode == "system" {
 		mode = ""
 	}
-	return ui.ScrollView(ui.ScrollProps{CSSClasses: Class("screen"), Gap: 20},
+	return ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: Class("screen"), Gap: 20},
 		Label("title", "Appearance"),
 		section("Theme", rows...),
-		section("Accent color", ui.Row(ui.StackProps{
+		section("Accent color", ui.RowWithProps(ui.StackProps{
 			CSSClasses: Class("wrap accents"),
 		}, colors...)),
 		section("Mode", choice(mode, func(l *Look, v string) { l.Mode = v }, Option{"", "Like the system"}, Option{"light", "Light"}, Option{"dark", "Dark"})),
@@ -154,5 +158,5 @@ func selected(on bool) ui.StyleState {
 }
 
 func section(title string, children ...ui.Node) ui.Node {
-	return ui.Column(ui.StackProps{Gap: 10}, append([]ui.Node{Label("heading", title)}, children...)...)
+	return ui.ColumnWithProps(ui.StackProps{Gap: 10}, append([]ui.Node{Label("heading", title)}, children...)...)
 }

@@ -62,12 +62,13 @@ func TestRenamedProperties(t *testing.T) {
 		"box := ui.BoxProps{\n\t\tName:    \"x\",\n\t\tClasses: ", "box := ui.BoxProps{\n\t\tName:       \"x\",\n\t\tCSSClasses: ",
 		"box.Classes = append(box.Classes, card.Classes...)", "box.CSSClasses = append(box.CSSClasses, card.Classes...)",
 		"string]{Classes:", "string]{CSSClasses:", "list.Classes = append(list.Classes,", "list.CSSClasses = append(list.CSSClasses,",
-		"StackProps{Classes:", "StackProps{CSSClasses:").Replace(oldCode)
+		"ui.Row(ui.StackProps{Classes:", "ui.RowWithProps(ui.StackProps{CSSClasses:", "ui.Column(ui.StackProps{Classes:", "ui.ColumnWithProps(ui.StackProps{CSSClasses:",
+		"ui.Box(box)", "ui.BoxWithProps(box)").Replace(oldCode)
 	got, _ := os.ReadFile(filepath.Join(dir, "app.go"))
 	if string(got) != want {
 		t.Errorf("the code is now:\n%s", got)
 	}
-	for _, s := range []string{"app.go: new names in 8 places", "parts/part.go: new names in 1 place", "parts/part_test.go", "release.go: new names", "look at  ", "rare.go"} {
+	for _, s := range []string{"app.go: new names in 11 places", "parts/part.go: new names in 2 places", "parts/part_test.go", "release.go: new names", "look at  ", "rare.go"} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("%q is missing in:\n%s", s, out.String())
 		}
@@ -170,11 +171,11 @@ func other() ui.Node {
 	if err := c.updateCode(dir); err != nil {
 		t.Fatal(err)
 	}
-	want := strings.NewReplacer("place := ui.ComponentWith[", "place := ui.ComponentWithProps[", "ui.ComponentWith(Part", "ui.ComponentWithProps(Part").Replace(old)
+	want := strings.NewReplacer("ui.StackProps{}, ", "", "place := ui.ComponentWith[", "place := ui.ComponentWithProps[", "ui.ComponentWith(Part", "ui.ComponentWithProps(Part").Replace(old)
 	if got, _ := os.ReadFile(filepath.Join(dir, "all.go")); string(got) != want {
 		t.Errorf("the code is now:\n%s", got)
 	}
-	if s := out.String(); !strings.Contains(s, "all.go: new names in 3 places") || !strings.Contains(s, "menu_windows.go: new names in 1 place") {
+	if s := out.String(); !strings.Contains(s, "all.go: new names in 4 places") || !strings.Contains(s, "menu_windows.go: new names in 1 place") {
 		t.Error(s)
 	}
 	if out, err := program(dir, "go", "vet", "./...").CombinedOutput(); err != nil {
@@ -183,5 +184,100 @@ func other() ui.Node {
 	out.Reset()
 	if err := c.updateCode(dir); err != nil || out.Len() > 0 {
 		t.Errorf("%v %s", err, out.String())
+	}
+}
+
+func TestSplitFunctions(t *testing.T) {
+	t.Parallel()
+	dir := create(t, "Split", "-template", "blank")
+	const old = `package main
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	gui "github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+type own struct{}
+
+func (own) Row(any, ...any) ui.Node { return nil }
+
+// ui.Row(ui.StackProps{}, a) stays in comments.
+func Old(ctx ui.Context) ui.Node {
+	var rows []ui.Node
+	a, b := ui.Text("a"), ui.Text("ui.Column(ui.StackProps{}, b)")
+	props, boxes := ui.StackProps{Gap: 4}, []ui.BoxProps{{Name: "x"}}
+	pointer := &props
+	one := ui.Column(ui.StackProps{}, a, b)
+	two := ui.Column(ui.StackProps{},
+		a, // the first
+		ui.Row(ui.StackProps{Gap: 8}, a, ui.Row(ui.StackProps{}, b)),
+	)
+	three := ui.Column(
+		ui.StackProps{},
+		a,
+	)
+	four := gui.Box(gui.BoxProps{}, ui.Column(props, a), ui.Box(boxes[0]), ui.Row(*pointer, rows...))
+	five := []ui.Node{ui.Column(ui.StackProps{}), ui.Column(ui.StackProps{}, rows...), ui.ScrollView(ui.ScrollProps{Gap: 2}, rows...), ui.Grid(ui.GridProps{Columns: 2}, a), ui.Stack(ui.StackProps{}, a), ui.Wrap(ui.StackProps{Gap: 1}, a)}
+	six := widgets.Toaster(widgets.ToasterProps{}, widgets.Card(widgets.CardProps{Title: "t"}, a), widgets.Card(widgets.CardProps{}, a), widgets.SplitView(widgets.SplitViewProps{}, a, b))
+	seven := own{}.Row(ui.StackProps{}, a)
+	return ui.Fragment(append(five, one, two, three, four, six, seven, ui.ButtonWith(ui.ButtonProps{Text: "x"}), ui.TextWith(ui.TextProps{}, "y"))...)
+}
+`
+	const want = `package main
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	gui "github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+type own struct{}
+
+func (own) Row(any, ...any) ui.Node { return nil }
+
+// ui.Row(ui.StackProps{}, a) stays in comments.
+func Old(ctx ui.Context) ui.Node {
+	var rows []ui.Node
+	a, b := ui.Text("a"), ui.Text("ui.Column(ui.StackProps{}, b)")
+	props, boxes := ui.StackProps{Gap: 4}, []ui.BoxProps{{Name: "x"}}
+	pointer := &props
+	one := ui.Column(a, b)
+	two := ui.Column(
+		a, // the first
+		ui.RowWithProps(ui.StackProps{Gap: 8}, a, ui.Row(b)),
+	)
+	three := ui.Column(
+		a,
+	)
+	four := gui.Box(ui.ColumnWithProps(props, a), ui.BoxWithProps(boxes[0]), ui.RowWithProps(*pointer, rows...))
+	five := []ui.Node{ui.Column(), ui.Column(rows...), ui.ScrollViewWithProps(ui.ScrollProps{Gap: 2}, rows...), ui.GridWithProps(ui.GridProps{Columns: 2}, a), ui.Stack(a), ui.WrapWithProps(ui.StackProps{Gap: 1}, a)}
+	six := widgets.Toaster(widgets.CardWithProps(widgets.CardProps{Title: "t"}, a), widgets.Card(a), widgets.SplitView(a, b))
+	seven := own{}.Row(ui.StackProps{}, a)
+	return ui.Fragment(append(five, one, two, three, four, six, seven, ui.ButtonWithProps(ui.ButtonProps{Text: "x"}), ui.TextWithProps(ui.TextProps{}, "y"))...)
+}
+`
+	write(t, dir, "old.go", old)
+	write(t, dir, "old_test.go", "package main\n\nimport (\n\t\"testing\"\n\n\t\"github.com/mcisback/go-react-gui/ui\"\n)\n\nfunc TestOld(t *testing.T) {\n\tp := ui.StackProps{}\n\t_ = ui.Row(p)\n\t_ = ui.Row(p, ui.Text(\"x\"), ui.Row(p, ui.Text(\"y\")))\n}\n")
+	if out, code := fast(t, dir, "", "build"); code == 0 || !strings.Contains(out, "takes only its content since GoReactGUI 0.10.0") {
+		t.Errorf("exit code %d\n%s", code, out)
+	}
+	var out bytes.Buffer
+	c := &cli{out: &out, errs: &out}
+	if err := c.updateCode(dir); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, "old.go")); string(got) != want {
+		t.Errorf("the code is now:\n%s", got)
+	}
+	if out, err := program(dir, "go", "vet", "./...").CombinedOutput(); err != nil {
+		t.Errorf("%v\n%s", err, out)
+	}
+	if s := out.String(); !strings.Contains(s, "old_test.go: new names in 3 places") {
+		t.Error(s)
+	}
+	out.Reset()
+	if err := c.updateCode(dir); err != nil || out.Len() > 0 {
+		t.Errorf("again: %v %s", err, out.String())
 	}
 }

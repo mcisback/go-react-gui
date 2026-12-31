@@ -339,12 +339,12 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	button := func(i *icons.Icon, label string, off bool, fn func()) ui.Node {
 		return widgets.IconButton(widgets.IconButtonProps{Icon: i, Label: label, Variant: ui.Ghost, Disabled: off, OnClick: fn})
 	}
-	bar := ui.Box(ui.BoxProps{Part: "bar"},
+	bar := ui.BoxWithProps(ui.BoxProps{Part: "bar"},
 		button(icons.ArrowLeft, "Back", len(back.Get()) == 0, step(back, forward)),
 		button(icons.ArrowRight, "Forward", len(forward.Get()) == 0, step(forward, back)),
 		button(icons.ArrowUp, "Up", top, up),
 		button(icons.Refresh, "Read again", false, refresh),
-		ui.Column(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}}, PathBreadcrumb(now, p.Root, visit)),
+		ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}}, PathBreadcrumb(now, p.Root, visit)),
 		ui.TextField(ui.TextFieldProps{Value: query.Get(), OnChange: query.Set, Placeholder: "Search here", Style: ui.Style{Width: ui.Px(150)}}),
 		ui.Fragment(p.Tools...))
 
@@ -384,8 +384,8 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 		},
 		Columns: []widgets.Column[Entry]{
 			{Title: "Name", Width: 300, Value: func(e Entry) string { return e.Name }, Compare: byName, Cell: func(e Entry) ui.Node {
-				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
-					ui.Icon(ui.IconProps{Icon: IconFor(e), CSSClasses: []string{map[bool]string{true: "folder", false: "file"}[e.Folder]}}), ui.TextWith(ui.TextProps{MaxLines: 1}, e.Name))
+				return ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+					ui.Icon(ui.IconProps{Icon: IconFor(e), CSSClasses: []string{map[bool]string{true: "folder", false: "file"}[e.Folder]}}), ui.TextWithProps(ui.TextProps{MaxLines: 1}, e.Name))
 			}},
 			{Title: "Size", Width: 90, Align: ui.AlignEnd, Value: func(e Entry) string {
 				if e.Folder {
@@ -418,7 +418,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	if r.err != nil {
 		grid.Rows = nil
 		grid.Empty = widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.AlertTriangle, Title: "The folder cannot be shown", Text: message(r.err, "folder"),
-			Action: ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Try again", OnClick: refresh})})
+			Action: ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Outlined, Text: "Try again", OnClick: refresh})})
 	}
 	status := fmt.Sprint(len(grid.Rows), " items")
 	if len(grid.Rows) == 1 {
@@ -436,7 +436,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	if !r.done {
 		status = "Reading\u2026"
 	}
-	return ui.Box(ui.BoxProps{Name: "explorer", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Drop: dropInto(now, dropped), OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "explorer", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Drop: dropInto(now, dropped), OnKeyDown: func(e *ui.KeyEvent) {
 		switch {
 		case e.Key == ui.KeyBackspace && e.Mods == 0, e.Key == ui.KeyArrowUp && e.Mods.Has(ui.ModAlt):
 			up()
@@ -450,7 +450,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 			return
 		}
 		e.StopPropagation()
-	}}, bar, ui.Keyed(now, widgets.DataGrid(grid)), ui.TextWith(ui.TextProps{Part: "status"}, status))
+	}}, bar, ui.Keyed(now, widgets.DataGrid(grid)), ui.TextWithProps(ui.TextProps{Part: "status"}, status))
 }
 
 // inside reports whether a path is a folder or below it.
@@ -592,7 +592,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 			b := known.Get()[f]
 			switch {
 			case b.err != nil:
-				i, note = icons.Lock, ui.TextWith(ui.TextProps{CSSClasses: []string{"small", "muted"}}, "no access")
+				i, note = icons.Lock, ui.TextWithProps(ui.TextProps{CSSClasses: []string{"small", "muted"}}, "no access")
 			case open && !b.done:
 				note = widgets.Spinner(12)
 			case open:
@@ -602,7 +602,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 			if name == string(filepath.Separator) || name == "." || filepath.Dir(f) == f {
 				name = f
 			}
-			return ui.Fragment(ui.Icon(ui.IconProps{Icon: i, CSSClasses: []string{"folder"}}), ui.TextWith(ui.TextProps{MaxLines: 1}, name), note)
+			return ui.Fragment(ui.Icon(ui.IconProps{Icon: i, CSSClasses: []string{"folder"}}), ui.TextWithProps(ui.TextProps{MaxLines: 1}, name), note)
 		},
 		Selection: ui.Bind(widgets.NewSelection(v.Get()), func(s widgets.Selection[string]) {
 			if k := s.Keys(); len(k) == 1 && k[0] != v.Get() {

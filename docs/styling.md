@@ -118,7 +118,7 @@ Tokens can also be set for other selectors and then apply to everything inside.
 Elements have a name, and can have an ID and classes:
 
 ```go
-ui.ButtonWith(ui.ButtonProps{
+ui.ButtonWithProps(ui.ButtonProps{
 	ID:         "login-submit",
 	CSSClasses: []string{"large"},
 	Text:       "Login",
@@ -162,8 +162,8 @@ A component can bring its stylesheet along, as a self-contained Go package:
 ```go
 func LoginButton(ctx ui.Context) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "LoginButton", Styles: LoginButtonStyles},
-		ui.ButtonWith(ui.ButtonProps{Text: "Login"},
-			ui.Box(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"}),
+		ui.ButtonWithProps(ui.ButtonProps{Text: "Login"},
+			ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"}),
 		),
 	)
 }

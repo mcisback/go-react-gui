@@ -9,15 +9,15 @@
 
 ## Text
 
-`ui.Text` shows plain text. `ui.TextWith` adds classes for a stylesheet, and `ui.StyledText` sets the appearance in Go.
+`ui.Text` shows plain text. `ui.TextWithProps` adds classes for a stylesheet, and `ui.StyledText` sets the appearance in Go.
 
 <!-- show: text 420x130 -->
 <img src="../images/widgets/text.png" width="420" alt="Three texts in different styles">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 8},
+return ui.ColumnWithProps(ui.StackProps{Gap: 8},
 	ui.Text("Plain text"),
-	ui.TextWith(ui.TextProps{
+	ui.TextWithProps(ui.TextProps{
 		CSSClasses: []string{"muted"},
 	}, "Muted, a class of the built-in themes"),
 	ui.StyledText(ui.TextStyle{
@@ -48,7 +48,7 @@ var options = ui.WindowOptions{
 }
 ```
 
-All options: [`Text`](../reference/ui.md#text), [`TextWith`](../reference/ui.md#textwith),
+All options: [`Text`](../reference/ui.md#text), [`TextWithProps`](../reference/ui.md#textwithprops),
 [`StyledText`](../reference/ui.md#styledtext), [`TextStyle`](../reference/ui.md#textstyle).
 
 ## Heading, Paragraph, Caption, Label
@@ -59,7 +59,7 @@ Ready-made styles for the usual kinds of text. A `Heading` has a level from 1 to
 <img src="../images/widgets/typography.png" width="460" alt="Headings, a paragraph, a caption and a label">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 8},
+return ui.ColumnWithProps(ui.StackProps{Gap: 8},
 	widgets.Heading(1, "Heading 1"),
 	widgets.Heading(2, "Heading 2"),
 	widgets.Heading(3, "Heading 3"),
@@ -114,7 +114,7 @@ A text that does something when it is clicked. To open a web page, call the prog
 <img src="../images/widgets/link.png" width="300" alt="A link">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.Link("Read the manual", open))
+return ui.Row(widgets.Link("Read the manual", open))
 ```
 
 ## Code, CodeBlock, Kbd
@@ -126,8 +126,8 @@ color the code.
 <img src="../images/widgets/code.png" width="420" alt="Code and keys">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 12},
-	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
+return ui.ColumnWithProps(ui.StackProps{Gap: 12},
+	ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 		ui.Text("Run"),
 		widgets.Code("greg dev"),
 		ui.Text("or press"),
@@ -158,7 +158,7 @@ An icon has the color of the text around it, and is sharp at every size. Package
 <img src="../images/widgets/icon.png" width="300" alt="Five icons">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 14, Align: ui.AlignCenter},
+return ui.RowWithProps(ui.StackProps{Gap: 14, Align: ui.AlignCenter},
 	ui.Icon(ui.IconProps{Icon: icons.Search}),
 	ui.Icon(ui.IconProps{Icon: icons.Heart, Size: 24}),
 	ui.Icon(ui.IconProps{Icon: icons.Globe, Size: 24}),

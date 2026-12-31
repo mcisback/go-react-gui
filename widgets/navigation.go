@@ -69,7 +69,7 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 		if on {
 			seen.Current[id] = true
 		}
-		list = append(list, ui.Keyed(id, ui.Box(ui.BoxProps{
+		list = append(list, ui.Keyed(id, ui.BoxWithProps(ui.BoxProps{
 			Name: "tab", State: selected(on), Disabled: t.Disabled,
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonPrimary && !t.Disabled {
@@ -106,7 +106,7 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 		case on:
 			pages = append(pages, ui.Keyed(id, partOf("panel", t.Content)))
 		case p.Keep && seen.Current[id]:
-			pages = append(pages, ui.Keyed(id, ui.Box(ui.BoxProps{Part: "panel", CSSClasses: []string{"hidden"}}, t.Content)))
+			pages = append(pages, ui.Keyed(id, ui.BoxWithProps(ui.BoxProps{Part: "panel", CSSClasses: []string{"hidden"}}, t.Content)))
 		}
 	}
 	class := ""
@@ -121,8 +121,8 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 			}
 		}
 	}
-	return ui.Box(ui.BoxProps{Name: "tabs", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true},
-		ui.Box(ui.BoxProps{Part: "list", CSSClasses: classes(class, nil), Focusable: true, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "tabs", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true},
+		ui.BoxWithProps(ui.BoxProps{Part: "list", CSSClasses: classes(class, nil), Focusable: true, OnKeyDown: func(e *ui.KeyEvent) {
 			switch e.Key {
 			case ui.KeyArrowLeft, ui.KeyArrowUp:
 				move(now-1, -1)
@@ -174,12 +174,12 @@ func Breadcrumb(max int, crumbs ...Crumb) ui.Node {
 			out = append(out, MenuButton(MenuButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Icon: icons.More, Items: hidden}), arrow())
 		}
 		if i == len(crumbs)-1 || c.OnClick == nil {
-			out = append(out, icon(c.Icon, 14), ui.TextWith(ui.TextProps{CSSClasses: []string{"current"}}, c.Label))
+			out = append(out, icon(c.Icon, 14), ui.TextWithProps(ui.TextProps{CSSClasses: []string{"current"}}, c.Label))
 			continue
 		}
-		out = append(out, ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, OnClick: c.OnClick}, icon(c.Icon, 14), ui.Text(c.Label)))
+		out = append(out, ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Link, OnClick: c.OnClick}, icon(c.Icon, 14), ui.Text(c.Label)))
 	}
-	return ui.Box(ui.BoxProps{Name: "breadcrumb"}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "breadcrumb"}, out...)
 }
 
 // PaginationProps configures a Pagination.
@@ -198,7 +198,7 @@ func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, 0, p.OnChange)
 	now := max(0, min(v.Get(), p.Pages-1))
 	arrow := func(i *icons.Icon, to int) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button"}, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button"}, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
 	}
 	out := []ui.Node{arrow(icons.ChevronLeft, now-1)}
 	last := -1
@@ -211,9 +211,9 @@ func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 			out = append(out, text("muted", "…"))
 		}
 		last = i
-		out = append(out, ui.Keyed(i, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, State: selected(i == now), Text: fmt.Sprint(i + 1), OnClick: func() { v.Set(i) }})))
+		out = append(out, ui.Keyed(i, ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, State: selected(i == now), Text: fmt.Sprint(i + 1), OnClick: func() { v.Set(i) }})))
 	}
-	return ui.Box(ui.BoxProps{Name: "pagination", ID: p.ID, CSSClasses: p.CSSClasses}, append(out, arrow(icons.ChevronRight, now+1))...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "pagination", ID: p.ID, CSSClasses: p.CSSClasses}, append(out, arrow(icons.ChevronRight, now+1))...)
 }
 
 // NavItem is an entry of a NavList.
@@ -259,7 +259,7 @@ func navList(ctx ui.Context, p NavListProps) ui.Node {
 			id := n.id()
 			if n.Title {
 				if !p.Compact {
-					out = append(out, ui.Keyed("title "+id, ui.Box(ui.BoxProps{Part: "title"}, ui.Text(n.Label))))
+					out = append(out, ui.Keyed("title "+id, ui.BoxWithProps(ui.BoxProps{Part: "title"}, ui.Text(n.Label))))
 				}
 				continue
 			}
@@ -290,10 +290,10 @@ func navList(ctx ui.Context, p NavListProps) ui.Node {
 				},
 			}
 			if p.Compact {
-				out = append(out, ui.Keyed(id, Tooltip(n.Label, ui.Box(b, icon(n.Icon, 18)))))
+				out = append(out, ui.Keyed(id, Tooltip(n.Label, ui.BoxWithProps(b, icon(n.Icon, 18)))))
 				continue
 			}
-			out = append(out, ui.Keyed(id, ui.Box(b, icon(n.Icon, 16), ui.TextWith(ui.TextProps{MaxLines: 1}, n.Label), ui.Spacer(),
+			out = append(out, ui.Keyed(id, ui.BoxWithProps(b, icon(n.Icon, 16), ui.TextWithProps(ui.TextProps{MaxLines: 1}, n.Label), ui.Spacer(),
 				when(n.Badge != "", Badge(n.Badge, Neutral)), arrow)))
 			if !hidden {
 				out = append(out, add(n.Items, depth+1)...)
@@ -301,7 +301,7 @@ func navList(ctx ui.Context, p NavListProps) ui.Node {
 		}
 		return out
 	}
-	return ui.Box(ui.BoxProps{Name: "navlist", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true}, add(p.Items, 0)...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "navlist", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true}, add(p.Items, 0)...)
 }
 
 // Steps shows how far the user is in a sequence. now is the index of the current step. Its name
@@ -310,14 +310,14 @@ func Steps(now int, labels ...string) ui.Node {
 	var out []ui.Node
 	for i, l := range labels {
 		if i > 0 {
-			out = append(out, ui.Box(ui.BoxProps{Part: "line", State: checked(i <= now)}))
+			out = append(out, ui.BoxWithProps(ui.BoxProps{Part: "line", State: checked(i <= now)}))
 		}
 		mark := ui.Text(fmt.Sprint(i + 1))
 		if i < now {
 			mark = ui.Icon(ui.IconProps{Icon: icons.Check, Size: 12, Width: 3})
 		}
-		out = append(out, ui.Box(ui.BoxProps{Part: "step", State: selected(i == now) | checked(i < now)},
-			ui.Box(ui.BoxProps{Part: "number", State: selected(i == now) | checked(i < now)}, mark), ui.Text(l)))
+		out = append(out, ui.BoxWithProps(ui.BoxProps{Part: "step", State: selected(i == now) | checked(i < now)},
+			ui.BoxWithProps(ui.BoxProps{Part: "number", State: selected(i == now) | checked(i < now)}, mark), ui.Text(l)))
 	}
-	return ui.Box(ui.BoxProps{Name: "steps", Composite: true}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "steps", Composite: true}, out...)
 }

@@ -77,14 +77,14 @@ func preview(ctx ui.Context, e Entry) ui.Node {
 		if c.cut {
 			note = widgets.Caption("Only the beginning is shown.")
 		}
-		body = ui.Fragment(ui.Column(ui.StackProps{CSSClasses: []string{"codeblock"}}, widgets.SelectableText(c.text)), note)
+		body = ui.Fragment(ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"codeblock"}}, widgets.SelectableText(c.text)), note)
 	}
 	details := []widgets.Detail{{Label: "Kind", Value: kindOf(e)}, {Label: "Modified", Value: e.Modified.Format("2006-01-02 15:04")}}
 	if !e.Folder {
 		details = append(details, widgets.Detail{Label: "Size", Value: FormatSize(e.Size)})
 	}
-	return ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"preview"}, Gap: 12},
-		ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, ui.Icon(ui.IconProps{Icon: IconFor(e), Size: 20}), widgets.Heading(4, e.Name)),
+	return ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: []string{"preview"}, Gap: 12},
+		ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, ui.Icon(ui.IconProps{Icon: IconFor(e), Size: 20}), widgets.Heading(4, e.Name)),
 		body, widgets.DescriptionList(details...))
 }
 

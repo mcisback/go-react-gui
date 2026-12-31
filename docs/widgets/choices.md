@@ -28,7 +28,7 @@ The components for several choices take a list of `widgets.Option`. The value ca
 
 ```go
 agreed := ui.UseState(ctx, "agreed", true)
-return ui.Column(ui.StackProps{Gap: 6},
+return ui.ColumnWithProps(ui.StackProps{Gap: 6},
 	ui.Checkbox(ui.CheckProps{
 		Label:    "I agree",
 		Checked:  agreed.Get(),
@@ -51,7 +51,7 @@ The same as a checkbox, with another look.
 ```go
 sound := ui.UseState(ctx, "sound", true)
 wifi := ui.UseState(ctx, "wifi", false)
-return ui.Column(ui.StackProps{Gap: 6},
+return ui.ColumnWithProps(ui.StackProps{Gap: 6},
 	ui.Switch(ui.CheckProps{
 		Label:    "Sound",
 		Checked:  sound.Get(),
@@ -97,7 +97,7 @@ for _, p := range []string{"Free", "Professional"} {
 		OnSelect: func() { plan.Set(p) },
 	}))
 }
-return ui.Row(ui.StackProps{Gap: 20}, choices...)
+return ui.RowWithProps(ui.StackProps{Gap: 20}, choices...)
 ```
 
 ## Segmented
@@ -109,7 +109,7 @@ One of a few choices, next to each other.
 
 ```go
 view := ui.UseState(ctx, "view", "Week")
-return ui.Row(ui.StackProps{},
+return ui.Row(
 	widgets.Segmented(widgets.GroupProps[string]{
 		Options: widgets.Options("Day", "Week", "Month"),
 		Value:   view.Bind(),

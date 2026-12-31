@@ -17,9 +17,9 @@ const lineLimit = 90
 // spread makes long lines of Go code easier to read: elements get a line for each property, and containers one for each
 // child. gofmt does not do that. The code must be a complete file.
 //
-//	return ui.Row(ui.StackProps{Gap: 8},
+//	return ui.RowWithProps(ui.StackProps{Gap: 8},
 //		label,
-//		ui.ButtonWith(ui.ButtonProps{
+//		ui.ButtonWithProps(ui.ButtonProps{
 //			Text:    "Save",
 //			OnClick: c.Save,
 //		}),
@@ -55,7 +55,7 @@ func spreadOnce(code []byte) ([]byte, error) {
 			text = text[:j] // comments may be longer
 		}
 		width := utf8.RuneCountInString(strings.ReplaceAll(text, "\t", "    "))
-		long[i+1], tooLong[i+1] = width > lineLimit, width > lineLimit+15
+		long[i+1], tooLong[i+1] = width > lineLimit, width > lineLimit+20
 	}
 	var breaks []int // where new lines begin
 	comma := -1      // where one is missing at the end
@@ -172,7 +172,7 @@ func spreadParts(n ast.Node) ([]ast.Expr, token.Pos) {
 	return nil, token.NoPos
 }
 
-// container reports whether a call makes an element with others inside, such as ui.Row(ui.StackProps{…}, a, b).
+// container reports whether a call makes an element with others inside, such as ui.RowWithProps(ui.StackProps{…}, a, b).
 func container(n *ast.CallExpr) bool {
 	if !element(n) || len(n.Args) < 2 {
 		return false
@@ -181,11 +181,12 @@ func container(n *ast.CallExpr) bool {
 	if i, ok := name.(*ast.IndexExpr); ok {
 		name = i.X
 	}
-	switch name.(*ast.SelectorExpr).Sel.Name {
-	case "Fragment", "StatusBar":
-		return true
-	case "TextWith":
+	called := name.(*ast.SelectorExpr).Sel.Name
+	if called == "TextWithProps" {
 		return false
+	}
+	if called == "Fragment" || called == "StatusBar" || slices.ContainsFunc(splitFunctions, func(s split) bool { return s.name == called }) {
+		return true // they have only children
 	}
 	props, ok := n.Args[0].(*ast.CompositeLit)
 	if !ok {

@@ -173,19 +173,21 @@ func App(ctx ui.Context) ui.Node {
 		}
 	}
 
-	brand := ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget")
+	brand := ui.TextWithProps(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget")
 	pages := widgets.NavList(widgets.NavListProps{
 		Items: items,
 		Value: current.Bind(),
 	})
-	sidebar := ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
+	sidebar := ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"navigation"}},
 		brand,
 		pages,
 	)
-	content := ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page)
+	content := ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: []string{"content"}},
+		page,
+	)
 
-	return stores.ProvideLedger(ctx, widgets.Toaster(widgets.ToasterProps{},
-		ui.Row(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
+	return stores.ProvideLedger(ctx, widgets.Toaster(
+		ui.RowWithProps(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
 			sidebar,
 			content,
 		),
@@ -270,9 +272,13 @@ func Home(ctx ui.Context) ui.Node {
 		Note:  "every month",
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
-		ui.Row(ui.StackProps{Align: ui.AlignCenter}, title, ui.Spacer(), monthChoice),
-		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}},
+		ui.RowWithProps(ui.StackProps{Align: ui.AlignCenter},
+			title,
+			ui.Spacer(),
+			monthChoice,
+		),
+		ui.GridWithProps(ui.GridProps{MinColumn: 170, Gap: 14},
 			spentCard,
 			leftCard,
 			rentCard,
@@ -317,7 +323,7 @@ func monthsChart(ledger stores.Ledger) ui.Node {
 			series[i].Y = append(series[i].Y, ledger.Total(year, m, c))
 		}
 	}
-	return widgets.Card(widgets.CardProps{Title: "By month"},
+	return widgets.CardWithProps(widgets.CardProps{Title: "By month"},
 		charts.Chart(charts.ChartProps{
 			Labels:     labels,
 			Series:     series,
@@ -338,7 +344,7 @@ func categoriesChart(ledger stores.Ledger, month time.Month) ui.Node {
 			Value: ledger.Total(year, month, c),
 		})
 	}
-	return widgets.Card(widgets.CardProps{Title: month.String()},
+	return widgets.CardWithProps(widgets.CardProps{Title: month.String()},
 		charts.Pie(charts.PieProps{
 			Slices: slices,
 			Hole:   0.6,
@@ -422,14 +428,18 @@ func Home(ctx ui.Context) ui.Node {
 		Note:  "every month",
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
-		ui.Row(ui.StackProps{Align: ui.AlignCenter}, title, ui.Spacer(), monthChoice),
-		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}},
+		ui.RowWithProps(ui.StackProps{Align: ui.AlignCenter},
+			title,
+			ui.Spacer(),
+			monthChoice,
+		),
+		ui.GridWithProps(ui.GridProps{MinColumn: 170, Gap: 14},
 			spentCard,
 			leftCard,
 			rentCard,
 		),
-		ui.Grid(ui.GridProps{MinColumn: 260, Gap: 14},
+		ui.GridWithProps(ui.GridProps{MinColumn: 260, Gap: 14},
 			monthsChart(ledger),
 			categoriesChart(ledger, month.Get()),
 		),
@@ -520,15 +530,15 @@ func Expenses(ctx ui.Context) ui.Node {
 		Style:   ui.Style{Height: ui.Px(330)},
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}},
 		title,
-		ui.Grid(ui.GridProps{MinColumn: 150, Gap: 10},
+		ui.GridWithProps(ui.GridProps{MinColumn: 150, Gap: 10},
 			textField,
 			amountField,
 			categoryField,
 			dayField,
 		),
-		ui.Row(ui.StackProps{}, addButton),
+		ui.Row(addButton),
 		table,
 	)
 }

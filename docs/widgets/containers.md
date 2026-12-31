@@ -10,9 +10,11 @@ about.
 - [Collapsible](#collapsible) · [Accordion](#accordion)
 
 <!-- given: func save() {} -->
-<!-- given: func tile(s string) ui.Node { return ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.InsetsXY(14, 10), Background: ui.Hex("#dbeafe"), BorderRadius: 6}}, ui.StyledText(ui.TextStyle{Color: ui.Hex("#1e3a8a")}, s)) } -->
+<!-- given: func tile(s string) ui.Node { return ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Padding: ui.InsetsXY(14, 10), Background: ui.Hex("#dbeafe"), BorderRadius: 6}}, ui.StyledText(ui.TextStyle{Color: ui.Hex("#1e3a8a")}, s)) } -->
 
 In the pictures, `tile` makes a small blue box with a text.
+
+**Two forms.** `ui.Column(a, b)` takes only the content. `ui.ColumnWithProps(ui.StackProps{Gap: 8}, a, b)` takes properties first. All containers that work without properties have both: `Column`, `Row`, `Wrap`, `Grid`, `Stack`, `Box`, `ScrollView`, `SplitView` and `Card`.
 
 ## Column and Row
 
@@ -22,8 +24,8 @@ In the pictures, `tile` makes a small blue box with a text.
 <img src="../images/widgets/row.png" width="420" alt="A row above a column">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 8},
-	ui.Row(ui.StackProps{Gap: 8}, tile("One"), tile("Two"), tile("Three")),
+return ui.ColumnWithProps(ui.StackProps{Gap: 8},
+	ui.RowWithProps(ui.StackProps{Gap: 8}, tile("One"), tile("Two"), tile("Three")),
 	tile("Below"),
 )
 ```
@@ -37,7 +39,7 @@ return ui.Column(ui.StackProps{Gap: 8},
 | `Grow` | how much of the free space the container takes, compared to its neighbors |
 | `Style` | everything else |
 
-All options: [`Column`](../reference/ui.md#column), [`Row`](../reference/ui.md#row).
+All options: [`Column`](../reference/ui.md#columnwithprops), [`Row`](../reference/ui.md#rowwithprops).
 
 ## Spacer and Divider
 
@@ -48,8 +50,8 @@ A `Spacer` takes the free space, and so pushes what follows to the other end. `D
 <img src="../images/widgets/spacer.png" width="420" alt="A title at the left, a button at the right, and a line below">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 10},
-	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
+return ui.ColumnWithProps(ui.StackProps{Gap: 10},
+	ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 		ui.Text("Unsaved changes"),
 		ui.VerticalDivider(),
 		ui.Text("Page 3"),
@@ -68,7 +70,7 @@ Like a `Row`, but begins another line when one is full.
 <img src="../images/widgets/wrap.png" width="320" alt="Boxes in two lines">
 
 ```go
-return ui.Wrap(ui.StackProps{Gap: 8},
+return ui.WrapWithProps(ui.StackProps{Gap: 8},
 	tile("Monday"),
 	tile("Tuesday"),
 	tile("Wednesday"),
@@ -86,7 +88,7 @@ there are as many as fit into the window.
 <img src="../images/widgets/grid.png" width="420" alt="Five boxes in three columns">
 
 ```go
-return ui.Grid(ui.GridProps{MinColumn: 110, Gap: 8},
+return ui.GridWithProps(ui.GridProps{MinColumn: 110, Gap: 8},
 	tile("1"),
 	tile("2"),
 	tile("3"),
@@ -105,15 +107,15 @@ Puts its children on top of each other, the last one in front.
 <img src="../images/widgets/stack.png" width="300" alt="A badge in the corner of a box">
 
 ```go
-return ui.Stack(ui.StackProps{},
-	ui.Box(ui.BoxProps{
+return ui.Stack(
+	ui.BoxWithProps(ui.BoxProps{
 		Style: ui.Style{
 			Height:       ui.Px(90),
 			Background:   ui.Hex("#dbeafe"),
 			BorderRadius: 8,
 		},
 	}),
-	ui.Box(ui.BoxProps{Style: ui.Style{
+	ui.BoxWithProps(ui.BoxProps{Style: ui.Style{
 		Absolute: true,
 		Top:      ui.Px(8),
 		Right:    ui.Px(8),
@@ -132,7 +134,7 @@ of your own.
 <img src="../images/widgets/box.png" width="340" alt="A gray box with a text">
 
 ```go
-return ui.Box(ui.BoxProps{
+return ui.BoxWithProps(ui.BoxProps{
 	Style: ui.Style{
 		Padding:      ui.Insets(12),
 		BorderRadius: 8,
@@ -147,7 +149,7 @@ return ui.Box(ui.BoxProps{
 ```
 
 [Input and focus](../input.md) explains all handlers, and [Drawing and your own controls](drawing.md#your-own-control) makes a complete
-control from boxes. All options: [`Box`](../reference/ui.md#box), [`Style`](../reference/ui.md#style).
+control from boxes. All options: [`Box`](../reference/ui.md#boxwithprops), [`Style`](../reference/ui.md#style).
 
 ## Listen
 
@@ -155,7 +157,7 @@ Tells when the pointer is over something, when it has the keyboard focus, or whe
 
 ```go
 hint := ui.UseState(ctx, "hint", "")
-return ui.Column(ui.StackProps{Gap: 8},
+return ui.ColumnWithProps(ui.StackProps{Gap: 8},
 	ui.Listen(ui.Listeners{
 		OnHover: func(over bool) { // true when it comes, false when it goes
 			if over {
@@ -196,7 +198,7 @@ var lines []ui.Node
 for i := range 30 {
 	lines = append(lines, ui.Text(fmt.Sprint("Line ", i+1)))
 }
-return ui.ScrollView(ui.ScrollProps{Gap: 6}, lines...)
+return ui.ScrollViewWithProps(ui.ScrollProps{Gap: 6}, lines...)
 ```
 
 **It needs a height.** It takes the free space of the column around it. If that column itself is as high as its content,
@@ -235,9 +237,13 @@ Two areas with a line between them that the user can drag.
 <img src="../images/widgets/splitview.png" width="460" alt="Three areas">
 
 ```go
-return widgets.SplitView(widgets.SplitViewProps{Default: 150, Min: 100, Max: 300},
+return widgets.SplitViewWithProps(widgets.SplitViewProps{
+	Default: 150,
+	Min:     100,
+	Max:     300,
+},
 	widgets.Paragraph("Drag the line."),
-	widgets.SplitView(widgets.SplitViewProps{Vertical: true, Default: 60},
+	widgets.SplitViewWithProps(widgets.SplitViewProps{Vertical: true, Default: 60},
 		widgets.Paragraph("Top"),
 		widgets.Paragraph("Bottom"),
 	),
@@ -255,14 +261,14 @@ Groups what belongs together, with a title, actions and a footer. All of them ca
 <img src="../images/widgets/card.png" width="380" alt="A card with title, text and buttons">
 
 ```go
-return widgets.Card(widgets.CardProps{
+return widgets.CardWithProps(widgets.CardProps{
 	Title:       "Backup",
 	Description: "Last one 2 hours ago",
 	Icon:        icons.Save,
 	Actions:     []ui.Node{widgets.Badge("Active", widgets.Success)},
 	Footer: []ui.Node{
 		ui.Button("Back up now", save),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Settings"}),
+		ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: "Settings"}),
 	},
 }, widgets.Paragraph("Your files are copied every day."))
 ```
@@ -275,7 +281,7 @@ A number with its development, for dashboards. `Inverse` says that less is bette
 <img src="../images/widgets/statcard.png" width="520" alt="Two numbers with trends">
 
 ```go
-return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
+return ui.GridWithProps(ui.GridProps{Columns: 2, Gap: 16},
 	widgets.StatCard(widgets.StatCardProps{
 		Label:  "Revenue",
 		Value:  "$48,210",
@@ -338,7 +344,7 @@ The initials of a person in a circle. The color depends on the name, so a person
 <img src="../images/widgets/avatar.png" width="260" alt="Three circles with initials">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 10},
+return ui.RowWithProps(ui.StackProps{Gap: 10},
 	widgets.Avatar("Ada Lovelace", 40),
 	widgets.Avatar("Grace Hopper", 40),
 	widgets.Avatar("Alan Turing", 40),

@@ -22,8 +22,8 @@ Handlers belong to `Box`. An event goes to the innermost box concerned and then 
 handler calls `StopPropagation`:
 
 ```go
-return ui.Box(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log.Print("card") }},
-	ui.Box(ui.BoxProps{OnClick: func(e *ui.PointerEvent) {
+return ui.BoxWithProps(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log.Print("card") }},
+	ui.BoxWithProps(ui.BoxProps{OnClick: func(e *ui.PointerEvent) {
 		log.Print("only the inner box")
 		e.StopPropagation()
 	}}, ui.Text("Click")),
@@ -56,7 +56,7 @@ func Splitter(ctx ui.Context, width ui.State[float64]) ui.Node {
 		on          bool
 		start, from float64
 	}{})
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Style:  ui.Style{Width: ui.Px(6), Background: ui.Hex("#d4d4d8")},
 		Cursor: ui.CursorResizeHorizontal,
 		OnPointerDown: func(e *ui.PointerEvent) {
@@ -90,7 +90,7 @@ is already at the end.
 keyboard: `ui.KeyQ` is the key labeled A on a French one. Never derive text from keys.
 
 ```go
-return ui.Box(ui.BoxProps{
+return ui.BoxWithProps(ui.BoxProps{
 	Focusable: true,
 	OnKeyDown: func(e *ui.KeyEvent) {
 		switch {
@@ -140,7 +140,7 @@ A handle lets handlers and effects focus a box:
 func SearchBar(ctx ui.Context) ui.Node {
 	text := ui.UseState(ctx, "text", "")
 	field := ui.UseFocus(ctx, "field")
-	return ui.Row(ui.StackProps{Gap: 8},
+	return ui.RowWithProps(ui.StackProps{Gap: 8},
 		ui.TextField(ui.TextFieldProps{
 			Value:    text.Get(),
 			OnChange: text.Set,
@@ -163,7 +163,7 @@ should have the focus when it appears, set `AutoFocus`.
 that no handler at the focus stopped, wherever the focus is, and even if there is none:
 
 ```go
-return ui.Box(ui.BoxProps{
+return ui.BoxWithProps(ui.BoxProps{
 	Style: ui.Style{Grow: 1},
 	OnShortcut: func(e *ui.KeyEvent) {
 		if !e.Mods.Primary() {

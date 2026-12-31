@@ -50,7 +50,7 @@ func App(ctx ui.Context) ui.Node {
 	if page.Get() != "Appearance" {
 		step := func(text string, n int) ui.Node {
 			next := month.Get().AddDate(0, n, 0)
-			return ui.ButtonWith(ui.ButtonProps{
+			return ui.ButtonWithProps(ui.ButtonProps{
 				Variant:    ui.Outlined,
 				CSSClasses: class("step"),
 				Text:       text,
@@ -58,15 +58,15 @@ func App(ctx ui.Context) ui.Node {
 				OnClick:    func() { month.Set(next) },
 			})
 		}
-		header = ui.Row(ui.StackProps{CSSClasses: class("header")},
-			ui.Box(ui.BoxProps{CSSClasses: class("wide-only")},
+		header = ui.RowWithProps(ui.StackProps{CSSClasses: class("header")},
+			ui.BoxWithProps(ui.BoxProps{CSSClasses: class("wide-only")},
 				label("title", page.Get()),
 			),
 			ui.Spacer(),
 			step("‹", -1),
 			label("month", month.Get().Format("January 2006")),
 			step("›", 1),
-			ui.ButtonWith(ui.ButtonProps{
+			ui.ButtonWithProps(ui.ButtonProps{
 				Text:     "Add expense",
 				Disabled: adding.Get(),
 				OnClick:  func() { adding.Set(true) },
@@ -92,9 +92,9 @@ func App(ctx ui.Context) ui.Node {
 		if name == page.Get() {
 			p.State = ui.StateSelected
 		}
-		tabs = append(tabs, ui.ButtonWith(p))
+		tabs = append(tabs, ui.ButtonWithProps(p))
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		CSSClasses: class("layout budget"),
 		OnShortcut: func(e *ui.KeyEvent) {
 			switch {
@@ -115,11 +115,11 @@ func App(ctx ui.Context) ui.Node {
 			e.StopPropagation()
 		},
 	},
-		ui.Column(ui.StackProps{
+		ui.ColumnWithProps(ui.StackProps{
 			CSSClasses: class("sidebar"),
 		}, append([]ui.Node{label("brand", "Budget")}, tabs...)...),
-		ui.Column(ui.StackProps{CSSClasses: class("main")},
-			ui.Row(ui.StackProps{CSSClasses: class("toolbar narrow-only")}, tabs...),
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("main")},
+			ui.RowWithProps(ui.StackProps{CSSClasses: class("toolbar narrow-only")}, tabs...),
 			header,
 			form,
 			ui.Keyed(page.Get(), content),
@@ -129,7 +129,7 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func card(title string, children ...ui.Node) ui.Node {
-	return ui.Column(ui.StackProps{CSSClasses: class("card")}, append([]ui.Node{label("heading", title)}, children...)...)
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: class("card")}, append([]ui.Node{label("heading", title)}, children...)...)
 }
 
 // Overview shows the month at a glance.
@@ -147,7 +147,7 @@ func Overview(ctx ui.Context, p PageProps) ui.Node {
 		leftClass = "number over"
 	}
 	figure := func(title, classes, value, note string) ui.Node {
-		return ui.Column(ui.StackProps{CSSClasses: class("card figure")},
+		return ui.ColumnWithProps(ui.StackProps{CSSClasses: class("card figure")},
 			label("muted", title),
 			label(classes, value),
 			label("muted small", note),
@@ -156,7 +156,7 @@ func Overview(ctx ui.Context, p PageProps) ui.Node {
 
 	var latest []ui.Node
 	for _, e := range expenses[:min(5, len(expenses))] {
-		latest = append(latest, ui.Keyed(e.ID, ui.Row(ui.StackProps{CSSClasses: class("line")},
+		latest = append(latest, ui.Keyed(e.ID, ui.RowWithProps(ui.StackProps{CSSClasses: class("line")},
 			label("day muted", e.Date.Format("2 Jan")),
 			label("text", e.Text),
 			label("", money(e.Amount)),
@@ -165,13 +165,13 @@ func Overview(ctx ui.Context, p PageProps) ui.Node {
 	if len(latest) == 0 {
 		latest = append(latest, label("muted", "Nothing was spent in this month."))
 	}
-	return ui.ScrollView(ui.ScrollProps{CSSClasses: class("page"), Gap: 16},
-		ui.Row(ui.StackProps{CSSClasses: class("columns figures")},
+	return ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: class("page"), Gap: 16},
+		ui.RowWithProps(ui.StackProps{CSSClasses: class("columns figures")},
 			figure("Spent", "number", money(spent), kit.Count(len(expenses), "expense")),
 			figure("Left", leftClass, money(left), "of "+money(budget)),
 			figure("Per day", "number", money(spent/days), "on average"),
 		),
-		ui.Row(ui.StackProps{CSSClasses: class("columns")},
+		ui.RowWithProps(ui.StackProps{CSSClasses: class("columns")},
 			card("By category", categoryBars(b, p.Month)...),
 			card("Last six months", ui.ComponentWithProps(MonthChart, p)),
 		),
@@ -194,13 +194,13 @@ func categoryBars(b Book, month time.Time) (out []ui.Node) {
 		case part > 85:
 			bar = "bar near"
 		}
-		out = append(out, ui.Keyed(c.Name, ui.Column(ui.StackProps{Gap: 4},
-			ui.Row(ui.StackProps{CSSClasses: class("line")},
+		out = append(out, ui.Keyed(c.Name, ui.ColumnWithProps(ui.StackProps{Gap: 4},
+			ui.RowWithProps(ui.StackProps{CSSClasses: class("line")},
 				label("text", c.Name),
 				label("muted small", money(spent)+" of "+money(c.Budget)),
 			),
-			ui.Box(ui.BoxProps{CSSClasses: class("track")},
-				ui.Box(ui.BoxProps{
+			ui.BoxWithProps(ui.BoxProps{CSSClasses: class("track")},
+				ui.BoxWithProps(ui.BoxProps{
 					CSSClasses: class(bar),
 					Style:      ui.Style{Width: ui.Percent(min(100, part))},
 				}),
@@ -237,7 +237,7 @@ func MonthChart(ctx ui.Context, p PageProps) ui.Node {
 				ui.Text(money(s)),
 			)
 		}
-		columns = append(columns, ui.Box(ui.BoxProps{
+		columns = append(columns, ui.BoxWithProps(ui.BoxProps{
 			CSSClasses:     class("month-column"),
 			OnPointerEnter: func(*ui.PointerEvent) { hovered.Set(i) },
 			OnPointerLeave: func(*ui.PointerEvent) {
@@ -249,7 +249,7 @@ func MonthChart(ctx ui.Context, p PageProps) ui.Node {
 				})
 			},
 		},
-			ui.Box(ui.BoxProps{
+			ui.BoxWithProps(ui.BoxProps{
 				CSSClasses: class(bar),
 				Style:      ui.Style{Height: ui.Px(max(2, float64(s)/float64(most)*height))},
 			},
@@ -258,7 +258,7 @@ func MonthChart(ctx ui.Context, p PageProps) ui.Node {
 			label("muted small", p.Month.AddDate(0, i-5, 0).Format("Jan")),
 		))
 	}
-	return ui.Row(ui.StackProps{CSSClasses: class("chart")}, columns...)
+	return ui.RowWithProps(ui.StackProps{CSSClasses: class("chart")}, columns...)
 }
 
 // Expenses lists the expenses of a month.
@@ -274,14 +274,14 @@ func Expenses(ctx ui.Context, p PageProps) ui.Node {
 	}
 	var rows []ui.Node
 	for _, e := range list {
-		rows = append(rows, ui.Keyed(e.ID, ui.Row(ui.StackProps{CSSClasses: class("line expense")},
+		rows = append(rows, ui.Keyed(e.ID, ui.RowWithProps(ui.StackProps{CSSClasses: class("line expense")},
 			label("day muted", e.Date.Format("2 Jan")),
 			label("text", e.Text),
-			ui.Row(ui.StackProps{CSSClasses: class("badge wide-only")},
+			ui.RowWithProps(ui.StackProps{CSSClasses: class("badge wide-only")},
 				ui.Text(e.Category),
 			),
 			label("amount", money(e.Amount)),
-			ui.ButtonWith(ui.ButtonProps{
+			ui.ButtonWithProps(ui.ButtonProps{
 				Variant: ui.Ghost,
 				Text:    "Delete",
 				OnClick: func() {
@@ -296,13 +296,13 @@ func Expenses(ctx ui.Context, p PageProps) ui.Node {
 		if search.Get() != "" || category.Get() != "" {
 			title, hint = "Nothing found", "Try another word or category."
 		}
-		rows = append(rows, ui.Column(ui.StackProps{CSSClasses: class("empty")},
+		rows = append(rows, ui.ColumnWithProps(ui.StackProps{CSSClasses: class("empty")},
 			label("heading", title),
 			label("muted", hint),
 		))
 	}
 	return ui.Fragment(
-		ui.Row(ui.StackProps{CSSClasses: class("filters")},
+		ui.RowWithProps(ui.StackProps{CSSClasses: class("filters")},
 			ui.TextField(ui.TextFieldProps{
 				Value:       search.Get(),
 				Placeholder: "Search",
@@ -318,8 +318,8 @@ func Expenses(ctx ui.Context, p PageProps) ui.Node {
 			label("muted", kit.Count(len(list), "expense")),
 			label("total", money(sum(list))),
 		),
-		ui.Keyed(p.Month, ui.ScrollView(ui.ScrollProps{CSSClasses: class("page")},
-			ui.Column(ui.StackProps{CSSClasses: class("card list")}, rows...),
+		ui.Keyed(p.Month, ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: class("page")},
+			ui.ColumnWithProps(ui.StackProps{CSSClasses: class("card list")}, rows...),
 		)),
 	)
 }
@@ -330,9 +330,9 @@ func Budgets(ctx ui.Context, p PageProps) ui.Node {
 	for _, c := range p.Doc.Get().Categories {
 		rows = append(rows, ui.Keyed(c.Name, ui.ComponentWithProps(BudgetRow, BudgetRowProps{p.Doc, c})))
 	}
-	return ui.ScrollView(ui.ScrollProps{CSSClasses: class("page"), Gap: 16},
-		ui.Column(ui.StackProps{CSSClasses: class("card")}, append(rows, ui.Divider(),
-			ui.Row(ui.StackProps{CSSClasses: class("line")},
+	return ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: class("page"), Gap: 16},
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("card")}, append(rows, ui.Divider(),
+			ui.RowWithProps(ui.StackProps{CSSClasses: class("line")},
 				label("text heading", "Together"),
 				label("heading", money(p.Doc.Get().budget())),
 			))...),
@@ -360,7 +360,7 @@ func BudgetRow(ctx ui.Context, p BudgetRowProps) ui.Node {
 	if err != nil {
 		problem = label("problem small", err.Error())
 	}
-	return ui.Row(ui.StackProps{CSSClasses: class("line")},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: class("line")},
 		label("text", p.Category.Name),
 		problem,
 		ui.TextField(ui.TextFieldProps{
@@ -425,7 +425,7 @@ func ExpenseForm(ctx ui.Context, p ExpenseFormProps) ui.Node {
 		if tried.Get() && problem != "" {
 			note = label("problem small", problem)
 		}
-		return ui.Column(ui.StackProps{CSSClasses: class("field " + classes)},
+		return ui.ColumnWithProps(ui.StackProps{CSSClasses: class("field " + classes)},
 			label("small", title),
 			control,
 			note,
@@ -458,14 +458,14 @@ func ExpenseForm(ctx ui.Context, p ExpenseFormProps) ui.Node {
 		Invalid:     tried.Get() && textProblem != "",
 		Handle:      textField,
 	}))
-	cancelButton := ui.ButtonWith(ui.ButtonProps{
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Ghost,
 		Text:    "Cancel",
 		OnClick: p.Cancel,
 	})
 	saveButton := ui.Button("Save", save)
 
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		CSSClasses: class("card form"),
 		OnKeyDown: func(e *ui.KeyEvent) {
 			if e.Key == ui.KeyEscape {
@@ -474,7 +474,7 @@ func ExpenseForm(ctx ui.Context, p ExpenseFormProps) ui.Node {
 			}
 		},
 	},
-		ui.Row(ui.StackProps{CSSClasses: class("fields")},
+		ui.RowWithProps(ui.StackProps{CSSClasses: class("fields")},
 			amountInput,
 			textInput,
 			field("", "Category", "", kit.Select(kit.SelectProps{
@@ -488,7 +488,7 @@ func ExpenseForm(ctx ui.Context, p ExpenseFormProps) ui.Node {
 				OnPick:  date.Set,
 			})),
 		),
-		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
+		ui.RowWithProps(ui.StackProps{CSSClasses: class("wrap")},
 			label("muted small wide-only", "Enter saves, Escape cancels."),
 			ui.Spacer(),
 			cancelButton,

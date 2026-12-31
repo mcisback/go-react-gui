@@ -261,7 +261,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 	var content ui.Node
 	switch {
 	case p.Loading:
-		content = ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(4))
+		content = ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(4))
 	case len(p.Items) == 0 && p.Empty != nil:
 		content = p.Empty
 	default:
@@ -287,7 +287,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 				if p.RowDrop != nil {
 					b.Drop = p.RowDrop(item)
 				}
-				row := ui.Box(b, p.Row(item), d.line(i))
+				row := ui.BoxWithProps(b, p.Row(item), d.line(i))
 				if p.Menu != nil {
 					return ContextMenu(p.Menu(item), row)
 				}
@@ -295,7 +295,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 			},
 		})
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "list", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
 		OnFocus: func() {
 			if r.at.Get() < 0 && len(p.Items) > 0 {

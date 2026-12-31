@@ -136,19 +136,19 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 	if !p.NoLegend {
 		var rows []ui.Node
 		for i, s := range p.Slices {
-			rows = append(rows, ui.Box(ui.BoxProps{
+			rows = append(rows, ui.BoxWithProps(ui.BoxProps{
 				Part: "entry", State: ui.StateChecked, OnPointerEnter: func(*ui.PointerEvent) { set(i) }, OnPointerLeave: func(*ui.PointerEvent) { set(-1) },
 				OnClick: func(*ui.PointerEvent) {
 					if p.OnSelect != nil {
 						trace.Called("OnSelect", p.OnSelect)(i)
 					}
 				},
-			}, ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: colors[i]}}), ui.Text(s.Label),
-				ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, fmt.Sprintf("%s (%.0f %%)", format(s.Value), share(i)*100))))
+			}, ui.BoxWithProps(ui.BoxProps{Part: "mark", Style: ui.Style{Background: colors[i]}}), ui.Text(s.Label),
+				ui.TextWithProps(ui.TextProps{CSSClasses: []string{"muted"}}, fmt.Sprintf("%s (%.0f %%)", format(s.Value), share(i)*100))))
 		}
-		legend = ui.Box(ui.BoxProps{Part: "legend"}, rows...)
+		legend = ui.BoxWithProps(ui.BoxProps{Part: "legend"}, rows...)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "pie", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, OnBlur: func() { set(-1) },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			n := len(p.Slices)
@@ -307,11 +307,11 @@ func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 			if a[1] > len(p.Columns)/2 {
 				style.Right, style.Left = ui.Dimension{}, ui.Px(plot.Current.X+6)
 			}
-			tip = ui.Box(ui.BoxProps{Part: "tip", Style: style},
-				ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, p.Rows[a[0]]+", "+p.Columns[a[1]]), ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, format(v)))
+			tip = ui.BoxWithProps(ui.BoxProps{Part: "tip", Style: style},
+				ui.TextWithProps(ui.TextProps{CSSClasses: []string{"muted"}}, p.Rows[a[0]]+", "+p.Columns[a[1]]), ui.TextWithProps(ui.TextProps{CSSClasses: []string{"strong"}}, format(v)))
 		}
 	}
-	return ui.Box(ui.BoxProps{Name: "heatmap", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style,
+	return ui.BoxWithProps(ui.BoxProps{Name: "heatmap", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			a := at.Get()
 			switch e.Key {

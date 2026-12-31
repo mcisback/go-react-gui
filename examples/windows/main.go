@@ -48,7 +48,7 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 				}))
 				continue
 			}
-			rows = append(rows, ui.ButtonWith(ui.ButtonProps{
+			rows = append(rows, ui.ButtonWithProps(ui.ButtonProps{
 				Variant: ui.Ghost,
 				OnClick: func() {
 					done()
@@ -67,8 +67,8 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 			OnDismiss:  func() { open.Set(false) },
 		}, rows...)
 	}
-	return ui.Box(ui.BoxProps{},
-		ui.ButtonWith(ui.ButtonProps{
+	return ui.Box(
+		ui.ButtonWithProps(ui.ButtonProps{
 			Variant: p.Variant,
 			OnClick: func() { open.Update(func(o bool) bool { return !o }) },
 		},
@@ -86,10 +86,10 @@ type InspectorProps struct {
 // Inspector lives in its own window but shares state with the main one.
 func Inspector(ctx ui.Context, p InspectorProps) ui.Node {
 	window := ui.UseWindow(ctx)
-	return ui.Column(ui.StackProps{Gap: 12, Padding: 16, Align: ui.AlignStart},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 12, Padding: 16, Align: ui.AlignStart},
 		ui.Text(fmt.Sprintf("Shared count: %d", p.Count.Get())),
 		ui.Button("Add one", func() { p.Count.Update(func(n int) int { return n + 1 }) }),
-		ui.ButtonWith(ui.ButtonProps{
+		ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Secondary,
 			OnClick: func() { window.SetSize(420, 260) },
 		},
@@ -123,10 +123,10 @@ func App(ctx ui.Context) ui.Node {
 			FixedSize: true,
 			Modal:     true,
 			OnClose:   answer("Not reset"),
-		}, ui.Column(ui.StackProps{Gap: 16, Padding: 16},
+		}, ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 16},
 			ui.Text("Set the count back to zero?"),
-			ui.Row(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
-				ui.ButtonWith(ui.ButtonProps{
+			ui.RowWithProps(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
+				ui.ButtonWithProps(ui.ButtonProps{
 					Variant: ui.Secondary,
 					OnClick: answer("Not reset"),
 				},
@@ -137,7 +137,7 @@ func App(ctx ui.Context) ui.Node {
 		))))
 	}
 
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 16, Align: ui.AlignStart},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 16, Align: ui.AlignStart},
 		ui.ComponentWithProps(Menu, MenuProps{
 			Label: "File",
 			Items: []MenuItem{

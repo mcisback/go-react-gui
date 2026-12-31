@@ -45,7 +45,7 @@ func Clock(ctx ui.Context, p ClockProps) ui.Node {
 		}
 	}, ui.On(interval))
 
-	return ui.Row(
+	return ui.RowWithProps(
 		ui.StackProps{
 			Gap:   12,
 			Align: ui.AlignCenter,
@@ -60,7 +60,7 @@ func Clock(ctx ui.Context, p ClockProps) ui.Node {
 		ui.StyledText(ui.TextStyle{Family: ui.FamilyMonospace},
 			fmt.Sprintf("%d ticks", ticks.Get()),
 		),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: p.OnRemove},
+		ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Secondary, OnClick: p.OnRemove},
 			ui.Text("Remove"),
 		),
 	)
@@ -72,7 +72,7 @@ func Fragile(ctx ui.Context) ui.Node {
 	if n.Get() == 3 {
 		panic("three is too many")
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Danger,
 		OnClick: func() { n.Update(func(n int) int { return n + 1 }) },
 	}, ui.Text(fmt.Sprintf("Fails after %d clicks", 3-n.Get())))
@@ -108,8 +108,8 @@ func App(ctx ui.Context) ui.Node {
 		rows = append(rows, ui.Text("No clocks left."))
 	}
 
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 24},
-		ui.Row(ui.StackProps{Gap: 8},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24},
+		ui.RowWithProps(ui.StackProps{Gap: 8},
 			ui.Button("Reverse", func() {
 				clocks.Update(func(ids []int) []int {
 					reversed := make([]int, 0, len(ids))
@@ -119,12 +119,12 @@ func App(ctx ui.Context) ui.Node {
 					return reversed
 				})
 			}),
-			ui.ButtonWith(ui.ButtonProps{
+			ui.ButtonWithProps(ui.ButtonProps{
 				Variant: ui.Secondary,
 				OnClick: func() { fast.Update(func(f bool) bool { return !f }) },
 			}, ui.Text(label)),
 		),
-		Interval.Provide(interval, ui.Column(ui.StackProps{Gap: 8}, rows...)),
+		Interval.Provide(interval, ui.ColumnWithProps(ui.StackProps{Gap: 8}, rows...)),
 		ui.Divider(),
 		ui.Component(Fragile),
 	)

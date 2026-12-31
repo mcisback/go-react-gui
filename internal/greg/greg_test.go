@@ -189,7 +189,7 @@ func has(t *testing.T, w *headless.Window, want string, visible bool) {
 func TestComponents(t *testing.T) {
 	bought := 0
 	show(t, func(ctx ui.Context) ui.Node {
-		return ui.Column(ui.StackProps{},
+		return ui.Column(
 			ui.ComponentWithProps(pricetag.PriceTag, pricetag.PriceTagProps{
 				Amount: 1.5, Currency: "EUR", Count: 3, Since: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC),
 				OnBuy: func() { bought++ }, Extra: ui.Text("extra"),
@@ -220,7 +220,7 @@ func TestDialogAndWindow(t *testing.T) {
 		if other.Get() {
 			window = ui.ComponentWithProps(preferenceswindow.PreferencesWindow, preferenceswindow.PreferencesWindowProps{OnClose: func() { other.Set(false) }})
 		}
-		return ui.Column(ui.StackProps{}, ui.Button("Open", func() { open.Set(true) }), ui.Button("More", func() { other.Set(true) }), dialog, window)
+		return ui.Column(ui.Button("Open", func() { open.Set(true) }), ui.Button("More", func() { other.Set(true) }), dialog, window)
 	}, func(w *headless.Window) {
 		w.Click("Open")
 		has(t, w, "Open", true)
@@ -251,7 +251,7 @@ func TestDialogAndWindow(t *testing.T) {
 func TestForm(t *testing.T) {
 	saved := make(chan contactform.Contact, 1)
 	show(t, func(ctx ui.Context) ui.Node {
-		return ui.ScrollView(ui.ScrollProps{}, ui.ComponentWithProps(contactform.ContactForm, contactform.ContactFormProps{
+		return ui.ScrollView(ui.ComponentWithProps(contactform.ContactForm, contactform.ContactFormProps{
 			Initial: contactform.Contact{Email: "ada@example.com", Secret: "x", Note: "y", Born: time.Now()},
 			Save:    func(c contactform.Contact) error { saved <- c; return nil },
 		}))
@@ -289,7 +289,7 @@ func TestStoreAndHook(t *testing.T) {
 		if on {
 			label = "opened"
 		}
-		return ui.Column(ui.StackProps{}, ui.Text(strings.Repeat("#", stores.UseCart(ctx).Get().Count)), ui.Button(label, toggle))
+		return ui.Column(ui.Text(strings.Repeat("#", stores.UseCart(ctx).Get().Count)), ui.Button(label, toggle))
 	}
 	show(t, func(ctx ui.Context) ui.Node {
 		return stores.ProvideCart(ctx, ui.Component(button), ui.Component(number))

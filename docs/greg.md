@@ -141,7 +141,7 @@ greg writes the file, and then tells you exactly what to do with it, with the na
 
 2. Put it between the other elements of a page, window or dialog, for example in App (app.go:11):
 
-    return ui.Column(ui.StackProps{Gap: 12},
+    return ui.ColumnWithProps(ui.StackProps{Gap: 12},
         ui.Text("Something above"),
         ui.Component(loginbutton.LoginButton), // here
     )
@@ -167,7 +167,7 @@ func LoginButton(ctx ui.Context) ui.Node {
 		log.Print("LoginButton: click")
 	}
 
-	return ui.ButtonWith(ui.ButtonProps{Text: "Login", OnClick: onClick})
+	return ui.ButtonWithProps(ui.ButtonProps{Text: "Login", OnClick: onClick})
 }
 ```
 

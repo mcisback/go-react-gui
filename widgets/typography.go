@@ -30,20 +30,20 @@ func ErrorText(s string) ui.Node {
 
 // Truncated shows at most some lines of a text, with an ellipsis if there is more.
 func Truncated(s string, lines int) ui.Node {
-	return ui.TextWith(ui.TextProps{MaxLines: max(1, lines)}, s)
+	return ui.TextWithProps(ui.TextProps{MaxLines: max(1, lines)}, s)
 }
 
 // Code shows a short piece of code. Its name in stylesheets is "code".
-func Code(s string) ui.Node { return ui.Box(ui.BoxProps{Name: "code"}, ui.Text(s)) }
+func Code(s string) ui.Node { return ui.BoxWithProps(ui.BoxProps{Name: "code"}, ui.Text(s)) }
 
 // CodeBlock shows lines of code that can be selected and copied. Its name in stylesheets is
 // "codeblock". Long lines wrap.
 func CodeBlock(s string) ui.Node { return ui.ComponentWithProps(codeBlock, s) }
 
 func codeBlock(ctx ui.Context, s string) ui.Node {
-	return ui.Stack(ui.StackProps{CSSClasses: []string{"codeblock"}},
+	return ui.StackWithProps(ui.StackProps{CSSClasses: []string{"codeblock"}},
 		SelectableText(s),
-		ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(4), Right: ui.Px(4)}}, CopyButton(CopyButtonProps{Text: s})))
+		ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(4), Right: ui.Px(4)}}, CopyButton(CopyButtonProps{Text: s})))
 }
 
 // SelectableText shows text of any length that the user can select and copy. In
@@ -59,18 +59,20 @@ func SelectableText(s string) ui.Node {
 }
 
 // Quote shows a quotation. Its name in stylesheets is "quote".
-func Quote(children ...ui.Node) ui.Node { return ui.Box(ui.BoxProps{Name: "quote"}, children...) }
+func Quote(children ...ui.Node) ui.Node {
+	return ui.BoxWithProps(ui.BoxProps{Name: "quote"}, children...)
+}
 
 // Kbd shows keys, for example Kbd("Ctrl", "K"). Each is a "kbd" in stylesheets.
 func Kbd(keys ...string) ui.Node {
 	var out []ui.Node
 	for _, k := range keys {
-		out = append(out, ui.Box(ui.BoxProps{Name: "kbd"}, ui.Text(k)))
+		out = append(out, ui.BoxWithProps(ui.BoxProps{Name: "kbd"}, ui.Text(k)))
 	}
-	return ui.Row(ui.StackProps{Gap: 3, Align: ui.AlignCenter}, out...)
+	return ui.RowWithProps(ui.StackProps{Gap: 3, Align: ui.AlignCenter}, out...)
 }
 
 // Link shows text that can be clicked.
 func Link(s string, onClick func()) ui.Node {
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: s, OnClick: onClick})
+	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Link, Text: s, OnClick: onClick})
 }

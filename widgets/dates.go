@@ -153,7 +153,7 @@ func calendar(ctx ui.Context, p CalendarProps) ui.Node {
 		if sameDay(d, now) {
 			class += " cursor"
 		}
-		cells = append(cells, ui.Box(ui.BoxProps{
+		cells = append(cells, ui.BoxWithProps(ui.BoxProps{
 			Part: "day", CSSClasses: strings.Fields(class), State: st, Disabled: blocked(d), OnClick: func(*ui.PointerEvent) { pick(d) },
 			OnPointerEnter: func(*ui.PointerEvent) {
 				if !pending.Get().IsZero() && d.Month() == now.Month() {
@@ -163,9 +163,9 @@ func calendar(ctx ui.Context, p CalendarProps) ui.Node {
 		}, ui.Text(fmt.Sprint(d.Day()))))
 	}
 	arrow := func(i *icons.Icon, n int) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "sm"}, OnClick: func() { at.Set(months(n)) }}, icon(i, 14))
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "sm"}, OnClick: func() { at.Set(months(n)) }}, icon(i, 14))
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "calendar", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Handle: focus,
 		OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 		OnKeyDown: func(e *ui.KeyEvent) {
@@ -195,7 +195,7 @@ func calendar(ctx ui.Context, p CalendarProps) ui.Node {
 		},
 	},
 		partOf("header", arrow(icons.ChevronLeft, -1), ui.Spacer(), part("title", fmt.Sprintf("%s %d", p.Locale.Months[now.Month()-1], now.Year())), ui.Spacer(), arrow(icons.ChevronRight, 1)),
-		ui.Grid(ui.GridProps{Columns: 7, CSSClasses: []string{"days"}}, cells...))
+		ui.GridWithProps(ui.GridProps{Columns: 7, CSSClasses: []string{"days"}}, cells...))
 }
 
 // DatePickerProps configures a DatePicker.
@@ -232,9 +232,9 @@ func datePicker(ctx ui.Context, p DatePickerProps) ui.Node {
 		choose := func(t time.Time) { open.Set(false); v.Set(t) }
 		popup = ui.Popup(ui.PopupProps{CSSClasses: []string{"popover"}, Gap: 4, OnDismiss: func() { open.Set(false) }},
 			Calendar(CalendarProps{Value: ui.Bind(v.Get(), choose), Min: p.Min, Max: p.Max, Disabled: p.Blocked, Locale: p.Locale, AutoFocus: true}),
-			ui.Row(ui.StackProps{Gap: 6},
-				ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"sm"}, Text: p.Locale.Today, OnClick: func() { choose(Day(time.Now())) }}), ui.Spacer(),
-				ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"sm"}, Text: p.Locale.Clear, OnClick: func() { choose(time.Time{}) }})))
+			ui.RowWithProps(ui.StackProps{Gap: 6},
+				ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"sm"}, Text: p.Locale.Today, OnClick: func() { choose(Day(time.Now())) }}), ui.Spacer(),
+				ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"sm"}, Text: p.Locale.Clear, OnClick: func() { choose(time.Time{}) }})))
 	}
 	return selectBox(p.ID, classes("date", p.CSSClasses), p.Disabled, p.Invalid, open, icon(icons.Calendar, 14), shown, popup)
 }
@@ -317,7 +317,7 @@ func timeInput(ctx ui.Context, p TimeInputProps) ui.Node {
 			draft.Set(shown)
 		}
 	}
-	return ui.Box(ui.BoxProps{Name: "timeinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "timeinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
 		d := p.Step
 		switch e.Key {
 		case ui.KeyArrowUp:

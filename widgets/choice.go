@@ -88,7 +88,7 @@ func selectBox(id string, class []string, disabled, invalid bool, open ui.State[
 		st = ui.StateInvalid
 	}
 	popup := content[len(content)-1]
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "select", ID: id, CSSClasses: class, State: st, Composite: true, Focusable: true, Disabled: disabled,
 		OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); open.Set(!open.Get()) },
 		OnKeyDown: func(e *ui.KeyEvent) {
@@ -179,7 +179,7 @@ next:
 		Row: func(i int) ui.Node {
 			r := rows[i]
 			if r.option < 0 {
-				return ui.Box(ui.BoxProps{Name: "optiongroup"}, ui.Text(r.title))
+				return ui.BoxWithProps(ui.BoxProps{Name: "optiongroup"}, ui.Text(r.title))
 			}
 			o := p.options[r.option]
 			on := p.selected(o.Value)
@@ -192,18 +192,18 @@ next:
 			if on || p.multi {
 				mark = ui.Icon(ui.IconProps{Icon: icons.Check, Size: 14, CSSClasses: []string{"tick"}})
 			}
-			return ui.Box(b, icon(o.Icon, 16), ui.TextWith(ui.TextProps{MaxLines: 1}, o.label()), ui.Spacer(),
+			return ui.BoxWithProps(b, icon(o.Icon, 16), ui.TextWithProps(ui.TextProps{MaxLines: 1}, o.label()), ui.Spacer(),
 				when(o.Hint != "", text("small muted", o.Hint)), mark)
 		},
 	})
 	switch {
 	case p.loading:
-		list = ui.Row(ui.StackProps{Gap: 8, Padding: 8, Align: ui.AlignCenter}, Spinner(14), text("muted", "Loading…"))
+		list = ui.RowWithProps(ui.StackProps{Gap: 8, Padding: 8, Align: ui.AlignCenter}, Spinner(14), text("muted", "Loading…"))
 	case len(rows) == 0:
 		if p.empty == "" {
 			p.empty = "Nothing found"
 		}
-		list = ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(8)}}, text("muted", p.empty))
+		list = ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(8)}}, text("muted", p.empty))
 	}
 	var search ui.Node
 	if p.searchable {
@@ -213,7 +213,7 @@ next:
 		})
 	}
 	return ui.Popup(ui.PopupProps{CSSClasses: []string{"menu", "options"}, Gap: 4, MatchWidth: true, OnDismiss: p.close},
-		ui.Box(ui.BoxProps{
+		ui.BoxWithProps(ui.BoxProps{
 			Style: ui.Style{Gap: 4}, Focusable: !p.searchable, Handle: focus,
 			OnKeyDown: func(e *ui.KeyEvent) {
 				if i, ok := step(e, now, len(rows), optionsVisible, skip); ok {
@@ -284,7 +284,7 @@ func selectMany[T comparable](ctx ui.Context, p MultiSelectProps[T]) ui.Node {
 		}
 		chips = append(chips, ui.Keyed(x, Chip(ChipProps{Text: label, OnRemove: func() { toggle(x) }})))
 	}
-	shown := ui.Wrap(ui.StackProps{Gap: 4, Style: ui.Style{Grow: 1000, Shrink: 1, Basis: ui.Px(0)}}, chips...)
+	shown := ui.WrapWithProps(ui.StackProps{Gap: 4, Style: ui.Style{Grow: 1000, Shrink: 1, Basis: ui.Px(0)}}, chips...)
 	if len(chips) == 0 {
 		shown = part("placeholder", p.Placeholder)
 	}
@@ -329,7 +329,7 @@ func radioGroup[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 	if p.Horizontal {
 		style.Direction, style.Gap, style.Wrap = ui.DirectionRow, 16, true
 	}
-	return ui.Box(ui.BoxProps{Name: "radiogroup", ID: p.ID, CSSClasses: p.CSSClasses, Style: style, OnKeyDown: arrows(p.Options, v)}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "radiogroup", ID: p.ID, CSSClasses: p.CSSClasses, Style: style, OnKeyDown: arrows(p.Options, v)}, out...)
 }
 
 // arrows changes the value of a group with the arrow keys.
@@ -407,7 +407,7 @@ func checkboxGroup[T comparable](ctx ui.Context, p CheckboxGroupProps[T]) ui.Nod
 			set(func(x Option[T]) bool { return x.Value == o.Value && on || x.Value != o.Value && has(x) })
 		}}))
 	}
-	return ui.Box(ui.BoxProps{Name: "checkboxgroup", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "checkboxgroup", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
 }
 
 // Segmented shows a few choices side by side, as one control. Its name in stylesheets is
@@ -418,12 +418,12 @@ func segmented[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
 	var out []ui.Node
 	for _, o := range p.Options {
-		out = append(out, ui.Box(ui.BoxProps{
+		out = append(out, ui.BoxWithProps(ui.BoxProps{
 			Name: "segment", State: selected(v.Get() == o.Value), Disabled: o.Disabled,
 			OnClick: func(*ui.PointerEvent) { v.Set(o.Value) },
 		}, icon(o.Icon, 16), when(o.Label != "" || o.Icon == nil, ui.Text(o.label()))))
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "segmented", ID: p.ID, CSSClasses: p.CSSClasses, Focusable: true, Disabled: p.Disabled, OnKeyDown: arrows(p.Options, v),
 	}, out...)
 }
@@ -538,14 +538,14 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 	// The thumbs stay inside of the track, whose width only the layout knows, so growing
 	// boxes put them into place.
 	space := func(share float64) ui.Node {
-		return ui.Box(ui.BoxProps{Part: "rest", Style: ui.Style{Grow: share, Basis: ui.Px(0)}})
+		return ui.BoxWithProps(ui.BoxProps{Part: "rest", Style: ui.Style{Grow: share, Basis: ui.Px(0)}})
 	}
 	knob := partOf("thumb")
 	line := []ui.Node{space(from + 1e-6)}
 	if len(values) > 1 {
-		line = append(line, knob, ui.Box(ui.BoxProps{Part: "range", Style: ui.Style{Grow: to - from + 1e-6, Basis: ui.Px(0)}}), knob, space(1-to+1e-6))
+		line = append(line, knob, ui.BoxWithProps(ui.BoxProps{Part: "range", Style: ui.Style{Grow: to - from + 1e-6, Basis: ui.Px(0)}}), knob, space(1-to+1e-6))
 	} else {
-		line = []ui.Node{ui.Box(ui.BoxProps{Part: "range", Style: ui.Style{Grow: to + 1e-6, Basis: ui.Px(0)}}), knob, space(1 - to + 1e-6)}
+		line = []ui.Node{ui.BoxWithProps(ui.BoxProps{Part: "range", Style: ui.Style{Grow: to + 1e-6, Basis: ui.Px(0)}}), knob, space(1 - to + 1e-6)}
 	}
 
 	var label ui.Node
@@ -556,7 +556,7 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 		}
 		label = part("value", s)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "slider", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			i := active.Current
@@ -582,7 +582,7 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 			done()
 		},
 	},
-		ui.Box(ui.BoxProps{
+		ui.BoxWithProps(ui.BoxProps{
 			Part: "track",
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button != ui.ButtonPrimary {
@@ -637,14 +637,14 @@ func rating(ctx ui.Context, p RatingProps) ui.Node {
 	}
 	var stars []ui.Node
 	for i := 1; i <= p.Max; i++ {
-		stars = append(stars, ui.Box(ui.BoxProps{Part: "star", State: checked(i <= v.Get()), OnClick: func(*ui.PointerEvent) {
+		stars = append(stars, ui.BoxWithProps(ui.BoxProps{Part: "star", State: checked(i <= v.Get()), OnClick: func(*ui.PointerEvent) {
 			if i == v.Get() {
 				i = 0
 			}
 			set(i)
 		}}, ui.Icon(ui.IconProps{Icon: icons.Star, Size: 18})))
 	}
-	return ui.Box(ui.BoxProps{Name: "rating", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "rating", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
 		case ui.KeyArrowRight, ui.KeyArrowUp:
 			set(v.Get() + 1)
@@ -675,10 +675,10 @@ func swatches(ctx ui.Context, p SwatchesProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
 	var out []ui.Node
 	for _, c := range p.Colors {
-		out = append(out, ui.Box(ui.BoxProps{
+		out = append(out, ui.BoxWithProps(ui.BoxProps{
 			Part: "swatch", State: selected(c == v.Get()), Style: ui.Style{Background: c}, OnClick: func(*ui.PointerEvent) { v.Set(c) },
 		}))
 	}
 	options := Options(p.Colors...)
-	return ui.Box(ui.BoxProps{Name: "swatches", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, OnKeyDown: arrows(options, v)}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "swatches", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, OnKeyDown: arrows(options, v)}, out...)
 }

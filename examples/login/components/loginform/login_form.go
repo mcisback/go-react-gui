@@ -30,7 +30,7 @@ func LoginForm(ctx ui.Context) ui.Node {
 		OnClick: c.OnSubmit,
 	})
 
-	return ui.Column(ui.StackProps{Gap: 12},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 		emailField,
 		passwordField,
 		problem,

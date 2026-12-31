@@ -66,19 +66,19 @@ func {{.Name}}(ctx ui.Context{{if not .Controller}}, p {{.Name}}Props{{end}}) ui
 		Loading: form.Sending(),
 		OnClick: form.Submit,
 	})
-	resetButton := ui.ButtonWith(ui.ButtonProps{
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:     "Reset",
 		Variant:  ui.Ghost,
 		Disabled: !form.Dirty() || form.Sending(),
 		OnClick:  form.Reset,
 	})
 
-	{{if .Style}}content := {{else}}return {{end}}ui.Column(ui.StackProps{ {{- if not .Style}}CSSClasses: []string{"{{.Kebab}}"}, Gap: 14{{end -}} },
+	{{if .Style}}content := {{else}}return {{end}}ui.Column{{if not .Style}}WithProps(ui.StackProps{CSSClasses: []string{"{{.Kebab}}"}, Gap: 14},{{else}}({{end}}
 {{- range .Fields}}
 		{{.Show}},
 {{- end}}
 		problem,
-		ui.Row(ui.StackProps{Gap: 8}, saveButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, saveButton, resetButton),
 	)
 {{- if .Style}}
 	return ui.Scoped(ui.ScopeProps{Name: "{{.Name}}", Styles: {{.Sheet}}}, content)

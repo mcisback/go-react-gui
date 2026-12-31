@@ -27,14 +27,14 @@ type FieldProps struct {
 func Field(p FieldProps, control ui.Node) ui.Node {
 	var label, note ui.Node
 	if p.Label != "" {
-		label = ui.Row(ui.StackProps{Gap: 3}, part("label", p.Label), when(p.Required, part("required", "*")))
+		label = ui.RowWithProps(ui.StackProps{Gap: 3}, part("label", p.Label), when(p.Required, part("required", "*")))
 	}
 	if p.Error != "" {
 		note = part("error", p.Error)
 	} else if p.Help != "" {
 		note = part("help", p.Help)
 	}
-	return ui.Box(ui.BoxProps{Name: "field", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style}, label, control, note)
+	return ui.BoxWithProps(ui.BoxProps{Name: "field", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style}, label, control, note)
 }
 
 // InputProps configures an Input.
@@ -90,7 +90,7 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 		if revealed.Get() {
 			eye = icons.EyeOff
 		}
-		end = append(end, ui.ButtonWith(ui.ButtonProps{
+		end = append(end, ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: func() { revealed.Set(!revealed.Get()) },
 		}, icon(eye, 14)))
 	}
@@ -182,9 +182,9 @@ func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 	}
 	add := func(d float64) func() { return func() { set(current() + d) } }
 	button := func(i *icons.Icon, fn func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
 	}
-	return ui.Box(ui.BoxProps{Name: "numberinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "numberinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
 		case ui.KeyArrowUp:
 			add(p.Step)()
@@ -261,7 +261,7 @@ func tagInput(ctx ui.Context, p TagInputProps) ui.Node {
 			}
 		},
 	})))
-	return ui.Box(ui.BoxProps{Name: "taginput", ID: p.ID, CSSClasses: p.CSSClasses, Disabled: p.Disabled, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "taginput", ID: p.ID, CSSClasses: p.CSSClasses, Disabled: p.Disabled, OnKeyDown: func(e *ui.KeyEvent) {
 		if e.Key == ui.KeyBackspace && draft.Get() == "" && len(v.Get()) > 0 {
 			remove(len(v.Get()) - 1)
 			e.StopPropagation()
@@ -320,9 +320,9 @@ func pinInput(ctx ui.Context, p PinInputProps) ui.Node {
 				s = "•"
 			}
 		}
-		cells = append(cells, ui.Box(ui.BoxProps{Part: "digit", State: selected(i == min(len(code), p.Length-1)) | st}, ui.Text(s)))
+		cells = append(cells, ui.BoxWithProps(ui.BoxProps{Part: "digit", State: selected(i == min(len(code), p.Length-1)) | st}, ui.Text(s)))
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "pininput", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled, State: st, Cursor: ui.CursorText,
 		OnText: func(e *ui.TextEvent) { add(e.Text); e.StopPropagation() },
 		OnKeyDown: func(e *ui.KeyEvent) {

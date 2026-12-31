@@ -5,9 +5,15 @@ may change the API; changes that break applications are listed here.
 
 ## Unreleased
 
+Names that say what they do: the plain name takes only content, and `…WithProps` takes properties first. `greg upgrade` changes your code.
+
 ### Changed
 
-- **`ui.ComponentWith` is called `ui.ComponentWithProps` now**, so that it says what it does. The former name still works, but editors mark it as deprecated. `greg upgrade` changes it in your code.
+- **Containers take only their content:** `ui.Column(title, text)` instead of `ui.Column(ui.StackProps{}, title, text)`. With properties, it is `ui.ColumnWithProps(ui.StackProps{Gap: 8}, title, text)`. The same holds for `Row`, `Stack`, `Wrap`,
+  `Box`, `Grid` and `ScrollView` of `ui`, and for `Card`, `Toaster` and `SplitView` of `widgets`. This breaks code that uses them. `greg upgrade` changes every call, also those with the properties in a variable, and removes empty ones. If something does not
+  compile because of that, `greg build` says what to do.
+- **`ui.ComponentWith`, `ui.ButtonWith` and `ui.TextWith` are called `ui.ComponentWithProps`, `ui.ButtonWithProps` and `ui.TextWithProps`.** The former names still work, but editors mark them as deprecated. `greg upgrade` changes them, too.
+- Components without properties that greg generates have no empty `ui.StackProps{}` anymore.
 
 ## 0.9.0 (2026-12-31)
 

@@ -207,7 +207,7 @@ func main() {
 	b := headless.New(func(w *headless.Window) { w.Click("Go") })
 	if err := ui.Run(ui.WindowOptions{Backend: b}, func(ctx ui.Context) ui.Node {
 		n := ui.UseState(ctx, "n", 0)
-		return ui.Column(ui.StackProps{}, ui.Button("Go", func() { n.Set(1) }))
+		return ui.Column(ui.Button("Go", func() { n.Set(1) }))
 	}); err != nil {
 		log.Fatal(err)
 	}

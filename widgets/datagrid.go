@@ -289,7 +289,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			if c := columns[0]; c.Cell != nil {
 				return c.Cell(row(i))
 			}
-			return ui.TextWith(ui.TextProps{MaxLines: 1}, columns[0].Value(row(i)))
+			return ui.TextWithProps(ui.TextProps{MaxLines: 1}, columns[0].Value(row(i)))
 		},
 		out: p.Drag, accept: p.Accept, onDrop: p.OnDrop, onTaken: p.OnTaken,
 	})
@@ -377,17 +377,17 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		} else {
 			b = b.Sticks(r.handle)
 		}
-		return ui.Fragment(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}}), ui.Fragment(cells[frozen:]...),
-			ui.Keyed("frozen", ui.Box(b, ui.Box(ui.BoxProps{Part: "frozenrow", State: state, Style: ui.Style{Width: ui.Px(frozenWidth)}}, cells[:frozen]...))))
+		return ui.Fragment(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}}), ui.Fragment(cells[frozen:]...),
+			ui.Keyed("frozen", ui.BoxWithProps(b, ui.BoxWithProps(ui.BoxProps{Part: "frozenrow", State: state, Style: ui.Style{Width: ui.Px(frozenWidth)}}, cells[:frozen]...))))
 	}
 	// across is a line above or below the rows, which moves sideways with them.
 	across := func(part string, cells []ui.Node) ui.Node {
 		moving, still := cells, ui.Node(nil)
 		if frozen > 0 {
-			moving = append([]ui.Node{ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}})}, cells[frozen:]...)
-			still = ui.Box(ui.BoxProps{Part: "frozen", CSSClasses: []string{"head"}, Style: ui.Style{Absolute: true, Left: ui.Px(0), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}, cells[:frozen]...)
+			moving = append([]ui.Node{ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}})}, cells[frozen:]...)
+			still = ui.BoxWithProps(ui.BoxProps{Part: "frozen", CSSClasses: []string{"head"}, Style: ui.Style{Absolute: true, Left: ui.Px(0), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}, cells[:frozen]...)
 		}
-		return ui.Box(ui.BoxProps{Part: part}.Follows(r.handle), ui.Row(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, moving...), still)
+		return ui.BoxWithProps(ui.BoxProps{Part: part}.Follows(r.handle), ui.RowWithProps(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, moving...), still)
 	}
 
 	move := func(i, dir int) bool {
@@ -421,7 +421,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			}
 			mark = icon(glyph, 12)
 		}
-		titles = append(titles, ui.Keyed(id, ui.Box(ui.BoxProps{
+		titles = append(titles, ui.Keyed(id, ui.BoxWithProps(ui.BoxProps{
 			Part: "column", Style: cellStyle(c),
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonPrimary && !p.FixedColumns {
@@ -453,8 +453,8 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				}
 				sort.Set(next)
 			},
-		}, ui.TextWith(ui.TextProps{MaxLines: 1}, c.Title), mark,
-			ui.Box(ui.BoxProps{
+		}, ui.TextWithProps(ui.TextProps{MaxLines: 1}, c.Title), mark,
+			ui.BoxWithProps(ui.BoxProps{
 				Part: "resizer", Cursor: ui.CursorResizeHorizontal, Style: ui.Style{Absolute: true, Top: ui.Px(0), Bottom: ui.Px(0), Right: ui.Px(0), Width: ui.Px(7)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 				OnPointerDown: func(e *ui.PointerEvent) {
@@ -490,7 +490,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			for ; j < len(columns) && columns[j].Group == columns[i].Group && columns[j].Frozen == columns[i].Frozen; j++ {
 				w += width(columns[j])
 			}
-			cells[i] = ui.Box(ui.BoxProps{Part: "heads", Style: ui.Style{Width: ui.Px(w)}}, ui.TextWith(ui.TextProps{MaxLines: 1}, columns[i].Group))
+			cells[i] = ui.BoxWithProps(ui.BoxProps{Part: "heads", Style: ui.Style{Width: ui.Px(w)}}, ui.TextWithProps(ui.TextProps{MaxLines: 1}, columns[i].Group))
 			i = j
 		}
 		heads = across("header", cells)
@@ -508,7 +508,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 					filters.Set(next)
 				}})
 			}
-			cells[i] = ui.Keyed(id, ui.Box(ui.BoxProps{Part: "filter", Style: ui.Style{Width: ui.Px(width(c))}}, field))
+			cells[i] = ui.Keyed(id, ui.BoxWithProps(ui.BoxProps{Part: "filter", Style: ui.Style{Width: ui.Px(width(c))}}, field))
 		}
 		search = across("filters", cells)
 	}
@@ -529,7 +529,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				if c.Summary != nil {
 					s = c.Summary(rows)
 				}
-				cells = append(cells, ui.Box(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWith(ui.TextProps{MaxLines: 1}, s)))
+				cells = append(cells, ui.BoxWithProps(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWithProps(ui.TextProps{MaxLines: 1}, s)))
 			}
 		}
 		toggle := func() {
@@ -545,8 +545,8 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		if name == "" {
 			name = "–"
 		}
-		return ui.Box(ui.BoxProps{Part: "group", OnClick: func(*ui.PointerEvent) { toggle() }}, append(cells,
-			ui.Box(ui.BoxProps{Part: "grouptitle", Style: ui.Style{Top: ui.Px(0), Bottom: ui.Px(1)}}.Sticks(r.handle),
+		return ui.BoxWithProps(ui.BoxProps{Part: "group", OnClick: func(*ui.PointerEvent) { toggle() }}, append(cells,
+			ui.BoxWithProps(ui.BoxProps{Part: "grouptitle", Style: ui.Style{Top: ui.Px(0), Bottom: ui.Px(1)}}.Sticks(r.handle),
 				icon(glyph, 14), ui.Text(name), text("muted", fmt.Sprint(g.count))))...)
 	}
 
@@ -591,9 +591,9 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			case c.Cell != nil:
 				content = c.Cell(t)
 			default:
-				content = ui.TextWith(ui.TextProps{MaxLines: 1}, c.Value(t))
+				content = ui.TextWithProps(ui.TextProps{MaxLines: 1}, c.Value(t))
 			}
-			cells[j] = ui.Keyed(c.id(), ui.Box(b, content))
+			cells[j] = ui.Keyed(c.id(), ui.BoxWithProps(b, content))
 		}
 		class := ""
 		if i%2 == 1 {
@@ -620,7 +620,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		if plain {
 			line = d.line(i)
 		}
-		n := ui.Box(b, split(cells, false, on), line)
+		n := ui.BoxWithProps(b, split(cells, false, on), line)
 		if p.Menu != nil {
 			return ContextMenu(p.Menu(t), n)
 		}
@@ -630,7 +630,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 	var content ui.Node
 	switch {
 	case p.Loading:
-		content = ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(6))
+		content = ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(6))
 	case len(lines) == 0 && p.Empty != nil:
 		content = p.Empty
 	default:
@@ -662,11 +662,11 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			if c.Summary != nil {
 				s = c.Summary(rows)
 			}
-			cells[i] = ui.Box(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWith(ui.TextProps{MaxLines: 1}, s))
+			cells[i] = ui.BoxWithProps(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWithProps(ui.TextProps{MaxLines: 1}, s))
 		}
 		summary = across("summary", cells)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "datagrid", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Handle: grid, Style: p.Style, Drop: drop,
 		OnFocus: func() {
 			if r.at.Get() >= 0 {

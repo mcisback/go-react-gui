@@ -30,7 +30,7 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 	}
 
 	content := widgets.Paragraph("The content of the dialog.")
-	cancelButton := ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost, OnClick: p.OnClose})
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost, OnClick: p.OnClose})
 	okButton := ui.Button("OK", confirm)
 
 	dialog := widgets.DialogProps{

@@ -58,7 +58,10 @@ func (h *ScrollHandle) Reveal(from, to float64) { h.s.Reveal(from, to) }
 //
 // Its name in stylesheets is "scroll"; its parts are content and thumb. All children are
 // evaluated and laid out, visible or not. For long lists, use VirtualList.
-func ScrollView(p ScrollProps, children ...Node) Node {
+func ScrollView(children ...Node) Node { return ScrollViewWithProps(ScrollProps{}, children...) }
+
+// ScrollViewWithProps is a ScrollView with properties.
+func ScrollViewWithProps(p ScrollProps, children ...Node) Node {
 	return ComponentWithProps(scrollView, scrollProps{p, children})
 }
 
@@ -216,7 +219,7 @@ func virtualList(ctx Context, p VirtualListProps) Node {
 
 	rows := make([]Node, 0, last-first+2)
 	space := func(n int) Node {
-		return Keyed("space", Box(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))
+		return Keyed("space", BoxWithProps(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))
 	}
 	if first > 0 {
 		rows = append(rows, space(first))
@@ -226,12 +229,12 @@ func virtualList(ctx Context, p VirtualListProps) Node {
 		if p.Key != nil {
 			key = p.Key(i)
 		}
-		rows = append(rows, Keyed(key, Box(BoxProps{Name: "listrow", Style: Style{Height: Px(p.RowHeight), Clip: true}}, p.Row(i))))
+		rows = append(rows, Keyed(key, BoxWithProps(BoxProps{Name: "listrow", Style: Style{Height: Px(p.RowHeight), Clip: true}}, p.Row(i))))
 	}
 	if n := p.Count - last; n > 0 {
-		rows = append(rows, Box(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))
+		rows = append(rows, BoxWithProps(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))
 	}
-	return ScrollView(ScrollProps{
+	return ScrollViewWithProps(ScrollProps{
 		ID: p.ID, CSSClasses: p.CSSClasses, Style: p.Style, Horizontal: p.Horizontal, ContentWidth: p.ContentWidth, Handle: p.Handle,
 	}, rows...)
 }

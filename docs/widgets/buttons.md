@@ -11,40 +11,40 @@ All of them work with Tab, Enter and Space, too.
 
 ## Button
 
-`ui.Button` is the short form for the main action. `ui.ButtonWith` has all options, above all the `Variant`:
+`ui.Button` is the short form for the main action. `ui.ButtonWithProps` has all options, above all the `Variant`:
 
 <!-- show: button 560x110 -->
 <img src="../images/widgets/button.png" width="560" alt="Buttons in all variants">
 
 ```go
-return ui.Wrap(ui.StackProps{Gap: 8},
+return ui.WrapWithProps(ui.StackProps{Gap: 8},
 	ui.Button("Save", save),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, Text: "Secondary"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Outlined"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Ghost"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Link"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Success, Text: "Success"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Warning, Text: "Warning"}),
-	ui.ButtonWith(ui.ButtonProps{
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Secondary, Text: "Secondary"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Outlined, Text: "Outlined"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: "Ghost"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Link, Text: "Link"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Success, Text: "Success"}),
+	ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Warning, Text: "Warning"}),
+	ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Danger,
 		Text:    "Delete",
 		OnClick: remove,
 	}),
-	ui.ButtonWith(ui.ButtonProps{Text: "Disabled", Disabled: true}),
+	ui.ButtonWithProps(ui.ButtonProps{Text: "Disabled", Disabled: true}),
 )
 ```
 
 **Which one?** One `Primary` button per page for what people usually want, `Outlined` or `Secondary` for other actions, `Ghost` for
 less important ones such as *Cancel*, and `Danger` for what destroys something.
 
-`ButtonWith` also takes children, which follow the text. Mark the current button of a group with `State: ui.StateSelected`. To make
+`ButtonWithProps` also takes children, which follow the text. Mark the current button of a group with `State: ui.StateSelected`. To make
 it wide, use `Style: ui.Style{Width: ui.Percent(100)}`.
 
 **The function** can be missing, for example while you only try out the look: `ui.Button("Save")`. The click then goes to what is around the button: a
 [`Box`](containers.md#box) with `OnClick`, or [`Listen`](containers.md#listen), which connects it afterwards. There can also be several functions, which are called one after the other: `ui.Button("Save", save, closeDialog)`.
 Give them names, as in [Names for functions and elements](../components.md#names-for-functions-and-elements), if they have more than one line.
 
-All options: [`Button`](../reference/ui.md#button), [`ButtonWith`](../reference/ui.md#buttonwith).
+All options: [`Button`](../reference/ui.md#button), [`ButtonWithProps`](../reference/ui.md#buttonwithprops).
 
 ## ActionButton
 
@@ -55,7 +55,7 @@ A button with icons that can show progress. While `Loading` is set, it cannot be
 
 ```go
 saving := ui.UseState(ctx, "saving", true)
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.ActionButton(widgets.ActionButtonProps{
 		Text:    "Save",
 		Icon:    icons.Save,
@@ -84,7 +84,7 @@ Only an icon. The `Label` is shown as a tooltip, so give it always. The `Variant
 <img src="../images/widgets/iconbutton.png" width="260" alt="Three icons as buttons">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.IconButton(widgets.IconButtonProps{
 		Icon:    icons.Edit,
 		Label:   "Edit",
@@ -114,7 +114,7 @@ A button that stays pressed.
 
 ```go
 bold := ui.UseState(ctx, "bold", true)
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.ToggleButton(widgets.ToggleButtonProps{
 		Icon:  icons.Bold,
 		Value: bold.Bind(),
@@ -131,7 +131,7 @@ Copies a text to the clipboard, and shows for a moment that it has worked. Witho
 <img src="../images/widgets/copybutton.png" width="260" alt="Two buttons for copying">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.CopyButton(widgets.CopyButtonProps{
 		Text:  "https://example.com",
 		Label: "Copy link",
@@ -165,7 +165,7 @@ Opens a menu.
 <img src="../images/widgets/menubutton.png" width="280" alt="A button with an open menu">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.MenuButton(widgets.MenuButtonProps{
+return ui.Row(widgets.MenuButton(widgets.MenuButtonProps{
 	Text:    "More",
 	Variant: ui.Outlined,
 	Items: widgets.Items(
@@ -186,7 +186,7 @@ A button for the usual action, with a menu for others next to it.
 <img src="../images/widgets/splitbutton.png" width="280" alt="A button with a separate arrow and an open menu">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.SplitButton(widgets.MenuButtonProps{
+return ui.Row(widgets.SplitButton(widgets.MenuButtonProps{
 	Text:    "Run",
 	Icon:    icons.Play,
 	OnClick: save,

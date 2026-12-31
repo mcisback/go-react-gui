@@ -87,9 +87,13 @@ type FocusHandle = scene.FocusHandle
 // Focus in event handlers and effects.
 func UseFocus(ctx Context, id string) *FocusHandle { return UseRef(ctx, id, &FocusHandle{}).Current }
 
-// Box is a rectangle that can be styled, react to the pointer and arrange
+// Box groups its children, from top to bottom unless a stylesheet says otherwise. With
+// BoxWithProps, it can be styled and reacts to the pointer and the keyboard.
+func Box(children ...Node) Node { return BoxWithProps(BoxProps{}, children...) }
+
+// BoxWithProps is a rectangle that can be styled, react to the pointer and arrange
 // children, from top to bottom unless its style says otherwise.
-func Box(p BoxProps, children ...Node) Node { return box(&p, false, children) }
+func BoxWithProps(p BoxProps, children ...Node) Node { return box(&p, false, children) }
 
 func box(p *BoxProps, composite bool, children []Node) Node {
 	var states *scene.States
@@ -164,24 +168,34 @@ func (p *StackProps) box(name string, children []Node) Node {
 }
 
 // Column arranges its children from top to bottom. Its name in stylesheets is "column".
-func Column(p StackProps, children ...Node) Node { return p.box("column", children) }
+func Column(children ...Node) Node { return ColumnWithProps(StackProps{}, children...) }
+
+// ColumnWithProps is a Column with properties, such as the Gap between its children:
+//
+//	ui.ColumnWithProps(ui.StackProps{Gap: 8}, title, text)
+func ColumnWithProps(p StackProps, children ...Node) Node { return p.box("column", children) }
 
 // Row arranges its children from left to right. Its name in stylesheets is "row".
-func Row(p StackProps, children ...Node) Node { return p.box("row", children) }
+func Row(children ...Node) Node { return RowWithProps(StackProps{}, children...) }
+
+// RowWithProps is a Row with properties, such as the Gap between its children.
+func RowWithProps(p StackProps, children ...Node) Node { return p.box("row", children) }
 
 // Spacer takes up the free space between its siblings.
-func Spacer() Node { return Box(BoxProps{Name: "spacer"}) }
+func Spacer() Node { return BoxWithProps(BoxProps{Name: "spacer"}) }
 
 // Divider draws a thin line between the items of a Column.
-func Divider() Node { return Box(BoxProps{Name: "divider"}) }
+func Divider() Node { return BoxWithProps(BoxProps{Name: "divider"}) }
 
 var verticalClass = []string{"vertical"}
 
 // VerticalDivider draws a thin line between the items of a Row. It is a divider with the
 // class "vertical".
-func VerticalDivider() Node { return Box(BoxProps{Name: "divider", CSSClasses: verticalClass}) }
+func VerticalDivider() Node {
+	return BoxWithProps(BoxProps{Name: "divider", CSSClasses: verticalClass})
+}
 
-// TextProps configures TextWith.
+// TextProps configures TextWithProps.
 type TextProps struct {
 	ID         string
 	CSSClasses []string
@@ -192,13 +206,18 @@ type TextProps struct {
 }
 
 // Text shows text, which wraps to the available width.
-func Text(s string) Node { return TextWith(TextProps{}, s) }
+func Text(s string) Node { return TextWithProps(TextProps{}, s) }
 
 // StyledText shows text in the given style.
-func StyledText(style TextStyle, s string) Node { return TextWith(TextProps{Style: style}, s) }
+func StyledText(style TextStyle, s string) Node { return TextWithProps(TextProps{Style: style}, s) }
 
-// TextWith shows text that stylesheets can select. The name of all texts is "text".
-func TextWith(p TextProps, s string) Node {
+// TextWith is the former name of TextWithProps, and does the same.
+//
+// Deprecated: Use TextWithProps. "greg upgrade" changes it in your code.
+func TextWith(p TextProps, s string) Node { return TextWithProps(p, s) }
+
+// TextWithProps shows text that stylesheets can select. The name of all texts is "text".
+func TextWithProps(p TextProps, s string) Node {
 	return runtime.Primitive(scene.TextKind, &scene.TextProps{
 		Meta:       scene.Meta{ID: p.ID, Classes: p.CSSClasses, Part: p.Part},
 		Text:       s,
@@ -300,12 +319,17 @@ func Button(label string, onClick ...func()) Node {
 			}
 		}
 	}
-	return ButtonWith(p)
+	return ButtonWithProps(p)
 }
 
-// ButtonWith shows a push button with arbitrary content. Its name in stylesheets is
+// ButtonWith is the former name of ButtonWithProps, and does the same.
+//
+// Deprecated: Use ButtonWithProps. "greg upgrade" changes it in your code.
+func ButtonWith(p ButtonProps, children ...Node) Node { return ButtonWithProps(p, children...) }
+
+// ButtonWithProps shows a push button with arbitrary content. Its name in stylesheets is
 // "button".
-func ButtonWith(p ButtonProps, children ...Node) Node {
+func ButtonWithProps(p ButtonProps, children ...Node) Node {
 	classes := variantClasses[p.Variant]
 	if len(p.CSSClasses) > 0 {
 		classes = append(slices.Clone(classes), p.CSSClasses...)
@@ -371,7 +395,7 @@ func (p *CheckProps) toggle() func() {
 func control(name, id string, classes []string, label string, st StyleState, disabled bool, onClick func(), mark ...Node) Node {
 	children := []Node{box(&BoxProps{Part: "indicator", State: st}, false, mark), nil}
 	if label != "" {
-		children[1] = TextWith(TextProps{Part: "label"}, label)
+		children[1] = TextWithProps(TextProps{Part: "label"}, label)
 	}
 	return box(&BoxProps{
 		Name: name, ID: id, CSSClasses: classes, State: st, Focusable: true, Disabled: disabled, OnClick: clicked(onClick),
@@ -381,13 +405,13 @@ func control(name, id string, classes []string, label string, st StyleState, dis
 // Checkbox shows a box that can be checked, with a label. Its name in stylesheets is
 // "checkbox"; its parts are indicator, check-short, check-long, dash and label.
 func Checkbox(p CheckProps) Node {
-	return control("checkbox", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), Box(BoxProps{Part: "check-short"}), Box(BoxProps{Part: "check-long"}), Box(BoxProps{Part: "dash"}))
+	return control("checkbox", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), BoxWithProps(BoxProps{Part: "check-short"}), BoxWithProps(BoxProps{Part: "check-long"}), BoxWithProps(BoxProps{Part: "dash"}))
 }
 
 // Switch shows an on/off switch with a label. Its name in stylesheets is "switch"; its
 // parts are indicator, thumb and label.
 func Switch(p CheckProps) Node {
-	return control("switch", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), Box(BoxProps{Part: "thumb"}))
+	return control("switch", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), BoxWithProps(BoxProps{Part: "thumb"}))
 }
 
 // RadioProps configures a Radio.
@@ -415,7 +439,7 @@ func Radio(p RadioProps) Node {
 			}
 		}
 	}
-	return control("radio", p.ID, p.CSSClasses, p.Label, st, p.Disabled, choose, Box(BoxProps{Part: "dot"}))
+	return control("radio", p.ID, p.CSSClasses, p.Label, st, p.Disabled, choose, BoxWithProps(BoxProps{Part: "dot"}))
 }
 
 // set assigns v unless the field already has a value.

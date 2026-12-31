@@ -76,9 +76,9 @@ func App(ctx ui.Context) ui.Node {
 	}
 
 	title := widgets.Heading(1, "To do")
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
 		list,
 	)
@@ -136,11 +136,11 @@ func App(ctx ui.Context) ui.Node {
 		Style:       ui.Style{Grow: 1},
 	})
 	addButton := ui.Button("Add", add)
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, addButton),
 		list,
 	)
 }
@@ -209,7 +209,7 @@ func TaskRow(ctx ui.Context, p TaskRowProps) ui.Node {
 	if p.Task.Done {
 		classes = append(classes, "done")
 	}
-	return ui.Row(ui.StackProps{CSSClasses: classes},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: classes},
 		ui.Checkbox(ui.CheckProps{
 			Label:    p.Task.Text,
 			Checked:  p.Task.Done,
@@ -271,11 +271,11 @@ func App(ctx ui.Context) ui.Node {
 		Style:       ui.Style{Grow: 1},
 	})
 	addButton := ui.Button("Add", add)
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, addButton),
 		list,
 	)
 }
@@ -403,18 +403,22 @@ func App(ctx ui.Context) ui.Node {
 		Style:       ui.Style{Grow: 1},
 	})
 	addButton := ui.Button("Add", add)
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 	count := widgets.Caption(fmt.Sprint(open, " to do"))
 	filters := widgets.Segmented(widgets.GroupProps[string]{
 		Options: widgets.Options("All", "Open", "Done"),
 		Value:   filter.Bind(),
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, addButton),
 		list,
-		ui.Row(ui.StackProps{Align: ui.AlignCenter}, count, ui.Spacer(), filters),
+		ui.RowWithProps(ui.StackProps{Align: ui.AlignCenter},
+			count,
+			ui.Spacer(),
+			filters,
+		),
 	)
 }
 ```
@@ -519,7 +523,7 @@ import (
 
 // App is the frame of the application.
 func App(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(List))
+	return widgets.Toaster(ui.Component(List))
 }
 
 // List shows the tasks.
@@ -602,17 +606,21 @@ func List(ctx ui.Context) ui.Node {
 		Style:       ui.Style{Grow: 1},
 	})
 	addButton := ui.Button("Add", add)
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 	count := widgets.Caption(fmt.Sprint(open, " to do"))
 	filters := widgets.Segmented(widgets.GroupProps[string]{
 		Options: widgets.Options("All", "Open", "Done"),
 		Value:   filter.Bind(),
 	})
-	page := ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	page := ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, addButton),
 		list,
-		ui.Row(ui.StackProps{Align: ui.AlignCenter}, count, ui.Spacer(), filters),
+		ui.RowWithProps(ui.StackProps{Align: ui.AlignCenter},
+			count,
+			ui.Spacer(),
+			filters,
+		),
 	)
 
 	return widgets.Shortcuts(commands,

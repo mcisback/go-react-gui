@@ -175,7 +175,7 @@ func SignUp(ctx ui.Context, onDone func(email string)) ui.Node {
 
 	var note ui.Node
 	if tried.Get() && problem != "" {
-		note = ui.TextWith(ui.TextProps{CSSClasses: []string{"problem"}}, problem)
+		note = ui.TextWithProps(ui.TextProps{CSSClasses: []string{"problem"}}, problem)
 	}
 
 	label := ui.Text("Email")
@@ -189,7 +189,7 @@ func SignUp(ctx ui.Context, onDone func(email string)) ui.Node {
 	})
 	signUpButton := ui.Button("Sign up", submit)
 
-	return ui.Column(ui.StackProps{Gap: 8},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 8},
 		label,
 		emailField,
 		note,
@@ -219,15 +219,15 @@ func ConfirmButton(ctx ui.Context, p ConfirmProps) ui.Node {
 			Gap:        4,
 			OnDismiss:  func() { asking.Set(false) },
 		},
-			ui.Column(ui.StackProps{Gap: 8, Padding: 8},
+			ui.ColumnWithProps(ui.StackProps{Gap: 8, Padding: 8},
 				ui.Text(p.Question),
-				ui.Row(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
-					ui.ButtonWith(ui.ButtonProps{
+				ui.RowWithProps(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
+					ui.ButtonWithProps(ui.ButtonProps{
 						Variant: ui.Ghost,
 						Text:    "Cancel",
 						OnClick: func() { asking.Set(false) },
 					}),
-					ui.ButtonWith(ui.ButtonProps{
+					ui.ButtonWithProps(ui.ButtonProps{
 						Variant: ui.Danger,
 						Text:    p.Text,
 						OnClick: func() { asking.Set(false); p.OnYes() },
@@ -236,7 +236,7 @@ func ConfirmButton(ctx ui.Context, p ConfirmProps) ui.Node {
 			),
 		)
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Secondary,
 		Text:    p.Text,
 		OnClick: func() { asking.Set(true) },
@@ -277,7 +277,7 @@ func Toast(ctx ui.Context, message ui.State[Message]) ui.Node {
 	if m.Text == "" {
 		return nil
 	}
-	return ui.Keyed(m.ID, ui.Row(ui.StackProps{CSSClasses: []string{"toast"}},
+	return ui.Keyed(m.ID, ui.RowWithProps(ui.StackProps{CSSClasses: []string{"toast"}},
 		ui.Text(m.Text),
 	))
 }
@@ -318,7 +318,7 @@ func Dropdown(ctx ui.Context, p DropdownProps) ui.Node {
 			if o == p.Value {
 				state = ui.StateSelected
 			}
-			rows = append(rows, ui.ButtonWith(ui.ButtonProps{
+			rows = append(rows, ui.ButtonWithProps(ui.ButtonProps{
 				Variant: ui.Ghost,
 				Text:    o,
 				State:   state,
@@ -332,7 +332,7 @@ func Dropdown(ctx ui.Context, p DropdownProps) ui.Node {
 			OnDismiss:  func() { open.Set(false) },
 		}, rows...)
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Outlined,
 		Text:    p.Value + " ▼",
 		OnClick: func() { open.Set(true) },
@@ -366,7 +366,7 @@ func Tooltip(ctx ui.Context, p TooltipProps) ui.Node {
 			ui.Text(p.Text),
 		)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		OnPointerEnter: func(*ui.PointerEvent) { over.Set(true) },
 		OnPointerLeave: func(*ui.PointerEvent) { over.Set(false) },
 	},
@@ -426,7 +426,7 @@ func CustomerList(ctx ui.Context) ui.Node {
 	for _, c := range store.All() {
 		rows = append(rows, ui.Text(c.Name))
 	}
-	return ui.Column(ui.StackProps{}, append(rows, ui.Button("Add", func() { store.Add(Customer{"Ada"}) }))...)
+	return ui.Column(append(rows, ui.Button("Add", func() { store.Add(Customer{"Ada"}) }))...)
 }
 ```
 
@@ -496,7 +496,7 @@ func Themed(ctx ui.Context) ui.Node {
 		return themes.Default()
 	}, ui.On(name.Get()))
 	return ui.ThemeProvider(current,
-		ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(App)),
+		ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(App)),
 	)
 }
 ```

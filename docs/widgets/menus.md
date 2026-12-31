@@ -36,7 +36,7 @@ wrapCommand := widgets.Command{
 }
 
 return widgets.Shortcuts([]widgets.Command{saveCommand, undoCommand},
-	ui.Column(ui.StackProps{Grow: 1},
+	ui.ColumnWithProps(ui.StackProps{Grow: 1},
 		widgets.MenuBar([]widgets.MenuItem{
 			{
 				Command: widgets.Command{Label: "File"},
@@ -117,7 +117,10 @@ Opens with a right click.
 return widgets.ContextMenu(widgets.Items(
 	widgets.Command{Label: "Rename", Icon: icons.Edit, Run: save},
 	widgets.Command{Label: "Delete", Icon: icons.Trash, Run: save},
-), ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(120), Padding: ui.Insets(12)}},
+), ui.BoxWithProps(ui.BoxProps{Style: ui.Style{
+	Height:  ui.Px(120),
+	Padding: ui.Insets(12),
+}},
 	ui.Text("Right click here"),
 ))
 ```
@@ -142,7 +145,7 @@ if open.Get() {
 			widgets.Command{Label: "Available"}, widgets.Command{Label: "Do not disturb"}),
 	})
 }
-return ui.Row(ui.StackProps{}, ui.Box(ui.BoxProps{
+return ui.Row(ui.BoxWithProps(ui.BoxProps{
 	Focusable: true,
 	OnClick:   func(*ui.PointerEvent) { open.Set(true) },
 },

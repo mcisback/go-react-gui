@@ -18,25 +18,25 @@ type CounterProps struct {
 func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	count := ui.UseState(ctx, "count", 0)
 
-	label := ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, p.Label)
+	label := ui.TextWithProps(ui.TextProps{CSSClasses: []string{"muted"}}, p.Label)
 	number := ui.StyledText(ui.TextStyle{Size: 36, Weight: ui.WeightBold},
 		fmt.Sprintf("Count: %d", count.Get()),
 	)
 	addButton := ui.Button("Increment", func() {
 		count.Update(func(n int) int { return n + p.Step })
 	})
-	resetButton := ui.ButtonWith(ui.ButtonProps{
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{
 		Variant:  ui.Secondary,
 		Disabled: count.Get() == 0,
 		OnClick:  func() { count.Set(0) },
 		Text:     "Reset",
 	})
 
-	return ui.Column(
+	return ui.ColumnWithProps(
 		ui.StackProps{CSSClasses: []string{"card"}, Style: ui.Style{Width: ui.Px(260)}},
 		label,
 		number,
-		ui.Row(ui.StackProps{Gap: 8}, addButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, addButton, resetButton),
 	)
 }
 
@@ -48,13 +48,13 @@ func App(ctx ui.Context) ui.Node {
 
 	ones := ui.ComponentWithProps(Counter, CounterProps{Label: "By one", Step: 1})
 	tens := ui.ComponentWithProps(Counter, CounterProps{Label: "By ten", Step: 10})
-	themeButton := ui.ButtonWith(ui.ButtonProps{
+	themeButton := ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Ghost,
 		Text:    other,
 		OnClick: func() { theme.SetMode(mode) },
 	})
 
-	return ui.Column(
+	return ui.ColumnWithProps(
 		ui.StackProps{
 			Grow:    1,
 			Gap:     24,
@@ -62,7 +62,7 @@ func App(ctx ui.Context) ui.Node {
 			Align:   ui.AlignCenter,
 			Justify: ui.JustifyCenter,
 		},
-		ui.Row(ui.StackProps{Gap: 16}, ones, tens),
+		ui.RowWithProps(ui.StackProps{Gap: 16}, ones, tens),
 		themeButton,
 	)
 }

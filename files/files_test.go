@@ -26,7 +26,7 @@ func run(t *testing.T, app func(ui.Context) ui.Node, script func(window)) {
 	t.Helper()
 	b := headless.New(func(w *headless.Window) { script(window{w, t}) })
 	err := ui.Run(ui.WindowOptions{Backend: b, Width: 900, Height: 600, OnError: func(err error) { t.Errorf("unexpected: %v", err) }}, func(ctx ui.Context) ui.Node {
-		return ui.Column(ui.StackProps{Grow: 1}, app(ctx))
+		return ui.ColumnWithProps(ui.StackProps{Grow: 1}, app(ctx))
 	})
 	if err != nil {
 		t.Fatal(err)

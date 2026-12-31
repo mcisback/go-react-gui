@@ -101,7 +101,7 @@ func TestTextFieldPointer(t *testing.T) {
 func TestTextFieldSubmitAndRejectedChange(t *testing.T) {
 	submitted := 0
 	w := open(t, func(ctx Context) Node {
-		return Box(BoxProps{OnClick: func(*PointerEvent) { t.Error("clicked") }, OnKeyDown: func(e *KeyEvent) {
+		return BoxWithProps(BoxProps{OnClick: func(*PointerEvent) { t.Error("clicked") }, OnKeyDown: func(e *KeyEvent) {
 			if e.Key == KeyEnter {
 				t.Error("the key was passed on")
 			}
@@ -143,9 +143,9 @@ func TestScrollView(t *testing.T) {
 		evaluations++
 		var rows []Node
 		for i := range 50 {
-			rows = append(rows, ButtonWith(ButtonProps{Text: fmt.Sprint("Row ", i), Style: Style{Height: Px(40)}}))
+			rows = append(rows, ButtonWithProps(ButtonProps{Text: fmt.Sprint("Row ", i), Style: Style{Height: Px(40)}}))
 		}
-		return Column(StackProps{Grow: 1, Style: Style{Height: Px(300)}}, Text("Header"), ScrollView(ScrollProps{}, rows...))
+		return ColumnWithProps(StackProps{Grow: 1, Style: Style{Height: Px(300)}}, Text("Header"), ScrollView(rows...))
 	})
 	top := w.Find("Row 0").Y
 	w.Move(50, 150)
@@ -186,7 +186,7 @@ func TestShortcutsAndFocusHandle(t *testing.T) {
 	var log []string
 	w := open(t, func(ctx Context) Node {
 		f := UseFocus(ctx, "field")
-		return Box(BoxProps{OnShortcut: func(e *KeyEvent) {
+		return BoxWithProps(BoxProps{OnShortcut: func(e *KeyEvent) {
 			log = append(log, fmt.Sprint(e.Key == KeyF))
 			f.Focus()
 		}}, TextField(TextFieldProps{Handle: f, OnFocus: func() { log = append(log, "focus") }}))
@@ -204,7 +204,7 @@ func TestReplacedTextHasNoHistory(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
 		s := UseState(ctx, "text", "")
 		value = s.Get()
-		return Box(BoxProps{OnShortcut: func(e *KeyEvent) { passed++ }},
+		return BoxWithProps(BoxProps{OnShortcut: func(e *KeyEvent) { passed++ }},
 			TextField(TextFieldProps{Value: s.Get(), OnChange: s.Set, OnSubmit: func() { s.Set("") }, AutoFocus: true}))
 	})
 	w.Type("sent")

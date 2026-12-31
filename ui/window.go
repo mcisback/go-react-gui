@@ -342,8 +342,8 @@ func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilit
 		Trace:        o.Trace,
 		Main:         main,
 		Context:      &scene.Context{Theme: theme},
-		Preview:      func(content Node) Node { return Box(BoxProps{Name: "dragpreview"}, content) },
-		Root: Box(BoxProps{Name: "window"},
+		Preview:      func(content Node) Node { return BoxWithProps(BoxProps{Name: "dragpreview"}, content) },
+		Root: BoxWithProps(BoxProps{Name: "window"},
 			windowContext.Provide(Window{main}, ThemeProvider(theme, Component(app)))),
 	})
 }
@@ -359,7 +359,7 @@ func logError(err error) {
 
 // errorNode stands in for a component that failed.
 func errorNode(err error) Node {
-	return Box(BoxProps{Style: Style{
+	return BoxWithProps(BoxProps{Style: Style{
 		Padding: Insets(12), Background: Hex("#FEF2F2"), TextColor: Hex("#991B1B"),
 		BorderColor: Hex("#DC2626"), BorderWidth: 1, BorderRadius: 6,
 	}}, Text(err.Error()))

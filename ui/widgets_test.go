@@ -20,7 +20,7 @@ func tile(name string, log *[]string, s Style, children ...Node) Node {
 	add := func(kind string) func(*PointerEvent) {
 		return func(e *PointerEvent) { *log = append(*log, fmt.Sprintf("%s:%s", name, kind)) }
 	}
-	return Box(BoxProps{
+	return BoxWithProps(BoxProps{
 		Style: s, OnClick: add("click"), OnPointerDown: add("down"), OnPointerUp: add("up"),
 		OnPointerEnter: add("enter"), OnPointerLeave: add("leave"),
 	}, children...)
@@ -59,8 +59,8 @@ func TestLocalCoordinatesAndStopPropagation(t *testing.T) {
 	var got PointerEvent
 	outer := 0
 	w := open(t, func(ctx Context) Node {
-		return Box(BoxProps{Style: Style{Padding: Insets(20)}, OnClick: func(*PointerEvent) { outer++ }},
-			Box(BoxProps{Style: Style{Height: Px(50)}, OnClick: func(e *PointerEvent) { got = *e; e.StopPropagation() }}))
+		return BoxWithProps(BoxProps{Style: Style{Padding: Insets(20)}, OnClick: func(*PointerEvent) { outer++ }},
+			BoxWithProps(BoxProps{Style: Style{Height: Px(50)}, OnClick: func(e *PointerEvent) { got = *e; e.StopPropagation() }}))
 	})
 	w.at(25, 27, down, up)
 	if got.X != 5 || got.Y != 7 || got.WindowX != 25 || got.WindowY != 27 {
@@ -76,8 +76,8 @@ func TestDisabledSwallowsInput(t *testing.T) {
 	var disabled State[bool]
 	w := open(t, func(ctx Context) Node {
 		disabled = UseState(ctx, "disabled", false)
-		return Box(BoxProps{OnClick: func(*PointerEvent) { clicks += 100 }},
-			Box(BoxProps{Disabled: disabled.Get()},
+		return BoxWithProps(BoxProps{OnClick: func(*PointerEvent) { clicks += 100 }},
+			BoxWithProps(BoxProps{Disabled: disabled.Get()},
 				Button("Go", func() { clicks++; disabled.Set(true) })))
 	})
 	w.Click("Go")
@@ -113,7 +113,7 @@ func TestHoverRepaintsWithoutEvaluation(t *testing.T) {
 	evals := 0
 	w := open(t, func(ctx Context) Node {
 		evals++
-		return Box(BoxProps{
+		return BoxWithProps(BoxProps{
 			Style: Style{Height: Px(50), Background: red},
 			Hover: StateStyle{Background: green}, Active: StateStyle{Background: blue},
 		})
@@ -143,10 +143,10 @@ func TestHoverRepaintsWithoutEvaluation(t *testing.T) {
 func TestClipping(t *testing.T) {
 	clicks := 0
 	w := open(t, func(ctx Context) Node {
-		return Box(BoxProps{Style: Style{Height: Px(20), Clip: true}},
-			Box(BoxProps{Style: Style{Height: Px(15)}}),
-			Box(BoxProps{Style: Style{Height: Px(100), Background: RGB(1, 1, 1)}, OnClick: func(*PointerEvent) { clicks++ }}),
-			Box(BoxProps{Style: Style{Height: Px(10), Background: RGB(2, 2, 2)}}))
+		return BoxWithProps(BoxProps{Style: Style{Height: Px(20), Clip: true}},
+			BoxWithProps(BoxProps{Style: Style{Height: Px(15)}}),
+			BoxWithProps(BoxProps{Style: Style{Height: Px(100), Background: RGB(1, 1, 1)}, OnClick: func(*PointerEvent) { clicks++ }}),
+			BoxWithProps(BoxProps{Style: Style{Height: Px(10), Background: RGB(2, 2, 2)}}))
 	})
 	if n := len(w.Commands(backend.KindFill)); n != 2 { // window and the partly visible box
 		t.Errorf("%d fills; hidden boxes were not culled", n)
@@ -173,7 +173,7 @@ func TestTextColorAndTheme(t *testing.T) {
 		}
 		return ThemeProvider(th,
 			Text("themed"),
-			Box(BoxProps{Style: Style{TextColor: red, Opacity: 0.5}}, Text("inherited"),
+			BoxWithProps(BoxProps{Style: Style{TextColor: red, Opacity: 0.5}}, Text("inherited"),
 				StyledText(TextStyle{Color: RGB(1, 2, 3)}, "own")))
 	})
 	color := func(s string) Color {
@@ -213,7 +213,7 @@ func TestImageKeepsAspectRatio(t *testing.T) {
 
 func TestResize(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
-		return Column(StackProps{Grow: 1, Align: AlignEnd, Justify: JustifyEnd}, Text("corner"))
+		return ColumnWithProps(StackProps{Grow: 1, Align: AlignEnd, Justify: JustifyEnd}, Text("corner"))
 	})
 	before := w.Find("corner")
 	w.SetSize(500, 330)

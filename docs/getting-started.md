@@ -52,7 +52,7 @@ import (
 )
 
 func App(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 24},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24},
 		ui.Text("Shopping"),
 	)
 }
@@ -100,7 +100,7 @@ func App(ctx ui.Context) ui.Node {
 	for _, item := range items.Get() {
 		rows = append(rows, ui.Text(item.Name))
 	}
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 24}, rows...)
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24}, rows...)
 }
 ```
 
@@ -132,13 +132,13 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 		Checked:  p.Item.Done,
 		OnChange: p.OnToggle,
 	})
-	deleteButton := ui.ButtonWith(ui.ButtonProps{
+	deleteButton := ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Ghost,
 		Text:    "Remove",
 		OnClick: p.OnRemove,
 	})
 
-	return ui.Row(ui.StackProps{CSSClasses: classes},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: classes},
 		checkbox,
 		ui.Spacer(),
 		deleteButton,
@@ -188,9 +188,9 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 
-	return ui.Column(ui.StackProps{Grow: 1, Gap: 14, Padding: 24},
+	return ui.ColumnWithProps(ui.StackProps{Grow: 1, Gap: 14, Padding: 24},
 		list,
 	)
 }
@@ -226,7 +226,7 @@ add := func() {
 	name.Set("")
 }
 
-input := ui.Row(ui.StackProps{Gap: 8},
+input := ui.RowWithProps(ui.StackProps{Gap: 8},
 	ui.TextField(ui.TextFieldProps{
 		Value:       name.Get(),
 		OnChange:    name.Set,
@@ -315,7 +315,7 @@ Give the outer column the class, instead of the gap and padding written in Go:
 <!-- given: var children []ui.Node -->
 
 ```go
-return ui.Column(ui.StackProps{
+return ui.ColumnWithProps(ui.StackProps{
 	CSSClasses: []string{"shopping"},
 	Grow:       1,
 }, children...)

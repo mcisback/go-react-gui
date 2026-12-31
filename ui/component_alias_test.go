@@ -28,7 +28,7 @@ func TestFormerComponentWith(t *testing.T) {
 		if former.Get() {
 			place = ui.ComponentWith[props]
 		}
-		return ui.Column(ui.StackProps{}, place(part, props{"a"}), ui.Button("switch", func() { former.Set(false) }))
+		return ui.Column(place(part, props{"a"}), ui.Button("switch", func() { former.Set(false) }))
 	}); err != nil {
 		t.Fatal(err)
 	}

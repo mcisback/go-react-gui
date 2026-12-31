@@ -69,7 +69,8 @@ func variants(dir string) (list []variant, left []string, err error) {
 		}
 	}
 	err = goFiles(dir, func(name string) error {
-		if data, err := os.ReadFile(name); err != nil || !old.Match(data) {
+		data, err := os.ReadFile(name)
+		if err != nil || !old.Match(data) && !splitCall.Match(data) {
 			return err
 		}
 		base := filepath.Base(name)
@@ -83,13 +84,22 @@ func variants(dir string) (list []variant, left []string, err error) {
 		}
 		if i := slices.IndexFunc(all, compiles); i >= 0 {
 			list = append(list, all[i])
-		} else {
+		} else if old.Match(data) {
 			left = append(left, name)
 		}
 		return nil
 	})
 	return list, left, err
 }
+
+// splitCall matches calls of split functions that begin with a variable, which can contain properties.
+var splitCall = func() *regexp.Regexp {
+	var names []string
+	for _, s := range splitFunctions {
+		names = append(names, s.name)
+	}
+	return regexp.MustCompile(`\.(` + strings.Join(names, "|") + `)\(\s*[*\w.\[\]]+\s*[,)]`)
+}()
 
 // goFiles visits the Go files of the module in a folder that people have written.
 func goFiles(dir string, visit func(name string) error) error {
@@ -115,14 +125,43 @@ func goFiles(dir string, visit func(name string) error) error {
 	})
 }
 
+// split is a function that took properties first and now has two forms: ui.Column(children…), and
+// ui.ColumnWithProps(ui.StackProps{…}, children…).
+type split struct{ pkg, name, props string }
+
+// splitFunctions did that in version 0.10.0.
+var splitFunctions = []split{
+	{"ui", "Column", "StackProps"}, {"ui", "Row", "StackProps"}, {"ui", "Stack", "StackProps"}, {"ui", "Wrap", "StackProps"},
+	{"ui", "Box", "BoxProps"}, {"ui", "Grid", "GridProps"}, {"ui", "ScrollView", "ScrollProps"},
+	{"widgets", "Card", "CardProps"}, {"widgets", "Toaster", "ToasterProps"}, {"widgets", "SplitView", "SplitViewProps"},
+}
+
+const withProps = "WithProps"
+
 // renamedFunctions are the functions that got another name. The former ones still exist, so the compiler does not
 // complain, and nobody has to change anything at once.
 var renamedFunctions = []struct{ pkg, from, to string }{
-	{"ui", "ComponentWith", "ComponentWithProps"},
+	{"ui", "ComponentWith", "ComponentWithProps"}, {"ui", "ButtonWith", "ButtonWithProps"}, {"ui", "TextWith", "TextWithProps"},
 }
 
-// renameFunctions changes the names of functions in the project in a folder, if the version of the framework that it
-// uses has the new ones. It returns the number of changes in each file.
+// edit replaces some bytes of a file.
+type edit struct {
+	at, length int
+	text       string
+}
+
+// apply returns the code after the edits, which must not overlap.
+func apply(code []byte, edits []edit) []byte {
+	slices.SortFunc(edits, func(a, b edit) int { return b.at - a.at }) // from the end, so that the places stay right
+	for _, e := range edits {
+		code = slices.Concat(code[:e.at], []byte(e.text), code[e.at+e.length:])
+	}
+	return code
+}
+
+// renameFunctions changes the names of functions in the project in a folder, and their calls if they were split. It does
+// so only if the version of the framework that the project uses has the new ones. It returns the number of changes in each
+// file.
 func renameFunctions(dir string) (changed map[string]int, err error) {
 	changed = map[string]int{}
 	source, err := goOutput(dir, "list", "-m", "-f", "{{.Dir}}", framework)
@@ -130,17 +169,19 @@ func renameFunctions(dir string) (changed map[string]int, err error) {
 		return nil, err
 	}
 	known := map[string]bool{}
-	for _, r := range renamedFunctions {
-		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(source), r.pkg, "*.go"))
+	for _, pkg := range []string{"ui", "widgets"} {
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(source), pkg, "*.go"))
 		for _, f := range files {
-			if code, err := os.ReadFile(f); err == nil && bytes.Contains(code, []byte(r.to)) && slices.Contains(declared(f, code), r.to) {
-				known[r.pkg+"."+r.to] = true
+			if code, err := os.ReadFile(f); err == nil && !strings.HasSuffix(f, "_test.go") {
+				for _, name := range declared(f, code) {
+					known[pkg+"."+name] = true
+				}
 			}
 		}
 	}
 	return changed, goFiles(dir, func(name string) error {
 		code, err := os.ReadFile(name)
-		if err != nil || !slices.ContainsFunc(renamedFunctions, func(r struct{ pkg, from, to string }) bool { return bytes.Contains(code, []byte(r.from)) }) {
+		if err != nil || !bytes.Contains(code, []byte(framework+"/")) {
 			return err
 		}
 		fset := token.NewFileSet()
@@ -148,50 +189,121 @@ func renameFunctions(dir string) (changed map[string]int, err error) {
 		if err != nil {
 			return nil // it is being written; the compiler will tell
 		}
-		packages := map[string]string{} // by their names in this file
-		for _, i := range f.Imports {
-			if p, ok := strings.CutPrefix(strings.Trim(i.Path.Value, "`\""), framework+"/"); ok {
-				as := p[strings.LastIndex(p, "/")+1:]
-				if i.Name != nil {
-					as = i.Name.Name
-				}
-				packages[as] = p
-			}
-		}
-		type change struct {
-			at       int
-			from, to string
-		}
-		var changes []change
+		at := func(p token.Pos) int { return fset.Position(p).Offset }
+		packages := importedFrom(f)
+		var edits []edit
 		ast.Inspect(f, func(n ast.Node) bool {
-			s, ok := n.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			// A variable that is called like the package has an Obj.
-			if x, ok := s.X.(*ast.Ident); ok && x.Obj == nil {
+			switch n := n.(type) {
+			case *ast.SelectorExpr:
 				for _, r := range renamedFunctions {
-					if packages[x.Name] == r.pkg && s.Sel.Name == r.from && known[r.pkg+"."+r.to] {
-						changes = append(changes, change{fset.Position(s.Sel.Pos()).Offset, r.from, r.to})
+					if n.Sel.Name == r.from && packages.of(n) == r.pkg && known[r.pkg+"."+r.to] {
+						edits = append(edits, edit{at(n.Sel.Pos()), len(r.from), r.to})
 					}
+				}
+			case *ast.CallExpr:
+				called, ok := n.Fun.(*ast.SelectorExpr)
+				if !ok || len(n.Args) == 0 {
+					return true
+				}
+				props, ok := n.Args[0].(*ast.CompositeLit)
+				if !ok {
+					return true // the errors of the compiler tell more
+				}
+				typ, ok := props.Type.(*ast.SelectorExpr)
+				for _, r := range splitFunctions {
+					if !ok || called.Sel.Name != r.name || typ.Sel.Name != r.props || packages.of(called) != r.pkg || packages.of(typ) != r.pkg || !known[r.pkg+"."+r.name+withProps] {
+						continue
+					}
+					if len(props.Elts) > 0 {
+						edits = append(edits, edit{at(called.Sel.End()), 0, withProps})
+						continue
+					}
+					// Without properties, there is only the content.
+					from, to := at(props.Pos()), at(props.End())
+					if comma := bytes.IndexByte(code[to:at(n.Rparen)], ','); comma >= 0 {
+						to += comma + 1
+						if len(n.Args) > 1 && (fset.Position(n.Args[1].Pos()).Line == fset.Position(props.End()).Line || fset.Position(props.Pos()).Line > fset.Position(n.Lparen).Line) {
+							to = at(n.Args[1].Pos())
+						}
+					}
+					edits = append(edits, edit{from, to - from, ""})
 				}
 			}
 			return true
 		})
-		if len(changes) == 0 {
+		if len(edits) == 0 {
 			return nil
 		}
-		slices.SortFunc(changes, func(a, b change) int { return b.at - a.at }) // from the end, so that the places stay right
-		for _, c := range changes {
-			code = slices.Concat(code[:c.at], []byte(c.to), code[c.at+len(c.from):])
-		}
-		changed[name] = len(changes)
-		return os.WriteFile(name, code, 0o644)
+		changed[name] = len(edits)
+		return os.WriteFile(name, apply(code, edits), 0o644)
 	})
 }
 
-// renameProperties changes old names of properties in the project in a folder. The errors of the compiler say where
-// they are, so nothing else is touched. It returns the number of changes in each file.
+// imported are the packages of the framework by their names in a file.
+type imported map[string]string
+
+func importedFrom(f *ast.File) imported {
+	packages := imported{}
+	for _, i := range f.Imports {
+		if p, ok := strings.CutPrefix(strings.Trim(i.Path.Value, "`\""), framework+"/"); ok {
+			as := p[strings.LastIndex(p, "/")+1:]
+			if i.Name != nil {
+				as = i.Name.Name
+			}
+			packages[as] = p
+		}
+	}
+	return packages
+}
+
+// of returns the package of ui.Row, or "" if it is something else.
+func (m imported) of(s *ast.SelectorExpr) string {
+	if x, ok := s.X.(*ast.Ident); ok && x.Obj == nil { // a variable that is called like the package has an Obj
+		return m[x.Name]
+	}
+	return ""
+}
+
+// wrongCall matches the errors of the compiler for properties, usually in a variable, that are passed to a function which
+// takes only content now.
+var wrongCall = regexp.MustCompile(`(?m)^(?:vet: )?(\S[^:\n]*\.go):(\d+):(\d+): (?:cannot use .*\btype (\S+)\) as .* value in argument to \w+\.(\w+)\b.*|too many arguments in call to \w+\.(\w+)\n\s*have \(([^\s,)]+))`)
+
+// splitOf returns what the error of a wrong call is about, or nil if it is about something else.
+func splitOf(m []string) *split {
+	name, typ := m[5]+m[6], m[4]+m[7]
+	for i, r := range splitFunctions {
+		if r.name == name && strings.HasSuffix(typ, "."+r.props) && ownType(typ) {
+			return &splitFunctions[i]
+		}
+	}
+	return nil
+}
+
+// callAt returns where the name of a function ends in the innermost call of it around a place, or -1.
+func callAt(file string, code []byte, line, column int, r *split) int {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, file, code, 0)
+	if err != nil {
+		return -1
+	}
+	end, packages := -1, importedFrom(f)
+	place := fset.File(f.Pos()).LineStart(line) + token.Pos(column-1)
+	ast.Inspect(f, func(n ast.Node) bool {
+		if n == nil || place < n.Pos() || place > n.End() {
+			return n == f
+		}
+		if call, ok := n.(*ast.CallExpr); ok && place > call.Lparen {
+			if s, ok := call.Fun.(*ast.SelectorExpr); ok && s.Sel.Name == r.name && packages.of(s) == r.pkg {
+				end = fset.Position(s.Sel.End()).Offset
+			}
+		}
+		return true
+	})
+	return end
+}
+
+// renameProperties changes old names of properties, and calls of functions that were split, in the project in a folder.
+// The errors of the compiler say where they are, so nothing else is touched. It returns the number of changes in each file.
 func renameProperties(dir string, v variant, ours func(typ string) bool) (changed map[string]int, err error) {
 	changed = map[string]int{}
 	for range 200 { // each time, the compiler finds what the last changes have uncovered
@@ -209,66 +321,81 @@ func renameProperties(dir string, v variant, ours func(typ string) bool) (change
 				return changed, goError(runErr, "")
 			}
 		}
-		type place struct{ line, column int }
-		found := map[string]map[place]string{} // by file, with the new name
-		for _, m := range unknownName.FindAllSubmatch(out, -1) {
-			old, typ := string(m[4])+string(m[6]), string(m[5])+string(m[7])
+		found := map[string][]edit{} // by file
+		var failed error
+		add := func(name, line, column string, change func(file string, code []byte, line, column int) (edit, bool)) {
+			file := filepath.Join(dir, filepath.FromSlash(name))
+			code, err := os.ReadFile(file)
+			if err != nil {
+				failed = err
+				return
+			}
+			l, _ := strconv.Atoi(line)
+			c, _ := strconv.Atoi(column)
+			if e, ok := change(file, code, l, c); ok && !slices.Contains(found[file], e) { // tests compile a package twice
+				found[file] = append(found[file], e)
+			}
+		}
+		for _, m := range unknownName.FindAllStringSubmatch(string(out), -1) {
+			old, typ := m[4]+m[6], m[5]+m[7]
 			i := slices.IndexFunc(renamed, func(r struct{ from, to, version string }) bool { return r.from == old })
 			if i < 0 || !ours(typ) {
 				continue
 			}
-			line, _ := strconv.Atoi(string(m[2]))
-			column, _ := strconv.Atoi(string(m[3]))
-			file := filepath.Join(dir, filepath.FromSlash(string(m[1])))
-			if found[file] == nil {
-				found[file] = map[place]string{}
+			add(m[1], m[2], m[3], func(_ string, code []byte, line, column int) (edit, bool) {
+				at := column - 1
+				for range line - 1 {
+					at += bytes.IndexByte(code[at-column+1:], '\n') + 1
+				}
+				return edit{at, len(old), renamed[i].to}, at < len(code) && bytes.HasPrefix(code[at:], []byte(old))
+			})
+		}
+		for _, m := range wrongCall.FindAllStringSubmatch(string(out), -1) {
+			if r := splitOf(m); r != nil {
+				add(m[1], m[2], m[3], func(file string, code []byte, line, column int) (edit, bool) {
+					at := callAt(file, code, line, column, r)
+					return edit{at, 0, withProps}, at >= 0
+				})
 			}
-			found[file][place{line, column}] = renamed[i].to
 		}
-		if len(found) == 0 {
-			return changed, nil
+		if failed != nil || len(found) == 0 {
+			return changed, failed
 		}
-		for file, places := range found {
-			data, err := os.ReadFile(file)
+		for file, edits := range found {
+			code, err := os.ReadFile(file)
 			if err != nil {
 				return changed, err
 			}
-			lines := bytes.SplitAfter(data, []byte("\n"))
-			// From the end of a line to its beginning, so that the columns stay right.
-			order := slices.SortedFunc(maps.Keys(places), func(a, b place) int { return b.column - a.column })
-			for _, p := range order {
-				if p.line > len(lines) {
-					continue
-				}
-				l := lines[p.line-1]
-				for _, r := range renamed {
-					if at := p.column - 1; places[p] == r.to && at < len(l) && bytes.HasPrefix(l[at:], []byte(r.from)) {
-						lines[p.line-1] = slices.Concat(l[:at], []byte(r.to), l[at+len(r.from):])
-						changed[file]++
-					}
-				}
-			}
-			if err := os.WriteFile(file, bytes.Join(lines, nil), 0o644); err != nil {
+			if err := os.WriteFile(file, apply(code, edits), 0o644); err != nil {
 				return changed, err
 			}
+			changed[file] += len(edits)
 		}
 	}
 	return changed, errors.New("the names of properties could not be changed completely")
 }
 
-// renameHint explains errors of the compiler about properties that got another name. The command in it runs the greg
-// of the project: an older one that is installed does not know the new names.
+// renameHint explains errors of the compiler about names that are different now. The command in it runs the greg of the
+// project: an older one that is installed does not know them.
 func renameHint(output string, p *project) string {
+	explain := func(what, instead string) string {
+		if p.tool && !p.replaced {
+			return what + " This changes it in your code:\n\n    go tool greg upgrade " + p.framework + "\n"
+		}
+		return what + instead
+	}
 	for _, m := range unknownName.FindAllStringSubmatch(output, -1) {
 		old, typ := m[4]+m[6], m[5]+m[7]
 		for _, r := range renamed {
 			if r.from == old && ownType(typ) {
-				hint := fmt.Sprintf("%s is called %s since GoReactGUI %s.", r.from, r.to, r.version)
-				if p.tool && !p.replaced {
-					return hint + " This changes it in your code:\n\n    go tool greg upgrade " + p.framework + "\n"
-				}
-				return hint + fmt.Sprintf(" Replace %s: with %s: in these places.", r.from, r.to)
+				return explain(fmt.Sprintf("%s is called %s since GoReactGUI %s.", r.from, r.to, r.version), fmt.Sprintf(" Replace %s: with %s: in these places.", r.from, r.to))
 			}
+		}
+	}
+	for _, m := range wrongCall.FindAllStringSubmatch(output, -1) {
+		if r := splitOf(m); r != nil {
+			name := r.pkg + "." + r.name
+			return explain(fmt.Sprintf("%s takes only its content since GoReactGUI 0.10.0. With properties, it is %[1]sWithProps(%s.%s{…}, …).", name, r.pkg, r.props), "")
 		}
 	}
 	return ""

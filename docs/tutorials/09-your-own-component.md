@@ -93,7 +93,7 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 	label := ui.Text(p.Label)
 
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
-		ui.Column(ui.StackProps{}, knob, label),
+		ui.Column(knob, label),
 	)
 }
 ```
@@ -146,7 +146,7 @@ func App(ctx ui.Context) ui.Node {
 		OnChange: treble.Set,
 	})
 
-	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		volumeDial,
 		bassDial,
 		trebleDial,
@@ -265,7 +265,7 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 	label := ui.Text(p.Label)
 
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
-		ui.Column(ui.StackProps{}, knob, label),
+		ui.Column(knob, label),
 	)
 }
 ```

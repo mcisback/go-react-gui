@@ -20,7 +20,7 @@ if open.Get() {
 		OnClose: func() { open.Set(false) },
 	})
 }
-return ui.Column(ui.StackProps{},
+return ui.Column(
 	ui.Button("Open", func() { open.Set(true) }),
 	dialog,
 )
@@ -40,7 +40,7 @@ return widgets.Dialog(widgets.DialogProps{
 	Text:    "Changes are visible to everybody.",
 	OnClose: close,
 	Footer: []ui.Node{
-		ui.ButtonWith(ui.ButtonProps{
+		ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Ghost,
 			Text:    "Cancel",
 			OnClick: close,
@@ -108,12 +108,12 @@ Short messages that disappear by themselves. They need one `Toaster` around the 
 
 ```go
 func Shell(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(Files))
+	return widgets.Toaster(ui.Component(Files))
 }
 
 func Files(ctx ui.Context) ui.Node {
 	toasts := widgets.UseToasts(ctx)
-	return ui.Row(ui.StackProps{}, ui.Button("Delete", func() {
+	return ui.Row(ui.Button("Delete", func() {
 		remove()
 		toasts.Show(widgets.Toast{
 			Tone:     widgets.Success,
@@ -137,7 +137,7 @@ An explanation while the pointer rests on something.
 <img src="../images/widgets/tooltip.png" width="300" alt="A button with an explanation">
 
 ```go
-return ui.Row(ui.StackProps{},
+return ui.Row(
 	widgets.Tooltip("Saves all open files", ui.Button("Save", save)),
 )
 ```
@@ -150,7 +150,7 @@ Like a tooltip, but with any content. The pointer can move into it, unless `Pass
 <img src="../images/widgets/hovercard.png" width="320" alt="A card below an avatar">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.HoverCard(widgets.HoverCardProps{
+return ui.Row(widgets.HoverCard(widgets.HoverCardProps{
 	Child: widgets.Avatar("Grace Hopper", 40),
 },
 	widgets.Heading(4, "Grace Hopper"),
@@ -166,16 +166,19 @@ A small area at a button, for example for settings.
 <img src="../images/widgets/popover.png" width="340" alt="An open area with an input">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.Popover(widgets.PopoverProps{
+return ui.Row(widgets.Popover(widgets.PopoverProps{
 	Trigger: func(toggle func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{
+		return ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Outlined,
 			Text:    "Size",
 			OnClick: toggle,
 		})
 	},
 	Content: func(close func()) ui.Node {
-		return ui.Column(ui.StackProps{Gap: 10, Style: ui.Style{Width: ui.Px(200)}},
+		return ui.ColumnWithProps(ui.StackProps{
+			Gap:   10,
+			Style: ui.Style{Width: ui.Px(200)},
+		},
 			widgets.Input(widgets.InputProps{
 				Label:     "Width",
 				Default:   "100",
@@ -207,8 +210,11 @@ if open.Get() {
 		ui.Text("Anything you like"),
 	)
 }
-return ui.Row(ui.StackProps{},
-	ui.ButtonWith(ui.ButtonProps{Text: "Open", OnClick: func() { open.Set(true) }},
+return ui.Row(
+	ui.ButtonWithProps(ui.ButtonProps{
+		Text:    "Open",
+		OnClick: func() { open.Set(true) },
+	},
 		popup,
 	),
 )
@@ -233,7 +239,7 @@ if open.Get() {
 		ui.Text("This is another window"),
 	)
 }
-return ui.Column(ui.StackProps{},
+return ui.Column(
 	ui.Button("Open the preview", func() { open.Set(true) }),
 	preview,
 )

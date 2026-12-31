@@ -27,7 +27,7 @@ const (
 
 // Drag lets the user drag a box that stands for data. It goes to a box with a Drop for the same type:
 //
-//	ui.Box(ui.BoxProps{Drag: ui.Drag(task)}, ui.Text(task.Title))
+//	ui.BoxWithProps(ui.BoxProps{Drag: ui.Drag(task)}, ui.Text(task.Title))
 //
 // For another picture at the pointer, or to find out how it ended, set the fields of the result, or write
 // a DragSource.
@@ -35,7 +35,7 @@ func Drag(data any) *DragSource { return &DragSource{Data: func() any { return d
 
 // Drop accepts data of type T, which comes from a box with Drag:
 //
-//	ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { finish(t) })}, ui.Text("Done"))
+//	ui.BoxWithProps(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { finish(t) })}, ui.Text("Done"))
 //
 // In stylesheets, the box matches :drop-over while such data is over it.
 func Drop[T any](onDrop func(data T, e *DropEvent)) *DropTarget {
@@ -49,7 +49,7 @@ func Drop[T any](onDrop func(data T, e *DropEvent)) *DropTarget {
 // DropFiles accepts files and folders that the user drags from another application, such as the Finder or
 // the Explorer.
 //
-//	ui.Box(ui.BoxProps{Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) { open(paths) })}, …)
+//	ui.BoxWithProps(ui.BoxProps{Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) { open(paths) })}, …)
 //
 // Around the whole content of a window, it accepts them everywhere.
 func DropFiles(onDrop func(paths []string, e *DropEvent)) *DropTarget {

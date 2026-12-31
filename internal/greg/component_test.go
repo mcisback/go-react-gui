@@ -18,7 +18,7 @@ import (
 
 // TestCatalogIsComplete compares the catalog with the source code and the guide.
 func TestCatalogIsComplete(t *testing.T) {
-	placed := []string{"Component", "ComponentWithProps", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider", "ButtonWith"}
+	placed := []string{"Component", "ComponentWithProps", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider", "ButtonWithProps"}
 	exists := map[string]bool{}
 	for _, pkg := range []string{"ui", "widgets", "charts", "files"} {
 		files, _ := filepath.Glob("../../" + pkg + "/*.go")
@@ -32,7 +32,7 @@ func TestCatalogIsComplete(t *testing.T) {
 			}
 			for _, d := range f.Decls {
 				d, ok := d.(*ast.FuncDecl)
-				if !ok || strings.Contains(d.Doc.Text(), "\nDeprecated: ") || d.Recv != nil || !d.Name.IsExported() || slices.Contains(placed, d.Name.Name) {
+				if !ok || strings.HasSuffix(d.Name.Name, withProps) && d.Name.Name != "TextWithProps" || strings.Contains(d.Doc.Text(), "\nDeprecated: ") || d.Recv != nil || !d.Name.IsExported() || slices.Contains(placed, d.Name.Name) {
 					continue
 				}
 				node := isUI(results(d), "Node")
@@ -309,7 +309,7 @@ func TestEveryWidget(t *testing.T) {
 				}
 			}
 			count++
-			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.Column(ui.StackProps{Gap: 12},\nui.Text(%q),\n%s,\n", count, s.setup, name, s.node)
+			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.ColumnWithProps(ui.StackProps{Gap: 12},\nui.Text(%q),\n%s,\n", count, s.setup, name, s.node)
 			for _, more := range []string{s.handled, s.hover} {
 				if more != "" && !w.open {
 					code.WriteString(more + ",\n")
@@ -336,7 +336,7 @@ func TestEveryWidget(t *testing.T) {
 				}
 			}
 			count++
-			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.Column(ui.StackProps{Gap: 12},\n%s,\n", count, s.setup, s.node)
+			fmt.Fprintf(&code, "func use%d(ctx ui.Context) ui.Node {\n%s\nreturn ui.ColumnWithProps(ui.StackProps{Gap: 12},\n%s,\n", count, s.setup, s.node)
 			if s.handled != "" {
 				code.WriteString(s.handled + ",\n")
 			}
@@ -417,7 +417,7 @@ func TestQuestions(t *testing.T) {
 		file, has   string // the result
 	}{
 		// Yes, and the first of several.
-		{"y\n\n\n\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/loginbutton/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
+		{"y\n\n\n\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/loginbutton/login_button.go", `ui.ButtonWithProps(ui.ButtonProps{Text: "Login"`},
 		{"\n2\nn\nn\n", "make:component SaveButton", 0, "ActionButton", "components/savebutton/save_button.go", "icons.Save"},
 		// Custom is the last one of the group, and the first one of all.
 		{"y\n9\nn\nn\n", "make:component OwnButton", 0, "9  Custom component", "components/ownbutton/own_button.go", `ui.Text("Own Button")`},
@@ -466,7 +466,7 @@ func TestQuestions(t *testing.T) {
 		t.Error(out)
 	}
 	fast(t, dir, "", "make:component", "-yes", "YesButton")
-	if s := read("components/yesbutton/yes_button.go"); !strings.Contains(s, "ui.ButtonWith(") {
+	if s := read("components/yesbutton/yes_button.go"); !strings.Contains(s, "ui.ButtonWithProps(") {
 		t.Error(s)
 	}
 	// Folders.

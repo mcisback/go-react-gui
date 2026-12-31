@@ -44,7 +44,7 @@ type GreetingProps struct {
 }
 
 func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
-	return ui.Column(ui.StackProps{Gap: 4},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 4},
 		append([]ui.Node{ui.Text("Hello, " + p.Name)}, p.Children...)...)
 }
 ```
@@ -56,6 +56,21 @@ ui.ComponentWithProps(Greeting, GreetingProps{
 	Children: []ui.Node{ui.Text("Welcome back.")},
 })
 ```
+
+**The same rule holds for the ready-made components.** The plain name takes only content. With `WithProps` at the end, the properties come first:
+
+<!-- given: var title, text ui.Node -->
+
+```go
+ui.Column(title, text)
+ui.ColumnWithProps(ui.StackProps{Gap: 8}, title, text)
+
+ui.Text("Hello")
+ui.TextWithProps(ui.TextProps{MaxLines: 1}, "Hello")
+```
+
+`Box`, `Row`, `Column`, `Stack`, `Wrap`, `Grid`, `ScrollView`, `Button` and `Text` of `ui` have both forms, and so have `Card`, `Toaster` and `SplitView` of `widgets`. Components that make no sense without properties have only one,
+which takes them: `widgets.Input(widgets.InputProps{…})`, `widgets.Dialog(widgets.DialogProps{…}, content)`.
 
 Children and slots are ordinary props of the types `[]ui.Node` and `ui.Node`.
 
@@ -84,7 +99,7 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	addButton := ui.Button("Add", add)
 
 	// How it is arranged.
-	return ui.Row(ui.StackProps{CSSClasses: []string{"counter"}},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: []string{"counter"}},
 		label,
 		ui.Spacer(),
 		resetButton,
@@ -152,7 +167,7 @@ var details ui.Node
 if showDetails.Get() {
 	details = ui.Text("Details")
 }
-return ui.Column(ui.StackProps{}, header, details, footer)
+return ui.Column(header, details, footer)
 ```
 
 In lists, places change. Use a key that belongs to the item, never the index:
@@ -166,7 +181,7 @@ var rows []ui.Node
 for _, f := range documents {
 	rows = append(rows, ui.Keyed(f.Path, ui.ComponentWithProps(FileRow, f)))
 }
-return ui.Column(ui.StackProps{Gap: 4}, rows...)
+return ui.ColumnWithProps(ui.StackProps{Gap: 4}, rows...)
 ```
 
 Keys can have any comparable type, and must be unique among siblings; repeated ones are
@@ -433,7 +448,7 @@ func List(ctx ui.Context, names []string) ui.Node {
 	for i, n := range names {
 		rows = append(rows, ui.Keyed(n, ui.Memo(Row, RowProps{i, n, selected})))
 	}
-	return ui.Column(ui.StackProps{}, rows...)
+	return ui.Column(rows...)
 }
 ```
 

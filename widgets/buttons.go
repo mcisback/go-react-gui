@@ -24,7 +24,7 @@ type IconButtonProps struct {
 // IconButton is a button with an icon and a tooltip. In stylesheets it is a "button" with
 // the class "icon-button".
 func IconButton(p IconButtonProps) ui.Node {
-	b := ui.ButtonWith(ui.ButtonProps{
+	b := ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: classes("icon-button", p.CSSClasses), Variant: p.Variant, State: selected(p.Selected),
 		Disabled: p.Disabled, OnClick: p.OnClick,
 	}, icon(p.Icon, p.Size))
@@ -57,7 +57,7 @@ func ActionButton(p ActionButtonProps) ui.Node {
 	if p.Loading {
 		own, lead = "loading", Spinner(14)
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Variant: p.Variant, Disabled: p.Disabled || p.Loading,
 		Handle: p.Handle, OnClick: p.OnClick,
 	}, lead, ui.Text(p.Text), icon(p.Trailing, 14))
@@ -81,7 +81,7 @@ func ToggleButton(p ToggleButtonProps) ui.Node { return ui.ComponentWithProps(to
 
 func toggleButton(ctx ui.Context, p ToggleButtonProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: p.CSSClasses, Variant: ui.Ghost, State: selected(v.Get()), Disabled: p.Disabled,
 		OnClick: func() { v.Set(!v.Get()) },
 	}, icon(p.Icon, 16), when(p.Text != "", ui.Text(p.Text)))
@@ -115,7 +115,7 @@ func copyButton(ctx ui.Context, p CopyButtonProps) ui.Node {
 	if p.Label == "" {
 		classes = []string{"icon-button"} // a square
 	}
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: classes, OnClick: func() {
+	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: classes, OnClick: func() {
 		if window.WriteClipboard(p.Text) == nil {
 			copied.Set(n + 1)
 		}
@@ -124,7 +124,7 @@ func copyButton(ctx ui.Context, p CopyButtonProps) ui.Node {
 
 // ButtonGroup joins buttons that belong together. Its name in stylesheets is "buttongroup".
 func ButtonGroup(buttons ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "buttongroup"}, buttons...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "buttongroup"}, buttons...)
 }
 
 // MenuButtonProps configures a MenuButton or SplitButton.
@@ -148,7 +148,7 @@ func menuButton(ctx ui.Context, p MenuButtonProps) ui.Node {
 	if p.Text == "" {
 		trailing = nil
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: p.CSSClasses, Variant: p.Variant, Disabled: p.Disabled, OnClick: func() { open.Set(!open.Get()) },
 	}, icon(p.Icon, 16), when(p.Text != "", ui.Text(p.Text)), trailing,
 		when(open.Get(), Menu(MenuProps{Items: p.Items, OnClose: func() { open.Set(false) }})))

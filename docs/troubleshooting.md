@@ -24,7 +24,10 @@ your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 **`unknown field Classes in struct literal of type ui.StackProps`.** Since version 0.8.0, this property is called `CSSClasses`. greg changes it in your code. Install the new greg, and then upgrade the project:
 `go install github.com/mcisback/go-react-gui/greg@latest`, `greg upgrade`. If greg is older than the project, `go tool greg upgrade` followed by the version in `go.mod` does the same; the message shows the complete command. By hand, replace `Classes:` with `CSSClasses:` in your views. Stylesheets stay as they are.
 
-**The editor crosses out `ui.ComponentWith`.** It is called `ui.ComponentWithProps` now. The former name still works. `greg upgrade` changes it in your code.
+**`cannot use ui.StackProps{…} … as ui.Node value in argument to ui.Column`.** Since version 0.10.0, `ui.Column`, `ui.Row`, `ui.Box` and other containers take only their content. With properties, use `ui.ColumnWithProps(ui.StackProps{…}, …)`. `greg upgrade` changes that in your code. The same is meant by
+`too many arguments in call to ui.ScrollView`.
+
+**The editor crosses out `ui.ComponentWith`, `ui.ButtonWith` or `ui.TextWith`.** They are called `ui.ComponentWithProps`, `ui.ButtonWithProps` and `ui.TextWithProps` now. The former names still work. `greg upgrade` changes them in your code.
 
 **`greg has no command …`, or the list of `greg` lacks a command from the documentation.** The installed greg is older than the project. Up to version 0.7.0, greg does not tell you. Compare the two lines of `greg version`, and update the installed one:
 `go install github.com/mcisback/go-react-gui/greg@latest`. If `greg version` still shows the old number afterwards, there are two of them, and the terminal finds the wrong one: `which -a greg` lists them (`where greg` on Windows). Delete the old one. Until then, `go tool greg …` always

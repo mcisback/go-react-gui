@@ -55,9 +55,9 @@ func hoverCard(ctx ui.Context, p hoverCardProps) ui.Node {
 	enter, leave := func(*ui.PointerEvent) { over.Set(true) }, func(*ui.PointerEvent) { over.Set(false) }
 	card := ui.Fragment(p.content...)
 	if !p.Passive {
-		card = ui.Box(ui.BoxProps{OnPointerEnter: enter, OnPointerLeave: leave, OnPointerDown: func(e *ui.PointerEvent) { e.StopPropagation() }}, p.content...)
+		card = ui.BoxWithProps(ui.BoxProps{OnPointerEnter: enter, OnPointerLeave: leave, OnPointerDown: func(e *ui.PointerEvent) { e.StopPropagation() }}, p.content...)
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "hover", OnPointerEnter: enter, OnPointerLeave: leave,
 		OnPointerDown: func(*ui.PointerEvent) { over.Set(false); visible.Set(false) },
 	}, p.Child, when(visible.Get(), ui.Popup(ui.PopupProps{CSSClasses: p.CSSClasses, Placement: p.Placement, Gap: 6, Passive: p.Passive, Persistent: true}, card)))
@@ -85,7 +85,7 @@ func popover(ctx ui.Context, p PopoverProps) ui.Node {
 		close := func() { open.Set(false) }
 		panel = ui.Popup(ui.PopupProps{CSSClasses: classes("popover", p.CSSClasses), Placement: p.Placement, Gap: 6, OnDismiss: close}, p.Content(close))
 	}
-	return ui.Box(ui.BoxProps{Name: "hover"}, p.Trigger(func() { open.Set(!open.Get()) }), panel)
+	return ui.BoxWithProps(ui.BoxProps{Name: "hover"}, p.Trigger(func() { open.Set(!open.Get()) }), panel)
 }
 
 // DialogProps configures a Dialog.
@@ -123,12 +123,12 @@ func Dialog(p DialogProps, children ...ui.Node) ui.Node {
 		close = closeButton(p.OnClose)
 	}
 	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", OnClick: func(*ui.PointerEvent) {
+		ui.BoxWithProps(ui.BoxProps{Name: "backdrop", OnClick: func(*ui.PointerEvent) {
 			if !p.Modal {
 				call("OnClose", p.OnClose)
 			}
 		}},
-			ui.Box(ui.BoxProps{
+			ui.BoxWithProps(ui.BoxProps{
 				Name: "dialog", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(100)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 			},
@@ -202,13 +202,13 @@ func Drawer(p DrawerProps, children ...ui.Node) ui.Node {
 		justify, side = ui.JustifyStart, "left"
 	}
 	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
-			ui.Box(ui.BoxProps{
+		ui.BoxWithProps(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
+			ui.BoxWithProps(ui.BoxProps{
 				Name: "drawer", ID: p.ID, CSSClasses: classes(side, p.CSSClasses), Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(90)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 			},
 				partOf("header", part("title", p.Title), ui.Spacer(), closeButton(p.OnClose)),
-				ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"body"}, Gap: 12}, children...))))
+				ui.ScrollViewWithProps(ui.ScrollProps{CSSClasses: []string{"body"}, Gap: 12}, children...))))
 }
 
 var _ = icons.X

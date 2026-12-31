@@ -38,10 +38,10 @@ func TestDropInExplorer(t *testing.T) {
 		log = nil
 	}
 	run(t, func(ctx ui.Context) ui.Node {
-		return ui.Row(ui.StackProps{Grow: 1},
-			ui.Column(ui.StackProps{Style: ui.Style{Width: ui.Px(200)}}, FolderTree(FolderTreeProps{Roots: []string{dir}, OnDrop: move})),
-			ui.Column(ui.StackProps{Grow: 1}, Explorer(ExplorerProps{Default: dir, Mode: widgets.SelectMany, Drag: true, OnDrop: move})),
-			ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(60)}, Drop: ui.Drop(func(e []Entry, _ *ui.DropEvent) { log = append(log, "own "+e[0].Name) })}, ui.Text("own")))
+		return ui.RowWithProps(ui.StackProps{Grow: 1},
+			ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Width: ui.Px(200)}}, FolderTree(FolderTreeProps{Roots: []string{dir}, OnDrop: move})),
+			ui.ColumnWithProps(ui.StackProps{Grow: 1}, Explorer(ExplorerProps{Default: dir, Mode: widgets.SelectMany, Drag: true, OnDrop: move})),
+			ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(60)}, Drop: ui.Drop(func(e []Entry, _ *ui.DropEvent) { log = append(log, "own "+e[0].Name) })}, ui.Text("own")))
 	}, func(w window) {
 		w.waits("b.txt")
 		w.DragTo("b.txt", "sub")

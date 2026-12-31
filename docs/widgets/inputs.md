@@ -21,7 +21,7 @@ problem := ""
 if !strings.Contains(email.Get(), ".") {
 	problem = "This is not a complete address"
 }
-return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
+return ui.GridWithProps(ui.GridProps{Columns: 2, Gap: 16},
 	widgets.Input(widgets.InputProps{
 		Label:       "Name",
 		Value:       name.Bind(),
@@ -137,7 +137,7 @@ A number with buttons. The arrow keys change it by `Step`, and text that is not 
 
 ```go
 count := ui.UseState(ctx, "count", 2.0)
-return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
+return ui.GridWithProps(ui.GridProps{Columns: 2, Gap: 16},
 	widgets.NumberInput(widgets.NumberInputProps{
 		Value: count.Bind(),
 		Min:   0,
@@ -197,7 +197,7 @@ if `OnChange` does not store the new text, the field does not change.
 
 ```go
 title, text := ui.UseState(ctx, "title", "Shopping"), ui.UseState(ctx, "text", "")
-return ui.Column(ui.StackProps{Gap: 10},
+return ui.ColumnWithProps(ui.StackProps{Gap: 10},
 	ui.TextField(ui.TextFieldProps{
 		Value:     title.Get(),
 		OnChange:  title.Set,

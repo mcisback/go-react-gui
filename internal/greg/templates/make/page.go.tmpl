@@ -19,7 +19,7 @@ func {{.Name}}(ctx ui.Context) ui.Node {
 	button := ui.Button(fmt.Sprint("Clicked ", c.Count.Get(), " times"), c.OnClick) // an example
 {{- end}}
 
-	{{if .Style}}all := {{else}}return {{end}}ui.Column(ui.StackProps{CSSClasses: []string{"page"}{{if not .Style}}, Gap: 16{{end}}},
+	{{if .Style}}all := {{else}}return {{end}}ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}{{if not .Style}}, Gap: 16{{end}}},
 		title,
 		content,
 {{- if .Controller}}

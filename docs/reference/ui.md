@@ -8,7 +8,7 @@ The core: basic elements, hooks, windows, styles in Go and events.
 import "github.com/mcisback/go-react-gui/ui"
 ```
 
-**Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWithProps`](#componentwithprops) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Listen`](#listen) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
+**Components:** [`Box`](#box) · [`BoxWithProps`](#boxwithprops) · [`Button`](#button) · [`ButtonWithProps`](#buttonwithprops) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`ColumnWithProps`](#columnwithprops) · [`Component`](#component) · [`ComponentWithProps`](#componentwithprops) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`GridWithProps`](#gridwithprops) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Listen`](#listen) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`RowWithProps`](#rowwithprops) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`ScrollViewWithProps`](#scrollviewwithprops) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StackWithProps`](#stackwithprops) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWithProps`](#textwithprops) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap) · [`WrapWithProps`](#wrapwithprops)
 
 **Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseController`](#usecontroller) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
@@ -21,10 +21,18 @@ import "github.com/mcisback/go-react-gui/ui"
 ### Box
 
 ```go
-func Box(p BoxProps, children ...Node) Node
+func Box(children ...Node) Node
 ```
 
-Box is a rectangle that can be styled, react to the pointer and arrange children, from top to bottom unless its style says otherwise.
+Box groups its children, from top to bottom unless a stylesheet says otherwise. With BoxWithProps, it can be styled and reacts to the pointer and the keyboard.
+
+### BoxWithProps
+
+```go
+func BoxWithProps(p BoxProps, children ...Node) Node
+```
+
+BoxWithProps is a rectangle that can be styled, react to the pointer and arrange children, from top to bottom unless its style says otherwise.
 
 | Property | Type | |
 | --- | --- | --- |
@@ -78,13 +86,13 @@ addButton := ui.Button("Add", add)
 
 Without a function, the button does nothing by itself. Its clicks then go to what is around it, for example to Listen, which can connect all elements of a component in one place.
 
-### ButtonWith
+### ButtonWithProps
 
 ```go
-func ButtonWith(p ButtonProps, children ...Node) Node
+func ButtonWithProps(p ButtonProps, children ...Node) Node
 ```
 
-ButtonWith shows a push button with arbitrary content. Its name in stylesheets is "button".
+ButtonWithProps shows a push button with arbitrary content. Its name in stylesheets is "button".
 
 | Property | Type | |
 | --- | --- | --- |
@@ -109,7 +117,7 @@ func Canvas(p BoxProps, draw func(*Painter), children ...Node) Node
 
 Canvas is a box that draws its content itself. draw is called whenever the window is painted, which can be often, so it should only draw and not compute much. Its name in stylesheets is "canvas".
 
-The properties are those of [`Box`](#box).
+The properties are those of [`BoxWithProps`](#boxwithprops).
 
 ### Checkbox
 
@@ -132,10 +140,22 @@ Checkbox shows a box that can be checked, with a label. Its name in stylesheets 
 ### Column
 
 ```go
-func Column(p StackProps, children ...Node) Node
+func Column(children ...Node) Node
 ```
 
 Column arranges its children from top to bottom. Its name in stylesheets is "column".
+
+### ColumnWithProps
+
+```go
+func ColumnWithProps(p StackProps, children ...Node) Node
+```
+
+ColumnWithProps is a Column with properties, such as the Gap between its children:
+
+```go
+ui.ColumnWithProps(ui.StackProps{Gap: 8}, title, text)
+```
 
 | Property | Type | |
 | --- | --- | --- |
@@ -197,10 +217,22 @@ Fragment groups nodes without adding a box around them. The usual way to render 
 ### Grid
 
 ```go
-func Grid(p GridProps, children ...Node) Node
+func Grid(children ...Node) Node
 ```
 
-Grid arranges its children in columns of equal width. A child covers several of them with Style.Span. Its name in stylesheets is "grid".
+Grid arranges its children in columns of equal width. A child covers several of them with Style.Span. Its name in stylesheets is "grid". How many columns there are is up to a stylesheet, or to GridWithProps; without either, there is one.
+
+### GridWithProps
+
+```go
+func GridWithProps(p GridProps, children ...Node) Node
+```
+
+GridWithProps is a Grid with properties:
+
+```go
+ui.GridWithProps(ui.GridProps{MinColumn: 200, Gap: 12}, cards...)
+```
 
 | Property | Type | |
 | --- | --- | --- |
@@ -328,12 +360,20 @@ Radio shows one of several choices. The application makes sure that only one of 
 ### Row
 
 ```go
-func Row(p StackProps, children ...Node) Node
+func Row(children ...Node) Node
 ```
 
 Row arranges its children from left to right. Its name in stylesheets is "row".
 
-The properties are those of [`Column`](#column).
+### RowWithProps
+
+```go
+func RowWithProps(p StackProps, children ...Node) Node
+```
+
+RowWithProps is a Row with properties, such as the Gap between its children.
+
+The properties are those of [`ColumnWithProps`](#columnwithprops).
 
 ### Scoped
 
@@ -361,12 +401,20 @@ func LoginButton(ctx ui.Context) ui.Node {
 ### ScrollView
 
 ```go
-func ScrollView(p ScrollProps, children ...Node) Node
+func ScrollView(children ...Node) Node
 ```
 
 ScrollView shows its children from top to bottom in an area that scrolls if they do not fit. Without a fixed height, it takes the free space of the Column around it. The mouse wheel, the thumb, and the keys Page Up, Page Down, Home and End move the content, and so does the focus when it reaches something that is not visible.
 
 Its name in stylesheets is "scroll"; its parts are content and thumb. All children are evaluated and laid out, visible or not. For long lists, use VirtualList.
+
+### ScrollViewWithProps
+
+```go
+func ScrollViewWithProps(p ScrollProps, children ...Node) Node
+```
+
+ScrollViewWithProps is a ScrollView with properties.
 
 | Property | Type | |
 | --- | --- | --- |
@@ -389,12 +437,20 @@ Spacer takes up the free space between its siblings.
 ### Stack
 
 ```go
-func Stack(p StackProps, children ...Node) Node
+func Stack(children ...Node) Node
 ```
 
 Stack puts its children on top of each other, the last one in front. It is as large as the largest child. Align places the others horizontally and Justify vertically; by default they fill the stack. Its name in stylesheets is "stack".
 
-The properties are those of [`Column`](#column).
+### StackWithProps
+
+```go
+func StackWithProps(p StackProps, children ...Node) Node
+```
+
+StackWithProps is a Stack with properties.
+
+The properties are those of [`ColumnWithProps`](#columnwithprops).
 
 ### StyledText
 
@@ -501,13 +557,13 @@ TextField is a line of text that the user can edit, with selection, clipboard an
 | `Handle` | [`*FocusHandle`](#focushandle) | See UseFocus |
 | `Style` | [`Style`](#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 
-### TextWith
+### TextWithProps
 
 ```go
-func TextWith(p TextProps, s string) Node
+func TextWithProps(p TextProps, s string) Node
 ```
 
-TextWith shows text that stylesheets can select. The name of all texts is "text".
+TextWithProps shows text that stylesheets can select. The name of all texts is "text".
 
 | Property | Type | |
 | --- | --- | --- |
@@ -559,12 +615,20 @@ A row loses its state when it is scrolled out of sight. Keep in the application 
 ### Wrap
 
 ```go
-func Wrap(p StackProps, children ...Node) Node
+func Wrap(children ...Node) Node
 ```
 
 Wrap arranges its children from left to right and starts another line when there is no more room. Its name in stylesheets is "wrap".
 
-The properties are those of [`Column`](#column).
+### WrapWithProps
+
+```go
+func WrapWithProps(p StackProps, children ...Node) Node
+```
+
+WrapWithProps is a Wrap with properties, such as the Gap between its children and lines.
+
+The properties are those of [`ColumnWithProps`](#columnwithprops).
 
 ## Hooks
 
@@ -759,7 +823,7 @@ func Drag(data any) *DragSource
 Drag lets the user drag a box that stands for data. It goes to a box with a Drop for the same type:
 
 ```go
-ui.Box(ui.BoxProps{Drag: ui.Drag(task)}, ui.Text(task.Title))
+ui.BoxWithProps(ui.BoxProps{Drag: ui.Drag(task)}, ui.Text(task.Title))
 ```
 
 For another picture at the pointer, or to find out how it ended, set the fields of the result, or write a DragSource.
@@ -773,7 +837,7 @@ func Drop[T any](onDrop func(data T, e *DropEvent)) *DropTarget
 Drop accepts data of type T, which comes from a box with Drag:
 
 ```go
-ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { finish(t) })}, ui.Text("Done"))
+ui.BoxWithProps(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { finish(t) })}, ui.Text("Done"))
 ```
 
 In stylesheets, the box matches :drop-over while such data is over it.
@@ -787,7 +851,7 @@ func DropFiles(onDrop func(paths []string, e *DropEvent)) *DropTarget
 DropFiles accepts files and folders that the user drags from another application, such as the Finder or the Explorer.
 
 ```go
-ui.Box(ui.BoxProps{Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) { open(paths) })}, …)
+ui.BoxWithProps(ui.BoxProps{Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) { open(paths) })}, …)
 ```
 
 Around the whole content of a window, it accepts them everywhere.
@@ -1404,7 +1468,7 @@ var details ui.Node
 if open.Get() {
 	details = ui.Text("…")
 }
-return ui.Column(ui.StackProps{}, header, details)
+return ui.Column(header, details)
 ```
 
 A nil Node keeps its place, so siblings do not lose their state when it comes and goes. Nodes are immutable and may be passed around and reused freely.

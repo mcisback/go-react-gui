@@ -154,8 +154,8 @@ func App(ctx ui.Context) ui.Node {
 	})
 	showButton := ui.Button("Show", search)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.Row(ui.StackProps{Gap: 8}, field, showButton),
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, showButton),
 		show(result.Get(), again),
 	)
 }
@@ -164,7 +164,7 @@ func App(ctx ui.Context) ui.Node {
 func show(a answer, again func()) ui.Node {
 	switch {
 	case a.loading:
-		return widgets.Card(widgets.CardProps{},
+		return widgets.Card(
 			widgets.Skeleton(ui.Px(180), 22),
 			widgets.SkeletonText(3),
 		)
@@ -173,7 +173,7 @@ func show(a answer, again func()) ui.Node {
 			Tone:  widgets.Danger,
 			Title: "That did not work",
 			Text:  a.err.Error(),
-			Action: ui.ButtonWith(ui.ButtonProps{
+			Action: ui.ButtonWithProps(ui.ButtonProps{
 				Text:    "Try again",
 				Variant: ui.Outlined,
 				OnClick: again,
@@ -199,13 +199,13 @@ func show(a answer, again func()) ui.Node {
 		Icon:  icons.AlertCircle,
 	})
 
-	return widgets.Card(widgets.CardProps{
+	return widgets.CardWithProps(widgets.CardProps{
 		Title:       p.Name,
 		Description: p.Language,
 		Icon:        icons.Code,
 	},
 		description,
-		ui.Grid(ui.GridProps{Columns: 3, Gap: 12},
+		ui.GridWithProps(ui.GridProps{Columns: 3, Gap: 12},
 			stars,
 			forks,
 			issues,
@@ -331,7 +331,7 @@ work := func() {
 		}
 	}()
 }
-return ui.Column(ui.StackProps{Gap: 8},
+return ui.ColumnWithProps(ui.StackProps{Gap: 8},
 	ui.Button("Start", work),
 	widgets.ProgressBar(widgets.ProgressBarProps{Value: progress.Get()}),
 )

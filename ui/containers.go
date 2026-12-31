@@ -12,16 +12,22 @@ import (
 // Stack puts its children on top of each other, the last one in front. It is as large as
 // the largest child. Align places the others horizontally and Justify vertically; by
 // default they fill the stack. Its name in stylesheets is "stack".
-func Stack(p StackProps, children ...Node) Node { return p.box("stack", children) }
+func Stack(children ...Node) Node { return StackWithProps(StackProps{}, children...) }
+
+// StackWithProps is a Stack with properties.
+func StackWithProps(p StackProps, children ...Node) Node { return p.box("stack", children) }
 
 // Wrap arranges its children from left to right and starts another line when there is no
 // more room. Its name in stylesheets is "wrap".
-func Wrap(p StackProps, children ...Node) Node {
+func Wrap(children ...Node) Node { return WrapWithProps(StackProps{}, children...) }
+
+// WrapWithProps is a Wrap with properties, such as the Gap between its children and lines.
+func WrapWithProps(p StackProps, children ...Node) Node {
 	p.Style.Direction, p.Style.Wrap = DirectionRow, true
 	return p.box("wrap", children)
 }
 
-// GridProps configures a Grid.
+// GridProps configures GridWithProps.
 type GridProps struct {
 	ID         string
 	CSSClasses []string
@@ -34,8 +40,14 @@ type GridProps struct {
 }
 
 // Grid arranges its children in columns of equal width. A child covers several of them with
-// Style.Span. Its name in stylesheets is "grid".
-func Grid(p GridProps, children ...Node) Node {
+// Style.Span. Its name in stylesheets is "grid". How many columns there are is up to a stylesheet,
+// or to GridWithProps; without either, there is one.
+func Grid(children ...Node) Node { return GridWithProps(GridProps{}, children...) }
+
+// GridWithProps is a Grid with properties:
+//
+//	ui.GridWithProps(ui.GridProps{MinColumn: 200, Gap: 12}, cards...)
+func GridWithProps(p GridProps, children ...Node) Node {
 	s := p.Style
 	s.Columns, s.MinColumn = p.Columns, p.MinColumn
 	if p.Columns == 0 && p.MinColumn == 0 {
@@ -71,7 +83,7 @@ type Rect = geom.Rect
 func Canvas(p BoxProps, draw func(*Painter), children ...Node) Node {
 	set(&p.Name, "canvas")
 	p.Draw = draw
-	return Box(p, children...)
+	return BoxWithProps(p, children...)
 }
 
 // IconProps configures an Icon.
@@ -94,7 +106,7 @@ func Icon(p IconProps) Node {
 	set(&st.Height, Px(p.Size))
 	set(&st.AlignSelf, AlignCenter)
 	if p.Icon == nil {
-		return Box(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st})
+		return BoxWithProps(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st})
 	}
 	path, err := p.Icon.Path()
 	if err != nil {
@@ -109,7 +121,7 @@ func Icon(p IconProps) Node {
 	if p.Color.IsSet() {
 		st.TextColor = p.Color
 	}
-	return Box(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st, Draw: func(c *Painter) {
+	return BoxWithProps(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st, Draw: func(c *Painter) {
 		size := math.Min(c.Width, c.Height)
 		if filled {
 			c.FillIcon(path, 0, 0, size, c.Color)

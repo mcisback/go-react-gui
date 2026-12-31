@@ -37,7 +37,7 @@ Components control the window that shows them through `UseWindow`:
 
 ```go
 window := ui.UseWindow(ctx)
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	ui.Button("Fullscreen", func() { window.SetFullscreen(!window.Fullscreen()) }),
 	ui.Button("Quit", window.Close),
 )
@@ -123,11 +123,11 @@ if menuOpen.Get() {
 		Gap:        4,
 		OnDismiss:  func() { menuOpen.Set(false) },
 	},
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Rename"}),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}),
+		ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: "Rename"}),
+		ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}),
 	)
 }
-return ui.ButtonWith(ui.ButtonProps{
+return ui.ButtonWithProps(ui.ButtonProps{
 	Text:    "More",
 	OnClick: func() { menuOpen.Set(true) },
 },

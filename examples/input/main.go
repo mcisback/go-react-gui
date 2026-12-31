@@ -21,7 +21,7 @@ func App(ctx ui.Context) ui.Node {
 	scroll := ui.UseState(ctx, "scroll", 0.0)
 	status := ui.UseState(ctx, "status", "Click the box and type. Tab moves the focus.")
 
-	pad := ui.Box(ui.BoxProps{
+	pad := ui.BoxWithProps(ui.BoxProps{
 		Style: ui.Style{
 			Padding:      ui.Insets(16),
 			Gap:          8,
@@ -54,13 +54,13 @@ func App(ctx ui.Context) ui.Node {
 	)
 
 	action := func(label string, fn func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: fn},
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Secondary, OnClick: fn},
 			ui.Text(label),
 		)
 	}
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 24},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24},
 		pad,
-		ui.Row(ui.StackProps{Gap: 8},
+		ui.RowWithProps(ui.StackProps{Gap: 8},
 			action("Title", func() { window.SetTitle("Input: " + text.Get()) }),
 			action("Fullscreen", func() { window.SetFullscreen(!window.Fullscreen()) }),
 			action("Resize", func() { window.SetSize(700, 400) }),

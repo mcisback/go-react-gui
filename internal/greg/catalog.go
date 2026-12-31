@@ -46,7 +46,7 @@ var catalog = []*widget{
 	// Buttons
 	{name: "Button", pkg: "ui", group: "Buttons", page: "buttons.md#button", about: "a button with a text", words: "button,btn",
 		events: click(byClick),
-		code:   `ui.ButtonWith(ui.ButtonProps{Text: {{label}}, {{if has "delete" "remove"}}Variant: ui.Danger, {{else if has "cancel" "close" "back"}}Variant: ui.Ghost, {{end}}OnClick: {{on "Click"}}})`},
+		code:   `ui.ButtonWithProps(ui.ButtonProps{Text: {{label}}, {{if has "delete" "remove"}}Variant: ui.Danger, {{else if has "cancel" "close" "back"}}Variant: ui.Ghost, {{end}}OnClick: {{on "Click"}}})`},
 	{name: "ActionButton", pkg: "widgets", group: "Buttons", page: "buttons.md#actionbutton", about: "a button with an icon that can show progress", words: "button,btn,submit button,loading button",
 		events: click(byClick), setup: "loading := ui.UseState(ctx, \"loading\", false) // set it to true while something is in progress\n",
 		code: `widgets.ActionButton(widgets.ActionButtonProps{Text: {{label}}, Icon: {{icon "Check"}}, Loading: loading.Get(), OnClick: {{on "Click"}}})`},
@@ -64,7 +64,7 @@ var catalog = []*widget{
 		code: `widgets.SplitButton(widgets.MenuButtonProps{Text: {{label}}, OnClick: {{on "Click"}}, Items: widgets.Items(item("In the background"), item("Later"))})`},
 	{name: "ButtonGroup", pkg: "widgets", group: "Buttons", page: "buttons.md#buttongroup", about: "several connected buttons", words: "button,btn,buttons,button bar",
 		events: []event{{"Select", "func(string)", "on a click on one of them; receives its text"}},
-		setup:  "button := func(text string) ui.Node {\n\treturn ui.ButtonWith(ui.ButtonProps{Text: text, Variant: ui.Outlined, OnClick: func() { {{call \"Select\" \"text\"}} }})\n}\n",
+		setup:  "button := func(text string) ui.Node {\n\treturn ui.ButtonWithProps(ui.ButtonProps{Text: text, Variant: ui.Outlined, OnClick: func() { {{call \"Select\" \"text\"}} }})\n}\n",
 		code:   `widgets.ButtonGroup(button("Left"), button("Center"), button("Right"))`},
 
 	// Text and number inputs
@@ -132,7 +132,7 @@ var catalog = []*widget{
 
 	// Text
 	{name: "Text", pkg: "ui", group: "Text", page: "text.md#text", about: "a text", words: "text", code: `ui.Text({{label}})`},
-	{name: "TextWith", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with classes for a stylesheet", words: "styled text", code: `ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, {{label}})`},
+	{name: "TextWithProps", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with classes for a stylesheet", words: "styled text", code: `ui.TextWithProps(ui.TextProps{CSSClasses: []string{"muted"}}, {{label}})`},
 	{name: "StyledText", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with its own size and color", words: "logo text,big text", code: `ui.StyledText(ui.TextStyle{Size: 24, Weight: ui.WeightBold}, {{label}})`},
 	{name: "Heading", pkg: "widgets", group: "Text", page: "text.md#heading-paragraph-caption-label", about: "a heading", words: "heading,title,headline,header", code: `widgets.Heading(1, {{label}})`},
 	{name: "Paragraph", pkg: "widgets", group: "Text", page: "text.md#heading-paragraph-caption-label", about: "a longer text", words: "paragraph,description,intro,text", code: `widgets.Paragraph({{label}})`},
@@ -152,32 +152,32 @@ var catalog = []*widget{
 		code: `ui.Image(p.Bitmap, ui.ImageProps{Width: ui.Px(160)})`},
 
 	// Containers
-	{name: "Column", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements below each other", words: "column,stack,section,panel,footer,view", code: `ui.Column(ui.StackProps{Gap: 12}, ui.Text({{label}}), ui.Text("Below"))`},
-	{name: "Row", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements next to each other", words: "row,line,bar,header,footer,item", code: `ui.Row(ui.StackProps{Gap: 12, Align: ui.AlignCenter}, ui.Text({{label}}), ui.Spacer(), ui.Text("At the end"))`},
+	{name: "Column", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements below each other", words: "column,stack,section,panel,footer,view", code: `ui.ColumnWithProps(ui.StackProps{Gap: 12}, ui.Text({{label}}), ui.Text("Below"))`},
+	{name: "Row", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements next to each other", words: "row,line,bar,header,footer,item", code: `ui.RowWithProps(ui.StackProps{Gap: 12, Align: ui.AlignCenter}, ui.Text({{label}}), ui.Spacer(), ui.Text("At the end"))`},
 	{name: "Listen", pkg: "ui", group: "Containers", page: "containers.md#listen", about: "hover and focus events for any elements", words: "listen,listener", inline: true,
 		code: "ui.Listen(ui.Listeners{OnHover: func(over bool) { log.Print(\"hover \", over) }}, ui.Button(\"Save\", save))"},
 	{name: "Spacer", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "the free space in a row or column", words: "spacer", inline: true, code: `ui.Spacer()`},
 	{name: "Divider", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "a line in a column", words: "divider", inline: true, code: `ui.Divider()`},
 	{name: "VerticalDivider", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "a line in a row", words: "vertical divider", inline: true, code: `ui.VerticalDivider()`},
-	{name: "Wrap", pkg: "ui", group: "Containers", page: "containers.md#wrap", about: "elements in lines that wrap", words: "wrap,flow,chips,badges", code: `ui.Wrap(ui.StackProps{Gap: 8}, ui.Text({{label}}), ui.Text("Second"), ui.Text("Third"))`},
-	{name: "Grid", pkg: "ui", group: "Containers", page: "containers.md#grid", about: "elements in columns of equal width", words: "grid,tiles,cards", code: `ui.Grid(ui.GridProps{MinColumn: 160, Gap: 12}, ui.Text({{label}}), ui.Text("Second"), ui.Text("Third"))`},
-	{name: "Stack", pkg: "ui", group: "Containers", page: "containers.md#stack", about: "elements on top of each other", words: "stack,layers,overlay", code: `ui.Stack(ui.StackProps{}, ui.Text({{label}}))`},
+	{name: "Wrap", pkg: "ui", group: "Containers", page: "containers.md#wrap", about: "elements in lines that wrap", words: "wrap,flow,chips,badges", code: `ui.WrapWithProps(ui.StackProps{Gap: 8}, ui.Text({{label}}), ui.Text("Second"), ui.Text("Third"))`},
+	{name: "Grid", pkg: "ui", group: "Containers", page: "containers.md#grid", about: "elements in columns of equal width", words: "grid,tiles,cards", code: `ui.GridWithProps(ui.GridProps{MinColumn: 160, Gap: 12}, ui.Text({{label}}), ui.Text("Second"), ui.Text("Third"))`},
+	{name: "Stack", pkg: "ui", group: "Containers", page: "containers.md#stack", about: "elements on top of each other", words: "stack,layers,overlay", code: `ui.Stack(ui.Text({{label}}))`},
 	{name: "Box", pkg: "ui", group: "Containers", page: "containers.md#box", about: "a box that can be styled and clicked", words: "box,tile,area,panel,container",
 		events: []event{{"Click", "func(*ui.PointerEvent)", byClick}, {"Hover", "func(over bool)", "when the pointer comes and goes"}},
-		code: `ui.Box(ui.BoxProps{
+		code: `ui.BoxWithProps(ui.BoxProps{
 	CSSClasses: []string{"card"}, Focusable: true, Cursor: ui.CursorPointer, OnClick: {{on "Click"}},
 	OnPointerEnter: func(*ui.PointerEvent) { {{call "Hover" "true"}} },
 	OnPointerLeave: func(*ui.PointerEvent) { {{call "Hover" "false"}} },
 }, ui.Text({{label}}))`},
 	{name: "ScrollView", pkg: "ui", group: "Containers", page: "containers.md#scrollview", about: "content that scrolls", words: "scroll,scroll area,scrollable,feed,log",
-		setup: "var rows []ui.Node\nfor i := range 30 {\n\trows = append(rows, ui.Text(fmt.Sprint({{label}}, \" \", i+1)))\n}\n", code: `ui.ScrollView(ui.ScrollProps{Gap: 6, Style: ui.Style{Height: ui.Px(200)}}, rows...)`},
+		setup: "var rows []ui.Node\nfor i := range 30 {\n\trows = append(rows, ui.Text(fmt.Sprint({{label}}, \" \", i+1)))\n}\n", code: `ui.ScrollViewWithProps(ui.ScrollProps{Gap: 6, Style: ui.Style{Height: ui.Px(200)}}, rows...)`},
 	{name: "VirtualList", pkg: "ui", group: "Containers", page: "containers.md#virtuallist", about: "any number of rows of the same height", words: "list,rows,log",
 		code: `ui.VirtualList(ui.VirtualListProps{Count: 10_000, RowHeight: 26, Style: ui.Style{Height: ui.Px(200)}, Row: func(i int) ui.Node { return ui.Text(fmt.Sprint({{label}}, " ", i+1)) }})`},
 	{name: "SplitView", pkg: "widgets", group: "Containers", page: "containers.md#splitview", about: "two areas with a line that can be dragged", words: "split,splitter,split pane,panes",
-		code: `widgets.SplitView(widgets.SplitViewProps{Default: 200, Min: 100}, ui.Text({{label}}), ui.Text("The other side"))`},
+		code: `widgets.SplitViewWithProps(widgets.SplitViewProps{Default: 200, Min: 100}, ui.Text({{label}}), ui.Text("The other side"))`},
 	{name: "Card", pkg: "widgets", group: "Containers", page: "containers.md#card", about: "a card with a title and a footer", words: "card,panel,section",
 		events: click("on a click on the button in the footer"),
-		code: `widgets.Card(widgets.CardProps{
+		code: `widgets.CardWithProps(widgets.CardProps{
 	Title: {{label}}, Description: "A short description",
 	Footer: []ui.Node{ui.Button("OK", {{on "Click"}})},
 }, widgets.Paragraph("The content of the card."))`},
@@ -244,16 +244,16 @@ var catalog = []*widget{
 		code: `widgets.Drawer(widgets.DrawerProps{Title: {{label}}, OnClose: p.OnClose}, ui.Text("The content of the panel"))`},
 	{name: "SubWindow", pkg: "ui", group: "Dialogs, messages and popups", page: "overlays.md#subwindow", about: "a second window", words: "window,sub window", make: "window"},
 	{name: "Toaster", pkg: "widgets", group: "Dialogs, messages and popups", page: "overlays.md#toaster-and-usetoasts", about: "a frame in which messages appear", words: "toaster,toast,toasts,notifications,notification,messages", props: []prop{{"Children", "[]ui.Node", "what can show messages with widgets.UseToasts"}},
-		code: `widgets.Toaster(widgets.ToasterProps{Placement: ui.PlaceBottomRight}, p.Children...)`},
+		code: `widgets.ToasterWithProps(widgets.ToasterProps{Placement: ui.PlaceBottomRight}, p.Children...)`},
 	{name: "Tooltip", pkg: "widgets", group: "Dialogs, messages and popups", page: "overlays.md#tooltip", about: "an explanation while the pointer rests on something", words: "tooltip,tip,hint", code: `widgets.Tooltip("An explanation", ui.Text({{label}}))`},
 	{name: "HoverCard", pkg: "widgets", group: "Dialogs, messages and popups", page: "overlays.md#hovercard", about: "more information while the pointer is on something", words: "hover card,preview card,card", code: `widgets.HoverCard(widgets.HoverCardProps{Child: ui.Text({{label}})}, widgets.Heading(4, {{label}}), widgets.Caption("More information"))`},
 	{name: "Popover", pkg: "widgets", group: "Dialogs, messages and popups", page: "overlays.md#popover", about: "a button that opens a small area", words: "popover,popup,flyout",
 		code: `widgets.Popover(widgets.PopoverProps{
 	Trigger: func(toggle func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Text: {{label}}, Variant: ui.Outlined, OnClick: toggle})
+		return ui.ButtonWithProps(ui.ButtonProps{Text: {{label}}, Variant: ui.Outlined, OnClick: toggle})
 	},
 	Content: func(close func()) ui.Node {
-		return ui.Column(ui.StackProps{Gap: 10}, ui.Text("The content"), ui.Button("Close", close))
+		return ui.ColumnWithProps(ui.StackProps{Gap: 10}, ui.Text("The content"), ui.Button("Close", close))
 	},
 })`},
 	{name: "Popup", pkg: "ui", group: "Dialogs, messages and popups", page: "overlays.md#popup", about: "anything above the other elements", words: "popup,pop up,overlay", open: true, code: `ui.Popup(ui.PopupProps{CSSClasses: []string{"card"}, Gap: 4, OnDismiss: p.OnClose}, ui.Text({{label}}))`},
@@ -268,7 +268,7 @@ var catalog = []*widget{
 		code: `widgets.EmptyState(widgets.EmptyStateProps{Icon: {{icon "Inbox"}}, Title: {{label}}, Text: "There is nothing here yet.", Action: ui.Button("Begin", {{on "Click"}})})`},
 	{name: "ProgressBar", pkg: "widgets", group: "Feedback", page: "feedback.md#progressbar", about: "a bar that shows progress", words: "progress,progress bar,loading bar,bar", props: []prop{{"Value", "float64", "from 0 to 1"}}, code: `widgets.ProgressBar(widgets.ProgressBarProps{Value: p.Value})`},
 	{name: "CircularProgress", pkg: "widgets", group: "Feedback", page: "feedback.md#circularprogress", about: "a ring that shows progress", words: "progress,progress ring,ring,progress circle", props: []prop{{"Value", "float64", "from 0 to 1"}}, code: `widgets.CircularProgress(p.Value, 64, ui.Text(fmt.Sprintf("%.0f %%", p.Value*100)))`},
-	{name: "Spinner", pkg: "widgets", group: "Feedback", page: "feedback.md#spinner", about: "something is in progress", words: "spinner,loader,loading,busy", code: `ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, widgets.Spinner(20), ui.Text({{label}}))`},
+	{name: "Spinner", pkg: "widgets", group: "Feedback", page: "feedback.md#spinner", about: "something is in progress", words: "spinner,loader,loading,busy", code: `ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, widgets.Spinner(20), ui.Text({{label}}))`},
 	{name: "Skeleton", pkg: "widgets", group: "Feedback", page: "feedback.md#skeleton-and-skeletontext", about: "a gray area in the place of something that is loading", words: "skeleton,placeholder", code: `widgets.Skeleton(ui.Px(160), 20)`},
 	{name: "SkeletonText", pkg: "widgets", group: "Feedback", page: "feedback.md#skeleton-and-skeletontext", about: "gray lines in the place of a text that is loading", words: "skeleton", code: `widgets.SkeletonText(3)`},
 	{name: "Sparkline", pkg: "widgets", group: "Feedback", page: "feedback.md#sparkline", about: "a tiny chart", words: "sparkline,trend,chart", props: []prop{{"Values", "[]float64", "from left to right"}}, code: `widgets.Sparkline(p.Values, ui.Style{Width: ui.Px(120)})`},
@@ -296,7 +296,7 @@ var catalog = []*widget{
 		setup: "items := ui.UseState(ctx, \"items\", []string{\"First\", \"Second\", \"Third\"}) // your data\n",
 		code: `widgets.Sortable(widgets.SortableProps[string, string]{
 	Items: items.Get(), Key: func(s string) string { return s },
-	Item: func(s string) ui.Node { return widgets.Card(widgets.CardProps{}, ui.Text(s)) },
+	Item: func(s string) ui.Node { return widgets.Card(ui.Text(s)) },
 	OnMove: func(from, to int) {
 		items.Set(widgets.Move(items.Get(), from, to))
 		{{call "Order" "items.Get()"}}

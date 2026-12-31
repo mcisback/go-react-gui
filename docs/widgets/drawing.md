@@ -70,7 +70,7 @@ func Dots(ctx ui.Context, p DotsProps) ui.Node {
 		if i <= p.Value {
 			color = ui.Hex("#2563eb")
 		}
-		dots = append(dots, ui.Box(ui.BoxProps{
+		dots = append(dots, ui.BoxWithProps(ui.BoxProps{
 			Style: ui.Style{
 				Width:        ui.Px(18),
 				Height:       ui.Px(18),
@@ -80,7 +80,7 @@ func Dots(ctx ui.Context, p DotsProps) ui.Node {
 			OnClick: func(*ui.PointerEvent) { p.OnChange(i) },
 		}))
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name:      "dots",
 		Focusable: true,
 		Cursor:    ui.CursorPointer,
@@ -127,7 +127,7 @@ var state ui.StyleState
 if i := 1; i <= 3 {
 	state = ui.StateChecked
 }
-return ui.Box(ui.BoxProps{Name: "dot", State: state})
+return ui.BoxWithProps(ui.BoxProps{Name: "dot", State: state})
 ```
 
 ```scss

@@ -95,7 +95,7 @@ func TestVirtualList(t *testing.T) {
 	var h *ScrollHandle
 	w := open(t, func(ctx Context) Node {
 		h = UseScroll(ctx, "list")
-		return Column(StackProps{Grow: 1}, VirtualList(VirtualListProps{Count: 100_000, RowHeight: 20, Handle: h, Row: func(i int) Node {
+		return ColumnWithProps(StackProps{Grow: 1}, VirtualList(VirtualListProps{Count: 100_000, RowHeight: 20, Handle: h, Row: func(i int) Node {
 			made[i]++
 			return Text(fmt.Sprint("row ", i))
 		}}))
@@ -127,10 +127,10 @@ func TestHorizontalScroll(t *testing.T) {
 	var h *ScrollHandle
 	w := open(t, func(ctx Context) Node {
 		h = UseScroll(ctx, "h")
-		wide := Row(StackProps{Style: Style{Width: Px(900)}}, Text("left"), Spacer(), Text("right"))
-		return Column(StackProps{Grow: 1},
-			Box(BoxProps{Style: Style{Clip: true}}.Follows(h), Row(StackProps{Style: Style{Width: Px(900)}}, Text("head"))),
-			ScrollView(ScrollProps{Horizontal: true, Handle: h}, wide))
+		wide := RowWithProps(StackProps{Style: Style{Width: Px(900)}}, Text("left"), Spacer(), Text("right"))
+		return ColumnWithProps(StackProps{Grow: 1},
+			BoxWithProps(BoxProps{Style: Style{Clip: true}}.Follows(h), RowWithProps(StackProps{Style: Style{Width: Px(900)}}, Text("head"))),
+			ScrollViewWithProps(ScrollProps{Horizontal: true, Handle: h}, wide))
 	})
 	x := w.Find("head").X
 	h.ScrollTo(10, 0)
@@ -152,7 +152,7 @@ func TestWindowPopups(t *testing.T) {
 	var log []string
 	w := open(t, func(ctx Context) Node {
 		typed := UseState(ctx, "typed", "")
-		return Column(StackProps{Grow: 1}, TextField(TextFieldProps{Value: typed.Get(), OnChange: typed.Set, AutoFocus: true}),
+		return ColumnWithProps(StackProps{Grow: 1}, TextField(TextFieldProps{Value: typed.Get(), OnChange: typed.Set, AutoFocus: true}),
 			Popup(PopupProps{Inside: true, Persistent: true, Placement: PlaceBottomRight, Gap: 10, OnDismiss: func() { t.Error("dismissed") }},
 				Button("Note", func() { log = append(log, "note") })))
 	})
@@ -169,9 +169,9 @@ func TestWindowPopups(t *testing.T) {
 
 	closed := 0
 	w = open(t, func(ctx Context) Node {
-		return Column(StackProps{Grow: 1}, Button("Behind", func() { t.Error("clicked behind") }),
+		return ColumnWithProps(StackProps{Grow: 1}, Button("Behind", func() { t.Error("clicked behind") }),
 			Popup(PopupProps{Inside: true, Placement: PlaceFill, OnDismiss: func() { closed++ }},
-				Column(StackProps{Grow: 1, Align: AlignCenter, Justify: JustifyCenter}, Text("Dialog"))))
+				ColumnWithProps(StackProps{Grow: 1, Align: AlignCenter, Justify: JustifyCenter}, Text("Dialog"))))
 	})
 	if r := w.Find("Dialog"); r.X < 150 || r.Y < 130 || r.Y > 160 {
 		t.Errorf("the dialog is at %v", r)
@@ -273,13 +273,13 @@ func TestPositionInStylesheets(t *testing.T) {
 		grid::part(cell).other { color: #00ff00 }
 		.frame.wide::part(x).y { color: #00ff00 }
 	`, func(ctx Context) Node {
-		return Column(StackProps{Grow: 1},
-			TextWith(TextProps{CSSClasses: []string{"corner"}}, "X"),
-			TextWith(TextProps{CSSClasses: []string{"one"}}, strings.Repeat("long ", 50)),
-			Box(BoxProps{CSSClasses: []string{"tags"}}, Text("aaaaaaaaaaaaaaaaaaaaaaaaa"), Text("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")),
-			Box(BoxProps{CSSClasses: []string{"frame"}}),
+		return ColumnWithProps(StackProps{Grow: 1},
+			TextWithProps(TextProps{CSSClasses: []string{"corner"}}, "X"),
+			TextWithProps(TextProps{CSSClasses: []string{"one"}}, strings.Repeat("long ", 50)),
+			BoxWithProps(BoxProps{CSSClasses: []string{"tags"}}, Text("aaaaaaaaaaaaaaaaaaaaaaaaa"), Text("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")),
+			BoxWithProps(BoxProps{CSSClasses: []string{"frame"}}),
 			// Parts inside of a scroll view belong to what is around it.
-			Box(BoxProps{Name: "grid", Composite: true}, ScrollView(ScrollProps{Style: Style{Height: Px(50)}}, TextWith(TextProps{Part: "cell"}, "cell"), TextWith(TextProps{Part: "cell", CSSClasses: []string{"other"}}, "other"))))
+			BoxWithProps(BoxProps{Name: "grid", Composite: true}, ScrollViewWithProps(ScrollProps{Style: Style{Height: Px(50)}}, TextWithProps(TextProps{Part: "cell"}, "cell"), TextWithProps(TextProps{Part: "cell", CSSClasses: []string{"other"}}, "other"))))
 	})
 	if r := w.Find("X"); r.X+r.W != 390 || r.Y < 4 || r.Y > 10 {
 		t.Errorf("the corner is at %v", r)

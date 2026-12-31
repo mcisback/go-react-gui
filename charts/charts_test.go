@@ -18,7 +18,7 @@ func run(t testing.TB, app func(ui.Context) ui.Node, script func(*headless.Windo
 	t.Helper()
 	b := headless.New(script)
 	err := ui.Run(ui.WindowOptions{Backend: b, Width: 640, Height: 400, OnError: func(err error) { t.Errorf("unexpected: %v", err) }}, func(ctx ui.Context) ui.Node {
-		return ui.Column(ui.StackProps{Grow: 1}, app(ctx))
+		return ui.ColumnWithProps(ui.StackProps{Grow: 1}, app(ctx))
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -241,7 +241,7 @@ func TestThemes(t *testing.T) {
 	for _, x := range themes.All() {
 		c := headless.New(func(w *headless.Window) { w.Move(200, 100) })
 		err := ui.Run(ui.WindowOptions{Backend: c, Theme: x.New(), OnError: func(err error) { t.Errorf("%s: %v", x.Name, err) }}, func(ctx ui.Context) ui.Node {
-			return ui.Column(ui.StackProps{Grow: 1}, Chart(ChartProps{Series: []Series{{Y: []float64{1, 2}, Name: "a"}, {Kind: Candles, Candles: []Candle{{1, 3, 0, 2}}}}, Style: fill}),
+			return ui.ColumnWithProps(ui.StackProps{Grow: 1}, Chart(ChartProps{Series: []Series{{Y: []float64{1, 2}, Name: "a"}, {Kind: Candles, Candles: []Candle{{1, 3, 0, 2}}}}, Style: fill}),
 				Gauge(GaugeProps{Value: 95, Danger: 90, Label: "x"}), Pie(PieProps{Slices: []Slice{{Value: 1}}}))
 		})
 		if err != nil {
@@ -299,7 +299,7 @@ func TestZeroIsNotNegative(t *testing.T) {
 func TestNarrowPie(t *testing.T) {
 	for width, below := range map[float64]bool{260: true, 600: false} {
 		run(t, func(ctx ui.Context) ui.Node {
-			return ui.Column(ui.StackProps{Align: ui.AlignStart}, ui.Column(ui.StackProps{Style: ui.Style{Width: ui.Px(width)}},
+			return ui.ColumnWithProps(ui.StackProps{Align: ui.AlignStart}, ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Width: ui.Px(width)}},
 				Pie(PieProps{Slices: []Slice{{Label: "Long name", Value: 75}, {Label: "B", Value: 25}}}), ui.Text("end")))
 		}, func(w *headless.Window) {
 			r := w.Find("Long name")

@@ -23,11 +23,11 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 
 	// The elements.
 	label := ui.Text(p.Label + ": " + strconv.Itoa(count.Get()))
-	resetButton := ui.ButtonWith(ui.ButtonProps{Text: "Reset", Variant: ui.Ghost, OnClick: reset})
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{Text: "Reset", Variant: ui.Ghost, OnClick: reset})
 	addButton := ui.Button("Add", add)
 
 	// How they are arranged.
-	return ui.Row(ui.StackProps{CSSClasses: []string{"counter"}},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: []string{"counter"}},
 		label,
 		ui.Spacer(),
 		resetButton,

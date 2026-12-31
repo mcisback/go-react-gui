@@ -68,7 +68,7 @@ func Counter(ctx ui.Context) ui.Node {
 	number := ui.Text(fmt.Sprint(c.Count.Get()))
 	addButton := ui.Button("Add one", c.OnIncrement) // without (), because it is not called now
 
-	return ui.Row(ui.StackProps{Gap: 8},
+	return ui.RowWithProps(ui.StackProps{Gap: 8},
 		number,
 		addButton,
 	)
@@ -125,7 +125,7 @@ func AddRow(ctx ui.Context) ui.Node {
 	number := ui.Text(fmt.Sprint(c.Count.Get()))
 	addButton := ui.Button("Add one")
 
-	return ui.Row(ui.StackProps{Gap: 8},
+	return ui.RowWithProps(ui.StackProps{Gap: 8},
 		number,
 		ui.Listen(ui.Listeners{OnClick: c.OnIncrement}, addButton),
 	)
@@ -148,7 +148,7 @@ func Tasks(ctx ui.Context) ui.Node {
 	for _, t := range c.Tasks.Get() {
 		rows = append(rows, ui.Keyed(t.ID, ui.Button("Delete "+t.Title, ui.With(c.OnDelete, t.ID))))
 	}
-	return ui.Column(ui.StackProps{Gap: 4}, rows...)
+	return ui.ColumnWithProps(ui.StackProps{Gap: 4}, rows...)
 }
 ```
 
@@ -249,7 +249,7 @@ func CardView(ctx ui.Context, card Card) ui.Node {
 	c := ui.UseController(ctx, NewCardController)
 	c.Card = card
 
-	return ui.Row(ui.StackProps{}, ui.Text(card.Title), ui.Button("Delete", c.OnDelete))
+	return ui.Row(ui.Text(card.Title), ui.Button("Delete", c.OnDelete))
 }
 ```
 

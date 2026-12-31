@@ -205,19 +205,19 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 			if p.Icon != nil {
 				glyph = p.Icon(t.key, t.open)
 			}
-			return ui.Fragment(icon(glyph, 16), ui.TextWith(ui.TextProps{MaxLines: 1}, p.Label(t.key)))
+			return ui.Fragment(icon(glyph, 16), ui.TextWithProps(ui.TextProps{MaxLines: 1}, p.Label(t.key)))
 		}
 		content = ui.VirtualList(ui.VirtualListProps{
 			Count: len(rows), RowHeight: p.RowHeight, Handle: r.handle, Key: func(i int) any { return rows[i].key },
 			Row: func(i int) ui.Node {
 				t := rows[i]
-				arrow := ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(16)}})
+				arrow := ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(16)}})
 				if t.branch {
 					glyph := icons.ChevronRight
 					if t.open {
 						glyph = icons.ChevronDown
 					}
-					arrow = ui.Box(ui.BoxProps{Part: "arrow", OnPointerDown: func(e *ui.PointerEvent) {
+					arrow = ui.BoxWithProps(ui.BoxProps{Part: "arrow", OnPointerDown: func(e *ui.PointerEvent) {
 						toggle(i, !t.open)
 						e.StopPropagation()
 					}}, icon(glyph, 14))
@@ -247,7 +247,7 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 				if into {
 					b.CSSClasses = append(b.CSSClasses, "into")
 				}
-				row := ui.Box(b, arrow, box, label(t), mark)
+				row := ui.BoxWithProps(b, arrow, box, label(t), mark)
 				if p.Menu != nil {
 					return ContextMenu(p.Menu(t.key), row)
 				}
@@ -255,7 +255,7 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 			},
 		})
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "tree", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
 		OnFocus: func() {
 			if r.at.Get() < 0 && len(rows) > 0 {

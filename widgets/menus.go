@@ -154,7 +154,7 @@ func menu(ctx ui.Context, p MenuProps) ui.Node {
 		} else if s := m.Shortcut.String(); s != "" {
 			trailing = part("shortcut", s)
 		}
-		rows = append(rows, ui.Box(ui.BoxProps{
+		rows = append(rows, ui.BoxWithProps(ui.BoxProps{
 			Name: "menuitem", Composite: true, State: selected(at.Get() == i) | checked(m.Checked), Disabled: m.Disabled,
 			OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); run(i) },
 			OnPointerEnter: func(*ui.PointerEvent) {
@@ -168,7 +168,7 @@ func menu(ctx ui.Context, p MenuProps) ui.Node {
 		}, mark, part("label", m.Label), ui.Spacer(), trailing, submenu))
 	}
 	return ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Placement: p.Placement, X: p.X, Y: p.Y, Gap: 4, OnDismiss: p.OnClose, Attached: p.parent != nil},
-		ui.Box(ui.BoxProps{Style: ui.Style{Gap: 1}, OnShortcut: func(e *ui.KeyEvent) {
+		ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Gap: 1}, OnShortcut: func(e *ui.KeyEvent) {
 			now := at.Get()
 			n := len(p.Items)
 			move := func(dir int) {
@@ -249,7 +249,7 @@ func contextMenu(ctx ui.Context, p contextMenuProps) ui.Node {
 	if a := at.Get(); a.open {
 		open = Menu(MenuProps{Items: p.items, Placement: ui.PlaceAt, X: a.x, Y: a.y, OnClose: func() { at.Set(place{}) }})
 	}
-	return ui.Box(ui.BoxProps{Name: "contextmenu", OnPointerUp: func(e *ui.PointerEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "contextmenu", OnPointerUp: func(e *ui.PointerEvent) {
 		if e.Button == ui.ButtonSecondary && len(p.items) > 0 {
 			at.Set(place{true, e.X, e.Y})
 			e.StopPropagation()
@@ -272,7 +272,7 @@ func menuBar(ctx ui.Context, items []MenuItem) ui.Node {
 				open.Set((i + dir + len(items)) % len(items))
 			}}))
 		}
-		out = append(out, ui.Box(ui.BoxProps{
+		out = append(out, ui.BoxWithProps(ui.BoxProps{
 			Part: "item", State: selected(open.Get() == i), Focusable: true, Disabled: m.Disabled,
 			OnClick: func(*ui.PointerEvent) { open.Set(i) },
 			OnPointerEnter: func(*ui.PointerEvent) {
@@ -282,13 +282,13 @@ func menuBar(ctx ui.Context, items []MenuItem) ui.Node {
 			},
 		}, ui.Text(m.Label), panel))
 	}
-	return ui.Box(ui.BoxProps{Name: "menubar", Composite: true}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "menubar", Composite: true}, out...)
 }
 
 // Shortcuts runs commands when their shortcuts are pressed anywhere in the window, unless
 // something at the focus uses the keys. It draws nothing itself.
 func Shortcuts(commands []Command, children ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "shortcuts", Style: ui.Style{Grow: 1, Shrink: 1}, OnShortcut: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "shortcuts", Style: ui.Style{Grow: 1, Shrink: 1}, OnShortcut: func(e *ui.KeyEvent) {
 		for _, c := range commands {
 			if !c.Disabled && c.Shortcut.Matches(e) {
 				e.StopPropagation()
@@ -313,18 +313,18 @@ func Toolbar(commands []Command, extra ...ui.Node) ui.Node {
 			label += "  " + s
 		}
 		if c.Icon == nil {
-			out = append(out, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: c.Label, Disabled: c.Disabled, State: selected(c.Checked), OnClick: c.Run}))
+			out = append(out, ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, Text: c.Label, Disabled: c.Disabled, State: selected(c.Checked), OnClick: c.Run}))
 			continue
 		}
 		out = append(out, IconButton(IconButtonProps{Icon: c.Icon, Label: label, Variant: ui.Ghost, Disabled: c.Disabled, Selected: c.Checked, OnClick: c.Run}))
 	}
-	return ui.Row(ui.StackProps{CSSClasses: []string{"toolbar"}}, append(out, extra...)...)
+	return ui.RowWithProps(ui.StackProps{CSSClasses: []string{"toolbar"}}, append(out, extra...)...)
 }
 
 // StatusBar shows information at the bottom of the window. Its name in stylesheets is
 // "statusbar".
 func StatusBar(children ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "statusbar"}, children...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "statusbar"}, children...)
 }
 
 // CommandPaletteProps configures a CommandPalette.
@@ -389,8 +389,8 @@ func commandPalette(ctx ui.Context, p CommandPaletteProps) ui.Node {
 	}
 	const height = 36.0
 	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"top"}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
-			ui.Box(ui.BoxProps{
+		ui.BoxWithProps(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"top"}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
+			ui.BoxWithProps(ui.BoxProps{
 				Name: "dialog", CSSClasses: []string{"palette"}, Style: ui.Style{Width: ui.Px(560), MaxWidth: ui.Percent(100)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 				OnKeyDown: func(e *ui.KeyEvent) {
@@ -410,7 +410,7 @@ func commandPalette(ctx ui.Context, p CommandPaletteProps) ui.Node {
 					Count: len(list), RowHeight: height, Handle: handle, Style: ui.Style{Height: ui.Px(float64(min(len(list), 9)) * height)},
 					Row: func(i int) ui.Node {
 						c := list[i]
-						return ui.Box(ui.BoxProps{
+						return ui.BoxWithProps(ui.BoxProps{
 							Name: "option", State: selected(i == now), OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); run(i) },
 							OnPointerMove: func(*ui.PointerEvent) { at.Set(i) },
 						}, icon(c.Icon, 16), ui.Text(c.Label), ui.Spacer(), when(c.title != "", text("small muted", c.title)),

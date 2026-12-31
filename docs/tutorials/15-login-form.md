@@ -172,7 +172,7 @@ func LoginForm(ctx ui.Context) ui.Node {
 		hint = widgets.Caption("Have you forgotten your password?")
 	}
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"login-form"}, Gap: 14},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"login-form"}, Gap: 14},
 		usernameField,
 		passwordField,
 		problem,
@@ -223,8 +223,8 @@ func App(ctx ui.Context) ui.Node {
 		content = widgets.Heading(2, "Hello "+user)
 	}
 
-	return widgets.Toaster(widgets.ToasterProps{},
-		ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content),
+	return widgets.Toaster(
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content),
 	)
 }
 ```

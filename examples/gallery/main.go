@@ -115,8 +115,8 @@ next:
 			Text:  "Try a shorter word, or choose a category.",
 		}))
 	}
-	content := ui.Column(ui.StackProps{CSSClasses: kit.Class("main")},
-		ui.Row(ui.StackProps{CSSClasses: kit.Class("gallery-head")},
+	content := ui.ColumnWithProps(ui.StackProps{CSSClasses: kit.Class("main")},
+		ui.RowWithProps(ui.StackProps{CSSClasses: kit.Class("gallery-head")},
 			widgets.Heading(1, title),
 			ui.Spacer(),
 			widgets.SearchInput(widgets.InputProps{
@@ -130,13 +130,13 @@ next:
 				OnClick: open.Run,
 			}),
 		),
-		ui.Keyed(title, ui.ScrollView(ui.ScrollProps{
+		ui.Keyed(title, ui.ScrollViewWithProps(ui.ScrollProps{
 			CSSClasses: kit.Class("gallery"),
 			Gap:        16,
 		}, cards...)),
 	)
 	if page.Get() == "Appearance" && len(words) == 0 {
-		content = ui.Column(ui.StackProps{CSSClasses: kit.Class("main")},
+		content = ui.ColumnWithProps(ui.StackProps{CSSClasses: kit.Class("main")},
 			ui.Component(kit.Appearance),
 		)
 	}
@@ -147,9 +147,9 @@ next:
 			OnClose:  func() { palette.Set(false) },
 		})
 	}
-	return widgets.Toaster(widgets.ToasterProps{}, widgets.Shortcuts([]widgets.Command{open},
-		ui.Box(ui.BoxProps{CSSClasses: kit.Class("layout")},
-			ui.Column(ui.StackProps{CSSClasses: kit.Class("sidebar")},
+	return widgets.Toaster(widgets.Shortcuts([]widgets.Command{open},
+		ui.BoxWithProps(ui.BoxProps{CSSClasses: kit.Class("layout")},
+			ui.ColumnWithProps(ui.StackProps{CSSClasses: kit.Class("sidebar")},
 				kit.Label("brand", "Components"),
 				widgets.NavList(widgets.NavListProps{
 					Items: nav,
@@ -169,7 +169,7 @@ func DemoCard(ctx ui.Context, d Demo) ui.Node {
 	if code.Get() {
 		text = widgets.CodeBlock(sourceOf(d.Func))
 	}
-	return widgets.Card(widgets.CardProps{
+	return widgets.CardWithProps(widgets.CardProps{
 		Title:       d.Name,
 		Description: d.About,
 		Actions: []ui.Node{
@@ -180,7 +180,7 @@ func DemoCard(ctx ui.Context, d Demo) ui.Node {
 			}),
 		},
 	},
-		ui.Column(ui.StackProps{CSSClasses: kit.Class("demo")},
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: kit.Class("demo")},
 			ui.Component(d.Show),
 		),
 		text,

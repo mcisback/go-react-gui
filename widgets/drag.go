@@ -88,9 +88,9 @@ func (d *rowDrag[T]) source(i int) *ui.DragSource {
 // dragPreview shows what is dragged, with the number of things if there are several.
 func dragPreview(content ui.Node, count int) ui.Node {
 	if count < 2 {
-		return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, content)
+		return ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, content)
 	}
-	return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, content, Badge(fmt.Sprint(count), Info))
+	return ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, content, Badge(fmt.Sprint(count), Info))
 }
 
 // target accepts rows of the same list, and what onDrop is for.
@@ -159,7 +159,7 @@ func dropLine(below bool, left float64) ui.Node {
 	} else {
 		s.Top = ui.Px(0)
 	}
-	return ui.Box(ui.BoxProps{Part: "dropline", Style: s})
+	return ui.BoxWithProps(ui.BoxProps{Part: "dropline", Style: s})
 }
 
 // moves returns the steps, each from an index to another, that bring rows to a gap between rows
@@ -277,7 +277,7 @@ func sortable[T any, K comparable](ctx ui.Context, p SortableProps[T, K]) ui.Nod
 		if gap := d.gap.Get(); gap == i || gap == len(p.Items) && i == gap-1 {
 			line = p.line(gap > i)
 		}
-		children = append(children, ui.Keyed(p.Key(item), ui.Box(b, p.Item(item), line)))
+		children = append(children, ui.Keyed(p.Key(item), ui.BoxWithProps(b, p.Item(item), line)))
 	}
 	if len(p.Items) == 0 {
 		children = append(children, p.Empty)
@@ -288,7 +288,7 @@ func sortable[T any, K comparable](ctx ui.Context, p SortableProps[T, K]) ui.Nod
 	if p.Horizontal {
 		b.Style.Direction = ui.DirectionRow
 	}
-	return ui.Box(b, children...)
+	return ui.BoxWithProps(b, children...)
 }
 
 // line is in the middle between two items.
@@ -306,7 +306,7 @@ func (p *SortableProps[T, K]) line(after bool) ui.Node {
 	default:
 		s.Left, s.Right, s.Top, s.Height = ui.Px(0), ui.Px(0), away, ui.Px(width)
 	}
-	return ui.Box(ui.BoxProps{Part: "dropline", Style: s})
+	return ui.BoxWithProps(ui.BoxProps{Part: "dropline", Style: s})
 }
 
 // FileDropProps configures a FileDrop.
@@ -395,7 +395,7 @@ func fileDrop(ctx ui.Context, p FileDropProps) ui.Node {
 			}
 		})
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Name: "filedrop", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true, Disabled: p.Disabled,
 		Drop: ui.DropFiles(func(paths []string, _ *ui.DropEvent) { take(paths) }), OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); choose() },
 	}, icon(p.Icon, 26), part("text", p.Text), when(p.Hint != "", part("hint", p.Hint)), when(problem.Get() != "", part("problem", problem.Get())))

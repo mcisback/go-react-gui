@@ -6,7 +6,7 @@ import "github.com/mcisback/go-react-gui/ui"
 func App(ctx ui.Context) ui.Node {
 	greeting := ui.Text("Hello from {{.Title}}")
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		greeting,
 	)
 }

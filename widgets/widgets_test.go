@@ -36,7 +36,7 @@ func runThemed(t *testing.T, theme *ui.Theme, app func(ui.Context) ui.Node, scri
 
 // page puts children below each other.
 func page(children ...ui.Node) ui.Node {
-	return ui.Column(ui.StackProps{Grow: 1, Padding: 20, Gap: 10, Align: ui.AlignStart}, children...)
+	return ui.ColumnWithProps(ui.StackProps{Grow: 1, Padding: 20, Gap: 10, Align: ui.AlignStart}, children...)
 }
 
 func (w window) sees(step, want string) {
@@ -179,7 +179,9 @@ func TestMultiSelectAndGroups(t *testing.T) {
 func TestSliders(t *testing.T) {
 	value, committed, period := 0.0, 0, Range{}
 	run(t, func(ctx ui.Context) ui.Node {
-		wide := func(n ui.Node) ui.Node { return ui.Column(ui.StackProps{Style: ui.Style{Width: ui.Px(216)}}, n) }
+		wide := func(n ui.Node) ui.Node {
+			return ui.ColumnWithProps(ui.StackProps{Style: ui.Style{Width: ui.Px(216)}}, n)
+		}
 		return page(wide(Slider(SliderProps{Max: 10, Step: 0.1, OnChange: func(v float64) { value = v }, OnCommit: func(float64) { committed++ }})),
 			wide(RangeSlider(RangeSliderProps{OnChange: func(r Range) { period = r }})))
 	}, func(w window) {
@@ -399,7 +401,7 @@ func TestToasts(t *testing.T) {
 	var toasts Toasts
 	undone := false
 	run(t, func(ctx ui.Context) ui.Node {
-		return Toaster(ToasterProps{Max: 2}, ui.Component(func(ctx ui.Context) ui.Node {
+		return ToasterWithProps(ToasterProps{Max: 2}, ui.Component(func(ctx ui.Context) ui.Node {
 			toasts = UseToasts(ctx)
 			return page(ui.Text("app"))
 		}))
@@ -521,7 +523,7 @@ func TestCalendar(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
 		r := ui.UseState(ctx, "range", DateRange{From: start, To: start})
 		period = r.Get()
-		return page(ui.Row(ui.StackProps{Gap: 20},
+		return page(ui.RowWithProps(ui.StackProps{Gap: 20},
 			Calendar(CalendarProps{Default: start, AutoFocus: true, OnChange: func(d time.Time) { day = d }, Disabled: func(d time.Time) bool { return d.Weekday() == time.Sunday }}),
 			Calendar(CalendarProps{Range: r.Bind()})), DatePicker(DatePickerProps{Default: start, Max: start.AddDate(0, 0, 5)}))
 	}, func(w window) {
@@ -802,7 +804,7 @@ func TestList(t *testing.T) {
 			return out
 		}())
 		items = s.Get()
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(300), Height: ui.Px(400)}}, List(ListProps[int, int]{
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(300), Height: ui.Px(400)}}, List(ListProps[int, int]{
 			Items: items, Key: func(i int) int { return i }, Row: func(i int) ui.Node { return ui.Text(fmt.Sprint("n", i)) },
 			Mode: SelectMany, OnSelect: func(s Selection[int]) { chosen = s }, OnOpen: func(i int) { opened = append(opened, i) },
 			OnMove: func(from, to int) { s.Set(Move(s.Get(), from, to)) },
@@ -874,7 +876,7 @@ func TestTree(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
 		m := ui.UseState(ctx, "marks", Selection[string]{})
 		marks = m.Get()
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(300), Height: ui.Px(400)}}, Tree(TreeProps[string]{
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(300), Height: ui.Px(400)}}, Tree(TreeProps[string]{
 			Roots: []string{"a", "b"}, Children: children, Branch: func(k string) bool { return len(k) < 5 }, Label: func(k string) string { return k },
 			Mode: SelectOne, OnOpen: func(k string) { opened = k }, Checks: true, Checked: m.Bind(),
 		})))
@@ -925,7 +927,7 @@ func TestDataGrid(t *testing.T) {
 	saved := ""
 	run(t, func(ctx ui.Context) ui.Node {
 		rows := ui.UseState(ctx, "rows", people(50_000))
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(500), Height: ui.Px(400)}}, DataGrid(DataGridProps[person, int]{
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(500), Height: ui.Px(400)}}, DataGrid(DataGridProps[person, int]{
 			Rows: rows.Get(), Key: func(p person) int { return p.ID }, Mode: SelectMany,
 			Columns: columns(func(p person, s string) string {
 				if s == "" {
@@ -982,7 +984,7 @@ func TestDataGrid(t *testing.T) {
 
 func TestResizingColumns(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(700), Height: ui.Px(200)}}, DataGrid(DataGridProps[person, int]{
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(700), Height: ui.Px(200)}}, DataGrid(DataGridProps[person, int]{
 			Rows: people(3), Key: func(p person) int { return p.ID }, Columns: columns(nil)})))
 	}, func(w window) {
 		x := w.Find("Age").X
@@ -1002,7 +1004,7 @@ func TestResizingColumns(t *testing.T) {
 func TestSplitViewAndCollapsible(t *testing.T) {
 	size := 0.0
 	run(t, func(ctx ui.Context) ui.Node {
-		return SplitView(SplitViewProps{Default: 200, Min: 100, Max: 300, OnChange: func(v float64) { size = v }},
+		return SplitViewWithProps(SplitViewProps{Default: 200, Min: 100, Max: 300, OnChange: func(v float64) { size = v }},
 			Accordion(AccordionProps{Default: []string{"One"}, Items: []AccordionItem{{Title: "One", Content: ui.Text("first")}, {Title: "Two", Content: ui.Text("second")}}}),
 			ui.Text("right"))
 	}, func(w window) {
@@ -1029,7 +1031,7 @@ func TestSplitViewAndCollapsible(t *testing.T) {
 
 // everything shows all components at once.
 func everything(ctx ui.Context) ui.Node {
-	return ui.ScrollView(ui.ScrollProps{Gap: 10},
+	return ui.ScrollViewWithProps(ui.ScrollProps{Gap: 10},
 		Heading(1, "H1"), Paragraph("Text"), Code("x"), CodeBlock("a\nb"), Quote(ui.Text("q")), Kbd("Ctrl", "K"), Link("link", nil), Truncated("long", 1),
 		IconButton(IconButtonProps{Icon: icons.Plus, Label: "Add"}), ActionButton(ActionButtonProps{Text: "Go", Icon: icons.Play, Loading: true}),
 		ToggleButton(ToggleButtonProps{Text: "Bold", Icon: icons.Bold}), SplitButton(MenuButtonProps{Text: "Run"}),
@@ -1039,12 +1041,12 @@ func everything(ctx ui.Context) ui.Node {
 		Input(InputProps{Label: "L", Rows: 3, MaxLength: 10, Counter: true}), SearchInput(InputProps{}), Rating(RatingProps{Default: 3}),
 		Segmented(GroupProps[string]{Options: Options("a", "b"), Default: "a"}), ColorSwatches(SwatchesProps{Colors: []ui.Color{ui.RGB(1, 2, 3)}}),
 		Toolbar([]Command{{Label: "Save", Icon: icons.Save}, {}, {Label: "Text"}}), StatusBar(ui.Text("ready")),
-		Card(CardProps{Title: "Card", Description: "d", Footer: []ui.Node{ui.Button("OK", nil)}}, ui.Text("x")),
+		CardWithProps(CardProps{Title: "Card", Description: "d", Footer: []ui.Node{ui.Button("OK", nil)}}, ui.Text("x")),
 		StatCard(StatCardProps{Label: "Sales", Value: "7", Change: -3, Trend: []float64{1, 2}}), GroupBox("Group", ui.Text("x")),
 		DescriptionList(Detail{Label: "k", Value: "v"}), Avatar("Ada Lovelace", 32), Steps(1, "a", "b", "c"),
 		Calendar(CalendarProps{}), DatePicker(DatePickerProps{}), TimeInput(TimeInputProps{}), PinInput(PinInputProps{}), TagInput(TagInputProps{Default: []string{"t"}}),
 		Select(SelectProps[string]{Options: Options("s"), Default: "s"}), Slider(SliderProps{Default: 30, Format: func(v float64) string { return fmt.Sprint(v) }}),
-		ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(200)}}, DataGrid(DataGridProps[person, int]{Rows: people(5), Key: func(p person) int { return p.ID }, Columns: columns(nil)})),
+		ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Height: ui.Px(200)}}, DataGrid(DataGridProps[person, int]{Rows: people(5), Key: func(p person) int { return p.ID }, Columns: columns(nil)})),
 	)
 }
 
@@ -1116,13 +1118,13 @@ func BenchmarkFormWith100Inputs(b *testing.B) {
 		for i := range 100 {
 			rows = append(rows, Input(InputProps{Label: "Label", Default: fmt.Sprint("field ", i), Icon: icons.User}))
 		}
-		return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
+		return ui.ScrollViewWithProps(ui.ScrollProps{Gap: 8}, rows...)
 	})
 }
 
 func TestLongBreadcrumbShowsItsEnd(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(120)}}, Breadcrumb(0, Crumb{Label: "a long beginning"}, Crumb{Label: "and more"}, Crumb{Label: "the end"})), Breadcrumb(0, Crumb{Label: "short"}))
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(120)}}, Breadcrumb(0, Crumb{Label: "a long beginning"}, Crumb{Label: "and more"}, Crumb{Label: "the end"})), Breadcrumb(0, Crumb{Label: "short"}))
 	}, func(w window) {
 		if r := w.Find("the end"); r.X < 20 || r.X+r.W > 141 {
 			t.Errorf("the end is at %v", r)
@@ -1143,7 +1145,7 @@ func TestExplicitHeight(t *testing.T) {
 	}
 	for _, grow := range []float64{0, 1} {
 		run(t, func(ctx ui.Context) ui.Node {
-			return ui.Column(ui.StackProps{Grow: grow}, grid(ui.Style{Height: ui.Px(120)}), ui.Text("below"))
+			return ui.ColumnWithProps(ui.StackProps{Grow: grow}, grid(ui.Style{Height: ui.Px(120)}), ui.Text("below"))
 		}, func(w window) {
 			w.sees("grid", "Text|first|second|below")
 			if y := w.Find("below").Y; y < 118 || y > 130 {
@@ -1154,7 +1156,7 @@ func TestExplicitHeight(t *testing.T) {
 	// The width in a column, or an own Grow, change nothing about filling the space.
 	for _, style := range []ui.Style{{Width: ui.Px(300)}, {Height: ui.Px(120), Grow: 1}} {
 		run(t, func(ctx ui.Context) ui.Node {
-			return ui.Column(ui.StackProps{Grow: 1}, grid(style), ui.Text("below"))
+			return ui.ColumnWithProps(ui.StackProps{Grow: 1}, grid(style), ui.Text("below"))
 		}, func(w window) {
 			if y := w.Find("below").Y; y < 500 {
 				t.Errorf("%+v: the grid ends at %v", style, y)
@@ -1166,10 +1168,10 @@ func TestExplicitHeight(t *testing.T) {
 // What concerns the place of an input in its surroundings applies to all of it.
 func TestInputStyle(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
-		return ui.Column(ui.StackProps{},
-			ui.Row(ui.StackProps{}, Input(InputProps{Label: "One", Style: ui.Style{Grow: 1}}), ui.Text("end")),
-			ui.Row(ui.StackProps{}, Input(InputProps{Style: ui.Style{Width: ui.Px(300), Margin: ui.InsetsXY(10, 0)}}), ui.Text("after")),
-			ui.Row(ui.StackProps{}, Field(FieldProps{Label: "Two", Style: ui.Style{Grow: 1}}, Slider(SliderProps{})), ui.Text("last")))
+		return ui.Column(
+			ui.Row(Input(InputProps{Label: "One", Style: ui.Style{Grow: 1}}), ui.Text("end")),
+			ui.Row(Input(InputProps{Style: ui.Style{Width: ui.Px(300), Margin: ui.InsetsXY(10, 0)}}), ui.Text("after")),
+			ui.Row(Field(FieldProps{Label: "Two", Style: ui.Style{Grow: 1}}, Slider(SliderProps{})), ui.Text("last")))
 	}, func(w window) {
 		for _, s := range []string{"end", "last"} {
 			if r := w.Find(s); r.X+r.W < 795 {

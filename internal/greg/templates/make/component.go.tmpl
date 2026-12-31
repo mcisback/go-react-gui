@@ -26,7 +26,7 @@ func {{.Name}}(ctx ui.Context{{if .Fields}}, p {{.Name}}Props{{end}}) ui.Node {
 {{- if .Controller}}
 	button := ui.Button(fmt.Sprint("Clicked ", c.Count.Get(), " times"), c.OnClick)
 {{end}}
-	{{if .Style}}content{{else}}return{{end}} {{if .Style}}:= {{end}}ui.Column(ui.StackProps{ {{- if not .Style}}CSSClasses: []string{"{{.Kebab}}"}, Gap: 8{{end}}},
+	{{if .Style}}content := {{else}}return {{end}}ui.Column{{if not .Style}}WithProps(ui.StackProps{CSSClasses: []string{"{{.Kebab}}"}, Gap: 8},{{else}}({{end}}
 		{{- range .Fields}}
 		{{.Show}},
 		{{- else}}

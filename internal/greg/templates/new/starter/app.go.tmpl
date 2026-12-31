@@ -21,8 +21,8 @@ func App(ctx ui.Context) ui.Node {
 	nameField := widgets.Input(widgets.InputProps{Label: "Your name", Value: name.Bind(), AutoFocus: true})
 	clicks := ui.ComponentWithProps(counter.Counter, counter.CounterProps{Label: "Clicks", Step: 1})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Card(widgets.CardProps{CSSClasses: []string{"welcome"}},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		widgets.CardWithProps(widgets.CardProps{CSSClasses: []string{"welcome"}},
 			title,
 			hint,
 			nameField,

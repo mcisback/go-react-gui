@@ -44,7 +44,7 @@ Next to each other, on top of each other with `Stacked`, or sideways with `Horiz
 <img src="../images/widgets/chart-bars.png" width="560" alt="Stacked bars, and horizontal ones">
 
 ```go
-return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
+return ui.GridWithProps(ui.GridProps{Columns: 2, Gap: 16},
 	charts.Chart(charts.ChartProps{
 		Labels:  []string{"Q1", "Q2", "Q3", "Q4"},
 		Stacked: true,
@@ -215,7 +215,7 @@ A value between two limits. From `Warning` and `Danger` on, it changes its color
 <img src="../images/widgets/gauge.png" width="260" alt="An arc at 78 percent">
 
 ```go
-return ui.Row(ui.StackProps{}, charts.Gauge(charts.GaugeProps{
+return ui.Row(charts.Gauge(charts.GaugeProps{
 	Value:   78,
 	Warning: 70,
 	Danger:  90,

@@ -368,10 +368,11 @@ func TestWidgetGuide(t *testing.T) {
 				if pkg == "ui" && slices.Contains(placed, name) {
 					examples = everything.String()
 				}
-				if !regexp.MustCompile(`\b` + pkg + `\.` + name + `\b[(\[,)]`).MatchString(examples) {
+				either := strings.TrimSuffix(name, "WithProps") // one of the two forms is enough
+				if !regexp.MustCompile(`\b` + pkg + `\.` + either + `(WithProps)?\b[(\[,)]`).MatchString(examples) {
 					t.Errorf("%s.%s has no example", pkg, name)
 				}
-				short := strings.TrimSuffix(strings.TrimSuffix(name, "With"), "ed")
+				short := strings.TrimSuffix(strings.TrimSuffix(name, "WithProps"), "ed")
 				if !strings.Contains(overview, "`"+name+"`") && !strings.Contains(overview, "`"+short+"`") && name != "StyledText" && name != "VerticalDivider" {
 					t.Errorf("widgets/README.md does not list %s.%s", pkg, name)
 				}

@@ -24,20 +24,20 @@ type AlertProps struct {
 // Alert shows a message in the flow of the page. In stylesheets it is an element with the
 // class "alert" and that of its tone.
 func Alert(p AlertProps) ui.Node {
-	return ui.Row(ui.StackProps{ID: p.ID, CSSClasses: classes("alert "+string(p.Tone), p.CSSClasses)},
+	return ui.RowWithProps(ui.StackProps{ID: p.ID, CSSClasses: classes("alert "+string(p.Tone), p.CSSClasses)},
 		ui.Icon(ui.IconProps{Icon: p.Tone.icon(), Size: 18, Style: ui.Style{AlignSelf: ui.AlignStart, Margin: ui.Edges{Top: 1}}}),
-		ui.Column(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+		ui.ColumnWithProps(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
 			when(p.Title != "", text("strong", p.Title)), when(p.Text != "", ui.Text(p.Text))),
 		p.Action, when(p.OnClose != nil, closeButton(p.OnClose)))
 }
 
 func closeButton(fn func()) ui.Node {
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: fn}, icon(icons.X, 14))
+	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: fn}, icon(icons.X, 14))
 }
 
 // Badge shows a short mark. In stylesheets it has the class "badge" and that of its tone.
 func Badge(s string, tone Tone) ui.Node {
-	return ui.Row(ui.StackProps{CSSClasses: classes("badge "+string(tone), nil)}, ui.Text(s))
+	return ui.RowWithProps(ui.StackProps{CSSClasses: classes("badge "+string(tone), nil)}, ui.Text(s))
 }
 
 // ChipProps configures a Chip.
@@ -58,7 +58,7 @@ func Chip(p ChipProps) ui.Node {
 		b.Focusable, b.Cursor = true, ui.CursorPointer
 		b.OnClick = func(e *ui.PointerEvent) { e.StopPropagation(); trace.Called("OnClick", p.OnClick)() }
 	}
-	return ui.Box(b, icon(p.Icon, 12), ui.Text(p.Text), when(p.OnRemove != nil, closeButton(p.OnRemove)))
+	return ui.BoxWithProps(b, icon(p.Icon, 12), ui.Text(p.Text), when(p.OnRemove != nil, closeButton(p.OnRemove)))
 }
 
 // ProgressBarProps configures a ProgressBar.
@@ -78,8 +78,8 @@ func ProgressBar(p ProgressBarProps) ui.Node {
 	if p.Indeterminate {
 		own, width = own+" indeterminate", 40
 	}
-	return ui.Box(ui.BoxProps{Name: "progress", ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Composite: true},
-		ui.Box(ui.BoxProps{Part: "bar", Style: ui.Style{Width: ui.Percent(width)}}))
+	return ui.BoxWithProps(ui.BoxProps{Name: "progress", ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Composite: true},
+		ui.BoxWithProps(ui.BoxProps{Part: "bar", Style: ui.Style{Width: ui.Percent(width)}}))
 }
 
 // CircularProgress shows progress from 0 to 1 as a ring, with children in its middle. Its
@@ -113,7 +113,7 @@ func Spinner(size float64) ui.Node {
 // Skeleton stands in for content that is being loaded. Its name in stylesheets is
 // "skeleton".
 func Skeleton(width ui.Dimension, height float64) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "skeleton", Style: ui.Style{Width: width, Height: ui.Px(height)}})
+	return ui.BoxWithProps(ui.BoxProps{Name: "skeleton", Style: ui.Style{Width: width, Height: ui.Px(height)}})
 }
 
 // SkeletonText stands in for some lines of text.
@@ -126,7 +126,7 @@ func SkeletonText(lines int) ui.Node {
 		}
 		out = append(out, Skeleton(width, 12))
 	}
-	return ui.Column(ui.StackProps{Gap: 8, Align: ui.AlignStart}, out...)
+	return ui.ColumnWithProps(ui.StackProps{Gap: 8, Align: ui.AlignStart}, out...)
 }
 
 // EmptyStateProps configures an EmptyState.
@@ -140,7 +140,7 @@ type EmptyStateProps struct {
 // EmptyState explains why there is nothing to see, and what to do. Its name in stylesheets
 // is "emptystate".
 func EmptyState(p EmptyStateProps) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "emptystate", Composite: true},
+	return ui.BoxWithProps(ui.BoxProps{Name: "emptystate", Composite: true},
 		icon(p.Icon, 32), part("title", p.Title), when(p.Text != "", part("text", p.Text)), p.Action)
 }
 
@@ -219,7 +219,10 @@ type ToasterProps struct {
 
 // Toaster shows the messages of the components inside. Place one around the application.
 // Each message is a "toast" in stylesheets, with the class of its tone.
-func Toaster(p ToasterProps, children ...ui.Node) ui.Node {
+func Toaster(children ...ui.Node) ui.Node { return ToasterWithProps(ToasterProps{}, children...) }
+
+// ToasterWithProps is a Toaster with properties, such as the corner for the messages.
+func ToasterWithProps(p ToasterProps, children ...ui.Node) ui.Node {
 	return ui.ComponentWithProps(toaster, toasterProps{p, children})
 }
 
@@ -266,7 +269,7 @@ func toaster(ctx ui.Context, p toasterProps) ui.Node {
 		for _, s := range l.shown[max(0, len(l.shown)-p.Max):] {
 			var action ui.Node
 			if s.Action != "" {
-				action = ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, CSSClasses: []string{"sm"}, Text: s.Action, OnClick: func() {
+				action = ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Outlined, CSSClasses: []string{"sm"}, Text: s.Action, OnClick: func() {
 					t.Dismiss(s.id)
 					call("OnAction", s.OnAction)
 				}})
@@ -275,14 +278,14 @@ func toaster(ctx ui.Context, p toasterProps) ui.Node {
 			if s.Tone != Neutral {
 				mark = icon(s.Tone.icon(), 18)
 			}
-			rows = append(rows, ui.Keyed(s.id, ui.Box(ui.BoxProps{Name: "toast", CSSClasses: classes(string(s.Tone), nil), Composite: true},
+			rows = append(rows, ui.Keyed(s.id, ui.BoxWithProps(ui.BoxProps{Name: "toast", CSSClasses: classes(string(s.Tone), nil), Composite: true},
 				mark,
-				ui.Column(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+				ui.ColumnWithProps(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
 					when(s.Title != "", part("title", s.Title)), when(s.Text != "", part("text", s.Text))),
 				action, closeButton(func() { t.Dismiss(s.id) }))))
 		}
 		popup = ui.Popup(ui.PopupProps{Inside: true, Persistent: true, Placement: p.Placement, Gap: 16},
-			ui.Column(ui.StackProps{Gap: 8}, rows...))
+			ui.ColumnWithProps(ui.StackProps{Gap: 8}, rows...))
 	}
 	return toastContext.Provide(t, ui.Fragment(p.children...), ui.Keyed("toasts", popup))
 }

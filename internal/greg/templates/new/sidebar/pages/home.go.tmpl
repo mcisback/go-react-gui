@@ -21,7 +21,7 @@ func Home(ctx ui.Context) ui.Node {
 		Action: ui.Button("Say hello", sayHello),
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}},
 		title,
 		hint,
 		nothing,

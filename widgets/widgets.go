@@ -54,14 +54,14 @@ func (t Tone) icon() *icons.Icon {
 func classes(own string, given []string) []string { return append(strings.Fields(own), given...) }
 
 func text(class, s string) ui.Node {
-	return ui.TextWith(ui.TextProps{CSSClasses: strings.Fields(class)}, s)
+	return ui.TextWithProps(ui.TextProps{CSSClasses: strings.Fields(class)}, s)
 }
 
-func part(name, s string) ui.Node { return ui.TextWith(ui.TextProps{Part: name}, s) }
+func part(name, s string) ui.Node { return ui.TextWithProps(ui.TextProps{Part: name}, s) }
 
 // partOf makes a box that is a part of the component around it.
 func partOf(name string, children ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Part: name}, children...)
+	return ui.BoxWithProps(ui.BoxProps{Part: name}, children...)
 }
 
 func icon(i *icons.Icon, size float64) ui.Node {

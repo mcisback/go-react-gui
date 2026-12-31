@@ -31,9 +31,11 @@ look := ui.Style{
 	TextColor:    ui.Hex("#1e1b4b"),
 	BorderRadius: 8,
 }
-return ui.Row(ui.StackProps{Gap: 80, Padding: 20},
-	ui.Box(ui.BoxProps{Style: look, Drag: ui.Drag("Apple")}, ui.Text("Apple")),
-	ui.Box(ui.BoxProps{
+return ui.RowWithProps(ui.StackProps{Gap: 80, Padding: 20},
+	ui.BoxWithProps(ui.BoxProps{Style: look, Drag: ui.Drag("Apple")},
+		ui.Text("Apple"),
+	),
+	ui.BoxWithProps(ui.BoxProps{
 		Style: look,
 		Drop: ui.Drop(func(fruit string, e *ui.DropEvent) {
 			basket.Set(fruit)
@@ -77,13 +79,13 @@ type Task struct {
 }
 
 func Card(ctx ui.Context, t Task) ui.Node {
-	return ui.Box(ui.BoxProps{Drag: ui.Drag(t)}, ui.Text(t.Title))
+	return ui.BoxWithProps(ui.BoxProps{Drag: ui.Drag(t)}, ui.Text(t.Title))
 }
 
 type TrashProps struct{ OnDelete func(id int) }
 
 func Trash(ctx ui.Context, p TrashProps) ui.Node {
-	return ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) })},
+	return ui.BoxWithProps(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) })},
 		ui.Text("Trash"),
 	)
 }
@@ -97,7 +99,7 @@ If boxes with `Drop` are inside of each other, the innermost one that accepts th
 
 ```go
 full := false
-return ui.Box(ui.BoxProps{Drop: &ui.DropTarget{
+return ui.BoxWithProps(ui.BoxProps{Drop: &ui.DropTarget{
 	Accept: func(e *ui.DropEvent) bool { return ui.Accepts[Task](e) && !full }, // is asked often, so it has to be fast
 	OnDrop: func(e *ui.DropEvent) { log.Print("got ", e.Data.(Task).Title) },
 }}, ui.Text("At most five"))
@@ -107,7 +109,7 @@ And a `ui.DragSource` says what is dragged only when that begins, for example wh
 
 ```go
 selected := []Task{}
-return ui.Box(ui.BoxProps{Drag: &ui.DragSource{Data: func() any {
+return ui.BoxWithProps(ui.BoxProps{Drag: &ui.DragSource{Data: func() any {
 	if len(selected) == 0 {
 		return nil
 	}
@@ -132,11 +134,11 @@ func Shelf(ctx ui.Context, books ui.State[[]string]) ui.Node {
 				books.Set(slices.DeleteFunc(slices.Clone(books.Get()), func(s string) bool { return s == title }))
 			}
 		}
-		children = append(children, ui.Keyed(title, ui.Box(ui.BoxProps{Drag: source},
+		children = append(children, ui.Keyed(title, ui.BoxWithProps(ui.BoxProps{Drag: source},
 			ui.Text(title),
 		)))
 	}
-	return ui.Column(ui.StackProps{Gap: 4}, children...)
+	return ui.ColumnWithProps(ui.StackProps{Gap: 4}, children...)
 }
 ```
 
@@ -165,7 +167,7 @@ The themes have rules for the first and the last one, so you do not have to do a
 ```go
 source := ui.Drag([]Task{{1, "Write"}, {2, "Test"}})
 source.Preview = func() ui.Node { return ui.Text("2 tasks") }
-return ui.Box(ui.BoxProps{Drag: source}, ui.Text("Drag both"))
+return ui.BoxWithProps(ui.BoxProps{Drag: source}, ui.Text("Drag both"))
 ```
 
 If it returns `nil`, nothing follows the pointer.
@@ -182,7 +184,7 @@ func Timeline(ctx ui.Context) ui.Node {
 	day := func(e *ui.DropEvent) int { return int(e.X / e.Width * 7) }
 	var line ui.Node
 	if at.Get() >= 0 {
-		line = ui.Box(ui.BoxProps{
+		line = ui.BoxWithProps(ui.BoxProps{
 			Style: ui.Style{
 				Absolute:   true,
 				Left:       ui.Px(at.Get()),
@@ -193,7 +195,7 @@ func Timeline(ctx ui.Context) ui.Node {
 			},
 		})
 	}
-	return ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{
 		Style: ui.Style{Height: ui.Px(60)},
 		Drop: &ui.DropTarget{
 			Accept:  ui.Accepts[Task],
@@ -214,7 +216,7 @@ The user drags files from the Finder, the Explorer or another file manager into 
 <!-- given: var content ui.Node -->
 
 ```go
-return ui.Box(ui.BoxProps{
+return ui.BoxWithProps(ui.BoxProps{
 	Style: ui.Style{Grow: 1},
 	Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) {
 		for _, p := range paths {

@@ -56,7 +56,7 @@ The last word, `App`, is the name of a function. This function is in `app.go`, a
 ```go
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Text("Hello from Water"),
 	)
 }
@@ -65,7 +65,7 @@ func App(ctx ui.Context) ui.Node {
 Read it from the inside to the outside:
 
 - `ui.Text("…")` is a text.
-- `ui.Column(…)` puts things below each other. Its first argument contains settings, and after that follow the things.
+- `ui.Column(…)` puts things below each other. To change something about the column, there is a second form, `ui.ColumnWithProps`. It takes the **properties** first, here `ui.StackProps{…}`, and then the things. `CSSClasses` gives it a name for the stylesheet, and `Grow: 1` lets it fill the window.
 - `App` returns the result. A function like that is called a **component**. It takes a `ctx`, which you only pass on, and returns a `ui.Node`: a part of
   the interface.
 
@@ -91,10 +91,10 @@ func App(ctx ui.Context) ui.Node {
 	drinkButton := ui.Button("I drank a glass")
 	resetButton := ui.Button("Start again")
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
 		amount,
-		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -102,7 +102,7 @@ func App(ctx ui.Context) ui.Node {
 The window shows a title, a text, and two buttons. What is new?
 
 - `widgets.Heading` comes from the package `widgets`, which contains everything that is ready-made. The basic things are in `ui`. Both are listed at the top, after `import`.
-- `ui.Row` puts things next to each other, here with a `Gap` of 8 units between them.
+- `ui.Row` puts things next to each other. `ui.RowWithProps` does the same with properties, here with a `Gap` of 8 units between them.
 - Rows and columns can contain each other. Every interface is made like that.
 - `title := …` gives a part a **name**. The last lines then only say how the parts are arranged, and you can read them like a sketch of the window: a title, an amount, and a row with two buttons.
 
@@ -138,18 +138,18 @@ func App(ctx ui.Context) ui.Node {
 	amount := ui.Text(fmt.Sprintf("%d of %d glasses", glasses.Get(), goal))
 	bar := widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal})
 	drinkButton := ui.Button("I drank a glass", drink)
-	resetButton := ui.ButtonWith(ui.ButtonProps{
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:     "Start again",
 		Variant:  ui.Ghost,
 		OnClick:  reset,
 		Disabled: glasses.Get() == 0,
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
 		amount,
 		bar,
-		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -169,7 +169,7 @@ This is the most important part of the tutorial, so take your time:
 
 So you never write "change the text to 4". You write *how the text depends on the number*, once, and it is always right.
 
-There are two forms of buttons: `ui.Button(text, function)` is the short one. `ui.ButtonWith(ui.ButtonProps{…})` has all options, here a less important look (`Ghost`), and `Disabled` as long as there is
+There are two forms of buttons: `ui.Button(text, function)` is the short one. `ui.ButtonWithProps(ui.ButtonProps{…})` has all options, here a less important look (`Ghost`), and `Disabled` as long as there is
 nothing to reset. You only write the options that you need.
 
 ## Step 5: make it beautiful
@@ -219,23 +219,23 @@ func App(ctx ui.Context) ui.Node {
 	reset := func() { glasses.Set(0) }
 
 	title := widgets.Heading(1, "Water")
-	number := ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(glasses.Get()))
+	number := ui.TextWithProps(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(glasses.Get()))
 	target := widgets.Caption(fmt.Sprintf("of %d glasses", goal))
 	bar := widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal})
 	drinkButton := ui.Button("I drank a glass", drink)
-	resetButton := ui.ButtonWith(ui.ButtonProps{
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:     "Start again",
 		Variant:  ui.Ghost,
 		OnClick:  reset,
 		Disabled: glasses.Get() == 0,
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
 		number,
 		target,
 		bar,
-		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -290,24 +290,24 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 		message = "Done for today!"
 	}
 
-	number := ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(count.Get()))
+	number := ui.TextWithProps(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(count.Get()))
 	caption := widgets.Caption(message)
 	bar := widgets.ProgressBar(widgets.ProgressBarProps{
 		Value: float64(count.Get()) / float64(p.Goal),
 	})
 	moreButton := ui.Button("One more", func() { count.Set(count.Get() + 1) })
-	resetButton := ui.ButtonWith(ui.ButtonProps{
+	resetButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:     "Start again",
 		Variant:  ui.Ghost,
 		OnClick:  func() { count.Set(0) },
 		Disabled: count.Get() == 0,
 	})
 
-	return widgets.Card(widgets.CardProps{Title: p.Title},
+	return widgets.CardWithProps(widgets.CardProps{Title: p.Title},
 		number,
 		caption,
 		bar,
-		ui.Row(ui.StackProps{Gap: 8}, moreButton, resetButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, moreButton, resetButton),
 	)
 }
 ```
@@ -335,7 +335,7 @@ func App(ctx ui.Context) ui.Node {
 		Goal:  3,
 	})
 
-	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		water,
 		coffee,
 	)
@@ -429,7 +429,7 @@ You can also make it for other systems than your own: `greg package -target wind
 | **Component** | a function that returns a part of the interface. `ui.ComponentWithProps` places it |
 | **Props** | what is different each time, as a type of your own |
 | **State** | what changes: `ui.UseState`, `Get`, `Set`. A change calls the component again |
-| **Layout** | `ui.Row` and `ui.Column`, inside of each other |
+| **Layout** | `ui.Row` and `ui.Column`, inside of each other, and `ui.RowWithProps` with a gap or a class |
 | **Stylesheet** | how it looks. Classes begin with a dot, tokens like `var(--primary)` are colors of the theme |
 
 Next: [a to-do list](03-todo-list.md), with lists, text input and a file. Or read [the ideas in detail](../components.md).

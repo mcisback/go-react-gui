@@ -117,7 +117,7 @@ func noteContent(ctx ui.Context, p NoteWindowProps) ui.Node {
 		widgets.Link("Close", p.OnClose),
 	)
 
-	return ui.Column(ui.StackProps{Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{Grow: 1},
 		textArea,
 		status,
 	)
@@ -180,7 +180,7 @@ func App(ctx ui.Context) ui.Node {
 		Items: notes.Get(),
 		Key:   func(n Note) int { return n.ID },
 		Row: func(n Note) ui.Node {
-			return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
+			return ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 				ui.Icon(ui.IconProps{Icon: icons.File}),
 				ui.Text(n.Title()),
 			)
@@ -190,8 +190,12 @@ func App(ctx ui.Context) ui.Node {
 	})
 	hint := widgets.Caption("Double click a note to open it.")
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.Row(ui.StackProps{Align: ui.AlignCenter}, title, ui.Spacer(), newButton),
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		ui.RowWithProps(ui.StackProps{Align: ui.AlignCenter},
+			title,
+			ui.Spacer(),
+			newButton,
+		),
 		list,
 		hint,
 		ui.Fragment(windows...),

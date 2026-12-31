@@ -45,20 +45,20 @@ func TestDrag(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
 		source := Drag("card")
 		source.OnEnd = func(r DropResult) { j.add("%s", names[r]) }
-		return Row(StackProps{},
-			Box(BoxProps{
+		return Row(
+			BoxWithProps(BoxProps{
 				Style: square(100), Drag: source,
 				OnClick: func(*PointerEvent) { j.add("click") }, OnPointerUp: func(*PointerEvent) { j.add("up") },
 			}),
-			Box(BoxProps{Style: square(100), Drop: Drop(func(s string, e *DropEvent) { j.add("outer:%s", s) })},
-				Box(BoxProps{Style: square(50), Drop: &DropTarget{
+			BoxWithProps(BoxProps{Style: square(100), Drop: Drop(func(s string, e *DropEvent) { j.add("outer:%s", s) })},
+				BoxWithProps(BoxProps{Style: square(50), Drop: &DropTarget{
 					Accept:  Accepts[string],
 					OnOver:  func(e *DropEvent) { j.add("over:%v,%v", e.X, e.Y) },
 					OnLeave: func() { j.add("leave") },
 					OnDrop:  func(e *DropEvent) { j.add("inner:%v:%v", e.Data, e.Copy) },
 				}}),
-				Box(BoxProps{Style: square(20), Drop: Drop(func(int, *DropEvent) { j.add("number") })})),
-			Box(BoxProps{Style: square(100), Disabled: true, Drop: Drop(func(string, *DropEvent) { j.add("disabled") })}))
+				BoxWithProps(BoxProps{Style: square(20), Drop: Drop(func(int, *DropEvent) { j.add("number") })})),
+			BoxWithProps(BoxProps{Style: square(100), Disabled: true, Drop: Drop(func(string, *DropEvent) { j.add("disabled") })}))
 	})
 
 	// A little movement is still a click.
@@ -138,13 +138,13 @@ func TestDragNeedsData(t *testing.T) {
 	var j journal
 	w := open(t, func(ctx Context) Node {
 		value := UseRef(ctx, "value", 0.0)
-		return Column(StackProps{},
-			Box(BoxProps{Style: square(50), Drag: &DragSource{Data: func() any { return nil }}, OnClick: func(*PointerEvent) { j.add("click") }}),
-			Box(BoxProps{Style: square(100), Drag: Drag(1)},
+		return Column(
+			BoxWithProps(BoxProps{Style: square(50), Drag: &DragSource{Data: func() any { return nil }}, OnClick: func(*PointerEvent) { j.add("click") }}),
+			BoxWithProps(BoxProps{Style: square(100), Drag: Drag(1)},
 				// Something that follows the pointer itself.
-				Box(BoxProps{Style: square(50), OnPointerMove: func(e *PointerEvent) { value.Current = e.X; j.add("move") }}),
-				Box(BoxProps{Style: square(20), OnPointerDown: func(e *PointerEvent) { e.StopPropagation() }, OnClick: func(*PointerEvent) { j.add("inner") }})),
-			Box(BoxProps{Style: square(50), Drop: Drop(func(i int, e *DropEvent) { j.add("dropped:%d", i) })}))
+				BoxWithProps(BoxProps{Style: square(50), OnPointerMove: func(e *PointerEvent) { value.Current = e.X; j.add("move") }}),
+				BoxWithProps(BoxProps{Style: square(20), OnPointerDown: func(e *PointerEvent) { e.StopPropagation() }, OnClick: func(*PointerEvent) { j.add("inner") }})),
+			BoxWithProps(BoxProps{Style: square(50), Drop: Drop(func(i int, e *DropEvent) { j.add("dropped:%d", i) })}))
 	})
 	w.Drag(10, 10, 40, 40)
 	j.take(t, "without data", "click")
@@ -172,9 +172,9 @@ dragpreview { background-color: #00ff00; padding: 4px; }
 	w := openThemed(t, headless.New(nil).Capabilities(), theme, func(ctx Context) Node {
 		plain, own := Drag("a"), Drag("b")
 		own.Preview = func() Node { return preview() }
-		return Column(StackProps{},
-			Box(BoxProps{Style: square(50), CSSClasses: []string{"card"}, Drag: plain}, Text("Plain")),
-			count.Provide(1, Box(BoxProps{Style: square(50), Drag: own}, Text("Own"))))
+		return Column(
+			BoxWithProps(BoxProps{Style: square(50), CSSClasses: []string{"card"}, Drag: plain}, Text("Plain")),
+			count.Provide(1, BoxWithProps(BoxProps{Style: square(50), Drag: own}, Text("Own"))))
 	})
 	drag := func(y float64) {
 		w.Move(10, y)
@@ -216,7 +216,7 @@ dragpreview { background-color: #00ff00; padding: 4px; }
 			UseEffect(ctx, "count", func() func() { mounted++; return func() { mounted-- } }, On())
 			n := UseState(ctx, "n", UseContext(ctx, count))
 			UseEffect(ctx, "more", func() func() { n.Set(n.Get() + 1); return nil }, On())
-			return TextWith(TextProps{CSSClasses: []string{"red"}}, fmt.Sprint(n.Get(), " items"))
+			return TextWithProps(TextProps{CSSClasses: []string{"red"}}, fmt.Sprint(n.Get(), " items"))
 		})
 	}
 	drag(60)
@@ -249,14 +249,14 @@ box:dragging { background-color: #000004; }
 	w := openThemed(t, headless.New(nil).Capabilities(), theme, func(ctx Context) Node {
 		show = UseState(ctx, "show", false)
 		number := func() Node {
-			return Box(BoxProps{Style: square(50), Drop: Drop(func(int, *DropEvent) {})})
+			return BoxWithProps(BoxProps{Style: square(50), Drop: Drop(func(int, *DropEvent) {})})
 		}
 		var late Node
 		if show.Get() {
 			late = number()
 		}
-		return Column(StackProps{}, Box(BoxProps{Style: square(50), Drag: Drag(1)}), number(),
-			Box(BoxProps{Style: square(50), Drop: Drop(func(string, *DropEvent) {})}), late)
+		return Column(BoxWithProps(BoxProps{Style: square(50), Drag: Drag(1)}), number(),
+			BoxWithProps(BoxProps{Style: square(50), Drop: Drop(func(string, *DropEvent) {})}), late)
 	})
 	colors := func(step string, want ...uint8) {
 		t.Helper()
@@ -293,13 +293,13 @@ func TestDragScrolls(t *testing.T) {
 	var j journal
 	handle := &ScrollHandle{}
 	w := open(t, func(ctx Context) Node {
-		return Column(StackProps{}, VirtualList(VirtualListProps{
+		return Column(VirtualList(VirtualListProps{
 			Count: 1000, RowHeight: 20, Handle: handle, Style: Style{Height: Px(200)},
 			Row: func(i int) Node {
 				d := Drag(i)
 				d.Preview = func() Node { return Text("preview") }
 				d.OnEnd = func(r DropResult) { j.add("end:%d", r) }
-				return Box(BoxProps{
+				return BoxWithProps(BoxProps{
 					Style: Style{Grow: 1}, Drag: d,
 					Drop: Drop(func(from int, e *DropEvent) {
 						_, y := handle.ContentAt(e.WindowX, e.WindowY)
@@ -367,12 +367,12 @@ func TestDragTargetDisappears(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
 		shown = UseState(ctx, "shown", true)
 		var target, source Node
-		target = Box(BoxProps{Style: square(50), Drop: &DropTarget{OnLeave: func() { j.add("leave") }, OnDrop: func(*DropEvent) { j.add("drop") }}})
-		source = Box(BoxProps{Style: square(50), Drag: &DragSource{Data: func() any { return 1 }, OnEnd: func(r DropResult) { j.add("end:%d", r) }}})
+		target = BoxWithProps(BoxProps{Style: square(50), Drop: &DropTarget{OnLeave: func() { j.add("leave") }, OnDrop: func(*DropEvent) { j.add("drop") }}})
+		source = BoxWithProps(BoxProps{Style: square(50), Drag: &DragSource{Data: func() any { return 1 }, OnEnd: func(r DropResult) { j.add("end:%d", r) }}})
 		if !shown.Get() {
 			target, source = nil, nil
 		}
-		return Column(StackProps{}, source, target)
+		return Column(source, target)
 	})
 	w.Move(10, 10)
 	w.Button(true)
@@ -398,12 +398,12 @@ func TestDragBetweenWindows(t *testing.T) {
 	c := headless.New(nil).Capabilities()
 	w := openWith(t, c, func(ctx Context) Node {
 		target := func(name string) Node {
-			return Box(BoxProps{Style: Style{Grow: 1}, Drop: &DropTarget{
+			return BoxWithProps(BoxProps{Style: Style{Grow: 1}, Drop: &DropTarget{
 				Accept: Accepts[string], OnOver: func(e *DropEvent) { j.add("%s:%v,%v", name, e.X, e.Y) },
 				OnLeave: func() { j.add("left") }, OnDrop: func(e *DropEvent) { j.add("%s:%v", name, e.Data) },
 			}}, Text(name))
 		}
-		return Column(StackProps{Grow: 1}, Box(BoxProps{Style: square(50), Drag: Drag("x")}, Text("source")), target("first"),
+		return ColumnWithProps(StackProps{Grow: 1}, BoxWithProps(BoxProps{Style: square(50), Drag: Drag("x")}, Text("source")), target("first"),
 			SubWindow(WindowProps{Title: "Second", Width: 200, Height: 100}, target("second")))
 	})
 	second := w.Windows[0]
@@ -439,8 +439,8 @@ func TestDropFiles(t *testing.T) {
 		files := DropFiles(func(paths []string, e *DropEvent) { j.add("%s:%v:%v", strings.Join(paths, ","), e.X, e.Copy) })
 		files.OnOver = func(e *DropEvent) { j.add("over:%d", len(e.Files)) }
 		files.OnLeave = func() { j.add("leave") }
-		return Column(StackProps{}, Box(BoxProps{Style: square(100), Drop: files}),
-			Box(BoxProps{Style: square(100), Drop: Drop(func(string, *DropEvent) { j.add("text") })}))
+		return Column(BoxWithProps(BoxProps{Style: square(100), Drop: files}),
+			BoxWithProps(BoxProps{Style: square(100), Drop: Drop(func(string, *DropEvent) { j.add("text") })}))
 	})
 	w.DropFiles(20, 30, "/a b", "/ü\n")
 	j.take(t, "files", "over:0 leave /a b,/ü\n:20:true")
@@ -461,11 +461,11 @@ func TestDragOutOfPopup(t *testing.T) {
 		c := headless.New(nil).Capabilities()
 		c.Popups = native
 		w := openWith(t, c, func(ctx Context) Node {
-			return Column(StackProps{Grow: 1},
-				Box(BoxProps{Style: Style{Height: Px(20)}}, Text("anchor"), Popup(PopupProps{OnDismiss: func() { j.add("dismissed") }},
-					Box(BoxProps{Style: square(60), Drag: Drag("x")}, Text("source")),
-					Box(BoxProps{Style: square(60), Drop: Drop(func(string, *DropEvent) { j.add("popup") })}, Text("inner")))),
-				Box(BoxProps{Style: Style{Grow: 1}, Drop: Drop(func(s string, e *DropEvent) { j.add("window:%v,%v", e.WindowX, e.WindowY) })}))
+			return ColumnWithProps(StackProps{Grow: 1},
+				BoxWithProps(BoxProps{Style: Style{Height: Px(20)}}, Text("anchor"), Popup(PopupProps{OnDismiss: func() { j.add("dismissed") }},
+					BoxWithProps(BoxProps{Style: square(60), Drag: Drag("x")}, Text("source")),
+					BoxWithProps(BoxProps{Style: square(60), Drop: Drop(func(string, *DropEvent) { j.add("popup") })}, Text("inner")))),
+				BoxWithProps(BoxProps{Style: Style{Grow: 1}, Drop: Drop(func(s string, e *DropEvent) { j.add("window:%v,%v", e.WindowX, e.WindowY) })}))
 		})
 		from, dy := w.Window, 20.0
 		if native {

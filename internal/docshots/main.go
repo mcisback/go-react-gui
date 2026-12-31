@@ -187,7 +187,7 @@ func main() {
 	err := ui.Run(ui.WindowOptions{Backend: ebitengine.New(), Title: "docshot", Width: width, Height: height, Theme: themes.Default().SetMode(ui.ThemeLight).SetReducedMotion(true)}, func(ctx ui.Context) ui.Node {
 		window := ui.UseWindow(ctx)
 		ui.UseEffect(ctx, "place", func() func() { window.SetPosition(0, 0); return nil }, ui.Once())
-		return ui.Column(ui.StackProps{Grow: 1, Padding: 20}, example(os.Args[1]))
+		return ui.ColumnWithProps(ui.StackProps{Grow: 1, Padding: 20}, example(os.Args[1]))
 	})
 	if err != nil {
 		log.Fatal(err)

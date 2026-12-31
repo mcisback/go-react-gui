@@ -26,7 +26,7 @@ func Settings(ctx ui.Context) ui.Node {
 	})
 	appearance := widgets.Field(widgets.FieldProps{Label: "Appearance", Help: "Automatic follows the system."}, modes)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"page"}},
 		title,
 		appearance,
 	)

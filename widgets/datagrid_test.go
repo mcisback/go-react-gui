@@ -42,7 +42,7 @@ func grid(t *testing.T, width float64, change func(*DataGridProps[sale, int]), s
 	run(t, func(ctx ui.Context) ui.Node {
 		p := DataGridProps[sale, int]{Rows: sales, Key: func(s sale) int { return s.ID }, Columns: saleColumns()}
 		change(&p)
-		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(width), Height: ui.Px(420)}}, DataGrid(p)))
+		return page(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(width), Height: ui.Px(420)}}, DataGrid(p)))
 	}, script)
 }
 
@@ -83,7 +83,7 @@ func TestGridLayout(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
 		l := ui.UseState(ctx, "layout", GridLayout{Order: []string{"Gone", "Item"}})
 		layout = l.Get()
-		return page(ColumnMenu(saleColumns(), l.Bind()), ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(700), Height: ui.Px(300)}},
+		return page(ColumnMenu(saleColumns(), l.Bind()), ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Width: ui.Px(700), Height: ui.Px(300)}},
 			DataGrid(DataGridProps[sale, int]{Rows: sales, Key: func(s sale) int { return s.ID }, Columns: saleColumns(), Layout: l.Bind()})))
 	}, func(w window) {
 		w.contains("saved order", "Goods|Place|Goods|Item|City|Amount|ID")

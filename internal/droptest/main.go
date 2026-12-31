@@ -44,7 +44,7 @@ func app(ctx ui.Context) ui.Node {
 	}, ui.Once())
 	over := ui.UseRef(ctx, "over", false)
 	area := func(color string, drag *ui.DragSource, drop *ui.DropTarget, text string) ui.Node {
-		return ui.Box(ui.BoxProps{Style: ui.Style{Grow: 1, Background: ui.Hex(color)}, Drag: drag, Drop: drop}, ui.Text(text))
+		return ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Grow: 1, Background: ui.Hex(color)}, Drag: drag, Drop: drop}, ui.Text(text))
 	}
 	files := ui.DropFiles(func(paths []string, e *ui.DropEvent) {
 		var names []string
@@ -59,8 +59,8 @@ func app(ctx ui.Context) ui.Node {
 			fmt.Println("over")
 		}
 	}
-	return ui.Column(ui.StackProps{Grow: 1},
-		ui.Row(ui.StackProps{Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{Grow: 1},
+		ui.RowWithProps(ui.StackProps{Grow: 1},
 			area("#bfdbfe", ui.Drag("card"), nil, "Source"),
 			area("#bbf7d0", nil, ui.Drop(func(s string, e *ui.DropEvent) { fmt.Printf("moved: %s\n", s) }), "Target")),
 		area("#fde68a", nil, files, "Files"))

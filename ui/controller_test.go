@@ -86,7 +86,7 @@ func TestControllers(t *testing.T) {
 	item := func(ctx ui.Context, id int) ui.Node {
 		c := ui.UseController(ctx, func() *ItemController { return ui.NewController(&ItemController{log: &log}) })
 		c.ID = id
-		return ui.Row(ui.StackProps{}, ui.Button(fmt.Sprint("remove ", id), c.Remove), ui.Button(fmt.Sprint("rename ", id), ui.With(c.Rename, "x")))
+		return ui.Row(ui.Button(fmt.Sprint("remove ", id), c.Remove), ui.Button(fmt.Sprint("rename ", id), ui.With(c.Rename, "x")))
 	}
 	list := func(ctx ui.Context) ui.Node {
 		evaluated++
@@ -95,7 +95,7 @@ func TestControllers(t *testing.T) {
 		for _, id := range c.Items.Get() {
 			children = append(children, ui.Keyed(id, ui.ComponentWithProps(item, id)))
 		}
-		return ui.Column(ui.StackProps{}, children...)
+		return ui.Column(children...)
 	}
 	errs, _, text := app(t, list, func(w *headless.Window) {
 		expect := func(want string) {
@@ -169,7 +169,7 @@ func TestAsync(t *testing.T) {
 	var c *job
 	view := func(ctx ui.Context) ui.Node {
 		c = ui.UseController(ctx, func() *job { return ui.NewController(&job{start: start}) })
-		return ui.Column(ui.StackProps{}, ui.Button("load", c.Load), ui.Text("result "+c.Result.Get()))
+		return ui.Column(ui.Button("load", c.Load), ui.Text("result "+c.Result.Get()))
 	}
 	errs, _, text := app(t, func(ctx ui.Context) ui.Node {
 		hide = ui.UseState(ctx, "hide", false)
@@ -263,8 +263,8 @@ func TestListen(t *testing.T) {
 	}
 	plain := func(wrap func(ui.Node) ui.Node) func(ui.Context) ui.Node {
 		return func(ui.Context) ui.Node {
-			return ui.Row(ui.StackProps{Gap: 10}, ui.Text("before"),
-				wrap(ui.Fragment(ui.Box(ui.BoxProps{Style: ui.Style{Grow: 1}}, ui.Button("one", nil)), ui.Button("two", nil))), ui.Button("three", nil))
+			return ui.RowWithProps(ui.StackProps{Gap: 10}, ui.Text("before"),
+				wrap(ui.Fragment(ui.BoxWithProps(ui.BoxProps{Style: ui.Style{Grow: 1}}, ui.Button("one", nil)), ui.Button("two", nil))), ui.Button("three", nil))
 		}
 	}
 	var positions [2]string
@@ -314,7 +314,7 @@ func (c *LoginController) Fill() {
 func TestTraceKeepsSecrets(t *testing.T) {
 	_, records, text := app(t, func(ctx ui.Context) ui.Node {
 		c := ui.UseController(ctx, func() *LoginController { return ui.NewController(&LoginController{}) })
-		return ui.Column(ui.StackProps{},
+		return ui.Column(
 			widgets.Input(widgets.InputProps{Label: "Name", Value: c.Name.Bind()}),
 			widgets.Input(widgets.InputProps{Label: "Kennwort", Password: true, Value: c.Kennwort.Bind()}),
 			ui.Button("fill", c.Fill))
@@ -343,7 +343,7 @@ func TestTraceKeepsSecrets(t *testing.T) {
 func TestTraceIsATree(t *testing.T) {
 	errs, records, text := app(t, func(ctx ui.Context) ui.Node {
 		n := ui.UseState(ctx, "n", 0)
-		return ui.Column(ui.StackProps{}, ui.Button("add", func() { n.Set(n.Get() + 1) }), ui.ButtonWith(ui.ButtonProps{Text: "off", Disabled: true}),
+		return ui.Column(ui.Button("add", func() { n.Set(n.Get() + 1) }), ui.ButtonWithProps(ui.ButtonProps{Text: "off", Disabled: true}),
 			ui.Button("break", func() { panic("oh no") }), ui.Text(fmt.Sprint("n ", n.Get())))
 	}, func(w *headless.Window) {
 		w.Move(5, 5) // leads to nothing
@@ -381,11 +381,11 @@ func TestTraceIsATree(t *testing.T) {
 
 func TestOutline(t *testing.T) {
 	app(t, func(ctx ui.Context) ui.Node {
-		return ui.Column(ui.StackProps{},
+		return ui.Column(
 			widgets.Heading(2, "Settings"),
 			widgets.Input(widgets.InputProps{Label: "Name", Value: ui.Bind("Ada", nil), Error: "taken"}),
 			ui.Checkbox(ui.CheckProps{Label: "Agree", Checked: true}),
-			ui.ButtonWith(ui.ButtonProps{Text: "Save", Disabled: true}),
+			ui.ButtonWithProps(ui.ButtonProps{Text: "Save", Disabled: true}),
 			ui.Popup(ui.PopupProps{Inside: true}, ui.Button("In front", nil)))
 	}, func(w *headless.Window) {
 		w.Press(ui.KeyTab, 0)
@@ -410,8 +410,8 @@ func TestButtonWithoutFunction(t *testing.T) {
 	}
 	_, _, text := app(t, func(ui.Context) ui.Node {
 		plain, both, own := ui.Button("plain"), ui.Button("both", add("1"), nil, add("2")), ui.Button("own", add("own"))
-		disabled := ui.ButtonWith(ui.ButtonProps{Text: "off", Disabled: true})
-		return ui.Box(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log = append(log, "card") }},
+		disabled := ui.ButtonWithProps(ui.ButtonProps{Text: "off", Disabled: true})
+		return ui.BoxWithProps(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log = append(log, "card") }},
 			ui.Listen(ui.Listeners{OnClick: add("listen")}, plain, own, disabled), both, ui.Button("alone"), ui.Button("nil", nil),
 			ui.Listen(ui.Listeners{OnClick: add("listen")},
 				ui.Checkbox(ui.CheckProps{Label: "box"}), ui.Switch(ui.CheckProps{Label: "switch"}), ui.Radio(ui.RadioProps{Label: "radio"}),

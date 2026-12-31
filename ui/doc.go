@@ -6,7 +6,7 @@
 //
 //	func Counter(ctx ui.Context) ui.Node {
 //		count := ui.UseState(ctx, "count", 0)
-//		return ui.Column(ui.StackProps{Gap: 16, Padding: 24},
+//		return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24},
 //			ui.Text(fmt.Sprintf("Count: %d", count.Get())),
 //			ui.Button("Increment", func() {
 //				count.Update(func(n int) int { return n + 1 })

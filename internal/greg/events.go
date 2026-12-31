@@ -57,7 +57,7 @@ type methodInfo struct {
 }
 
 type useInfo struct {
-	What string `json:"what"` // OnClick of ui.ButtonWith, or the name of a function
+	What string `json:"what"` // OnClick of ui.ButtonWithProps, or the name of a function
 	At   spot   `json:"at"`
 }
 
@@ -328,7 +328,7 @@ func used(e ast.Expr, dir string, creates map[string]*controllerInfo, find func(
 	return nil
 }
 
-// usage says what a method is used for, from the nodes around it: "OnClick of ui.ButtonWith".
+// usage says what a method is used for, from the nodes around it: "OnClick of ui.ButtonWithProps".
 func usage(stack []ast.Node) string {
 	prop := ""
 	for _, n := range slices.Backward(stack[:len(stack)-1]) {

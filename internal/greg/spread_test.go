@@ -11,16 +11,16 @@ func Volume(ctx ui.Context) ui.Node {
 	return widgets.Field(widgets.FieldProps{Label: "Volume"}, widgets.Slider(widgets.SliderProps{Value: c.Value.Bind(), OnChange: c.Change, OnCommit: c.Commit, Min: 0, Max: 100}))
 }
 
-var short = ui.Row(ui.StackProps{Gap: 8}, ui.Text("one"), ui.Text("two"))
-var mixed = ui.Row(ui.StackProps{Gap: 8},
+var short = ui.RowWithProps(ui.StackProps{Gap: 8}, ui.Text("one"), ui.Text("two"))
+var mixed = ui.RowWithProps(ui.StackProps{Gap: 8},
 	ui.Text("one"),
-	ui.Box(ui.BoxProps{
+	ui.BoxWithProps(ui.BoxProps{
 		Name: "x", ID: "y",
 		OnClick: func(*ui.PointerEvent) {
 			log.Print("click")
 		}}, ui.Text("two")),
 	ui.Text("three"))
-var behind = ui.Row(ui.StackProps{
+var behind = ui.RowWithProps(ui.StackProps{
 	Gap: 8,
 }, label, ui.Spacer(),
 	button)
@@ -32,7 +32,8 @@ var points = [][2]float64{
 	{0, 1}, {2, 3},
 	{4, 5},
 }
-var single = ui.TextWith(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
+var single = ui.TextWithProps(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
+var content = ui.Column(widgets.Heading(1, "A title that is quite long"), widgets.Paragraph("And a text"), ui.Row(cancelButton, okButton))
 var numbers = []float64{100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000}
 `
 	const after = `package x
@@ -51,10 +52,10 @@ func Volume(ctx ui.Context) ui.Node {
 	)
 }
 
-var short = ui.Row(ui.StackProps{Gap: 8}, ui.Text("one"), ui.Text("two"))
-var mixed = ui.Row(ui.StackProps{Gap: 8},
+var short = ui.RowWithProps(ui.StackProps{Gap: 8}, ui.Text("one"), ui.Text("two"))
+var mixed = ui.RowWithProps(ui.StackProps{Gap: 8},
 	ui.Text("one"),
-	ui.Box(ui.BoxProps{
+	ui.BoxWithProps(ui.BoxProps{
 		Name: "x",
 		ID:   "y",
 		OnClick: func(*ui.PointerEvent) {
@@ -63,7 +64,7 @@ var mixed = ui.Row(ui.StackProps{Gap: 8},
 	}, ui.Text("two")),
 	ui.Text("three"),
 )
-var behind = ui.Row(ui.StackProps{
+var behind = ui.RowWithProps(ui.StackProps{
 	Gap: 8,
 },
 	label,
@@ -79,7 +80,12 @@ var points = [][2]float64{
 	{0, 1}, {2, 3},
 	{4, 5},
 }
-var single = ui.TextWith(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
+var single = ui.TextWithProps(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
+var content = ui.Column(
+	widgets.Heading(1, "A title that is quite long"),
+	widgets.Paragraph("And a text"),
+	ui.Row(cancelButton, okButton),
+)
 var numbers = []float64{100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000}
 `
 	got, err := spread([]byte(before))

@@ -62,9 +62,13 @@ func App(ctx ui.Context) ui.Node {
 	})
 	explorer := files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root})
 
-	return widgets.SplitView(widgets.SplitViewProps{Default: 210, Min: 120, Max: 400},
+	return widgets.SplitViewWithProps(widgets.SplitViewProps{
+		Default: 210,
+		Min:     120,
+		Max:     400,
+	},
 		folders,
-		ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
 			explorer,
 		),
 	)
@@ -92,7 +96,7 @@ The folders are read in the background. Even a slow network drive does not freez
 <!-- given: var root string -->
 
 ```go
-return widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
+return widgets.SplitViewWithProps(widgets.SplitViewProps{Default: 260, FromEnd: true},
 	files.Explorer(files.ExplorerProps{
 		Folder: folder.Bind(),
 		Root:   root,
@@ -160,7 +164,7 @@ func RenameDialog(ctx ui.Context, p RenameDialogProps) ui.Node {
 		}
 	}
 
-	cancelButton := ui.ButtonWith(ui.ButtonProps{
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:    "Cancel",
 		Variant: ui.Ghost,
 		OnClick: p.OnClose,
@@ -213,7 +217,7 @@ func home() string {
 
 // App is the frame of the application.
 func App(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(Manager))
+	return widgets.Toaster(ui.Component(Manager))
 }
 
 // task is something to do with files, for which a dialog is open. refresh reads the folder again
@@ -298,13 +302,22 @@ func Manager(ctx ui.Context) ui.Node {
 		Value:      folder.Bind(),
 		CSSClasses: []string{"tree"},
 	})
-	list := ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1}, explorer)
+	list := ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
+		explorer,
+	)
 	preview := files.Preview(selected.Get())
 
-	return ui.Column(ui.StackProps{Grow: 1},
-		widgets.SplitView(widgets.SplitViewProps{Default: 190, Min: 120, Max: 400},
+	return ui.ColumnWithProps(ui.StackProps{Grow: 1},
+		widgets.SplitViewWithProps(widgets.SplitViewProps{
+			Default: 190,
+			Min:     120,
+			Max:     400,
+		},
 			folders,
-			widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
+			widgets.SplitViewWithProps(widgets.SplitViewProps{
+				Default: 260,
+				FromEnd: true,
+			},
 				list,
 				preview,
 			),

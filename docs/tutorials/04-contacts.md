@@ -110,7 +110,7 @@ func App(ctx ui.Context) ui.Node {
 		Mode:    widgets.SelectOne,
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
 		table,
 	)
@@ -186,9 +186,9 @@ func App(ctx ui.Context) ui.Node {
 		}),
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+		ui.RowWithProps(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 			search,
 			count,
 		),
@@ -266,12 +266,12 @@ func ContactDialog(ctx ui.Context, p ContactDialogProps) ui.Node {
 		title = "Change " + p.Contact.Name
 	}
 
-	cancelButton := ui.ButtonWith(ui.ButtonProps{
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:    "Cancel",
 		Variant: ui.Ghost,
 		OnClick: p.OnClose,
 	})
-	saveButton := ui.ButtonWith(ui.ButtonProps{
+	saveButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:     "Save",
 		Disabled: !form.Dirty(),
 		OnClick:  form.Submit,
@@ -367,7 +367,7 @@ import (
 
 // App is the frame of the application.
 func App(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(Contacts))
+	return widgets.Toaster(ui.Component(Contacts))
 }
 
 // Contacts shows the table and its dialogs.
@@ -445,9 +445,9 @@ func Contacts(ctx ui.Context) ui.Node {
 		},
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+		ui.RowWithProps(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 			search,
 			count,
 			ui.Spacer(),
@@ -591,9 +591,9 @@ And it gets its place in the row above the table:
 <!-- given: var exportButton ui.Node -->
 
 ```go
-return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 	title,
-	ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+	ui.RowWithProps(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 		search,
 		count,
 		ui.Spacer(),

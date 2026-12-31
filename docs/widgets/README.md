@@ -90,7 +90,7 @@ There are three ways to use a component that has a value:
 
 ```go
 name := ui.UseState(ctx, "name", "Ada")
-return ui.Column(ui.StackProps{Gap: 12},
+return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 	widgets.Input(widgets.InputProps{Label: "Name", Value: name.Bind()}),
 	widgets.Input(widgets.InputProps{
 		Label: "In capitals",

@@ -97,7 +97,9 @@ func Run(o Options, app func(ui.Context) ui.Node) error {
 		return lookContext.Provide(look, dirContext.Provide(o.Dir,
 			ui.ThemeProvider(
 				theme,
-				ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(app)),
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"app"}},
+					ui.Component(app),
+				),
 			)))
 	})
 }
@@ -249,17 +251,21 @@ func notice(ctx ui.Context, s ui.State[Notice]) ui.Node {
 	}
 	var undo ui.Node
 	if n.Undo != nil {
-		undo = ui.ButtonWith(ui.ButtonProps{
+		undo = ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Link,
 			Text:    "Undo",
 			OnClick: n.Undo,
 		})
 	}
-	return ui.Keyed(n.ID, ui.Row(ui.StackProps{CSSClasses: []string{"notice"}},
+	return ui.Keyed(n.ID, ui.RowWithProps(ui.StackProps{CSSClasses: []string{"notice"}},
 		ui.Text(n.Text),
 		ui.Spacer(),
 		undo,
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Close", OnClick: hide}),
+		ui.ButtonWithProps(ui.ButtonProps{
+			Variant: ui.Link,
+			Text:    "Close",
+			OnClick: hide,
+		}),
 	))
 }
 
@@ -307,7 +313,7 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			if i == at.Get() {
 				st = ui.StateSelected
 			}
-			rows = append(rows, ui.ButtonWith(ui.ButtonProps{
+			rows = append(rows, ui.ButtonWithProps(ui.ButtonProps{
 				Variant: ui.Ghost,
 				Text:    o.Label,
 				State:   st,
@@ -320,7 +326,7 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			MatchWidth: true,
 			OnDismiss:  func() { open.Set(false) },
 		},
-			ui.Box(ui.BoxProps{
+			ui.BoxWithProps(ui.BoxProps{
 				Style: ui.Style{Gap: 2},
 				OnShortcut: func(e *ui.KeyEvent) {
 					n := len(p.Options)
@@ -339,13 +345,13 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			}, rows...),
 		)
 	}
-	return ui.ButtonWith(ui.ButtonProps{
+	return ui.ButtonWithProps(ui.ButtonProps{
 		Variant:    ui.Outlined,
 		CSSClasses: []string{"select"},
 		Text:       p.Prefix + label,
 		OnClick:    func() { at.Set(current); open.Set(!open.Get()) },
 	},
-		ui.TextWith(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"),
+		ui.TextWithProps(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"),
 		menu,
 	)
 }
@@ -363,7 +369,7 @@ func Class(names string) []string { return strings.Fields(names) }
 
 // Label shows text with classes.
 func Label(classes, text string) ui.Node {
-	return ui.TextWith(ui.TextProps{CSSClasses: Class(classes)}, text)
+	return ui.TextWithProps(ui.TextProps{CSSClasses: Class(classes)}, text)
 }
 
 func findTheme(name string) int {

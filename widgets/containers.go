@@ -22,16 +22,19 @@ type CardProps struct {
 
 // Card groups content that belongs together. In stylesheets it is a "box" with the class
 // "card"; its parts are header, title, description and footer.
-func Card(p CardProps, children ...ui.Node) ui.Node {
+func Card(children ...ui.Node) ui.Node { return CardWithProps(CardProps{}, children...) }
+
+// CardWithProps is a Card with properties, such as a Title.
+func CardWithProps(p CardProps, children ...ui.Node) ui.Node {
 	var header, footer ui.Node
 	if p.Title != "" || len(p.Actions) > 0 {
-		header = partOf("header", append([]ui.Node{icon(p.Icon, 18), ui.Column(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+		header = partOf("header", append([]ui.Node{icon(p.Icon, 18), ui.ColumnWithProps(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
 			part("title", p.Title), when(p.Description != "", part("description", p.Description)))}, p.Actions...)...)
 	}
 	if len(p.Footer) > 0 {
 		footer = partOf("footer", p.Footer...)
 	}
-	return ui.Box(ui.BoxProps{ID: p.ID, CSSClasses: classes("card", p.CSSClasses), Composite: true, Style: p.Style}, header, ui.Fragment(children...), footer)
+	return ui.BoxWithProps(ui.BoxProps{ID: p.ID, CSSClasses: classes("card", p.CSSClasses), Composite: true, Style: p.Style}, header, ui.Fragment(children...), footer)
 }
 
 // StatCardProps configures a StatCard.
@@ -58,19 +61,19 @@ func StatCard(p StatCardProps) ui.Node {
 		if p.Change < 0 != p.Inverse {
 			tone = Danger
 		}
-		change = ui.Box(ui.BoxProps{Part: "change", CSSClasses: []string{string(tone)}}, icon(i, 12), ui.Text(fmt.Sprintf("%.1f%%", max(p.Change, -p.Change))))
+		change = ui.BoxWithProps(ui.BoxProps{Part: "change", CSSClasses: []string{string(tone)}}, icon(i, 12), ui.Text(fmt.Sprintf("%.1f%%", max(p.Change, -p.Change))))
 	}
-	return ui.Box(ui.BoxProps{CSSClasses: classes("card stat", p.CSSClasses), Composite: true},
-		ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, part("label", p.Label), ui.Spacer(), icon(p.Icon, 16)),
+	return ui.BoxWithProps(ui.BoxProps{CSSClasses: classes("card stat", p.CSSClasses), Composite: true},
+		ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, part("label", p.Label), ui.Spacer(), icon(p.Icon, 16)),
 		part("value", p.Value),
-		when(change != nil || p.Note != "", ui.Row(ui.StackProps{Gap: 6, Align: ui.AlignCenter}, change, when(p.Note != "", part("note", p.Note)))),
+		when(change != nil || p.Note != "", ui.RowWithProps(ui.StackProps{Gap: 6, Align: ui.AlignCenter}, change, when(p.Note != "", part("note", p.Note)))),
 		when(len(p.Trend) > 1, Sparkline(p.Trend, ui.Style{})))
 }
 
 // GroupBox puts a title above related content. Its name in stylesheets is "groupbox"; its
 // parts are title and body.
 func GroupBox(title string, children ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Name: "groupbox", Composite: true}, part("title", title), partOf("body", children...))
+	return ui.BoxWithProps(ui.BoxProps{Name: "groupbox", Composite: true}, part("title", title), partOf("body", children...))
 }
 
 // CollapsibleProps configures a Collapsible.
@@ -109,10 +112,10 @@ func collapsible(ctx ui.Context, p collapsibleProps) ui.Node {
 	case open.Get():
 		body = partOf("body", p.children...)
 	case p.Keep:
-		body = ui.Box(ui.BoxProps{Part: "body", CSSClasses: []string{"hidden"}}, p.children...)
+		body = ui.BoxWithProps(ui.BoxProps{Part: "body", CSSClasses: []string{"hidden"}}, p.children...)
 	}
-	return ui.Box(ui.BoxProps{Name: "collapsible", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, State: selected(open.Get())},
-		ui.Box(ui.BoxProps{Part: "header", Focusable: true, Disabled: p.Disabled, OnClick: func(e *ui.PointerEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "collapsible", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, State: selected(open.Get())},
+		ui.BoxWithProps(ui.BoxProps{Part: "header", Focusable: true, Disabled: p.Disabled, OnClick: func(e *ui.PointerEvent) {
 			e.StopPropagation()
 			open.Set(!open.Get())
 		}}, icon(p.Icon, 16), part("title", p.Title), ui.Spacer(), icon(mark, 16)), body)
@@ -161,7 +164,7 @@ func accordion(ctx ui.Context, p AccordionProps) ui.Node {
 			}),
 		}, it.Content)))
 	}
-	return ui.Box(ui.BoxProps{Name: "accordion", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "accordion", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
 }
 
 // SplitViewProps configures a SplitView.
@@ -181,7 +184,12 @@ type SplitViewProps struct {
 // SplitView divides its area into two panes with a handle between them that can be dragged, or
 // moved with the arrow keys. The other pane takes the rest. Its name in stylesheets is
 // "splitview"; its parts are pane and handle.
-func SplitView(p SplitViewProps, first, second ui.Node) ui.Node {
+func SplitView(first, second ui.Node) ui.Node {
+	return SplitViewWithProps(SplitViewProps{}, first, second)
+}
+
+// SplitViewWithProps is a SplitView with properties, such as the size at the beginning.
+func SplitViewWithProps(p SplitViewProps, first, second ui.Node) ui.Node {
 	return ui.ComponentWithProps(splitView, splitViewProps{p, first, second})
 }
 
@@ -233,9 +241,9 @@ func splitView(ctx ui.Context, p splitViewProps) ui.Node {
 	if p.FromEnd {
 		styles = [2]ui.Style{rest, fixed}
 	}
-	return ui.Box(ui.BoxProps{Name: "splitview", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true, Style: ui.Style{Direction: dir}},
-		ui.Box(ui.BoxProps{Part: "pane", Style: styles[0]}, p.first),
-		ui.Box(ui.BoxProps{
+	return ui.BoxWithProps(ui.BoxProps{Name: "splitview", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true, Style: ui.Style{Direction: dir}},
+		ui.BoxWithProps(ui.BoxProps{Part: "pane", Style: styles[0]}, p.first),
+		ui.BoxWithProps(ui.BoxProps{
 			Part: "handle", CSSClasses: classes(class, nil), Cursor: cursor, Focusable: true,
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonPrimary {
@@ -264,7 +272,7 @@ func splitView(ctx ui.Context, p splitViewProps) ui.Node {
 				e.StopPropagation()
 			},
 		}),
-		ui.Box(ui.BoxProps{Part: "pane", Style: styles[1]}, p.second))
+		ui.BoxWithProps(ui.BoxProps{Part: "pane", Style: styles[1]}, p.second))
 }
 
 // Detail is a row of a DescriptionList.
@@ -285,7 +293,7 @@ func DescriptionList(details ...Detail) ui.Node {
 		}
 		rows = append(rows, partOf("row", part("label", d.Label), value))
 	}
-	return ui.Box(ui.BoxProps{Name: "descriptions", Composite: true}, rows...)
+	return ui.BoxWithProps(ui.BoxProps{Name: "descriptions", Composite: true}, rows...)
 }
 
 // Avatar shows the first letters of a name in a circle, whose color depends on the name. Its
@@ -300,7 +308,7 @@ func Avatar(name string, size float64) ui.Node {
 		}
 		start = r == ' '
 	}
-	return ui.Box(ui.BoxProps{Name: "avatar", Style: ui.Style{
+	return ui.BoxWithProps(ui.BoxProps{Name: "avatar", Style: ui.Style{
 		Width: ui.Px(size), Height: ui.Px(size), BorderRadius: size / 2, Background: ui.Hex(colors[sum%len(colors)]),
 	}}, ui.StyledText(ui.TextStyle{Size: size * 0.4, Weight: 600}, initials))
 }

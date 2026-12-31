@@ -34,7 +34,7 @@ func {{.Private}}Content(ctx ui.Context, p {{.Name}}Props) ui.Node {
 {{- end}}
 	closeButton := ui.Button("Close", p.OnClose)
 
-	{{if .Style}}all := {{else}}return {{end}}ui.Column(ui.StackProps{Grow: 1, {{if not .Style}}Gap: 12, {{end}}Padding: 20},
+	{{if .Style}}all := {{else}}return {{end}}ui.ColumnWithProps(ui.StackProps{Grow: 1, {{if not .Style}}Gap: 12, {{end}}Padding: 20},
 		content,
 {{- if .Controller}}
 		button,

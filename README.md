@@ -63,7 +63,7 @@ func Counter(ctx ui.Context) ui.Node {
 	incrementButton := ui.Button("Increment", increment)
 	resetButton := ui.Button("Reset", reset)
 
-	return ui.Column(ui.StackProps{Gap: 16, Padding: 24, Align: ui.AlignStart},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 24, Align: ui.AlignStart},
 		label,
 		incrementButton,
 		resetButton,
@@ -222,7 +222,7 @@ func Row(ctx ui.Context, p RowProps) ui.Node {
 	if open.Get() {
 		details = ui.Text("Details")
 	}
-	return ui.Column(ui.StackProps{Gap: 4},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 4},
 		ui.Button(p.Item.Label, func() { open.Set(!open.Get()) }),
 		details,
 	)
@@ -233,7 +233,7 @@ func List(ctx ui.Context, items []Item) ui.Node {
 	for _, item := range items {
 		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWithProps(Row, RowProps{Item: item})))
 	}
-	return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
+	return ui.ScrollViewWithProps(ui.ScrollProps{Gap: 8}, rows...)
 }
 ```
 
@@ -272,7 +272,7 @@ More: [Components, state and effects](docs/components.md).
 ```go
 name := ui.UseState(ctx, "name", "")
 plan := ui.UseState(ctx, "plan", "Free")
-return widgets.Card(widgets.CardProps{Title: "Sign up"},
+return widgets.CardWithProps(widgets.CardProps{Title: "Sign up"},
 	widgets.Input(widgets.InputProps{
 		Label:    "Name",
 		Value:    name.Bind(),
@@ -339,7 +339,7 @@ compiles it to Go code whenever it changes, so applications contain no Sass. Wha
 with the line in your file. Single elements can also be styled in Go, which has priority:
 
 ```go
-ui.Box(ui.BoxProps{
+ui.BoxWithProps(ui.BoxProps{
 	CSSClasses: []string{"card"},
 	Style: ui.Style{
 		Width:      ui.Px(300),

@@ -68,7 +68,7 @@ func LoginForm(ctx ui.Context) ui.Node {
 		OnClick: c.OnSubmit,
 	})
 
-	return ui.Column(ui.StackProps{Gap: 12},
+	return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 		emailField,
 		passwordField,
 		problem,
@@ -225,7 +225,9 @@ func App(ctx ui.Context) ui.Node {
 			ui.Button("Log out", c.OnLogOut),
 		)
 	}
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content)
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		content,
+	)
 }
 ```
 

@@ -34,7 +34,7 @@ func TestApplication(t *testing.T) {
 			window.SetTitle("Hello, " + name.Get())
 			return func() { stopped = true }
 		}, ui.On(name.Get()))
-		return ui.Row(ui.StackProps{},
+		return ui.Row(
 			ui.Text(name.Get()),
 			ui.Button("Paste", func() {
 				if s, err := window.ReadClipboard(); err == nil {

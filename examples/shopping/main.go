@@ -35,13 +35,13 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 		Checked:  p.Item.Done,
 		OnChange: p.OnToggle,
 	})
-	deleteButton := ui.ButtonWith(ui.ButtonProps{
+	deleteButton := ui.ButtonWithProps(ui.ButtonProps{
 		Variant: ui.Ghost,
 		Text:    "Remove",
 		OnClick: p.OnRemove,
 	})
 
-	return ui.Row(ui.StackProps{CSSClasses: classes},
+	return ui.RowWithProps(ui.StackProps{CSSClasses: classes},
 		checkbox,
 		ui.Spacer(),
 		deleteButton,
@@ -111,12 +111,12 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, ui.TextWith(ui.TextProps{
+		rows = append(rows, ui.TextWithProps(ui.TextProps{
 			CSSClasses: []string{"muted"},
 		}, "Nothing to buy."))
 	}
 
-	title := ui.TextWith(ui.TextProps{CSSClasses: []string{"title"}}, "Shopping")
+	title := ui.TextWithProps(ui.TextProps{CSSClasses: []string{"title"}}, "Shopping")
 	field := ui.TextField(ui.TextFieldProps{
 		Value:       name.Get(),
 		OnChange:    name.Set,
@@ -126,11 +126,11 @@ func App(ctx ui.Context) ui.Node {
 		Style:       ui.Style{Grow: 1},
 	})
 	addButton := ui.Button("Add", add)
-	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	list := ui.ScrollViewWithProps(ui.ScrollProps{Gap: 4}, rows...)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1},
 		title,
-		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		ui.RowWithProps(ui.StackProps{Gap: 8}, field, addButton),
 		list,
 	)
 }

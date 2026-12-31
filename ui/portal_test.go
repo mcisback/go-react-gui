@@ -142,10 +142,10 @@ func menu(log *[]string) func(Context) Node {
 		if menuOpen.Get() {
 			popup = Popup(PopupProps{Gap: 2, OnDismiss: func() { menuOpen.Set(false); subOpen.Set(false) }},
 				Button("Item", add("item")),
-				Box(BoxProps{}, Button("More", func() { subOpen.Set(true) }), sub))
+				Box(Button("More", func() { subOpen.Set(true) }), sub))
 		}
 		return column(
-			Box(BoxProps{Style: Style{AlignSelf: AlignStart}},
+			BoxWithProps(BoxProps{Style: Style{AlignSelf: AlignStart}},
 				Button("Menu", func() { menuOpen.Update(func(o bool) bool { return !o }) }), popup),
 			Button("Behind", add("behind")))
 	}
@@ -238,10 +238,10 @@ func TestPopups(t *testing.T) {
 func TestOverlayPlacement(t *testing.T) {
 	w := openWith(t, overlaysOnly, func(ctx Context) Node { // 400 by 300
 		corner := func(a Align, p PopupProps, name string) Node {
-			return Box(BoxProps{Style: Style{AlignSelf: a, Width: Px(100), Height: Px(20)}},
-				Popup(p, Box(BoxProps{Style: Style{Width: Px(150), Height: Px(50)}}, Text(name))))
+			return BoxWithProps(BoxProps{Style: Style{AlignSelf: a, Width: Px(100), Height: Px(20)}},
+				Popup(p, BoxWithProps(BoxProps{Style: Style{Width: Px(150), Height: Px(50)}}, Text(name))))
 		}
-		return Column(StackProps{Grow: 1, Justify: JustifySpaceBetween},
+		return ColumnWithProps(StackProps{Grow: 1, Justify: JustifySpaceBetween},
 			corner(AlignStart, PopupProps{Placement: PlaceAbove, Gap: 5}, "flips down"),
 			corner(AlignEnd, PopupProps{Placement: PlaceBelow}, "flips up"))
 	})
@@ -257,7 +257,7 @@ func TestOverlayPlacement(t *testing.T) {
 func TestPassivePopupIgnoresInput(t *testing.T) {
 	clicks := 0
 	w := openWith(t, overlaysOnly, func(ctx Context) Node {
-		return column(Box(BoxProps{Style: Style{Height: Px(20)}}, Popup(PopupProps{Passive: true}, Text("tooltip"))),
+		return column(BoxWithProps(BoxProps{Style: Style{Height: Px(20)}}, Popup(PopupProps{Passive: true}, Text("tooltip"))),
 			Button("Under", func() { clicks++ }))
 	})
 	w.Click("tooltip")
@@ -301,7 +301,7 @@ func TestDialogs(t *testing.T) {
 
 func TestTextInputIsRequestedOnlyWhenNeeded(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
-		return column(Button("A", nil), Box(BoxProps{Focusable: true, OnText: func(*TextEvent) {}}, Text("field")))
+		return column(Button("A", nil), BoxWithProps(BoxProps{Focusable: true, OnText: func(*TextEvent) {}}, Text("field")))
 	})
 	w.Click("A")
 	if w.TextInput {

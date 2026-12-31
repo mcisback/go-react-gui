@@ -20,7 +20,7 @@ func TestKeyboardOperatesButtons(t *testing.T) {
 		add := func(s string) func() { return func() { log = append(log, s) } }
 		return column(
 			Button("A", add("a")),
-			ButtonWith(ButtonProps{OnClick: add("b"), Disabled: disabled.Get()}, Text("B")),
+			ButtonWithProps(ButtonProps{OnClick: add("b"), Disabled: disabled.Get()}, Text("B")),
 			Button("C", add("c")))
 	})
 	outlines := func() int { return len(w.Commands(backend.KindStroke)) }
@@ -71,11 +71,11 @@ func TestKeyAndTextEvents(t *testing.T) {
 	var log []string
 	add := func(s string) { log = append(log, s) }
 	w := open(t, func(ctx Context) Node {
-		return Box(BoxProps{
+		return BoxWithProps(BoxProps{
 			OnKeyDown: func(e *KeyEvent) { add("outer down") },
 			OnText:    func(e *TextEvent) { add("outer " + e.Text) },
 		},
-			Box(BoxProps{
+			BoxWithProps(BoxProps{
 				Style: Style{Height: Px(20)}, Focusable: true,
 				OnKeyDown: func(e *KeyEvent) {
 					if e.Key == KeyTab {
@@ -122,15 +122,15 @@ func TestFocusedBoxIsRemoved(t *testing.T) {
 func TestScroll(t *testing.T) {
 	inner, outer := 0.0, 0.0
 	w := open(t, func(ctx Context) Node {
-		return Box(BoxProps{OnScroll: func(e *ScrollEvent) { outer += e.DY }},
-			Box(BoxProps{Style: Style{Height: Px(20)}, OnScroll: func(e *ScrollEvent) {
+		return BoxWithProps(BoxProps{OnScroll: func(e *ScrollEvent) { outer += e.DY }},
+			BoxWithProps(BoxProps{Style: Style{Height: Px(20)}, OnScroll: func(e *ScrollEvent) {
 				inner += e.DY
 				if e.Y != 5 {
 					t.Errorf("position %v", e.Y)
 				}
 				e.StopPropagation()
 			}}),
-			Box(BoxProps{Style: Style{Height: Px(20)}}))
+			BoxWithProps(BoxProps{Style: Style{Height: Px(20)}}))
 	})
 	scroll := backend.Event{Kind: backend.EventScroll, DY: 40}
 	w.at(5, 5, scroll)
@@ -150,12 +150,12 @@ func TestTextureLifetime(t *testing.T) {
 		case 0:
 			return column(Image(a, ImageProps{}), Image(a, ImageProps{}))
 		case 1:
-			return column(Box(BoxProps{}, Image(a, ImageProps{}))) // another node
+			return column(Box(Image(a, ImageProps{}))) // another node
 		case 2:
-			return column(Box(BoxProps{}, Image(b, ImageProps{})))
+			return column(Box(Image(b, ImageProps{})))
 		case 3: // never visible
-			return Box(BoxProps{Style: Style{Height: Px(10), Clip: true}},
-				Box(BoxProps{Style: Style{Height: Px(20)}}), Image(a, ImageProps{}))
+			return BoxWithProps(BoxProps{Style: Style{Height: Px(10), Clip: true}},
+				BoxWithProps(BoxProps{Style: Style{Height: Px(20)}}), Image(a, ImageProps{}))
 		}
 		return nil
 	})

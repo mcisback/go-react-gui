@@ -8,12 +8,12 @@ import (
 	"testing"
 )
 
-func column(children ...Node) Node { return Column(StackProps{}, children...) }
+func column(children ...Node) Node { return Column(children...) }
 
 func TestCounter(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
 		count := UseState(ctx, "count", 0)
-		return Column(StackProps{Gap: 16, Padding: 24},
+		return ColumnWithProps(StackProps{Gap: 16, Padding: 24},
 			Text(fmt.Sprintf("Count: %d", count.Get())),
 			Button("Increment", func() { count.Update(func(n int) int { return n + 1 }) }),
 			Button("Reset", func() { count.Set(0) }),
@@ -474,7 +474,7 @@ type row struct {
 }
 
 func rowComponent(ctx Context, r row) Node {
-	return Row(StackProps{Gap: 8}, Text(r.label), Spacer(), Button("Select", nil))
+	return RowWithProps(StackProps{Gap: 8}, Text(r.label), Spacer(), Button("Select", nil))
 }
 
 func benchList(b *testing.B, memo bool, update func(rows []row, i int)) {

@@ -88,7 +88,7 @@ var textFiles = []ui.FileFilter{{Name: "Text", Extensions: []string{"txt", "md",
 
 // App is the frame of the application.
 func App(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(Editor))
+	return widgets.Toaster(ui.Component(Editor))
 }
 
 // Editor edits one document.
@@ -185,7 +185,7 @@ func Editor(ctx ui.Context) ui.Node {
 	})
 
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand},
-		ui.Column(ui.StackProps{Grow: 1}, toolbar, textArea),
+		ui.ColumnWithProps(ui.StackProps{Grow: 1}, toolbar, textArea),
 	)
 }
 ```
@@ -306,7 +306,7 @@ var textFiles = []ui.FileFilter{{Name: "Text", Extensions: []string{"txt", "md",
 
 // App is the frame of the application.
 func App(ctx ui.Context) ui.Node {
-	return widgets.Toaster(widgets.ToasterProps{}, ui.Component(Editor))
+	return widgets.Toaster(ui.Component(Editor))
 }
 
 // Editor edits one document.
@@ -402,12 +402,12 @@ func Editor(ctx ui.Context) ui.Node {
 			Tone:    widgets.Warning,
 			OnClose: done,
 			Footer: []ui.Node{
-				ui.ButtonWith(ui.ButtonProps{
+				ui.ButtonWithProps(ui.ButtonProps{
 					Text:    "Don't save",
 					Variant: ui.Ghost,
 					OnClick: func() { done(); then() },
 				}),
-				ui.ButtonWith(ui.ButtonProps{
+				ui.ButtonWithProps(ui.ButtonProps{
 					Text:    "Cancel",
 					Variant: ui.Outlined,
 					OnClick: done,
@@ -497,7 +497,7 @@ func Editor(ctx ui.Context) ui.Node {
 	)
 
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand, saveAsCommand},
-		ui.Column(ui.StackProps{Grow: 1},
+		ui.ColumnWithProps(ui.StackProps{Grow: 1},
 			menu,
 			toolbar,
 			textArea,

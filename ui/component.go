@@ -9,7 +9,7 @@ import "github.com/mcisback/go-react-gui/internal/runtime"
 //	if open.Get() {
 //		details = ui.Text("…")
 //	}
-//	return ui.Column(ui.StackProps{}, header, details)
+//	return ui.Column(header, details)
 //
 // A nil Node keeps its place, so siblings do not lose their state when it comes
 // and goes. Nodes are immutable and may be passed around and reused freely.

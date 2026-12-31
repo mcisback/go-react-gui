@@ -8,7 +8,7 @@ Ready-made components. The [widget guide](../widgets/README.md) shows each of th
 import "github.com/mcisback/go-react-gui/widgets"
 ```
 
-**Components:** [`Accordion`](#accordion) · [`ActionButton`](#actionbutton) · [`Alert`](#alert) · [`Avatar`](#avatar) · [`Badge`](#badge) · [`Breadcrumb`](#breadcrumb) · [`ButtonGroup`](#buttongroup) · [`Calendar`](#calendar) · [`Caption`](#caption) · [`Card`](#card) · [`CheckboxGroup`](#checkboxgroup) · [`Chip`](#chip) · [`CircularProgress`](#circularprogress) · [`Code`](#code) · [`CodeBlock`](#codeblock) · [`Collapsible`](#collapsible) · [`ColorSwatches`](#colorswatches) · [`ColumnMenu`](#columnmenu) · [`CommandPalette`](#commandpalette) · [`ConfirmDialog`](#confirmdialog) · [`ContextMenu`](#contextmenu) · [`CopyButton`](#copybutton) · [`DataGrid`](#datagrid) · [`DatePicker`](#datepicker) · [`DescriptionList`](#descriptionlist) · [`Dialog`](#dialog) · [`Drawer`](#drawer) · [`EmptyState`](#emptystate) · [`ErrorText`](#errortext) · [`Field`](#field) · [`FileDrop`](#filedrop) · [`GroupBox`](#groupbox) · [`Heading`](#heading) · [`HoverCard`](#hovercard) · [`IconButton`](#iconbutton) · [`Input`](#input) · [`Kbd`](#kbd) · [`Label`](#label) · [`Link`](#link) · [`List`](#list) · [`Menu`](#menu) · [`MenuBar`](#menubar) · [`MenuButton`](#menubutton) · [`MultiSelect`](#multiselect) · [`NavList`](#navlist) · [`NumberInput`](#numberinput) · [`Pagination`](#pagination) · [`Paragraph`](#paragraph) · [`PinInput`](#pininput) · [`Popover`](#popover) · [`ProgressBar`](#progressbar) · [`Quote`](#quote) · [`RadioGroup`](#radiogroup) · [`RangeSlider`](#rangeslider) · [`Rating`](#rating) · [`SearchInput`](#searchinput) · [`Segmented`](#segmented) · [`Select`](#select) · [`SelectableText`](#selectabletext) · [`Shortcuts`](#shortcuts) · [`Skeleton`](#skeleton) · [`SkeletonText`](#skeletontext) · [`Slider`](#slider) · [`Sortable`](#sortable) · [`Sparkline`](#sparkline) · [`Spinner`](#spinner) · [`SplitButton`](#splitbutton) · [`SplitView`](#splitview) · [`StatCard`](#statcard) · [`StatusBar`](#statusbar) · [`Steps`](#steps) · [`Tabs`](#tabs) · [`TagInput`](#taginput) · [`TimeInput`](#timeinput) · [`Toaster`](#toaster) · [`ToggleButton`](#togglebutton) · [`Toolbar`](#toolbar) · [`Tooltip`](#tooltip) · [`Tree`](#tree) · [`Truncated`](#truncated)
+**Components:** [`Accordion`](#accordion) · [`ActionButton`](#actionbutton) · [`Alert`](#alert) · [`Avatar`](#avatar) · [`Badge`](#badge) · [`Breadcrumb`](#breadcrumb) · [`ButtonGroup`](#buttongroup) · [`Calendar`](#calendar) · [`Caption`](#caption) · [`Card`](#card) · [`CardWithProps`](#cardwithprops) · [`CheckboxGroup`](#checkboxgroup) · [`Chip`](#chip) · [`CircularProgress`](#circularprogress) · [`Code`](#code) · [`CodeBlock`](#codeblock) · [`Collapsible`](#collapsible) · [`ColorSwatches`](#colorswatches) · [`ColumnMenu`](#columnmenu) · [`CommandPalette`](#commandpalette) · [`ConfirmDialog`](#confirmdialog) · [`ContextMenu`](#contextmenu) · [`CopyButton`](#copybutton) · [`DataGrid`](#datagrid) · [`DatePicker`](#datepicker) · [`DescriptionList`](#descriptionlist) · [`Dialog`](#dialog) · [`Drawer`](#drawer) · [`EmptyState`](#emptystate) · [`ErrorText`](#errortext) · [`Field`](#field) · [`FileDrop`](#filedrop) · [`GroupBox`](#groupbox) · [`Heading`](#heading) · [`HoverCard`](#hovercard) · [`IconButton`](#iconbutton) · [`Input`](#input) · [`Kbd`](#kbd) · [`Label`](#label) · [`Link`](#link) · [`List`](#list) · [`Menu`](#menu) · [`MenuBar`](#menubar) · [`MenuButton`](#menubutton) · [`MultiSelect`](#multiselect) · [`NavList`](#navlist) · [`NumberInput`](#numberinput) · [`Pagination`](#pagination) · [`Paragraph`](#paragraph) · [`PinInput`](#pininput) · [`Popover`](#popover) · [`ProgressBar`](#progressbar) · [`Quote`](#quote) · [`RadioGroup`](#radiogroup) · [`RangeSlider`](#rangeslider) · [`Rating`](#rating) · [`SearchInput`](#searchinput) · [`Segmented`](#segmented) · [`Select`](#select) · [`SelectableText`](#selectabletext) · [`Shortcuts`](#shortcuts) · [`Skeleton`](#skeleton) · [`SkeletonText`](#skeletontext) · [`Slider`](#slider) · [`Sortable`](#sortable) · [`Sparkline`](#sparkline) · [`Spinner`](#spinner) · [`SplitButton`](#splitbutton) · [`SplitView`](#splitview) · [`SplitViewWithProps`](#splitviewwithprops) · [`StatCard`](#statcard) · [`StatusBar`](#statusbar) · [`Steps`](#steps) · [`Tabs`](#tabs) · [`TagInput`](#taginput) · [`TimeInput`](#timeinput) · [`Toaster`](#toaster) · [`ToasterWithProps`](#toasterwithprops) · [`ToggleButton`](#togglebutton) · [`Toolbar`](#toolbar) · [`Tooltip`](#tooltip) · [`Tree`](#tree) · [`Truncated`](#truncated)
 
 **Hooks:** [`UseForm`](#useform) · [`UseToasts`](#usetoasts)
 
@@ -140,10 +140,18 @@ Caption shows small, muted text. Its classes are "small" and "muted".
 ### Card
 
 ```go
-func Card(p CardProps, children ...ui.Node) ui.Node
+func Card(children ...ui.Node) ui.Node
 ```
 
 Card groups content that belongs together. In stylesheets it is a "box" with the class "card"; its parts are header, title, description and footer.
+
+### CardWithProps
+
+```go
+func CardWithProps(p CardProps, children ...ui.Node) ui.Node
+```
+
+CardWithProps is a Card with properties, such as a Title.
 
 | Property | Type | |
 | --- | --- | --- |
@@ -1040,10 +1048,18 @@ The properties are those of [`MenuButton`](#menubutton).
 ### SplitView
 
 ```go
-func SplitView(p SplitViewProps, first, second ui.Node) ui.Node
+func SplitView(first, second ui.Node) ui.Node
 ```
 
 SplitView divides its area into two panes with a handle between them that can be dragged, or moved with the arrow keys. The other pane takes the rest. Its name in stylesheets is "splitview"; its parts are pane and handle.
+
+### SplitViewWithProps
+
+```go
+func SplitViewWithProps(p SplitViewProps, first, second ui.Node) ui.Node
+```
+
+SplitViewWithProps is a SplitView with properties, such as the size at the beginning.
 
 | Property | Type | |
 | --- | --- | --- |
@@ -1154,10 +1170,18 @@ TimeInput is a field for a time of day. It understands "9", "930", "9:30" and "9
 ### Toaster
 
 ```go
-func Toaster(p ToasterProps, children ...ui.Node) ui.Node
+func Toaster(children ...ui.Node) ui.Node
 ```
 
 Toaster shows the messages of the components inside. Place one around the application. Each message is a "toast" in stylesheets, with the class of its tone.
+
+### ToasterWithProps
+
+```go
+func ToasterWithProps(p ToasterProps, children ...ui.Node) ui.Node
+```
+
+ToasterWithProps is a Toaster with properties, such as the corner for the messages.
 
 | Property | Type | |
 | --- | --- | --- |

@@ -22,12 +22,12 @@ A message in the page that stays.
 <img src="../images/widgets/alert.png" width="520" alt="Four messages in different colors">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 10},
+return ui.ColumnWithProps(ui.StackProps{Gap: 10},
 	widgets.Alert(widgets.AlertProps{
 		Tone:  widgets.Info,
 		Title: "An update is available",
 		Text:  "It will be installed at the next start.",
-		Action: ui.ButtonWith(ui.ButtonProps{
+		Action: ui.ButtonWithProps(ui.ButtonProps{
 			Variant: ui.Outlined,
 			Text:    "Restart",
 			OnClick: restart,
@@ -60,7 +60,7 @@ A word or a number, such as a status.
 <img src="../images/widgets/badge.png" width="420" alt="Badges in six colors">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.Badge("Draft", widgets.Neutral),
 	widgets.Badge("New", widgets.Primary),
 	widgets.Badge("Info", widgets.Info),
@@ -79,7 +79,7 @@ Like a badge, but the user can click on it or remove it, for example for filters
 
 ```go
 mine := ui.UseState(ctx, "mine", true)
-return ui.Row(ui.StackProps{Gap: 8},
+return ui.RowWithProps(ui.StackProps{Gap: 8},
 	widgets.Chip(widgets.ChipProps{
 		Text:     "Only mine",
 		Icon:     icons.Filter,
@@ -114,7 +114,7 @@ return widgets.EmptyState(widgets.EmptyStateProps{
 <img src="../images/widgets/progressbar.png" width="360" alt="Two bars">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 14},
+return ui.ColumnWithProps(ui.StackProps{Gap: 14},
 	widgets.ProgressBar(widgets.ProgressBarProps{Value: 0.6}),
 	widgets.ProgressBar(widgets.ProgressBarProps{Value: 0.9, Tone: widgets.Warning}),
 )
@@ -128,7 +128,7 @@ The same as a ring, with something in the middle. The second number is its size.
 <img src="../images/widgets/circularprogress.png" width="200" alt="A ring with a number">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.CircularProgress(0.6, 60, ui.Text("60")))
+return ui.Row(widgets.CircularProgress(0.6, 60, ui.Text("60")))
 ```
 
 ## Spinner
@@ -139,7 +139,7 @@ Something is in progress, for a short time. The number is its size.
 <img src="../images/widgets/spinner.png" width="160" alt="A part of a circle">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 10, Align: ui.AlignCenter},
+return ui.RowWithProps(ui.StackProps{Gap: 10, Align: ui.AlignCenter},
 	widgets.Spinner(20),
 	ui.Text("Loading …"),
 )
@@ -155,7 +155,7 @@ Gray areas in the place of content that is still loading. The page does not jump
 <img src="../images/widgets/skeleton.png" width="340" alt="Gray lines">
 
 ```go
-return ui.Column(ui.StackProps{Gap: 12},
+return ui.ColumnWithProps(ui.StackProps{Gap: 12},
 	widgets.Skeleton(ui.Px(120), 20), // width and height
 	widgets.SkeletonText(3),          // lines
 )

@@ -40,7 +40,7 @@ import (
 func App(ctx ui.Context) ui.Node {
 	news := ui.UseState(ctx, "news", true)
 
-	cancelButton := ui.ButtonWith(ui.ButtonProps{
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{
 		Text:    "Cancel",
 		Variant: ui.Ghost,
 	})
@@ -61,8 +61,8 @@ func App(ctx ui.Context) ui.Node {
 		widgets.Slider(widgets.SliderProps{Default: 60}),
 	)
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Card(widgets.CardProps{
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		widgets.CardWithProps(widgets.CardProps{
 			Title:       "Your account",
 			Description: "Everything about you",
 			Icon:        icons.User,
@@ -235,7 +235,7 @@ devstyles.Watch(styles.Theme, map[string]*ui.Stylesheet{
 Every element can get classes in Go, and rules in the stylesheet:
 
 ```go
-ui.ButtonWith(ui.ButtonProps{Text: "Buy now", CSSClasses: []string{"buy"}})
+ui.ButtonWithProps(ui.ButtonProps{Text: "Buy now", CSSClasses: []string{"buy"}})
 ```
 
 ```scss
@@ -295,7 +295,10 @@ func App(ctx ui.Context) ui.Node {
 		styles.Theme.SetColor("primary", c).SetColor("ring", c)
 	}
 
-	cancelButton := ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined})
+	cancelButton := ui.ButtonWithProps(ui.ButtonProps{
+		Text:    "Cancel",
+		Variant: ui.Outlined,
+	})
 	saveButton := ui.Button("Save")
 	modeField := widgets.Field(widgets.FieldProps{Label: "Mode"}, widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
 		Options: []widgets.Option[ui.ThemeMode]{
@@ -320,13 +323,16 @@ func App(ctx ui.Context) ui.Node {
 	})
 	volume := widgets.Slider(widgets.SliderProps{Default: 60})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Card(widgets.CardProps{Title: "Appearance", Icon: icons.Settings},
+	return ui.ColumnWithProps(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		widgets.CardWithProps(widgets.CardProps{
+			Title: "Appearance",
+			Icon:  icons.Settings,
+		},
 			modeField,
 			colorField,
 			nameField,
 			volume,
-			ui.Row(ui.StackProps{Gap: 8}, saveButton, cancelButton),
+			ui.RowWithProps(ui.StackProps{Gap: 8}, saveButton, cancelButton),
 		),
 	)
 }
