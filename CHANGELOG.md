@@ -10,8 +10,17 @@ may change the API; changes that break applications are listed here.
 - **Eight themes:** `themes.Material3`, `Material3Expressive`, `Adwaita` (GNOME), `Breeze` (KDE Plasma), `Carbon` (IBM), `AntDesign`, `Mantine` and `Primer` (GitHub), in light and dark mode. `greg new` offers them, and
   `greg make:theme -base` can extend them. [Built-in themes](docs/themes.md) shows a picture of every theme.
 - **`themes.MacOSTahoe`,** in the style of macOS 26 and 27: capsules, large round corners, wide knobs and glass. The side bar reaches the edges of the window, or floats with the classes `sidebar floating`. `themes.MacOS` stays as it is.
+- **`themes.LiquidGlass`:** panes of thick glass above a colorful background.
+- **Glass that bends light:** `backdrop-filter: blur(4px) refract(18px)`. It needs no shaders and works with both backends.
+- `border-image: linear-gradient(…)` colors a border, also around its corners.
+- The class `window-background` covers the window with the background of the current theme, for applications that change their theme with a `ThemeProvider`.
 - Search fields have the class `search`, so that a theme can give them another shape.
 - The README compares GoReactGUI with Electron, Tauri, Wails and Fyne, with measured numbers. `benchmarks/comparison` contains the applications and the scripts, to repeat it.
+
+### Fixed
+
+- Shadows do not shine through translucent elements anymore, and do not make `backdrop-filter` darker.
+- In the showcase, the window kept the background of the first theme when another one was chosen.
 
 ## 0.10.0 (2026-12-31)
 

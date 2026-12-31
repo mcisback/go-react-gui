@@ -35,6 +35,7 @@ func main() {
 | `themes.Bootstrap4Blue()` | in the spirit of Bootstrap 4 |
 | `themes.Bulma()` | in the spirit of Bulma |
 | `themes.Material3()`, `themes.Material3Expressive()` | in the style of Material Design 3 |
+| `themes.LiquidGlass()` | panes of glass that bend light, above a colorful background |
 | `themes.MacOS()`, `themes.MacOSTahoe()`, `themes.Windows11()`, `themes.Adwaita()`, `themes.Breeze()` | original designs in the style of macOS (before and since version 26), Windows 11, GNOME and KDE Plasma |
 | `themes.Carbon()`, `themes.AntDesign()`, `themes.Mantine()`, `themes.Primer()` | in the style of these design systems, by IBM, Ant Group, Mantine and GitHub |
 | `themes.Blank()` | working elements without a design |
@@ -241,12 +242,14 @@ There are no sibling, attribute or positional selectors.
 | `overflow` | `visible`, `hidden`; clips to a rectangle even with rounded corners |
 | `background-color`, `background`, `background-image` | color, `linear-gradient()` with any angle and number of colors |
 | `border`, `border-width`, `border-color`, `border-radius` | one solid line and one radius for all sides |
+| `border-image` | `linear-gradient()` as the color of `border`, also around corners; `none` |
 | `border-top`, `border-right`, `border-bottom`, `border-left` | a solid line at one side, in addition to `border` |
 | `line-clamp` | number of lines after which text is cut off with an ellipsis |
 | `outline`, `outline-width`, `outline-color`, `outline-offset` | |
 | `box-shadow` | several; no `inset` |
 | `opacity`, `isolation` | see [effects](#effects) |
-| `filter`, `backdrop-filter` | `blur()` |
+| `filter` | `blur()` |
+| `backdrop-filter` | `blur()`, `refract()`; see [effects](#effects) |
 | `transform` | `translate`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, always around the center and in the order scale, rotate, translate |
 | `cursor` | `auto`, `default`, `pointer`, `text`, `crosshair`, `not-allowed`, `ew-resize`, `ns-resize`, `col-resize`, `row-resize` |
 | `accent-color` | the indicator of controls |
@@ -304,6 +307,12 @@ something moves.
 - **`filter: blur()`** blurs an element and everything inside.
 - **`backdrop-filter: blur()`** blurs what the application has drawn behind the element. The
   result is kept as long as that does not change. In a native popup, nothing is behind.
+- **`backdrop-filter: refract()`** makes an element look like thick glass with a round edge: in a
+  rim of the given width, what is behind is bent as by a lens. This is not part of CSS. It works
+  alone or together with blur: `backdrop-filter: blur(4px) refract(18px)`. With
+  `border-image: linear-gradient(135deg, white, transparent 40%, transparent 60%, white)`, the edge
+  shines in two corners. The theme [Liquid Glass](themes.md#liquid-glass) consists of this.
+- **`box-shadow`** is drawn only outside of an element, so it does not shine through translucent ones.
 - **Transparent windows:** set `WindowOptions.Transparent` and give `window` a translucent
   background. Blurring the desktop behind it is not possible.
 

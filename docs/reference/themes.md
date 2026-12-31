@@ -8,7 +8,7 @@ The built-in themes. See [Styling](../styling.md).
 import "github.com/mcisback/go-react-gui/themes"
 ```
 
-**Functions:** [`Adwaita`](#adwaita) · [`All`](#all) · [`AntDesign`](#antdesign) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Breeze`](#breeze) · [`Bulma`](#bulma) · [`Carbon`](#carbon) · [`Default`](#default) · [`MacOS`](#macos) · [`MacOSTahoe`](#macostahoe) · [`Mantine`](#mantine) · [`Material3`](#material3) · [`Material3Expressive`](#material3expressive) · [`Primer`](#primer) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
+**Functions:** [`Adwaita`](#adwaita) · [`All`](#all) · [`AntDesign`](#antdesign) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Breeze`](#breeze) · [`Bulma`](#bulma) · [`Carbon`](#carbon) · [`Default`](#default) · [`LiquidGlass`](#liquidglass) · [`MacOS`](#macos) · [`MacOSTahoe`](#macostahoe) · [`Mantine`](#mantine) · [`Material3`](#material3) · [`Material3Expressive`](#material3expressive) · [`Primer`](#primer) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
 
 **Types:** [`Palette`](#palette)
 
@@ -88,6 +88,14 @@ func Default() *style.Theme
 ```
 
 Default returns the theme that is used unless an application selects another one: Shadcn with a blue accent.
+
+### LiquidGlass
+
+```go
+func LiquidGlass() *style.Theme
+```
+
+LiquidGlass returns a theme made of glass: panes above a colorful background, which bend the light at their edges.
 
 ### MacOS
 
@@ -211,6 +219,10 @@ CarbonStyles is the compiled form of carbon.scss.
 DefaultStyles is the compiled form of default.scss.
 
 `DefaultStyles`
+
+LiquidGlassStyles is the compiled form of liquid-glass.scss.
+
+`LiquidGlassStyles`
 
 MacosStyles is the compiled form of macos.scss.
 

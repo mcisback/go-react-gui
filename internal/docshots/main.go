@@ -131,8 +131,14 @@ func themePictures() {
 	}
 	fileOf := func(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }
 	convert := func(args ...string) {
-		// Few colors are enough for an interface, and make small files.
-		if out, err := exec.Command("convert", append(args[:len(args)-1:len(args)-1], "-strip", "+dither", "-colors", "255", "PNG8:"+args[len(args)-1])...).CombinedOutput(); err != nil {
+		target := args[len(args)-1]
+		args = append(args[:len(args)-1:len(args)-1], "-strip")
+		if strings.Contains(strings.Join(args, " "), "glass") {
+			args = append(args, target)
+		} else { // Few colors are enough for a plain interface, and make small files.
+			args = append(args, "+dither", "-colors", "255", "PNG8:"+target)
+		}
+		if out, err := exec.Command("convert", args...).CombinedOutput(); err != nil {
 			problem("%v %s", err, out)
 		}
 	}
@@ -162,8 +168,8 @@ func themePictures() {
 	if len(only) == 0 {
 		args := []string{}
 		for i, name := range []string{
-			"default-light", "macos-tahoe-light", "windows-11-dark", "material-3-light", "material-3-expressive-dark", "adwaita-light",
-			"breeze-light", "carbon-dark", "ant-design-light", "mantine-dark", "primer-light", "bulma-light",
+			"default-light", "macos-tahoe-light", "windows-11-dark", "material-3-light", "material-3-expressive-dark", "liquid-glass-light",
+			"breeze-light", "carbon-dark", "ant-design-light", "mantine-dark", "primer-light", "adwaita-light",
 		} {
 			if i%3 == 0 {
 				args = append(args, "(")

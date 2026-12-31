@@ -2,7 +2,7 @@
 
 All of them work with every component, in light and dark mode, and on every system: `themes.Windows11()` does not need Windows. A test checks that each one is complete, and that text has enough contrast.
 
-[Default](#default) · [Shadcn](#shadcn) · [Material 3](#material-3) · [Material 3 Expressive](#material-3-expressive) · [Adwaita](#adwaita) · [Breeze](#breeze) · [macOS](#macos) · [macOS Tahoe](#macos-tahoe) · [Windows 11](#windows-11) · [Carbon](#carbon) · [Ant Design](#ant-design) · [Mantine](#mantine) · [Primer](#primer) · [Bootstrap 4 Blue](#bootstrap-4-blue) · [Bulma](#bulma) · [Blank](#blank)
+[Default](#default) · [Shadcn](#shadcn) · [Material 3](#material-3) · [Material 3 Expressive](#material-3-expressive) · [Adwaita](#adwaita) · [Breeze](#breeze) · [macOS](#macos) · [macOS Tahoe](#macos-tahoe) · [Liquid Glass](#liquid-glass) · [Windows 11](#windows-11) · [Carbon](#carbon) · [Ant Design](#ant-design) · [Mantine](#mantine) · [Primer](#primer) · [Bootstrap 4 Blue](#bootstrap-4-blue) · [Bulma](#bulma) · [Blank](#blank)
 
 ## Using one
 
@@ -90,6 +90,21 @@ macOS since version 26: capsules, large round corners, groups without lines, swi
 - **In compact density,** controls are rounded rectangles instead of capsules, as small controls are in macOS.
 - **The blue is the one of the system.** White text on it has less contrast than in most other themes. `theme.SetHighContrast(true)` makes it darker.
 - **What a theme cannot do:** the text uses the built-in font, not San Francisco, the desktop does not shine through, and the title bar above is the normal one of the system.
+
+## Liquid Glass
+
+Panes of thick glass above a colorful background. They bend the light at their edges, shine in the corners, and blur what is behind them. Buttons are drops that grow a little while they are pressed.
+
+<img src="images/themes/liquid-glass.png" width="900" alt="An application with the theme Liquid Glass, in light and dark mode">
+
+`themes.LiquidGlass()` · Sass: `liquid-glass` with `$accent` and, for dark mode, `$accent-dark`
+
+- **Another background:** set `$wallpaper` and `$wallpaper-dark` to a gradient, or put a picture behind your content. The glass is most visible above something with details, for example a tool bar above a list that scrolls.
+- **The glass itself:** `$blur` is how milky it is, `$refraction` how wide the rim is that bends light.
+- **Your own panes:** `backdrop-filter: blur(14px) refract(18px)` works in every theme, see [effects](styling.md#effects).
+- **For better legibility,** `theme.SetHighContrast(true)` makes the panes opaque.
+- **Do not cover the background.** An element with `background-color: var(--background)` hides it. If you need one in a `ThemeProvider`, use the class `window-background`.
+- **What it costs:** each pane is one more step for the graphics card. It is repeated only if something behind the pane changes. For very long lists of cards, a plainer theme is the better choice.
 
 ## Windows 11
 
