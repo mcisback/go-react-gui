@@ -36,14 +36,14 @@ type Options struct {
 
 // Main runs an application with the usual flags.
 func Main(o Options, app func(ui.Context) ui.Node) error {
-	name := flag.String("backend", "ebitengine", "ebitengine or sdl")
+	name := flag.String("backend", "sdl", "sdl or ebitengine")
 	flag.StringVar(&o.Dir, "data", "", "folder for the data; by default a folder of the user")
 	theme := flag.String("theme", "", "start with this theme, such as Bulma or \"Windows 11\"")
 	mode := flag.String("mode", "", "start in this mode: system, light or dark")
 	flag.Parse()
-	o.Backend = ebitengine.New()
-	if *name == "sdl" {
-		o.Backend = sdl.New()
+	o.Backend = sdl.New()
+	if *name == "ebitengine" {
+		o.Backend = ebitengine.New()
 	}
 	if o.Dir == "" {
 		dir, err := os.UserConfigDir()

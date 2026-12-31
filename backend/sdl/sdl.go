@@ -1,4 +1,4 @@
-// Package sdl is a backend that uses SDL 3. In contrast to the default one it
+// Package sdl is the default backend, which uses SDL 3. In contrast to ebitengine it
 // supports several windows, native popups and dialogs, and native Wayland windows.
 //
 //	ui.Run(ui.WindowOptions{Backend: sdl.New()}, App)

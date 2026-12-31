@@ -1,5 +1,5 @@
-// Windows shows menus, further windows, modal windows and native dialogs. It needs a
-// backend that supports them and therefore uses SDL.
+// Windows shows menus, further windows, modal windows and native dialogs. They need a
+// backend that supports them, such as SDL, the default.
 package main
 
 import (
@@ -7,7 +7,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/mcisback/go-react-gui/backend/sdl"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -137,7 +136,7 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	err := ui.Run(ui.WindowOptions{Title: "Windows", Width: 420, Height: 220, Backend: sdl.New()}, App)
+	err := ui.Run(ui.WindowOptions{Title: "Windows", Width: 420, Height: 220}, App)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -3,7 +3,7 @@
 // saved, and the user chooses the theme.
 //
 //	go run ./examples/budget
-//	go run ./examples/budget -theme macOS -mode dark -backend sdl
+//	go run ./examples/budget -theme macOS -mode dark
 package main
 
 import (

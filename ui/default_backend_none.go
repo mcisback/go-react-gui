@@ -4,6 +4,6 @@ package ui
 
 import "github.com/mcisback/go-react-gui/backend"
 
-// With the build tag nodefaultbackend, applications do not contain Ebitengine
-// and have to set WindowOptions.Backend.
+// With the build tag nodefaultbackend, applications contain only the
+// backends that they import, and have to set WindowOptions.Backend.
 func defaultBackend() backend.Backend { return nil }

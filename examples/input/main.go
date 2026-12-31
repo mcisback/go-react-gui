@@ -78,11 +78,11 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	name := flag.String("backend", "ebitengine", "ebitengine or sdl")
+	name := flag.String("backend", "sdl", "sdl or ebitengine")
 	flag.Parse()
-	var b backend.Backend = ebitengine.New()
-	if *name == "sdl" {
-		b = sdl.New()
+	var b backend.Backend = sdl.New()
+	if *name == "ebitengine" {
+		b = ebitengine.New()
 	}
 	err := ui.Run(ui.WindowOptions{Title: "Input", Width: 620, Height: 300, Backend: b}, App)
 	if err != nil {

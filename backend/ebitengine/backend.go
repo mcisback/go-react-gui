@@ -1,4 +1,4 @@
-// Package ebitengine is the default backend. It draws on the GPU through
+// Package ebitengine is a backend with a single window, written entirely in Go. It draws on the GPU through
 // Ebitengine: OpenGL on Linux, DirectX on Windows, Metal on macOS. It is the only
 // package of the framework that depends on Ebitengine.
 package ebitengine

@@ -34,7 +34,8 @@ type WindowOptions struct {
 	Transparent bool
 	Fonts       []FontFile
 
-	// Backend opens the window and draws. nil means the default, Ebitengine.
+	// Backend opens the window and draws. nil means the default: SDL, or
+	// Ebitengine on systems for which the SDL library is not included.
 	Backend backend.Backend
 
 	// OnError receives panics of components, effects and event handlers as

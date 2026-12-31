@@ -3,7 +3,7 @@
 // that the user chooses.
 //
 //	go run ./examples/tasks
-//	go run ./examples/tasks -theme "Windows 11" -mode dark -backend sdl
+//	go run ./examples/tasks -theme "Windows 11" -mode dark
 package main
 
 import (

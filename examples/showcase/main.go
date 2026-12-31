@@ -1,8 +1,8 @@
 // Showcase presents all elements, themes and effects. It is also meant for comparing
 // backends and for visual tests:
 //
-//	go run ./examples/showcase                  with Ebitengine
-//	go run ./examples/showcase -backend sdl     with SDL
+//	go run ./examples/showcase                         with SDL, the default
+//	go run ./examples/showcase -backend ebitengine     with Ebitengine
 //	... -theme bulma -mode dark -page effects   starts with these settings
 package main
 
@@ -238,7 +238,7 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 }
 
 func main() {
-	name := flag.String("backend", "ebitengine", "ebitengine or sdl")
+	name := flag.String("backend", "sdl", "sdl or ebitengine")
 	themeName := flag.String("theme", "Default", "name of the theme")
 	mode := flag.String("mode", "system", "system, light or dark")
 	density := flag.String("density", "comfortable", "compact, comfortable or spacious")
@@ -253,9 +253,9 @@ func main() {
 			start.Theme = i
 		}
 	}
-	var b backend.Backend = ebitengine.New()
-	if *name == "sdl" {
-		b = sdl.New()
+	var b backend.Backend = sdl.New()
+	if *name == "ebitengine" {
+		b = ebitengine.New()
 	}
 
 	first := newTheme(start)
