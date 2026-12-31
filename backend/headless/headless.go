@@ -283,10 +283,20 @@ func (w *Window) Click(s string) {
 	w.ClickAt(r.X+1, r.Y+r.H/2)
 }
 
-// Press presses and releases a key.
+// Press presses and releases a key, while the given modifiers are held. Afterwards they are not.
 func (w *Window) Press(k backend.Key, mods backend.Modifiers) {
 	w.Frame(backend.Event{Kind: backend.EventKey, Key: k, Mods: mods, Down: true})
-	w.Frame(backend.Event{Kind: backend.EventKey, Key: k, Mods: mods})
+	events := []backend.Event{{Kind: backend.EventKey, Key: k, Mods: mods}}
+	for _, m := range []struct {
+		mod backend.Modifiers
+		key backend.Key
+	}{{backend.ModShift, backend.KeyShiftLeft}, {backend.ModControl, backend.KeyControlLeft}, {backend.ModAlt, backend.KeyAltLeft}, {backend.ModMeta, backend.KeyMetaLeft}} {
+		if mods.Has(m.mod) {
+			mods &^= m.mod
+			events = append(events, backend.Event{Kind: backend.EventKey, Key: m.key, Mods: mods})
+		}
+	}
+	w.Frame(events...)
 }
 
 // Type enters text.
