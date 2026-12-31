@@ -40,6 +40,10 @@ less important ones such as *Cancel*, and `Danger` for what destroys something.
 `ButtonWith` also takes children, which follow the text. Mark the current button of a group with `State: ui.StateSelected`. To make
 it wide, use `Style: ui.Style{Width: ui.Percent(100)}`.
 
+**The function** can be missing, for example while you only try out the look: `ui.Button("Save")`. The click then goes to what is around the button: a
+[`Box`](containers.md#box) with `OnClick`, or [`Listen`](containers.md#listen), which connects it afterwards. There can also be several functions, which are called one after the other: `ui.Button("Save", save, closeDialog)`.
+Give them names, as in [Names for functions and elements](../components.md#names-for-functions-and-elements), if they have more than one line.
+
 All options: [`Button`](../reference/ui.md#button), [`ButtonWith`](../reference/ui.md#buttonwith).
 
 ## ActionButton

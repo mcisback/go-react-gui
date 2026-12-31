@@ -126,18 +126,22 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 	if p.Item.Done {
 		classes = append(classes, "done")
 	}
+
+	checkbox := ui.Checkbox(ui.CheckProps{
+		Label:    p.Item.Name,
+		Checked:  p.Item.Done,
+		OnChange: p.OnToggle,
+	})
+	deleteButton := ui.ButtonWith(ui.ButtonProps{
+		Variant: ui.Ghost,
+		Text:    "Remove",
+		OnClick: p.OnRemove,
+	})
+
 	return ui.Row(ui.StackProps{CSSClasses: classes},
-		ui.Checkbox(ui.CheckProps{
-			Label:    p.Item.Name,
-			Checked:  p.Item.Done,
-			OnChange: p.OnToggle,
-		}),
+		checkbox,
 		ui.Spacer(),
-		ui.ButtonWith(ui.ButtonProps{
-			Variant: ui.Ghost,
-			Text:    "Remove",
-			OnClick: p.OnRemove,
-		}),
+		deleteButton,
 	)
 }
 ```
@@ -183,8 +187,11 @@ func App(ctx ui.Context) ui.Node {
 			},
 		})))
 	}
+
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+
 	return ui.Column(ui.StackProps{Grow: 1, Gap: 14, Padding: 24},
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+		list,
 	)
 }
 ```

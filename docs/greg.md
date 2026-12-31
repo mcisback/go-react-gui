@@ -335,7 +335,7 @@ Without a terminal, such as in a script or in CI, greg never asks. `make:compone
 | `greg icons arrow` | finds built-in icons |
 | `greg icon <image>` | sets the icon of the application |
 | `greg doctor` | looks for problems with the installation and the project |
-| `greg upgrade` | uses the latest version of GoReactGUI in the project |
+| `greg upgrade` | uses the latest version of GoReactGUI in the project, and [adapts your code](#versions) |
 | `greg version` | shows the versions |
 
 `greg help <command>` explains each of them with all flags; the [reference](reference/greg.md) shows the same for all commands. Commands work in every
@@ -369,7 +369,8 @@ Stylesheets have to be compiled by the version of greg that fits the version of 
 have to care about that: `greg new` notes the version in `go.mod`, and if another one is installed, it
 hands over to the noted one. So everybody who works on a project gets the same results.
 
-- `greg upgrade` changes the version of the project.
+- `greg upgrade` changes the version of the project. If properties have new names in the new version, it also changes them in your code, and says in which files. It only touches the
+  places that do not compile anymore. Commit before, so that you can look at the changes with `git diff`.
 - `go install github.com/mcisback/go-react-gui/greg@latest` changes the one that is installed.
 - In CI, nothing needs to be installed: `go tool greg test`.
 

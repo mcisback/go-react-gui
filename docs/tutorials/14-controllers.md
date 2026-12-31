@@ -47,25 +47,30 @@ import (
 func LoginForm(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewLoginFormController)
 
+	emailField := widgets.Input(widgets.InputProps{
+		Label:  "Email",
+		Value:  c.Email.Bind(),
+		Error:  c.EmailError.Get(),
+		OnBlur: c.CheckEmail,
+	})
+	passwordField := widgets.Input(widgets.InputProps{
+		Label:    "Password",
+		Password: true,
+		Value:    c.Password.Bind(),
+		OnSubmit: c.Submit,
+	})
+	problem := widgets.ErrorText(c.Problem.Get())
+	loginButton := widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "Log in",
+		Loading: c.Busy.Get(),
+		OnClick: c.Submit,
+	})
+
 	return ui.Column(ui.StackProps{Gap: 12},
-		widgets.Input(widgets.InputProps{
-			Label:  "Email",
-			Value:  c.Email.Bind(),
-			Error:  c.EmailError.Get(),
-			OnBlur: c.CheckEmail,
-		}),
-		widgets.Input(widgets.InputProps{
-			Label:    "Password",
-			Password: true,
-			Value:    c.Password.Bind(),
-			OnSubmit: c.Submit,
-		}),
-		widgets.ErrorText(c.Problem.Get()),
-		widgets.ActionButton(widgets.ActionButtonProps{
-			Text:    "Log in",
-			Loading: c.Busy.Get(),
-			OnClick: c.Submit,
-		}),
+		emailField,
+		passwordField,
+		problem,
+		loginButton,
 	)
 }
 ```

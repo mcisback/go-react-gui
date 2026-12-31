@@ -174,18 +174,23 @@ func SignUp(ctx ui.Context, onDone func(email string)) ui.Node {
 	if tried.Get() && problem != "" {
 		note = ui.TextWith(ui.TextProps{CSSClasses: []string{"problem"}}, problem)
 	}
+
+	label := ui.Text("Email")
+	emailField := ui.TextField(ui.TextFieldProps{
+		Value:     email.Get(),
+		OnChange:  email.Set,
+		OnSubmit:  submit,
+		Invalid:   note != nil,
+		Handle:    field,
+		AutoFocus: true,
+	})
+	signUpButton := ui.Button("Sign up", submit)
+
 	return ui.Column(ui.StackProps{Gap: 8},
-		ui.Text("Email"),
-		ui.TextField(ui.TextFieldProps{
-			Value:     email.Get(),
-			OnChange:  email.Set,
-			OnSubmit:  submit,
-			Invalid:   note != nil,
-			Handle:    field,
-			AutoFocus: true,
-		}),
+		label,
+		emailField,
 		note,
-		ui.Button("Sign up", submit),
+		signUpButton,
 	)
 }
 ```
@@ -269,10 +274,9 @@ func Toast(ctx ui.Context, message ui.State[Message]) ui.Node {
 	if m.Text == "" {
 		return nil
 	}
-	return ui.Keyed(
-		m.ID,
-		ui.Row(ui.StackProps{CSSClasses: []string{"toast"}}, ui.Text(m.Text)),
-	)
+	return ui.Keyed(m.ID, ui.Row(ui.StackProps{CSSClasses: []string{"toast"}},
+		ui.Text(m.Text),
+	))
 }
 ```
 
@@ -362,7 +366,10 @@ func Tooltip(ctx ui.Context, p TooltipProps) ui.Node {
 	return ui.Box(ui.BoxProps{
 		OnPointerEnter: func(*ui.PointerEvent) { over.Set(true) },
 		OnPointerLeave: func(*ui.PointerEvent) { over.Set(false) },
-	}, p.Child, tip)
+	},
+		p.Child,
+		tip,
+	)
 }
 ```
 
@@ -416,10 +423,7 @@ func CustomerList(ctx ui.Context) ui.Node {
 	for _, c := range store.All() {
 		rows = append(rows, ui.Text(c.Name))
 	}
-	return ui.Column(ui.StackProps{}, append(rows, ui.Button(
-		"Add",
-		func() { store.Add(Customer{"Ada"}) },
-	))...)
+	return ui.Column(ui.StackProps{}, append(rows, ui.Button("Add", func() { store.Add(Customer{"Ada"}) }))...)
 }
 ```
 

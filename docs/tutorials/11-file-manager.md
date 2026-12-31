@@ -55,14 +55,17 @@ func home() string {
 func App(ctx ui.Context) ui.Node {
 	folder := ui.UseState(ctx, "folder", root)
 
+	folders := files.FolderTree(files.FolderTreeProps{
+		Roots:      []string{root},
+		Value:      folder.Bind(),
+		CSSClasses: []string{"tree"},
+	})
+	explorer := files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root})
+
 	return widgets.SplitView(widgets.SplitViewProps{Default: 210, Min: 120, Max: 400},
-		files.FolderTree(files.FolderTreeProps{
-			Roots:      []string{root},
-			Value:      folder.Bind(),
-			CSSClasses: []string{"tree"},
-		}),
+		folders,
 		ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
-			files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root}),
+			explorer,
 		),
 	)
 }
@@ -156,24 +159,26 @@ func RenameDialog(ctx ui.Context, p RenameDialogProps) ui.Node {
 			p.OnDone()
 		}
 	}
-	return widgets.Dialog(widgets.DialogProps{
-		Title:   "Rename",
-		OnClose: p.OnClose,
-		Footer: []ui.Node{
-			ui.ButtonWith(ui.ButtonProps{
-				Text:    "Cancel",
-				Variant: ui.Ghost,
-				OnClick: p.OnClose,
-			}),
-			ui.Button("Rename", rename),
-		},
-	}, widgets.Input(widgets.InputProps{
+
+	cancelButton := ui.ButtonWith(ui.ButtonProps{
+		Text:    "Cancel",
+		Variant: ui.Ghost,
+		OnClick: p.OnClose,
+	})
+	renameButton := ui.Button("Rename", rename)
+	field := widgets.Input(widgets.InputProps{
 		Label:     "New name",
 		Value:     name.Bind(),
 		Error:     problem.Get(),
 		OnSubmit:  rename,
 		AutoFocus: true,
-	}))
+	})
+
+	return widgets.Dialog(widgets.DialogProps{
+		Title:   "Rename",
+		OnClose: p.OnClose,
+		Footer:  []ui.Node{cancelButton, renameButton},
+	}, field)
 }
 ```
 
@@ -288,16 +293,20 @@ func Manager(ctx ui.Context) ui.Node {
 		},
 	})
 
+	folders := files.FolderTree(files.FolderTreeProps{
+		Roots:      []string{root},
+		Value:      folder.Bind(),
+		CSSClasses: []string{"tree"},
+	})
+	list := ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1}, explorer)
+	preview := files.Preview(selected.Get())
+
 	return ui.Column(ui.StackProps{Grow: 1},
 		widgets.SplitView(widgets.SplitViewProps{Default: 190, Min: 120, Max: 400},
-			files.FolderTree(files.FolderTreeProps{
-				Roots:      []string{root},
-				Value:      folder.Bind(),
-				CSSClasses: []string{"tree"},
-			}),
+			folders,
 			widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
-				ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1}, explorer),
-				files.Preview(selected.Get()),
+				list,
+				preview,
 			),
 		),
 		dialog,
@@ -370,14 +379,11 @@ func TestRename(t *testing.T) {
 		Backend: b,
 		Theme:   styles.Theme,
 	}, func(ctx ui.Context) ui.Node {
-		return ui.ComponentWith(
-			RenameDialog,
-			RenameDialogProps{
-				Entry:   entry,
-				OnDone:  func() { done = true },
-				OnClose: func() {},
-			},
-		)
+		return ui.ComponentWith(RenameDialog, RenameDialogProps{
+			Entry:   entry,
+			OnDone:  func() { done = true },
+			OnClose: func() {},
+		})
 	})
 	if err != nil {
 		t.Fatal(err)

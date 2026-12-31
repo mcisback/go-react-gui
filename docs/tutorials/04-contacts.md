@@ -102,14 +102,17 @@ import (
 func App(ctx ui.Context) ui.Node {
 	contacts := ui.UseState(ctx, "contacts", examples)
 
+	title := widgets.Heading(1, "Contacts")
+	table := widgets.DataGrid(widgets.DataGridProps[Contact, int]{
+		Rows:    contacts.Get(),
+		Key:     func(c Contact) int { return c.ID },
+		Columns: columns,
+		Mode:    widgets.SelectOne,
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Contacts"),
-		widgets.DataGrid(widgets.DataGridProps[Contact, int]{
-			Rows:    contacts.Get(),
-			Key:     func(c Contact) int { return c.ID },
-			Columns: columns,
-			Mode:    widgets.SelectOne,
-		}),
+		title,
+		table,
 	)
 }
 
@@ -166,25 +169,30 @@ func App(ctx ui.Context) ui.Node {
 
 	found := matching(contacts.Get(), query.Get())
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Contacts"),
-		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
-			widgets.SearchInput(widgets.InputProps{
-				Value: query.Bind(),
-				Style: ui.Style{Width: ui.Px(260)},
-			}),
-			widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get()))),
-		),
-		widgets.DataGrid(widgets.DataGridProps[Contact, int]{
-			Rows:    found,
-			Key:     func(c Contact) int { return c.ID },
-			Columns: columns,
-			Mode:    widgets.SelectOne,
-			Empty: widgets.EmptyState(widgets.EmptyStateProps{
-				Title: "Nobody found",
-				Text:  "Try a shorter word.",
-			}),
+	title := widgets.Heading(1, "Contacts")
+	search := widgets.SearchInput(widgets.InputProps{
+		Value: query.Bind(),
+		Style: ui.Style{Width: ui.Px(260)},
+	})
+	count := widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get())))
+	table := widgets.DataGrid(widgets.DataGridProps[Contact, int]{
+		Rows:    found,
+		Key:     func(c Contact) int { return c.ID },
+		Columns: columns,
+		Mode:    widgets.SelectOne,
+		Empty: widgets.EmptyState(widgets.EmptyStateProps{
+			Title: "Nobody found",
+			Text:  "Try a shorter word.",
 		}),
+	})
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		title,
+		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+			search,
+			count,
+		),
+		table,
 	)
 }
 
@@ -249,67 +257,67 @@ func ContactDialog(ctx ui.Context, p ContactDialogProps) ui.Node {
 		OnSuccess: p.OnSave,
 	})
 	name := widgets.FormField(form, "name", func(c *Contact) *string { return &c.Name })
-	email := widgets.FormField(
-		form,
-		"email",
-		func(c *Contact) *string { return &c.Email },
-	)
+	email := widgets.FormField(form, "email", func(c *Contact) *string { return &c.Email })
 	city := widgets.FormField(form, "city", func(c *Contact) *string { return &c.City })
-	birthday := widgets.FormField(
-		form,
-		"birthday",
-		func(c *Contact) *time.Time { return &c.Birthday },
-	)
+	birthday := widgets.FormField(form, "birthday", func(c *Contact) *time.Time { return &c.Birthday })
 
 	title := "New contact"
 	if p.Contact.ID != 0 {
 		title = "Change " + p.Contact.Name
 	}
+
+	cancelButton := ui.ButtonWith(ui.ButtonProps{
+		Text:    "Cancel",
+		Variant: ui.Ghost,
+		OnClick: p.OnClose,
+	})
+	saveButton := ui.ButtonWith(ui.ButtonProps{
+		Text:     "Save",
+		Disabled: !form.Dirty(),
+		OnClick:  form.Submit,
+	})
+	nameField := widgets.Input(widgets.InputProps{
+		Label:     "Name",
+		Required:  true,
+		AutoFocus: true,
+		Value:     name.Value,
+		Error:     name.Error,
+		OnBlur:    name.Touch,
+		OnSubmit:  form.Submit,
+	})
+	emailField := widgets.Input(widgets.InputProps{
+		Label:    "Email",
+		Value:    email.Value,
+		Error:    email.Error,
+		OnBlur:   email.Touch,
+		OnSubmit: form.Submit,
+	})
+	cityField := widgets.Input(widgets.InputProps{
+		Label:    "City",
+		Value:    city.Value,
+		Error:    city.Error,
+		OnBlur:   city.Touch,
+		OnSubmit: form.Submit,
+	})
+	birthdayField := widgets.Field(widgets.FieldProps{
+		Label: "Birthday",
+		Error: birthday.Error,
+	},
+		widgets.DatePicker(widgets.DatePickerProps{
+			Value: birthday.Value,
+			Max:   time.Now(),
+		}),
+	)
+
 	return widgets.Dialog(widgets.DialogProps{
 		Title:   title,
 		OnClose: p.OnClose,
-		Footer: []ui.Node{
-			ui.ButtonWith(ui.ButtonProps{
-				Text:    "Cancel",
-				Variant: ui.Ghost,
-				OnClick: p.OnClose,
-			}),
-			ui.ButtonWith(ui.ButtonProps{
-				Text:     "Save",
-				Disabled: !form.Dirty(),
-				OnClick:  form.Submit,
-			}),
-		},
+		Footer:  []ui.Node{cancelButton, saveButton},
 	},
-		widgets.Input(widgets.InputProps{
-			Label:     "Name",
-			Required:  true,
-			AutoFocus: true,
-			Value:     name.Value,
-			Error:     name.Error,
-			OnBlur:    name.Touch,
-			OnSubmit:  form.Submit,
-		}),
-		widgets.Input(widgets.InputProps{
-			Label:    "Email",
-			Value:    email.Value,
-			Error:    email.Error,
-			OnBlur:   email.Touch,
-			OnSubmit: form.Submit,
-		}),
-		widgets.Input(widgets.InputProps{
-			Label:    "City",
-			Value:    city.Value,
-			Error:    city.Error,
-			OnBlur:   city.Touch,
-			OnSubmit: form.Submit,
-		}),
-		widgets.Field(widgets.FieldProps{Label: "Birthday", Error: birthday.Error},
-			widgets.DatePicker(widgets.DatePickerProps{
-				Value: birthday.Value,
-				Max:   time.Now(),
-			}),
-		),
+		nameField,
+		emailField,
+		cityField,
+		birthdayField,
 	)
 }
 
@@ -400,46 +408,52 @@ func Contacts(ctx ui.Context) ui.Node {
 		})
 	}
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Contacts"),
-		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
-			widgets.SearchInput(widgets.InputProps{
-				Value: query.Bind(),
-				Style: ui.Style{Width: ui.Px(260)},
-			}),
-			widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get()))),
-			ui.Spacer(),
-			widgets.ActionButton(widgets.ActionButtonProps{
-				Text:    "New contact",
-				Icon:    icons.Plus,
-				OnClick: func() { editing.Set(&Contact{}) },
-			}),
-		),
-		widgets.DataGrid(widgets.DataGridProps[Contact, int]{
-			Rows:    found,
-			Key:     func(c Contact) int { return c.ID },
-			Columns: columns,
-			Mode:    widgets.SelectOne,
-			Empty: widgets.EmptyState(widgets.EmptyStateProps{
-				Title: "Nobody found",
-				Text:  "Try a shorter word.",
-			}),
-			OnOpen: func(c Contact) { editing.Set(&c) },
-			Menu: func(c Contact) []widgets.MenuItem {
-				return widgets.Items(
-					widgets.Command{
-						Label: "Change",
-						Icon:  icons.Edit,
-						Run:   func() { editing.Set(&c) },
-					},
-					widgets.Command{
-						Label: "Delete",
-						Icon:  icons.Trash,
-						Run:   func() { deleting.Set(&c) },
-					},
-				)
-			},
+	title := widgets.Heading(1, "Contacts")
+	search := widgets.SearchInput(widgets.InputProps{
+		Value: query.Bind(),
+		Style: ui.Style{Width: ui.Px(260)},
+	})
+	count := widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get())))
+	newButton := widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "New contact",
+		Icon:    icons.Plus,
+		OnClick: func() { editing.Set(&Contact{}) },
+	})
+	table := widgets.DataGrid(widgets.DataGridProps[Contact, int]{
+		Rows:    found,
+		Key:     func(c Contact) int { return c.ID },
+		Columns: columns,
+		Mode:    widgets.SelectOne,
+		Empty: widgets.EmptyState(widgets.EmptyStateProps{
+			Title: "Nobody found",
+			Text:  "Try a shorter word.",
 		}),
+		OnOpen: func(c Contact) { editing.Set(&c) },
+		Menu: func(c Contact) []widgets.MenuItem {
+			return widgets.Items(
+				widgets.Command{
+					Label: "Change",
+					Icon:  icons.Edit,
+					Run:   func() { editing.Set(&c) },
+				},
+				widgets.Command{
+					Label: "Delete",
+					Icon:  icons.Trash,
+					Run:   func() { deleting.Set(&c) },
+				},
+			)
+		},
+	})
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		title,
+		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+			search,
+			count,
+			ui.Spacer(),
+			newButton,
+		),
+		table,
 		dialog,
 	)
 }
@@ -563,22 +577,31 @@ func write(path string, contacts []Contact) error {
 <!-- given: var editing ui.State[*Contact] -->
 <!-- given: var query ui.State[string] -->
 
-Place it in `app.go`, before the button *New contact*. The row above the table then is:
+In `app.go`, it becomes one more part, next to `newButton`:
+
+<!-- given: var found []Contact -->
+<!-- given: var title, search, count, newButton, table, dialog ui.Node -->
 
 ```go
-ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
-	widgets.SearchInput(widgets.InputProps{
-		Value: query.Bind(),
-		Style: ui.Style{Width: ui.Px(260)},
-	}),
-	widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get()))),
-	ui.Spacer(),
-	ui.ComponentWith(ExportButton, ExportButtonProps{Contacts: found}), // new
-	widgets.ActionButton(widgets.ActionButtonProps{
-		Text:    "New contact",
-		Icon:    icons.Plus,
-		OnClick: func() { editing.Set(&Contact{}) },
-	}),
+exportButton := ui.ComponentWith(ExportButton, ExportButtonProps{Contacts: found})
+```
+
+And it gets its place in the row above the table:
+
+<!-- given: var exportButton ui.Node -->
+
+```go
+return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+	title,
+	ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
+		search,
+		count,
+		ui.Spacer(),
+		exportButton, // new
+		newButton,
+	),
+	table,
+	dialog,
 )
 ```
 

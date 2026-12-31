@@ -67,7 +67,7 @@ Moving the mouse and scrolling only appear if something follows from it. What ha
 | It says | |
 | --- | --- |
 | nothing at all | the click did not reach the window, or something covers the element |
-| `nothing here reacts to clicks` | the element has no `OnClick`. Perhaps you clicked next to it; the line names the element |
+| `nothing here reacts to clicks` | the element has no `OnClick`, such as `ui.Button("Save")` without a function, and nothing around it has one. Or you clicked next to it; the line names the element |
 | `it is disabled` | it, or something around it, has `Disabled: true` |
 | there is a `call`, but no `state` | your function ran, but changed nothing. It returned early, or set the value that was there already |
 | there is a `state`, but no `render` | the state belongs to something that is not on screen anymore |

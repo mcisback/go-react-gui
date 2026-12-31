@@ -86,13 +86,15 @@ import (
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
+	title := widgets.Heading(1, "Water")
+	amount := ui.Text("0 of 8 glasses")
+	drinkButton := ui.Button("I drank a glass")
+	resetButton := ui.Button("Start again")
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Water"),
-		ui.Text("0 of 8 glasses"),
-		ui.Row(ui.StackProps{Gap: 8},
-			ui.Button("I drank a glass", nil),
-			ui.Button("Start again", nil),
-		),
+		title,
+		amount,
+		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -102,8 +104,11 @@ The window shows a title, a text, and two buttons. What is new?
 - `widgets.Heading` comes from the package `widgets`, which contains everything that is ready-made. The basic things are in `ui`. Both are listed at the top, after `import`.
 - `ui.Row` puts things next to each other, here with a `Gap` of 8 units between them.
 - Rows and columns can contain each other. Every interface is made like that.
+- `title := …` gives a part a **name**. The last lines then only say how the parts are arranged, and you can read them like a sketch of the window: a title, an amount, and a row with two buttons.
 
-The buttons do nothing yet. `nil` stands for "nothing" in Go.
+You could also write everything directly into `ui.Column(…)`, without names. It does the same. Names make it easier to find things later.
+
+The buttons do nothing yet, because nobody has told them what to do.
 
 ## Step 4: something to click
 
@@ -129,21 +134,22 @@ func App(ctx ui.Context) ui.Node {
 	drink := func() { glasses.Set(glasses.Get() + 1) }
 	reset := func() { glasses.Set(0) }
 
+	title := widgets.Heading(1, "Water")
+	amount := ui.Text(fmt.Sprintf("%d of %d glasses", glasses.Get(), goal))
+	bar := widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal})
+	drinkButton := ui.Button("I drank a glass", drink)
+	resetButton := ui.ButtonWith(ui.ButtonProps{
+		Text:     "Start again",
+		Variant:  ui.Ghost,
+		OnClick:  reset,
+		Disabled: glasses.Get() == 0,
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Water"),
-		ui.Text(fmt.Sprintf("%d of %d glasses", glasses.Get(), goal)),
-		widgets.ProgressBar(widgets.ProgressBarProps{
-			Value: float64(glasses.Get()) / goal,
-		}),
-		ui.Row(ui.StackProps{Gap: 8},
-			ui.Button("I drank a glass", drink),
-			ui.ButtonWith(ui.ButtonProps{
-				Text:     "Start again",
-				Variant:  ui.Ghost,
-				OnClick:  reset,
-				Disabled: glasses.Get() == 0,
-			}),
-		),
+		title,
+		amount,
+		bar,
+		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -190,7 +196,7 @@ progress { width: 260px; }
 ```
 
 The first part belongs to the class `app`, which the column has in `CSSClasses`. It puts everything into the middle. The second one is for a class `number` that does not exist yet. Give it to the
-text. Replace the line with `ui.Text(fmt.Sprintf(…))` in `app.go`, so that the file looks like this:
+text. In `app.go`, two parts replace `amount`: `number`, which has the class, and `target`. The file then looks like this:
 
 <!-- file: app.go -->
 ```go
@@ -212,24 +218,24 @@ func App(ctx ui.Context) ui.Node {
 	drink := func() { glasses.Set(glasses.Get() + 1) }
 	reset := func() { glasses.Set(0) }
 
+	title := widgets.Heading(1, "Water")
+	number := ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(glasses.Get()))
+	target := widgets.Caption(fmt.Sprintf("of %d glasses", goal))
+	bar := widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal})
+	drinkButton := ui.Button("I drank a glass", drink)
+	resetButton := ui.ButtonWith(ui.ButtonProps{
+		Text:     "Start again",
+		Variant:  ui.Ghost,
+		OnClick:  reset,
+		Disabled: glasses.Get() == 0,
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "Water"),
-		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}},
-			fmt.Sprint(glasses.Get()),
-		),
-		widgets.Caption(fmt.Sprintf("of %d glasses", goal)),
-		widgets.ProgressBar(widgets.ProgressBarProps{
-			Value: float64(glasses.Get()) / goal,
-		}),
-		ui.Row(ui.StackProps{Gap: 8},
-			ui.Button("I drank a glass", drink),
-			ui.ButtonWith(ui.ButtonProps{
-				Text:     "Start again",
-				Variant:  ui.Ghost,
-				OnClick:  reset,
-				Disabled: glasses.Get() == 0,
-			}),
-		),
+		title,
+		number,
+		target,
+		bar,
+		ui.Row(ui.StackProps{Gap: 8}, drinkButton, resetButton),
 	)
 }
 ```
@@ -283,23 +289,25 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	if count.Get() >= p.Goal {
 		message = "Done for today!"
 	}
+
+	number := ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(count.Get()))
+	caption := widgets.Caption(message)
+	bar := widgets.ProgressBar(widgets.ProgressBarProps{
+		Value: float64(count.Get()) / float64(p.Goal),
+	})
+	moreButton := ui.Button("One more", func() { count.Set(count.Get() + 1) })
+	resetButton := ui.ButtonWith(ui.ButtonProps{
+		Text:     "Start again",
+		Variant:  ui.Ghost,
+		OnClick:  func() { count.Set(0) },
+		Disabled: count.Get() == 0,
+	})
+
 	return widgets.Card(widgets.CardProps{Title: p.Title},
-		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}},
-			fmt.Sprint(count.Get()),
-		),
-		widgets.Caption(message),
-		widgets.ProgressBar(widgets.ProgressBarProps{
-			Value: float64(count.Get()) / float64(p.Goal),
-		}),
-		ui.Row(ui.StackProps{Gap: 8},
-			ui.Button("One more", func() { count.Set(count.Get() + 1) }),
-			ui.ButtonWith(ui.ButtonProps{
-				Text:     "Start again",
-				Variant:  ui.Ghost,
-				OnClick:  func() { count.Set(0) },
-				Disabled: count.Get() == 0,
-			}),
-		),
+		number,
+		caption,
+		bar,
+		ui.Row(ui.StackProps{Gap: 8}, moreButton, resetButton),
 	)
 }
 ```
@@ -318,15 +326,18 @@ import (
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
+	water := ui.ComponentWith(components.Counter, components.CounterProps{
+		Title: "Water",
+		Goal:  8,
+	})
+	coffee := ui.ComponentWith(components.Counter, components.CounterProps{
+		Title: "Coffee",
+		Goal:  3,
+	})
+
 	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.ComponentWith(
-			components.Counter,
-			components.CounterProps{Title: "Water", Goal: 8},
-		),
-		ui.ComponentWith(
-			components.Counter,
-			components.CounterProps{Title: "Coffee", Goal: 3},
-		),
+		water,
+		coffee,
 	)
 }
 ```

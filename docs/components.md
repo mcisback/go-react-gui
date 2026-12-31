@@ -4,6 +4,7 @@
 
 - [The idea](#the-idea)
 - [Components and props](#components-and-props)
+- [Names for functions and elements](#names-for-functions-and-elements)
 - [Conditions, lists and identity](#conditions-lists-and-identity)
 - [State](#state)
 - [Effects](#effects)
@@ -50,10 +51,10 @@ func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
 
 ```go
 ui.Component(Clock)
-ui.ComponentWith(
-	Greeting,
-	GreetingProps{Name: "Ada", Children: []ui.Node{ui.Text("Welcome back.")}},
-)
+ui.ComponentWith(Greeting, GreetingProps{
+	Name:     "Ada",
+	Children: []ui.Node{ui.Text("Welcome back.")},
+})
 ```
 
 Children and slots are ordinary props of the types `[]ui.Node` and `ui.Node`.
@@ -61,6 +62,79 @@ Children and slots are ordinary props of the types `[]ui.Node` and `ui.Node`.
 **Place components, do not call them.** `Greeting(ctx, props)` compiles, but then it is a part of
 the calling component: it shares its hooks, so two of them collide. A plain helper function that
 returns a node and uses no hooks can be called directly, and often that is all you need.
+
+## Names for functions and elements
+
+A component can be one large expression. It is easier to read if it has three parts: what happens, what there is, and how it is
+arranged. The documentation and the code that greg writes look like this:
+
+<!-- given: type CounterProps struct { Label string; Step int } -->
+
+```go
+func Counter(ctx ui.Context, p CounterProps) ui.Node {
+	count := ui.UseState(ctx, "count", 0)
+
+	// What happens.
+	add := func() { count.Set(count.Get() + p.Step) }
+	reset := func() { count.Set(0) }
+
+	// What there is.
+	label := ui.Text(fmt.Sprint(p.Label, ": ", count.Get()))
+	resetButton := ui.Button("Reset", reset)
+	addButton := ui.Button("Add", add)
+
+	// How it is arranged.
+	return ui.Row(ui.StackProps{CSSClasses: []string{"counter"}},
+		label,
+		ui.Spacer(),
+		resetButton,
+		addButton,
+	)
+}
+```
+
+It is a suggestion. The names cost nothing at run time, and leaving them out changes nothing: `ui.Button("Reset", func() { count.Set(0) })` right between the other elements
+is fine, above all for a single line.
+
+**Where can the function be?** `count` and `p` are variables of the component. As everywhere in Go, only functions *inside* of it can use them. So there are three places:
+
+| | |
+| --- | --- |
+| **Inside of the component,** with a name, as above | It can use every state, property and [context](#context) of the component. That is right for most of them |
+| **Outside, as a function** that gets what it needs | Several components can use it, and a test can call it |
+| **Outside, as a method of a [controller](controllers.md)** | The state is a field of the controller, so all methods can use it without passing it on. That is right when there are many |
+
+A `ui.State` is a small value that can be handed to any function. It is still the same state there:
+
+```go
+// increase is outside of the component, and changes its state.
+func increase(count ui.State[int], step int) { count.Set(count.Get() + step) }
+
+func Likes(ctx ui.Context) ui.Node {
+	count := ui.UseState(ctx, "count", 0)
+
+	like := func() { increase(count, 1) }
+
+	return ui.Button(fmt.Sprint("Like (", count.Get(), ")"), like)
+}
+```
+
+What does not work is calling `ui.UseState`, `ui.UseContext` or another hook in such a function when the button is clicked. Hooks belong to the evaluation of the component: call them there, and pass
+on what they return.
+
+**A button does not need a function.** `ui.Button("Add")` is complete. Without one, its clicks go to whatever is around it. `ui.Listen` connects it afterwards, if you
+like to keep the elements and the logic apart:
+
+```go
+func Stars(ctx ui.Context) ui.Node {
+	count := ui.UseState(ctx, "count", 0)
+	add := func() { count.Set(count.Get() + 1) }
+
+	addButton := ui.Button("Add a star")
+
+	return ui.Listen(ui.Listeners{OnClick: add}, addButton)
+}
+```
 
 ## Conditions, lists and identity
 

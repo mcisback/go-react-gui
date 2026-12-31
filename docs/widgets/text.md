@@ -17,9 +17,9 @@
 ```go
 return ui.Column(ui.StackProps{Gap: 8},
 	ui.Text("Plain text"),
-	ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}},
-		"Muted, a class of the built-in themes",
-	),
+	ui.TextWith(ui.TextProps{
+		CSSClasses: []string{"muted"},
+	}, "Muted, a class of the built-in themes"),
 	ui.StyledText(ui.TextStyle{
 		Size:   24,
 		Weight: ui.WeightBold,
@@ -90,10 +90,7 @@ Cuts a text off after a number of lines, with an ellipsis.
 <img src="../images/widgets/truncated.png" width="320" alt="A text that ends with an ellipsis">
 
 ```go
-return widgets.Truncated(
-	"A long description that would take up many lines in a small card, if it was not cut off somewhere.",
-	2,
-)
+return widgets.Truncated("A long description that would take up many lines in a small card, if it was not cut off somewhere.", 2)
 ```
 
 ## SelectableText
@@ -131,7 +128,11 @@ color the code.
 ```go
 return ui.Column(ui.StackProps{Gap: 12},
 	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
-		ui.Text("Run"), widgets.Code("greg dev"), ui.Text("or press"), widgets.Kbd("Ctrl", "K")),
+		ui.Text("Run"),
+		widgets.Code("greg dev"),
+		ui.Text("or press"),
+		widgets.Kbd("Ctrl", "K"),
+	),
 	widgets.CodeBlock("func main() {\n    fmt.Println(\"Hello\")\n}"),
 )
 ```

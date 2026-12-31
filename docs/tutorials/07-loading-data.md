@@ -145,17 +145,17 @@ func App(ctx ui.Context) ui.Node {
 	search := func() { name.Set(strings.TrimSpace(text.Get())) }
 	again := func() { attempt.Set(attempt.Get() + 1) }
 
+	field := widgets.Input(widgets.InputProps{
+		Value:     text.Bind(),
+		OnSubmit:  search,
+		Icon:      icons.Search,
+		AutoFocus: true,
+		Style:     ui.Style{Grow: 1},
+	})
+	showButton := ui.Button("Show", search)
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.Row(ui.StackProps{Gap: 8},
-			widgets.Input(widgets.InputProps{
-				Value:     text.Bind(),
-				OnSubmit:  search,
-				Icon:      icons.Search,
-				AutoFocus: true,
-				Style:     ui.Style{Grow: 1},
-			}),
-			ui.Button("Show", search),
-		),
+		ui.Row(ui.StackProps{Gap: 8}, field, showButton),
 		show(result.Get(), again),
 	)
 }
@@ -181,28 +181,34 @@ func show(a answer, again func()) ui.Node {
 		})
 	}
 	p := a.project
+
+	description := widgets.Paragraph(p.Description)
+	stars := widgets.StatCard(widgets.StatCardProps{
+		Label: "Stars",
+		Value: fmt.Sprint(p.Stars),
+		Icon:  icons.Star,
+	})
+	forks := widgets.StatCard(widgets.StatCardProps{
+		Label: "Forks",
+		Value: fmt.Sprint(p.Forks),
+		Icon:  icons.Copy,
+	})
+	issues := widgets.StatCard(widgets.StatCardProps{
+		Label: "Open issues",
+		Value: fmt.Sprint(p.Issues),
+		Icon:  icons.AlertCircle,
+	})
+
 	return widgets.Card(widgets.CardProps{
 		Title:       p.Name,
 		Description: p.Language,
 		Icon:        icons.Code,
 	},
-		widgets.Paragraph(p.Description),
+		description,
 		ui.Grid(ui.GridProps{Columns: 3, Gap: 12},
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Stars",
-				Value: fmt.Sprint(p.Stars),
-				Icon:  icons.Star,
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Forks",
-				Value: fmt.Sprint(p.Forks),
-				Icon:  icons.Copy,
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Open issues",
-				Value: fmt.Sprint(p.Issues),
-				Icon:  icons.AlertCircle,
-			}),
+			stars,
+			forks,
+			issues,
 		),
 	)
 }

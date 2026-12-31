@@ -61,8 +61,13 @@ A word or a number, such as a status.
 
 ```go
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.Badge("Draft", widgets.Neutral), widgets.Badge("New", widgets.Primary), widgets.Badge("Info", widgets.Info),
-	widgets.Badge("Done", widgets.Success), widgets.Badge("Beta", widgets.Warning), widgets.Badge("Failed", widgets.Danger))
+	widgets.Badge("Draft", widgets.Neutral),
+	widgets.Badge("New", widgets.Primary),
+	widgets.Badge("Info", widgets.Info),
+	widgets.Badge("Done", widgets.Success),
+	widgets.Badge("Beta", widgets.Warning),
+	widgets.Badge("Failed", widgets.Danger),
+)
 ```
 
 ## Chip
@@ -152,8 +157,8 @@ Gray areas in the place of content that is still loading. The page does not jump
 ```go
 return ui.Column(ui.StackProps{Gap: 12},
 	widgets.Skeleton(ui.Px(120), 20), // width and height
-	widgets.SkeletonText(3),
-) // lines
+	widgets.SkeletonText(3),          // lines
+)
 ```
 
 ## Sparkline

@@ -50,7 +50,9 @@ A `Spacer` takes the free space, and so pushes what follows to the other end. `D
 ```go
 return ui.Column(ui.StackProps{Gap: 10},
 	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
-		ui.Text("Unsaved changes"), ui.VerticalDivider(), ui.Text("Page 3"),
+		ui.Text("Unsaved changes"),
+		ui.VerticalDivider(),
+		ui.Text("Page 3"),
 		ui.Spacer(),
 		ui.Button("Save", save),
 	),
@@ -111,9 +113,11 @@ return ui.Stack(ui.StackProps{},
 			BorderRadius: 8,
 		},
 	}),
-	ui.Box(ui.BoxProps{
-		Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)},
-	},
+	ui.Box(ui.BoxProps{Style: ui.Style{
+		Absolute: true,
+		Top:      ui.Px(8),
+		Right:    ui.Px(8),
+	}},
 		widgets.Badge("New", widgets.Danger),
 	),
 )
@@ -147,7 +151,7 @@ control from boxes. All options: [`Box`](../reference/ui.md#box), [`Style`](../r
 
 ## Listen
 
-Tells when the pointer is over something, or when it has the keyboard focus, for elements that have no property for that:
+Tells when the pointer is over something, when it has the keyboard focus, or when it is clicked, for elements that have no property for that:
 
 ```go
 hint := ui.UseState(ctx, "hint", "")
@@ -165,6 +169,16 @@ return ui.Column(ui.StackProps{Gap: 8},
 	}, ui.Button("Save", save)),
 	ui.Text(hint.Get()),
 )
+```
+
+`OnClick` is for elements that do not handle clicks themselves, such as a text, a picture or a button without a function. What handles its clicks keeps them:
+
+<!-- given: func remove() {} -->
+
+```go
+deleteButton := ui.Button("Delete")
+
+return ui.Listen(ui.Listeners{OnClick: remove}, deleteButton)
 ```
 
 It is no container of its own: layout and styles are as if it was not there. With several elements inside, moving from one to the other changes nothing. For a different *look*, `:hover` and `:focus-within` in a [stylesheet](../styling.md#selectors) are simpler, and for a
@@ -224,7 +238,9 @@ Two areas with a line between them that the user can drag.
 return widgets.SplitView(widgets.SplitViewProps{Default: 150, Min: 100, Max: 300},
 	widgets.Paragraph("Drag the line."),
 	widgets.SplitView(widgets.SplitViewProps{Vertical: true, Default: 60},
-		widgets.Paragraph("Top"), widgets.Paragraph("Bottom")),
+		widgets.Paragraph("Top"),
+		widgets.Paragraph("Bottom"),
+	),
 )
 ```
 
@@ -323,7 +339,10 @@ The initials of a person in a circle. The color depends on the name, so a person
 
 ```go
 return ui.Row(ui.StackProps{Gap: 10},
-	widgets.Avatar("Ada Lovelace", 40), widgets.Avatar("Grace Hopper", 40), widgets.Avatar("Alan Turing", 40))
+	widgets.Avatar("Ada Lovelace", 40),
+	widgets.Avatar("Grace Hopper", 40),
+	widgets.Avatar("Alan Turing", 40),
+)
 ```
 
 ## Collapsible

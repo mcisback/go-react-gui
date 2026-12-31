@@ -95,9 +95,7 @@ return widgets.Drawer(widgets.DrawerProps{
 		Checked:  mine.Get(),
 		OnChange: mine.Set,
 	}),
-	widgets.RangeSlider(widgets.RangeSliderProps{
-		Default: widgets.Range{From: 10, To: 60},
-	}),
+	widgets.RangeSlider(widgets.RangeSliderProps{Default: widgets.Range{From: 10, To: 60}}),
 )
 ```
 
@@ -155,7 +153,9 @@ Like a tooltip, but with any content. The pointer can move into it, unless `Pass
 return ui.Row(ui.StackProps{}, widgets.HoverCard(widgets.HoverCardProps{
 	Child: widgets.Avatar("Grace Hopper", 40),
 },
-	widgets.Heading(4, "Grace Hopper"), widgets.Caption("Wrote the first compiler")))
+	widgets.Heading(4, "Grace Hopper"),
+	widgets.Caption("Wrote the first compiler"),
+))
 ```
 
 ## Popover

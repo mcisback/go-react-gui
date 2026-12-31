@@ -234,7 +234,7 @@ is reported to `OnError`. To offer something else, ask first:
 ```go
 caps := ui.UseWindow(ctx).Capabilities()
 if caps.Dialogs {
-	return ui.Button("Open…", nil)
+	return ui.Button("Open…")
 }
 return ui.Text("Drop the file into the folder.")
 ```

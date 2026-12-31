@@ -146,7 +146,9 @@ return ui.Row(ui.StackProps{}, ui.Box(ui.BoxProps{
 	Focusable: true,
 	OnClick:   func(*ui.PointerEvent) { open.Set(true) },
 },
-	widgets.Badge("Available", widgets.Success), menu))
+	widgets.Badge("Available", widgets.Success),
+	menu,
+))
 ```
 
 ## CommandPalette

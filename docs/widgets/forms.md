@@ -44,11 +44,7 @@ func AccountForm(ctx ui.Context) ui.Node {
 		OnSuccess: func(a Account) { log.Print("welcome, ", a.Name) },
 	})
 	name := widgets.FormField(form, "name", func(a *Account) *string { return &a.Name })
-	email := widgets.FormField(
-		form,
-		"email",
-		func(a *Account) *string { return &a.Email },
-	)
+	email := widgets.FormField(form, "email", func(a *Account) *string { return &a.Email })
 	news := widgets.FormField(form, "news", func(a *Account) *bool { return &a.News })
 
 	return ui.Column(ui.StackProps{Gap: 12},

@@ -69,15 +69,18 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, t := range tasks.Get() {
-		rows = append(rows, ui.Keyed(
-			t.ID,
-			ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done}),
-		))
+		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{
+			Label:   t.Text,
+			Checked: t.Done,
+		})))
 	}
 
+	title := widgets.Heading(1, "To do")
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "To do"),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+		title,
+		list,
 	)
 }
 ```
@@ -118,25 +121,27 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, t := range tasks.Get() {
-		rows = append(rows, ui.Keyed(
-			t.ID,
-			ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done}),
-		))
+		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{
+			Label:   t.Text,
+			Checked: t.Done,
+		})))
 	}
 
+	title := widgets.Heading(1, "To do")
+	field := widgets.Input(widgets.InputProps{
+		Value:       text.Bind(),
+		OnSubmit:    add,
+		Placeholder: "What has to be done?",
+		AutoFocus:   true,
+		Style:       ui.Style{Grow: 1},
+	})
+	addButton := ui.Button("Add", add)
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "To do"),
-		ui.Row(ui.StackProps{Gap: 8},
-			widgets.Input(widgets.InputProps{
-				Value:       text.Bind(),
-				OnSubmit:    add,
-				Placeholder: "What has to be done?",
-				AutoFocus:   true,
-				Style:       ui.Style{Grow: 1},
-			}),
-			ui.Button("Add", add),
-		),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+		title,
+		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		list,
 	)
 }
 ```
@@ -257,19 +262,21 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 
+	title := widgets.Heading(1, "To do")
+	field := widgets.Input(widgets.InputProps{
+		Value:       text.Bind(),
+		OnSubmit:    add,
+		Placeholder: "What has to be done?",
+		AutoFocus:   true,
+		Style:       ui.Style{Grow: 1},
+	})
+	addButton := ui.Button("Add", add)
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "To do"),
-		ui.Row(ui.StackProps{Gap: 8},
-			widgets.Input(widgets.InputProps{
-				Value:       text.Bind(),
-				OnSubmit:    add,
-				Placeholder: "What has to be done?",
-				AutoFocus:   true,
-				Style:       ui.Style{Grow: 1},
-			}),
-			ui.Button("Add", add),
-		),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+		title,
+		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		list,
 	)
 }
 ```
@@ -384,32 +391,30 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{
-			Title: "Nothing here",
-		}))
+		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{Title: "Nothing here"}))
 	}
 
+	title := widgets.Heading(1, "To do")
+	field := widgets.Input(widgets.InputProps{
+		Value:       text.Bind(),
+		OnSubmit:    add,
+		Placeholder: "What has to be done?",
+		AutoFocus:   true,
+		Style:       ui.Style{Grow: 1},
+	})
+	addButton := ui.Button("Add", add)
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	count := widgets.Caption(fmt.Sprint(open, " to do"))
+	filters := widgets.Segmented(widgets.GroupProps[string]{
+		Options: widgets.Options("All", "Open", "Done"),
+		Value:   filter.Bind(),
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Heading(1, "To do"),
-		ui.Row(ui.StackProps{Gap: 8},
-			widgets.Input(widgets.InputProps{
-				Value:       text.Bind(),
-				OnSubmit:    add,
-				Placeholder: "What has to be done?",
-				AutoFocus:   true,
-				Style:       ui.Style{Grow: 1},
-			}),
-			ui.Button("Add", add),
-		),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
-		ui.Row(ui.StackProps{Align: ui.AlignCenter},
-			widgets.Caption(fmt.Sprint(open, " to do")),
-			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[string]{
-				Options: widgets.Options("All", "Open", "Done"),
-				Value:   filter.Bind(),
-			}),
-		),
+		title,
+		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		list,
+		ui.Row(ui.StackProps{Align: ui.AlignCenter}, count, ui.Spacer(), filters),
 	)
 }
 ```
@@ -572,9 +577,7 @@ func List(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{
-			Title: "Nothing here",
-		}))
+		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{Title: "Nothing here"}))
 	}
 
 	ui.UseEffect(ctx, "title", func() func() {
@@ -589,29 +592,31 @@ func List(ctx ui.Context) ui.Node {
 			Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true},
 		},
 	}
+
+	title := widgets.Heading(1, "To do")
+	field := widgets.Input(widgets.InputProps{
+		Value:       text.Bind(),
+		OnSubmit:    add,
+		Placeholder: "What has to be done?",
+		AutoFocus:   true,
+		Style:       ui.Style{Grow: 1},
+	})
+	addButton := ui.Button("Add", add)
+	list := ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+	count := widgets.Caption(fmt.Sprint(open, " to do"))
+	filters := widgets.Segmented(widgets.GroupProps[string]{
+		Options: widgets.Options("All", "Open", "Done"),
+		Value:   filter.Bind(),
+	})
+	page := ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		title,
+		ui.Row(ui.StackProps{Gap: 8}, field, addButton),
+		list,
+		ui.Row(ui.StackProps{Align: ui.AlignCenter}, count, ui.Spacer(), filters),
+	)
+
 	return widgets.Shortcuts(commands,
-		ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-			widgets.Heading(1, "To do"),
-			ui.Row(ui.StackProps{Gap: 8},
-				widgets.Input(widgets.InputProps{
-					Value:       text.Bind(),
-					OnSubmit:    add,
-					Placeholder: "What has to be done?",
-					AutoFocus:   true,
-					Style:       ui.Style{Grow: 1},
-				}),
-				ui.Button("Add", add),
-			),
-			ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
-			ui.Row(ui.StackProps{Align: ui.AlignCenter},
-				widgets.Caption(fmt.Sprint(open, " to do")),
-				ui.Spacer(),
-				widgets.Segmented(widgets.GroupProps[string]{
-					Options: widgets.Options("All", "Open", "Done"),
-					Value:   filter.Bind(),
-				}),
-			),
-		),
+		page,
 	)
 }
 ```

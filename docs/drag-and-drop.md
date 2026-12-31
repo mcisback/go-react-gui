@@ -83,9 +83,7 @@ func Card(ctx ui.Context, t Task) ui.Node {
 type TrashProps struct{ OnDelete func(id int) }
 
 func Trash(ctx ui.Context, p TrashProps) ui.Node {
-	return ui.Box(ui.BoxProps{
-		Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) }),
-	},
+	return ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) })},
 		ui.Text("Trash"),
 	)
 }
@@ -134,10 +132,9 @@ func Shelf(ctx ui.Context, books ui.State[[]string]) ui.Node {
 				books.Set(slices.DeleteFunc(slices.Clone(books.Get()), func(s string) bool { return s == title }))
 			}
 		}
-		children = append(children, ui.Keyed(
-			title,
-			ui.Box(ui.BoxProps{Drag: source}, ui.Text(title)),
-		))
+		children = append(children, ui.Keyed(title, ui.Box(ui.BoxProps{Drag: source},
+			ui.Text(title),
+		)))
 	}
 	return ui.Column(ui.StackProps{Gap: 4}, children...)
 }

@@ -39,33 +39,39 @@ import (
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
 	news := ui.UseState(ctx, "news", true)
+
+	cancelButton := ui.ButtonWith(ui.ButtonProps{
+		Text:    "Cancel",
+		Variant: ui.Ghost,
+	})
+	saveButton := ui.Button("Save")
+	nameField := widgets.Input(widgets.InputProps{Label: "Name", Default: "Ada Lovelace"})
+	languageField := widgets.Field(widgets.FieldProps{Label: "Language"},
+		widgets.Select(widgets.SelectProps[string]{
+			Options: widgets.Options("English", "Italian"),
+			Default: "English",
+		}),
+	)
+	newsSwitch := ui.Switch(ui.CheckProps{
+		Label:    "Send me news",
+		Checked:  news.Get(),
+		OnChange: news.Set,
+	})
+	volumeField := widgets.Field(widgets.FieldProps{Label: "Volume"},
+		widgets.Slider(widgets.SliderProps{Default: 60}),
+	)
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{
 			Title:       "Your account",
 			Description: "Everything about you",
 			Icon:        icons.User,
-			Footer: []ui.Node{
-				ui.ButtonWith(ui.ButtonProps{
-					Text:    "Cancel",
-					Variant: ui.Ghost,
-				}), ui.Button("Save", func() {}),
-			},
+			Footer:      []ui.Node{cancelButton, saveButton},
 		},
-			widgets.Input(widgets.InputProps{Label: "Name", Default: "Ada Lovelace"}),
-			widgets.Field(widgets.FieldProps{Label: "Language"},
-				widgets.Select(widgets.SelectProps[string]{
-					Options: widgets.Options("English", "Italian"),
-					Default: "English",
-				}),
-			),
-			ui.Switch(ui.CheckProps{
-				Label:    "Send me news",
-				Checked:  news.Get(),
-				OnChange: news.Set,
-			}),
-			widgets.Field(widgets.FieldProps{Label: "Volume"},
-				widgets.Slider(widgets.SliderProps{Default: 60}),
-			),
+			nameField,
+			languageField,
+			newsSwitch,
+			volumeField,
 		),
 	)
 }
@@ -289,32 +295,38 @@ func App(ctx ui.Context) ui.Node {
 		styles.Theme.SetColor("primary", c).SetColor("ring", c)
 	}
 
+	cancelButton := ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined})
+	saveButton := ui.Button("Save")
+	modeField := widgets.Field(widgets.FieldProps{Label: "Mode"}, widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
+		Options: []widgets.Option[ui.ThemeMode]{
+			{
+				Value: ui.ThemeSystem,
+				Label: "Automatic",
+			},
+			{Value: ui.ThemeLight, Label: "Light"},
+			{Value: ui.ThemeDark, Label: "Dark"},
+		},
+		Value: ui.Bind(mode.Get(), setMode),
+	}))
+	colorField := widgets.Field(widgets.FieldProps{Label: "Color"},
+		widgets.ColorSwatches(widgets.SwatchesProps{
+			Colors: accents,
+			Value:  ui.Bind(accent.Get(), setAccent),
+		}),
+	)
+	nameField := widgets.Input(widgets.InputProps{
+		Label:   "Something to look at",
+		Default: "Ada Lovelace",
+	})
+	volume := widgets.Slider(widgets.SliderProps{Default: 60})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{Title: "Appearance", Icon: icons.Settings},
-			widgets.Field(widgets.FieldProps{Label: "Mode"}, widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
-				Options: []widgets.Option[ui.ThemeMode]{
-					{
-						Value: ui.ThemeSystem,
-						Label: "Automatic",
-					}, {Value: ui.ThemeLight, Label: "Light"}, {Value: ui.ThemeDark, Label: "Dark"},
-				},
-				Value: ui.Bind(mode.Get(), setMode),
-			})),
-			widgets.Field(widgets.FieldProps{Label: "Color"},
-				widgets.ColorSwatches(widgets.SwatchesProps{
-					Colors: accents,
-					Value:  ui.Bind(accent.Get(), setAccent),
-				}),
-			),
-			widgets.Input(widgets.InputProps{
-				Label:   "Something to look at",
-				Default: "Ada Lovelace",
-			}),
-			widgets.Slider(widgets.SliderProps{Default: 60}),
-			ui.Row(ui.StackProps{Gap: 8},
-				ui.Button("Save", func() {}),
-				ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined}),
-			),
+			modeField,
+			colorField,
+			nameField,
+			volume,
+			ui.Row(ui.StackProps{Gap: 8}, saveButton, cancelButton),
 		),
 	)
 }

@@ -43,12 +43,14 @@ To other lists, or anywhere else:
 open, done := ui.UseState(ctx, "open", []string{"Write", "Test", "Document"}), ui.UseState(ctx, "done", []string{"Plan", "Design"})
 list := func(tasks ui.State[[]string]) ui.Node {
 	return widgets.List(widgets.ListProps[string, string]{
-		Items:  tasks.Get(),
-		Key:    func(s string) string { return s },
-		Row:    func(s string) ui.Node { return ui.Text(s) },
-		Mode:   widgets.SelectMany,
-		OnMove: func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) }, // within the list
-		Drag:   true,                                                                  // rows can go elsewhere
+		Items: tasks.Get(),
+		Key:   func(s string) string { return s },
+		Row:   func(s string) ui.Node { return ui.Text(s) },
+		Mode:  widgets.SelectMany,
+		// Within the list.
+		OnMove: func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) },
+		// Rows can go elsewhere.
+		Drag: true,
 		OnTaken: func(items []string) { // they are somewhere else now
 			tasks.Set(slices.DeleteFunc(slices.Clone(tasks.Get()), func(s string) bool { return slices.Contains(items, s) }))
 		},
@@ -290,7 +292,8 @@ func CardBoard(ctx ui.Context) ui.Node {
 			c.Column = name
 			cards.Set(append(others, slices.Insert(mine, at, c)...))
 		}
-		return ui.Column(ui.StackProps{Gap: 8, Grow: 1}, widgets.Heading(4, name),
+		return ui.Column(ui.StackProps{Gap: 8, Grow: 1},
+			widgets.Heading(4, name),
 			widgets.Sortable(widgets.SortableProps[Card, string]{
 				Items: mine,
 				Key:   func(c Card) string { return c.Title },

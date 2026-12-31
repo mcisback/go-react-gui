@@ -1,6 +1,6 @@
 # Controllers
 
-Controllers are **optional**. In a small component, a function right at the button is the best way: `ui.Button("Add", func() { … })`. If you know Laravel: a route can have a function, or a controller. Here it is the same, and you decide it for each component.
+Controllers are **optional**. In a small component, a [function with a name](components.md#names-for-functions-and-elements) inside of it is enough: `add := func() { … }` and `ui.Button("Add", add)`. If you know Laravel: a route can have a function, or a controller. Here it is the same, and you decide it for each component.
 
 When a component does a lot, it becomes a wall of code. A **controller** takes the logic out of it, into a file of its own:
 
@@ -19,7 +19,7 @@ Nothing changes for components that you already have, and both ways can be mixed
 - [Work in the background](#work-in-the-background)
 - [Properties of the component](#properties-of-the-component)
 - [When it appears and disappears](#when-it-appears-and-disappears)
-- [Hover and focus for everything](#hover-and-focus-for-everything)
+- [Hover, focus and clicks for everything](#hover-focus-and-clicks-for-everything)
 - [Test the logic](#test-the-logic)
 - [See what happens](#see-what-happens)
 - [When not to use one](#when-not-to-use-one)
@@ -64,10 +64,13 @@ func (c *CounterController) Increment() { c.Count.Set(c.Count.Get() + 1) }
 func Counter(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewCounterController)
 
+	number := ui.Text(fmt.Sprint(c.Count.Get()))
+	addButton := ui.Button("Add one", c.Increment) // without (), because it is not called now
+
 	return ui.Row(ui.StackProps{Gap: 8},
-		ui.Text(fmt.Sprint(c.Count.Get())),
-		ui.Button("Add one", c.Increment),
-	) // without (), because it is not called now
+		number,
+		addButton,
+	)
 }
 ```
 
@@ -108,6 +111,24 @@ Every property for an event takes a function, and a method is one. So a method f
 
 The compiler checks that, and your editor jumps from the view to the method.
 
+**To keep the methods out of the elements,** make the elements first, without a function, and connect them with `ui.Listen` where they are arranged:
+
+```go
+func AddRow(ctx ui.Context) ui.Node {
+	c := ui.UseController(ctx, NewCounterController)
+
+	number := ui.Text(fmt.Sprint(c.Count.Get()))
+	addButton := ui.Button("Add one")
+
+	return ui.Row(ui.StackProps{Gap: 8},
+		number,
+		ui.Listen(ui.Listeners{OnClick: c.Increment}, addButton),
+	)
+}
+```
+
+Both ways do the same. The first one is shorter.
+
 **To say which row was clicked,** use `ui.With`. It passes a value to the method:
 
 <!-- given: type Task struct { ID int; Title string } -->
@@ -120,10 +141,7 @@ func Tasks(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewTasksController)
 	var rows []ui.Node
 	for _, t := range c.Tasks.Get() {
-		rows = append(rows, ui.Keyed(
-			t.ID,
-			ui.Button("Delete "+t.Title, ui.With(c.Delete, t.ID)),
-		))
+		rows = append(rows, ui.Keyed(t.ID, ui.Button("Delete "+t.Title, ui.With(c.Delete, t.ID))))
 	}
 	return ui.Column(ui.StackProps{Gap: 4}, rows...)
 }
@@ -263,7 +281,7 @@ func (c *ClockController) Removed() { c.stop() } // it is gone
 
 `c.Context()` ends when the component disappears, and `c.Window()` is the [window](windows.md) that shows it, for dialogs and the clipboard.
 
-## Hover and focus for everything
+## Hover, focus and clicks for everything
 
 Many components have no property for everything that can happen. `ui.Listen` adds them to any element:
 
@@ -284,7 +302,7 @@ func SaveButton(ctx ui.Context) ui.Node {
 }
 ```
 
-It has `OnHover`, `OnFocus` and `OnBlur`, and [no influence on the layout](widgets/containers.md#listen).
+It has `OnHover`, `OnFocus`, `OnBlur` and `OnClick`, and [no influence on the layout](widgets/containers.md#listen).
 
 ## Test the logic
 

@@ -171,21 +171,21 @@ func Editor(ctx ui.Context) ui.Node {
 		Disabled: !d.Changed(),
 	}
 
+	toolbar := widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand})
+	textArea := ui.TextArea(ui.TextAreaProps{
+		TextFieldProps: ui.TextFieldProps{
+			CSSClasses: []string{"document"},
+			AutoFocus:  true,
+			Value:      d.Text,
+			OnChange: func(s string) {
+				document.Update(func(d Document) Document { d.Text = s; return d })
+			},
+		},
+		Tab: true, // a tab character instead of the next element
+	})
+
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand},
-		ui.Column(ui.StackProps{Grow: 1},
-			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
-			ui.TextArea(ui.TextAreaProps{
-				TextFieldProps: ui.TextFieldProps{
-					CSSClasses: []string{"document"},
-					AutoFocus:  true,
-					Value:      d.Text,
-					OnChange: func(s string) {
-						document.Update(func(d Document) Document { d.Text = s; return d })
-					},
-				},
-				Tab: true, // a tab character instead of the next element
-			}),
-		),
+		ui.Column(ui.StackProps{Grow: 1}, toolbar, textArea),
 	)
 }
 ```
@@ -230,9 +230,11 @@ menu := widgets.MenuBar([]widgets.MenuItem{
 	{
 		Command: widgets.Command{Label: "File"},
 		Items: []widgets.MenuItem{
-			{Command: newCommand}, {Command: openCommand},
+			{Command: newCommand},
+			{Command: openCommand},
 			widgets.Separator,
-			{Command: saveCommand}, {Command: saveAsCommand},
+			{Command: saveCommand},
+			{Command: saveAsCommand},
 			widgets.Separator,
 			{Command: widgets.Command{Label: "Quit", Run: quit}},
 		},
@@ -446,51 +448,60 @@ func Editor(ctx ui.Context) ui.Node {
 	if large.Get() {
 		classes = append(classes, "large")
 	}
+
+	menu := widgets.MenuBar([]widgets.MenuItem{
+		{
+			Command: widgets.Command{Label: "File"},
+			Items: []widgets.MenuItem{
+				{Command: newCommand},
+				{Command: openCommand},
+				widgets.Separator,
+				{Command: saveCommand},
+				{Command: saveAsCommand},
+				widgets.Separator,
+				{
+					Command: widgets.Command{
+						Label: "Quit",
+						Run:   func() { discard(window.Close) },
+					},
+				},
+			},
+		},
+		{
+			Command: widgets.Command{Label: "View"},
+			Items: widgets.Items(
+				widgets.Command{
+					Label:   "Large text",
+					Checked: large.Get(),
+					Run:     func() { large.Set(!large.Get()) },
+				},
+			),
+		},
+	})
+	toolbar := widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand})
+	textArea := ui.TextArea(ui.TextAreaProps{
+		TextFieldProps: ui.TextFieldProps{
+			CSSClasses: classes,
+			AutoFocus:  true,
+			Value:      d.Text,
+			OnChange: func(s string) {
+				document.Update(func(d Document) Document { d.Text = s; return d })
+			},
+		},
+		Tab: true,
+	})
+	status := widgets.StatusBar(
+		ui.Text(title),
+		ui.Spacer(),
+		ui.Text(fmt.Sprintf("Words: %d", len(strings.Fields(d.Text)))),
+	)
+
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand, saveAsCommand},
 		ui.Column(ui.StackProps{Grow: 1},
-			widgets.MenuBar([]widgets.MenuItem{
-				{
-					Command: widgets.Command{Label: "File"},
-					Items: []widgets.MenuItem{
-						{Command: newCommand}, {Command: openCommand},
-						widgets.Separator,
-						{Command: saveCommand}, {Command: saveAsCommand},
-						widgets.Separator,
-						{
-							Command: widgets.Command{
-								Label: "Quit",
-								Run:   func() { discard(window.Close) },
-							},
-						},
-					},
-				},
-				{
-					Command: widgets.Command{Label: "View"},
-					Items: widgets.Items(
-						widgets.Command{
-							Label:   "Large text",
-							Checked: large.Get(),
-							Run:     func() { large.Set(!large.Get()) },
-						},
-					),
-				},
-			}),
-			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
-			ui.TextArea(ui.TextAreaProps{
-				TextFieldProps: ui.TextFieldProps{
-					CSSClasses: classes,
-					AutoFocus:  true,
-					Value:      d.Text,
-					OnChange: func(s string) {
-						document.Update(func(d Document) Document { d.Text = s; return d })
-					},
-				},
-				Tab: true,
-			}),
-			widgets.StatusBar(
-				ui.Text(title), ui.Spacer(),
-				ui.Text(fmt.Sprintf("Words: %d", len(strings.Fields(d.Text)))),
-			),
+			menu,
+			toolbar,
+			textArea,
+			status,
 		),
 		question,
 	)

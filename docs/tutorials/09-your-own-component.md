@@ -75,25 +75,25 @@ func arc(x, y, radius, begin, end float64) []ui.Point {
 
 // Dial is a knob for a value.
 func Dial(ctx ui.Context, p DialProps) ui.Node {
+	knob := ui.Canvas(ui.BoxProps{CSSClasses: []string{"knob"}}, func(c *ui.Painter) {
+		x, y := c.Width/2, c.Height/2
+		radius := min(x, y) - 6
+		angle := from + p.Value/100*(to-from)
+		c.Polyline(arc(x, y, radius, from, to), 6, c.Token("border"))
+		c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
+		c.Circle(x, y, radius-12, c.Token("surface"))
+		c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
+		c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
+			Size:   18,
+			Weight: ui.WeightBold,
+			Align:  ui.AlignCenter,
+			Middle: true,
+		})
+	})
+	label := ui.Text(p.Label)
+
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
-		ui.Column(ui.StackProps{},
-			ui.Canvas(ui.BoxProps{CSSClasses: []string{"knob"}}, func(c *ui.Painter) {
-				x, y := c.Width/2, c.Height/2
-				radius := min(x, y) - 6
-				angle := from + p.Value/100*(to-from)
-				c.Polyline(arc(x, y, radius, from, to), 6, c.Token("border"))
-				c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
-				c.Circle(x, y, radius-12, c.Token("surface"))
-				c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
-				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
-					Size:   18,
-					Weight: ui.WeightBold,
-					Align:  ui.AlignCenter,
-					Middle: true,
-				})
-			}),
-			ui.Text(p.Label),
-		),
+		ui.Column(ui.StackProps{}, knob, label),
 	)
 }
 ```
@@ -130,27 +130,26 @@ func App(ctx ui.Context) ui.Node {
 	bass := ui.UseState(ctx, "bass", 35.0)
 	treble := ui.UseState(ctx, "treble", 50.0)
 
+	volumeDial := ui.ComponentWith(components.Dial, components.DialProps{
+		Label:    "Volume",
+		Value:    volume.Get(),
+		OnChange: volume.Set,
+	})
+	bassDial := ui.ComponentWith(components.Dial, components.DialProps{
+		Label:    "Bass",
+		Value:    bass.Get(),
+		OnChange: bass.Set,
+	})
+	trebleDial := ui.ComponentWith(components.Dial, components.DialProps{
+		Label:    "Treble",
+		Value:    treble.Get(),
+		OnChange: treble.Set,
+	})
+
 	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.ComponentWith(
-			components.Dial,
-			components.DialProps{
-				Label:    "Volume",
-				Value:    volume.Get(),
-				OnChange: volume.Set,
-			},
-		),
-		ui.ComponentWith(
-			components.Dial,
-			components.DialProps{Label: "Bass", Value: bass.Get(), OnChange: bass.Set},
-		),
-		ui.ComponentWith(
-			components.Dial,
-			components.DialProps{
-				Label:    "Treble",
-				Value:    treble.Get(),
-				OnChange: treble.Set,
-			},
-		),
+		volumeDial,
+		bassDial,
+		trebleDial,
 	)
 }
 ```
@@ -216,57 +215,57 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 		}
 	}
 
+	knob := ui.Canvas(ui.BoxProps{
+		CSSClasses: []string{"knob"},
+		Focusable:  true,
+		Cursor:     ui.CursorPointer,
+		OnPointerDown: func(e *ui.PointerEvent) {
+			drag.Current.on, drag.Current.y, drag.Current.value = true, e.WindowY, p.Value
+		},
+		OnPointerMove: func(e *ui.PointerEvent) {
+			if drag.Current.on {
+				set(drag.Current.value + (drag.Current.y - e.WindowY)) // up is more
+			}
+		},
+		OnPointerUp: func(*ui.PointerEvent) { drag.Current.on = false },
+		OnScroll: func(e *ui.ScrollEvent) {
+			set(p.Value - math.Copysign(2, e.DY))
+			e.StopPropagation()
+		},
+		OnKeyDown: func(e *ui.KeyEvent) {
+			switch e.Key {
+			case ui.KeyArrowUp, ui.KeyArrowRight:
+				set(p.Value + 1)
+			case ui.KeyArrowDown, ui.KeyArrowLeft:
+				set(p.Value - 1)
+			case ui.KeyHome:
+				set(0)
+			case ui.KeyEnd:
+				set(100)
+			default:
+				return // the key is for somebody else
+			}
+			e.StopPropagation()
+		},
+	}, func(c *ui.Painter) {
+		x, y := c.Width/2, c.Height/2
+		radius := min(x, y) - 6
+		angle := from + p.Value/100*(to-from)
+		c.Polyline(arc(x, y, radius, from, to), 6, c.Token("border"))
+		c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
+		c.Circle(x, y, radius-12, c.Token("surface"))
+		c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
+		c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
+			Size:   18,
+			Weight: ui.WeightBold,
+			Align:  ui.AlignCenter,
+			Middle: true,
+		})
+	})
+	label := ui.Text(p.Label)
+
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
-		ui.Column(ui.StackProps{},
-			ui.Canvas(ui.BoxProps{
-				CSSClasses: []string{"knob"},
-				Focusable:  true,
-				Cursor:     ui.CursorPointer,
-				OnPointerDown: func(e *ui.PointerEvent) {
-					drag.Current.on, drag.Current.y, drag.Current.value = true, e.WindowY, p.Value
-				},
-				OnPointerMove: func(e *ui.PointerEvent) {
-					if drag.Current.on {
-						set(drag.Current.value + (drag.Current.y - e.WindowY)) // up is more
-					}
-				},
-				OnPointerUp: func(*ui.PointerEvent) { drag.Current.on = false },
-				OnScroll: func(e *ui.ScrollEvent) {
-					set(p.Value - math.Copysign(2, e.DY))
-					e.StopPropagation()
-				},
-				OnKeyDown: func(e *ui.KeyEvent) {
-					switch e.Key {
-					case ui.KeyArrowUp, ui.KeyArrowRight:
-						set(p.Value + 1)
-					case ui.KeyArrowDown, ui.KeyArrowLeft:
-						set(p.Value - 1)
-					case ui.KeyHome:
-						set(0)
-					case ui.KeyEnd:
-						set(100)
-					default:
-						return // the key is for somebody else
-					}
-					e.StopPropagation()
-				},
-			}, func(c *ui.Painter) {
-				x, y := c.Width/2, c.Height/2
-				radius := min(x, y) - 6
-				angle := from + p.Value/100*(to-from)
-				c.Polyline(arc(x, y, radius, from, to), 6, c.Token("border"))
-				c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
-				c.Circle(x, y, radius-12, c.Token("surface"))
-				c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
-				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
-					Size:   18,
-					Weight: ui.WeightBold,
-					Align:  ui.AlignCenter,
-					Middle: true,
-				})
-			}),
-			ui.Text(p.Label),
-		),
+		ui.Column(ui.StackProps{}, knob, label),
 	)
 }
 ```

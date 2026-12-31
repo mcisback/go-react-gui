@@ -30,9 +30,7 @@ return charts.Chart(charts.ChartProps{
 		{Name: "2027", Y: []float64{42, 48, 45, 58, 63, 71}, Dots: true},
 		{Name: "2026", Y: []float64{35, 38, 41, 40, 46, 52}},
 	},
-	Y: charts.Axis{
-		Format: func(v float64) string { return fmt.Sprintf("$%.0fk", v) },
-	},
+	Y:          charts.Axis{Format: func(v float64) string { return fmt.Sprintf("$%.0fk", v) }},
 	References: []charts.Reference{{Value: 60, Label: "Goal"}},
 	Style:      ui.Style{Height: ui.Px(260)},
 })
@@ -123,8 +121,12 @@ return charts.Chart(charts.ChartProps{
 		Name: "ACME",
 		Kind: charts.Candles,
 		Candles: []charts.Candle{
-			{Open: 50, High: 56, Low: 48, Close: 54}, {Open: 54, High: 55, Low: 49, Close: 50}, {Open: 50, High: 58, Low: 50, Close: 57},
-			{Open: 57, High: 61, Low: 55, Close: 60}, {Open: 60, High: 62, Low: 54, Close: 55}, {Open: 55, High: 64, Low: 54, Close: 63},
+			{Open: 50, High: 56, Low: 48, Close: 54},
+			{Open: 54, High: 55, Low: 49, Close: 50},
+			{Open: 50, High: 58, Low: 50, Close: 57},
+			{Open: 57, High: 61, Low: 55, Close: 60},
+			{Open: 60, High: 62, Low: 54, Close: 55},
+			{Open: 55, High: 64, Low: 54, Close: 63},
 		},
 	}},
 })
@@ -174,7 +176,10 @@ return charts.Pie(charts.PieProps{
 	Hole:   0.62,
 	Center: "$84k",
 	Slices: []charts.Slice{
-		{Label: "Rent", Value: 32}, {Label: "Food", Value: 21}, {Label: "Travel", Value: 17}, {Label: "Other", Value: 14},
+		{Label: "Rent", Value: 32},
+		{Label: "Food", Value: 21},
+		{Label: "Travel", Value: 17},
+		{Label: "Other", Value: 14},
 	},
 })
 ```

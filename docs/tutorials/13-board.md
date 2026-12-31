@@ -119,10 +119,7 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(
-			name,
-			ui.ComponentWith(Column, ColumnProps{Name: name, Board: board}),
-		))
+		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
@@ -140,25 +137,28 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 	cards := p.Board.Get().In(p.Name)
 	put := func(c Card, at int) { p.Board.Set(p.Board.Get().Put(c, p.Name, at)) }
 
+	title := widgets.Heading(4, p.Name)
+	list := widgets.Sortable(widgets.SortableProps[Card, int]{
+		Items: cards,
+		Key:   func(c Card) int { return c.ID },
+		Item: func(c Card) ui.Node {
+			return widgets.Card(widgets.CardProps{}, ui.Text(c.Title))
+		},
+		// Within this column.
+		OnMove: func(from, to int) { put(cards[from], to) },
+		// Cards can leave it, and others can come.
+		Drag: true,
+		OnDrop: func(e *ui.DropEvent, at int) {
+			put(e.Data.([]Card)[0], at)
+		},
+	})
+
 	return ui.Box(ui.BoxProps{
 		CSSClasses: []string{"lane"},
 		Drop:       ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
 	},
-		widgets.Heading(4, p.Name),
-		ui.ScrollView(ui.ScrollProps{},
-			widgets.Sortable(widgets.SortableProps[Card, int]{
-				Items: cards,
-				Key:   func(c Card) int { return c.ID },
-				Item: func(c Card) ui.Node {
-					return widgets.Card(widgets.CardProps{}, ui.Text(c.Title))
-				},
-				OnMove: func(from, to int) { put(cards[from], to) }, // within this column
-				Drag:   true,                                        // cards can leave it
-				OnDrop: func(e *ui.DropEvent, at int) { // and others can come
-					put(e.Data.([]Card)[0], at)
-				},
-			}),
-		),
+		title,
+		ui.ScrollView(ui.ScrollProps{}, list),
 	)
 }
 ```
@@ -282,10 +282,7 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(
-			name,
-			ui.ComponentWith(Column, ColumnProps{Name: name, Board: board}),
-		))
+		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
@@ -304,26 +301,26 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 	cards := p.Board.Get().In(p.Name)
 	put := func(c Card, at int) { p.Board.Set(p.Board.Get().Put(c, p.Name, at)) }
 
+	title := widgets.Heading(4, p.Name)
+	list := widgets.Sortable(widgets.SortableProps[Card, int]{
+		Items: cards,
+		Key:   func(c Card) int { return c.ID },
+		Item: func(c Card) ui.Node {
+			return ui.ComponentWith(CardView, CardProps{Card: c, Board: p.Board})
+		},
+		// Within this column.
+		OnMove: func(from, to int) { put(cards[from], to) },
+		// Cards can leave it, and others can come.
+		Drag:   true,
+		OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]Card)[0], at) },
+	})
+
 	return ui.Box(ui.BoxProps{
 		CSSClasses: []string{"lane"},
 		Drop:       ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
 	},
-		widgets.Heading(4, p.Name),
-		ui.ScrollView(ui.ScrollProps{},
-			widgets.Sortable(widgets.SortableProps[Card, int]{
-				Items: cards,
-				Key:   func(c Card) int { return c.ID },
-				Item: func(c Card) ui.Node {
-					return ui.ComponentWith(
-						CardView,
-						CardProps{Card: c, Board: p.Board},
-					)
-				},
-				OnMove: func(from, to int) { put(cards[from], to) },                   // within this column
-				Drag:   true,                                                          // cards can leave it
-				OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]Card)[0], at) }, // and others can come
-			}),
-		),
+		title,
+		ui.ScrollView(ui.ScrollProps{}, list),
 	)
 }
 
@@ -347,9 +344,7 @@ func CardView(ctx ui.Context, p CardProps) ui.Node {
 
 	children := []ui.Node{ui.Text(p.Card.Title)}
 	for _, path := range p.Card.Files {
-		children = append(children, ui.TextWith(ui.TextProps{
-			CSSClasses: []string{"file"},
-		},
+		children = append(children, ui.TextWith(ui.TextProps{CSSClasses: []string{"file"}},
 			filepath.Base(path),
 		))
 	}

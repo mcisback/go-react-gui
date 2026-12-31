@@ -56,13 +56,17 @@ import (
 func Counter(ctx ui.Context) ui.Node {
 	count := ui.UseState(ctx, "count", 0)
 
-	return ui.Column(
-		ui.StackProps{Gap: 16, Padding: 24, Align: ui.AlignStart},
-		ui.Text(fmt.Sprintf("Count: %d", count.Get())),
-		ui.Button("Increment", func() {
-			count.Update(func(n int) int { return n + 1 })
-		}),
-		ui.Button("Reset", func() { count.Set(0) }),
+	increment := func() { count.Set(count.Get() + 1) }
+	reset := func() { count.Set(0) }
+
+	label := ui.Text(fmt.Sprintf("Count: %d", count.Get()))
+	incrementButton := ui.Button("Increment", increment)
+	resetButton := ui.Button("Reset", reset)
+
+	return ui.Column(ui.StackProps{Gap: 16, Padding: 24, Align: ui.AlignStart},
+		label,
+		incrementButton,
+		resetButton,
 	)
 }
 
@@ -76,7 +80,9 @@ func main() {
 ```
 
 `Counter` is an ordinary function. Clicking a button changes `count`, which evaluates `Counter` again,
-and only the text that differs is drawn anew. There is nothing to update by hand. [The tutorial](docs/tutorials/02-first-application.md) explains every line.
+and only the text that differs is drawn anew. There is nothing to update by hand. Functions and elements have
+names here, so that the end shows the arrangement at a glance; writing everything in one expression
+[works just as well](docs/components.md#names-for-functions-and-elements). [The tutorial](docs/tutorials/02-first-application.md) explains every line.
 
 ## Installation
 
@@ -157,7 +163,7 @@ All examples in the documentation are compiled by a test.
 | `greg test`, `greg build` | runs the tests; compiles to a single file |
 | `greg package -target macos,windows,linux` | makes applications with an icon, for any system on any system |
 | `greg icons arrow`, `greg themes` | finds built-in icons and themes |
-| `greg doctor`, `greg upgrade` | looks for problems; uses the latest version of GoReactGUI |
+| `greg doctor`, `greg upgrade` | looks for problems; uses the latest version of GoReactGUI, and adapts your code to it |
 
 A project notes the version of greg that it needs, so everybody who works on it gets the same results. More: [greg](docs/greg.md), and [all commands with all flags](docs/reference/greg.md).
 
@@ -224,10 +230,7 @@ func Row(ctx ui.Context, p RowProps) ui.Node {
 func List(ctx ui.Context, items []Item) ui.Node {
 	var rows []ui.Node
 	for _, item := range items {
-		rows = append(rows, ui.Keyed(
-			item.ID,
-			ui.ComponentWith(Row, RowProps{Item: item}),
-		))
+		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(Row, RowProps{Item: item})))
 	}
 	return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
 }

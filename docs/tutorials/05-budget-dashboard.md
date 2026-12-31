@@ -172,16 +172,22 @@ func App(ctx ui.Context) ui.Node {
 			page = ui.Keyed(n.Label, ui.Component(n.Show))
 		}
 	}
+
+	brand := ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget")
+	pages := widgets.NavList(widgets.NavListProps{
+		Items: items,
+		Value: current.Bind(),
+	})
+	sidebar := ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
+		brand,
+		pages,
+	)
+	content := ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page)
+
 	return stores.ProvideLedger(ctx, widgets.Toaster(widgets.ToasterProps{},
 		ui.Row(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
-			ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
-				ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget"),
-				widgets.NavList(widgets.NavListProps{
-					Items: items,
-					Value: current.Bind(),
-				}),
-			),
-			ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page),
+			sidebar,
+			content,
 		),
 	))
 }
@@ -237,37 +243,39 @@ func Home(ctx ui.Context) ui.Node {
 		change = (spent/before - 1) * 100
 	}
 
+	title := widgets.Heading(1, "Overview")
+	monthChoice := widgets.Segmented(widgets.GroupProps[time.Month]{
+		Options: months,
+		Value:   month.Bind(),
+	})
+	spentCard := widgets.StatCard(widgets.StatCardProps{
+		Label:   "Spent",
+		Value:   money(spent),
+		Icon:    icons.Chart,
+		Change:  change,
+		Inverse: true,
+		Note:    "to last month",
+		Trend:   trend,
+	})
+	leftCard := widgets.StatCard(widgets.StatCardProps{
+		Label: "Left",
+		Value: money(ledger.Limit - spent),
+		Icon:  icons.Check,
+		Note:  "of " + money(ledger.Limit),
+	})
+	rentCard := widgets.StatCard(widgets.StatCardProps{
+		Label: "Rent",
+		Value: money(ledger.Total(year, month.Get(), "Rent")),
+		Icon:  icons.Home,
+		Note:  "every month",
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
-		ui.Row(ui.StackProps{Align: ui.AlignCenter},
-			widgets.Heading(1, "Overview"),
-			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[time.Month]{
-				Options: months,
-				Value:   month.Bind(),
-			}),
-		),
+		ui.Row(ui.StackProps{Align: ui.AlignCenter}, title, ui.Spacer(), monthChoice),
 		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
-			widgets.StatCard(widgets.StatCardProps{
-				Label:   "Spent",
-				Value:   money(spent),
-				Icon:    icons.Chart,
-				Change:  change,
-				Inverse: true,
-				Note:    "to last month",
-				Trend:   trend,
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Left",
-				Value: money(ledger.Limit - spent),
-				Icon:  icons.Check,
-				Note:  "of " + money(ledger.Limit),
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Rent",
-				Value: money(ledger.Total(year, month.Get(), "Rent")),
-				Icon:  icons.Home,
-				Note:  "every month",
-			}),
+			spentCard,
+			leftCard,
+			rentCard,
 		),
 	)
 }
@@ -387,37 +395,39 @@ func Home(ctx ui.Context) ui.Node {
 		change = (spent/before - 1) * 100
 	}
 
+	title := widgets.Heading(1, "Overview")
+	monthChoice := widgets.Segmented(widgets.GroupProps[time.Month]{
+		Options: months,
+		Value:   month.Bind(),
+	})
+	spentCard := widgets.StatCard(widgets.StatCardProps{
+		Label:   "Spent",
+		Value:   money(spent),
+		Icon:    icons.Chart,
+		Change:  change,
+		Inverse: true,
+		Note:    "to last month",
+		Trend:   trend,
+	})
+	leftCard := widgets.StatCard(widgets.StatCardProps{
+		Label: "Left",
+		Value: money(ledger.Limit - spent),
+		Icon:  icons.Check,
+		Note:  "of " + money(ledger.Limit),
+	})
+	rentCard := widgets.StatCard(widgets.StatCardProps{
+		Label: "Rent",
+		Value: money(ledger.Total(year, month.Get(), "Rent")),
+		Icon:  icons.Home,
+		Note:  "every month",
+	})
+
 	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
-		ui.Row(ui.StackProps{Align: ui.AlignCenter},
-			widgets.Heading(1, "Overview"),
-			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[time.Month]{
-				Options: months,
-				Value:   month.Bind(),
-			}),
-		),
+		ui.Row(ui.StackProps{Align: ui.AlignCenter}, title, ui.Spacer(), monthChoice),
 		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
-			widgets.StatCard(widgets.StatCardProps{
-				Label:   "Spent",
-				Value:   money(spent),
-				Icon:    icons.Chart,
-				Change:  change,
-				Inverse: true,
-				Note:    "to last month",
-				Trend:   trend,
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Left",
-				Value: money(ledger.Limit - spent),
-				Icon:  icons.Check,
-				Note:  "of " + money(ledger.Limit),
-			}),
-			widgets.StatCard(widgets.StatCardProps{
-				Label: "Rent",
-				Value: money(ledger.Total(year, month.Get(), "Rent")),
-				Icon:  icons.Home,
-				Note:  "every month",
-			}),
+			spentCard,
+			leftCard,
+			rentCard,
 		),
 		ui.Grid(ui.GridProps{MinColumn: 260, Gap: 14},
 			monthsChart(ledger),
@@ -477,41 +487,49 @@ func Expenses(ctx ui.Context) ui.Node {
 		text.Set("")
 	}
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
-		widgets.Heading(1, "Expenses"),
-		ui.Grid(ui.GridProps{MinColumn: 150, Gap: 10},
-			widgets.Input(widgets.InputProps{
-				Label:     "What",
-				Value:     text.Bind(),
-				OnSubmit:  add,
-				AutoFocus: true,
-			}),
-			widgets.Field(widgets.FieldProps{Label: "Amount"},
-				widgets.NumberInput(widgets.NumberInputProps{
-					Value:    amount.Bind(),
-					Min:      0,
-					Max:      100000,
-					Decimals: 2,
-					Prefix:   "€",
-				}),
-			),
-			widgets.Field(widgets.FieldProps{Label: "Category"},
-				widgets.Select(widgets.SelectProps[string]{
-					Options: widgets.Options(stores.Categories...),
-					Value:   category.Bind(),
-				}),
-			),
-			widgets.Field(widgets.FieldProps{Label: "Day"},
-				widgets.DatePicker(widgets.DatePickerProps{Value: day.Bind()}),
-			),
-		),
-		ui.Row(ui.StackProps{}, ui.Button("Add", add)),
-		widgets.DataGrid(widgets.DataGridProps[row, int]{
-			Rows:    rows(store.Get()),
-			Key:     func(r row) int { return r.number },
-			Columns: expenseColumns,
-			Style:   ui.Style{Height: ui.Px(330)},
+	title := widgets.Heading(1, "Expenses")
+	textField := widgets.Input(widgets.InputProps{
+		Label:     "What",
+		Value:     text.Bind(),
+		OnSubmit:  add,
+		AutoFocus: true,
+	})
+	amountField := widgets.Field(widgets.FieldProps{Label: "Amount"},
+		widgets.NumberInput(widgets.NumberInputProps{
+			Value:    amount.Bind(),
+			Min:      0,
+			Max:      100000,
+			Decimals: 2,
+			Prefix:   "€",
 		}),
+	)
+	categoryField := widgets.Field(widgets.FieldProps{Label: "Category"},
+		widgets.Select(widgets.SelectProps[string]{
+			Options: widgets.Options(stores.Categories...),
+			Value:   category.Bind(),
+		}),
+	)
+	dayField := widgets.Field(widgets.FieldProps{Label: "Day"},
+		widgets.DatePicker(widgets.DatePickerProps{Value: day.Bind()}),
+	)
+	addButton := ui.Button("Add", add)
+	table := widgets.DataGrid(widgets.DataGridProps[row, int]{
+		Rows:    rows(store.Get()),
+		Key:     func(r row) int { return r.number },
+		Columns: expenseColumns,
+		Style:   ui.Style{Height: ui.Px(330)},
+	})
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+		title,
+		ui.Grid(ui.GridProps{MinColumn: 150, Gap: 10},
+			textField,
+			amountField,
+			categoryField,
+			dayField,
+		),
+		ui.Row(ui.StackProps{}, addButton),
+		table,
 	)
 }
 

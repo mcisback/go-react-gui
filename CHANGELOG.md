@@ -3,6 +3,26 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+Code that is easier to read. One property has a new name, and `greg upgrade` changes it for you.
+
+### Changed
+
+- **`Classes` is called `CSSClasses` now**, in all properties of elements: `ui.StackProps{CSSClasses: []string{"counter"}}`. The old name did not say what kind of
+  classes it means. This breaks code that uses it. Install the new greg, and run `greg upgrade` in your project: it changes the name at exactly the places that do not compile anymore,
+  and says in which files. Without greg, replace `Classes:` with `CSSClasses:`. Stylesheets stay as they are.
+- A control without a function passes its clicks on to what is around it. Before, it swallowed them.
+- greg generates code with one property and one child per line, and names for functions and elements. So do the templates of `greg new`, the
+  documentation, the tutorials and the examples. It is a suggestion: [Names for functions and elements](docs/components.md#names-for-functions-and-elements)
+  explains it, and where functions can be so that they reach the state.
+
+### Added
+
+- `ui.Button("Add")` works without a function, and with several: `ui.Button("Save", save, closeDialog)`.
+- `ui.Listeners.OnClick`, for clicks on elements that do not handle them themselves. `ui.Listen` can connect a button that was made without a function.
+- If something does not compile because of the new name, `greg dev`, `greg run` and `greg build` say what to do.
+
 ## 0.7.0 (2026-12-31)
 
 Controllers, for those who want the logic of a component in a file of its own, and tools that show what happens in an

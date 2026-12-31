@@ -119,9 +119,11 @@ Children of a column are stretched, so a button in a column is as wide as the co
 ```go
 return ui.Box(ui.BoxProps{},
 	content,
-	ui.Box(ui.BoxProps{
-		Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)},
-	},
+	ui.Box(ui.BoxProps{Style: ui.Style{
+		Absolute: true,
+		Top:      ui.Px(8),
+		Right:    ui.Px(8),
+	}},
 		ui.Text("New"),
 	),
 )
@@ -135,8 +137,8 @@ height, it takes the rest:
 ```go
 return ui.Column(ui.StackProps{Grow: 1}, // as high as the window
 	header,
-	ui.ScrollView(ui.ScrollProps{}, rows...),
-) // what the header leaves
+	ui.ScrollView(ui.ScrollProps{}, rows...), // what the header leaves
+)
 ```
 
 **All boxes in between must be bounded, too.** A column that is as high as its content gives a
@@ -215,9 +217,10 @@ return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
 **Buttons at the end**
 
 ```go
-return ui.Row(ui.StackProps{Gap: 8}, ui.Spacer(),
+return ui.Row(ui.StackProps{Gap: 8},
+	ui.Spacer(),
 	ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel"}),
-	ui.Button("Save", nil),
+	ui.Button("Save"),
 )
 ```
 
