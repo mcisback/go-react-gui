@@ -31,9 +31,8 @@ func installedIcon(executable string) []byte {
 
 // systemIcon reports whether the system knows the icon of the application from its package.
 func systemIcon(custom bool, goos, executable string) bool {
-	if goos == "darwin" {
-		// The bundle has the icon in all variants that macOS wants.
-		return strings.Contains(executable, ".app/Contents/MacOS/")
+	if goos == "darwin" && strings.Contains(executable, ".app/Contents/MacOS/") {
+		return true // the bundle has the icon in all variants that macOS wants
 	}
 	return packagedID != "" && !custom
 }

@@ -56,6 +56,11 @@ func TestIcon(t *testing.T) {
 		t.Errorf("packaged: got %v %q", c, id)
 	}
 
+	for _, goos := range []string{"darwin", "windows", "linux"} {
+		if !systemIcon(false, goos, "/tmp/notes") || systemIcon(true, goos, "/tmp/notes") {
+			t.Errorf("%s: only an icon of its own may replace that of the package", goos)
+		}
+	}
 	// On Linux, the icon lies next to the program.
 	prefix := t.TempDir()
 	if installedIcon(filepath.Join(prefix, "bin", "a")) != nil {
