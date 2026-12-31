@@ -56,11 +56,8 @@ jobs:
           xvfb-run -s "-screen 0 1280x900x24" go test -v -run Conformance ./backend/ebitengine
           xvfb-run -s "-screen 0 1280x900x24" go test -v -run Conformance ./backend/sdl
 
-      # It is not known yet whether the hosted runners offer enough graphics
-      # support. Remove continue-on-error once this step has proven reliable.
       - name: Ebitengine in a window (Windows, macOS)
         if: runner.os != 'Linux'
-        continue-on-error: true
         timeout-minutes: 5
         env:
           GOREACTGUI_GUI: conformance
@@ -68,7 +65,6 @@ jobs:
 
       - name: SDL in a window (Windows, macOS)
         if: runner.os != 'Linux'
-        continue-on-error: true
         timeout-minutes: 5
         env:
           GOREACTGUI_GUI: conformance
