@@ -454,3 +454,26 @@ func TestDropFiles(t *testing.T) {
 	w.Frame(backend.Event{Kind: backend.EventDropFile, Text: "/c"}, backend.Event{Kind: backend.EventDrop, X: 1, Y: 1})
 	j.take(t, "at once", "over:0 leave /c:1:true")
 }
+
+func TestDragOutOfPopup(t *testing.T) {
+	for _, native := range []bool{true, false} {
+		var j journal
+		c := headless.New(nil).Capabilities()
+		c.Popups = native
+		w := openWith(t, c, func(ctx Context) Node {
+			return Column(StackProps{Grow: 1},
+				Box(BoxProps{Style: Style{Height: Px(20)}}, Text("anchor"), Popup(PopupProps{OnDismiss: func() { j.add("dismissed") }},
+					Box(BoxProps{Style: square(60), Drag: Drag("x")}, Text("source")),
+					Box(BoxProps{Style: square(60), Drop: Drop(func(string, *DropEvent) { j.add("popup") })}, Text("inner")))),
+				Box(BoxProps{Style: Style{Grow: 1}, Drop: Drop(func(s string, e *DropEvent) { j.add("window:%v,%v", e.WindowX, e.WindowY) })}))
+		})
+		from, dy := w.Window, 20.0
+		if native {
+			from, dy = w.Windows[0], 0
+		}
+		from.Drag(10, dy+10, 200, dy+200)
+		j.take(t, fmt.Sprintf("native %v: to the window", native), "window:200,220")
+		from.Drag(10, dy+10, 10, dy+100)
+		j.take(t, fmt.Sprintf("native %v: within the popup", native), "popup")
+	}
+}
