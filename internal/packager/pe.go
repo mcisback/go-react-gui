@@ -137,24 +137,25 @@ func section(address uint32, all []resource) []byte {
 	return slices.Concat(b.Bytes(), folders2.Bytes(), folders3.Bytes(), infos.Bytes(), data.Bytes())
 }
 
-// addResources adds a section with resources to a Windows program for 64-bit processors. This
-// way, no files have to be put next to the source, where go build would look for them.
+// addResources adds a section with resources to a Windows program. This way, no files have to be put next to the source, where go build would look for them.
 func addResources(program []byte, all []resource) ([]byte, error) {
 	invalid := errors.New("the program has an unexpected format")
 	if len(program) < 0x40 || string(program[:2]) != "MZ" {
 		return nil, invalid
 	}
 	header := int(le.Uint32(program[0x3c:]))
-	if header < 0 || header+24+240 > len(program) || string(program[header:header+4]) != "PE\x00\x00" {
+	if header < 0 || header+24+224 > len(program) || string(program[header:header+4]) != "PE\x00\x00" {
 		return nil, invalid
 	}
 	coff := header + 4
 	optional := coff + 20
 	count, optionalSize := int(le.Uint16(program[coff+2:])), int(le.Uint16(program[coff+16:]))
-	if le.Uint16(program[optional:]) != 0x20b || optionalSize < 240 {
+	// The table of directories begins later in programs for 64-bit processors.
+	directories := map[uint16]int{0x10b: 96, 0x20b: 112}[le.Uint16(program[optional:])]
+	if directories == 0 || optionalSize < directories+16*8 || optional+optionalSize > len(program) {
 		return nil, invalid
 	}
-	directory := func(i int) int { return optional + 112 + 8*i }
+	directory := func(i int) int { return optional + directories + 8*i }
 	const resourceDirectory, signatureDirectory = 2, 4
 	if le.Uint32(program[directory(resourceDirectory):]) != 0 {
 		return nil, errors.New("the program contains resources already, probably from a .syso file in the package; remove it and use -icon")

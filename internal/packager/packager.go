@@ -29,7 +29,7 @@ type Options struct {
 	Version string // such as 1.2.3
 	Icon    string // the default is icon.png in the package, or else the logo of GoReactGUI
 	OS      string // darwin, windows or linux
-	Arch    string
+	Arch    string // for Go, or Universal for both kinds of Macs
 	Output  string // a folder
 	Tags    string // for go build
 	LDFlags string // for go build
@@ -101,7 +101,11 @@ func prepare(o Options) (*app, error) {
 		return nil, fmt.Errorf("the version %q must consist of up to three numbers, such as 1.2.3", a.Version)
 	}
 	list := exec.Command("go", "list", "-f", "{{.Name}}\n{{.ImportPath}}\n{{.Dir}}", "-tags", a.Tags, "--", a.Package)
-	list.Env = append(os.Environ(), Target(a.OS, a.Arch)...)
+	arch := a.Arch
+	if arch == Universal {
+		arch = "arm64"
+	}
+	list.Env = append(os.Environ(), Target(a.OS, arch)...)
 	list.Stderr = os.Stderr
 	out, err := list.Output()
 	if err != nil {
@@ -215,6 +219,37 @@ func Target(goos, arch string) []string {
 	return env
 }
 
+// Universal is an application for Macs with Apple silicon and with Intel processors.
+const Universal = "universal"
+
+// Compile calls build for the processors of the target, and joins the results if there are two.
+func Compile(goos, arch, to string, build func(to string, env []string) error) error {
+	if arch != Universal {
+		return build(to, Target(goos, arch))
+	}
+	if goos != "darwin" {
+		return fmt.Errorf("only applications for macOS can be universal")
+	}
+	var parts [][]byte
+	for _, arch := range []string{"amd64", "arm64"} {
+		part := to + "-" + arch
+		if err := build(part, Target(goos, arch)); err != nil {
+			return err
+		}
+		data, err := os.ReadFile(part)
+		if err != nil {
+			return err
+		}
+		os.Remove(part)
+		parts = append(parts, data)
+	}
+	whole, err := join(parts)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(to, whole, 0o755)
+}
+
 func (a *app) compile(to string) error {
 	flags := "-s -w -X github.com/mcisback/go-react-gui/ui.packagedID=" + a.ID
 	if a.OS == "windows" {
@@ -223,13 +258,15 @@ func (a *app) compile(to string) error {
 	if a.LDFlags != "" {
 		flags += " " + a.LDFlags
 	}
-	build := exec.Command("go", "build", "-trimpath", "-tags", a.Tags, "-ldflags", flags, "-o", to, "--", a.Package)
-	build.Env = append(os.Environ(), Target(a.OS, a.Arch)...)
-	build.Stdout, build.Stderr = os.Stderr, os.Stderr
-	if err := build.Run(); err != nil {
-		return fmt.Errorf("go build %s: %w", a.Package, err)
-	}
-	return nil
+	return Compile(a.OS, a.Arch, to, func(to string, env []string) error {
+		build := exec.Command("go", "build", "-trimpath", "-tags", a.Tags, "-ldflags", flags, "-o", to, "--", a.Package)
+		build.Env = append(os.Environ(), env...)
+		build.Stdout, build.Stderr = os.Stderr, os.Stderr
+		if err := build.Run(); err != nil {
+			return fmt.Errorf("go build %s: %w", a.Package, err)
+		}
+		return nil
+	})
 }
 
 // marker is in every folder that this package makes, so that it only ever replaces those.
