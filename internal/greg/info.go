@@ -260,7 +260,8 @@ const upgradeHelp = `
   greg upgrade           to the latest version
   greg upgrade v0.7.0    to this one
 
-Changes go.mod, and compiles the stylesheets with the new version. The changelog tells what is new:
+Changes go.mod, and compiles the stylesheets with the new version. If properties have new names
+there, it changes them in your code, too. The changelog tells what is new:
 https://github.com/mcisback/go-react-gui/blob/main/CHANGELOG.md`
 
 func (c *cli) upgrade(args []string) error {
@@ -271,7 +272,7 @@ func (c *cli) upgrade(args []string) error {
 	if len(args) > 1 {
 		return c.usagef("Give one version.")
 	}
-	version := "latest"
+	version := "upgrade" // the latest one, but never an older one than now
 	if len(args) == 1 {
 		version = args[0]
 	}

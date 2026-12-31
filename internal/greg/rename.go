@@ -96,13 +96,18 @@ func renameProperties(dir string, tags string, ours func(typ string) bool) (chan
 	return changed, errors.New("the names of properties could not be changed completely")
 }
 
-// renameHint explains errors of the compiler about properties that got another name.
-func renameHint(output string) string {
+// renameHint explains errors of the compiler about properties that got another name. The command in it runs the greg
+// of the project: an older one that is installed does not know the new names.
+func renameHint(output string, p *project) string {
 	for _, m := range unknownName.FindAllStringSubmatch(output, -1) {
 		old, typ := m[4]+m[6], m[5]+m[7]
 		for _, r := range renamed {
 			if r.from == old && ownType(typ) {
-				return fmt.Sprintf("%s is called %s since GoReactGUI %s. This changes it in your code: greg upgrade", r.from, r.to, r.version)
+				hint := fmt.Sprintf("%s is called %s since GoReactGUI %s.", r.from, r.to, r.version)
+				if p.tool && !p.replaced {
+					return hint + " This changes it in your code:\n\n    go tool greg upgrade " + p.framework + "\n"
+				}
+				return hint + fmt.Sprintf(" Replace %s: with %s: in these places.", r.from, r.to)
 			}
 		}
 	}

@@ -44,7 +44,7 @@ func TestRenamedProperties(t *testing.T) {
 	write(t, dir, "parts/part_test.go", "package parts\n\nimport (\n\t\"testing\"\n\n\t\"github.com/mcisback/go-react-gui/ui\"\n)\n\nfunc TestPart(t *testing.T) { _ = ui.StackProps{Classes: nil} }\n")
 
 	// Building says what to do.
-	if out, code := fast(t, dir, "", "build"); code == 0 || !strings.Contains(out, "Classes is called CSSClasses since GoReactGUI") || !strings.Contains(out, "greg upgrade") {
+	if out, code := fast(t, dir, "", "build"); code == 0 || !strings.Contains(out, "Classes is called CSSClasses since GoReactGUI") || !strings.Contains(out, "Replace Classes: with CSSClasses:") {
 		t.Errorf("exit code %d\n%s", code, out)
 	}
 	var out bytes.Buffer
@@ -78,5 +78,21 @@ func TestRenamedProperties(t *testing.T) {
 	write(t, dir, "parts/part.go", "package parts\n\nvar Part = missing\n")
 	if err := c.updateCode(dir); err != nil || out.Len() > 0 {
 		t.Errorf("%v %s", err, out.String())
+	}
+}
+
+// An older greg that is installed does not know the new names, so the hint names the one of the project.
+func TestRenameHint(t *testing.T) {
+	const problem = "./app.go:35:24: unknown field Classes in struct literal of type ui.StackProps\n"
+	p := &project{framework: "v0.8.0", tool: true}
+	if hint := renameHint(problem, p); !strings.Contains(hint, "CSSClasses") || !strings.Contains(hint, "go tool greg upgrade v0.8.0") {
+		t.Error(hint)
+	}
+	p.replaced = true
+	if hint := renameHint(problem, p); !strings.Contains(hint, "Replace Classes: with CSSClasses:") || strings.Contains(hint, "upgrade") {
+		t.Error(hint)
+	}
+	if hint := renameHint("./app.go:3:4: unknown field Classes in struct literal of type school.Room\n", p); hint != "" {
+		t.Error(hint)
 	}
 }

@@ -23,6 +23,10 @@ Code that is easier to read. One property has a new name, and `greg upgrade` cha
 - `ui.Listeners.OnClick`, for clicks on elements that do not handle them themselves. `ui.Listen` can connect a button that was made without a function.
 - If something does not compile because of the new name, `greg dev`, `greg run` and `greg build` say what to do.
 
+### Fixed
+
+- `greg upgrade` without a version does not replace a development version by an older release anymore. `greg upgrade latest` still does.
+
 ## 0.7.0 (2026-12-31)
 
 Controllers, for those who want the logic of a component in a file of its own, and tools that show what happens in an

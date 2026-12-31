@@ -22,7 +22,7 @@ your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 **greg behaves like an older version, although I installed a new one.** Each project notes its version of GoReactGUI, and greg uses the same one there, so that everybody who works on it gets the same results. `greg version` shows both. To use the new one in the project, run `greg upgrade`, or `greg upgrade dev` for the development version.
 
 **`unknown field Classes in struct literal of type ui.StackProps`.** Since version 0.8.0, this property is called `CSSClasses`. greg changes it in your code. Install the new greg, and then upgrade the project:
-`go install github.com/mcisback/go-react-gui/greg@latest`, `greg upgrade`. By hand, replace `Classes:` with `CSSClasses:` in your views. Stylesheets stay as they are.
+`go install github.com/mcisback/go-react-gui/greg@latest`, `greg upgrade`. If greg is older than the project, `go tool greg upgrade` followed by the version in `go.mod` does the same; the message shows the complete command. By hand, replace `Classes:` with `CSSClasses:` in your views. Stylesheets stay as they are.
 
 **Something cannot be dropped, although the box has a `Drop`.** The type has to fit exactly. `List`, `DataGrid` and `Sortable` send a slice, so `ui.Drop(func(t Task, …) …)` gets nothing from them: write `func(tasks []Task, …)`. See [Which data goes where](drag-and-drop.md#which-data-goes-where).
 

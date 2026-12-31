@@ -26,7 +26,7 @@ func (c *cli) goBuild(p *project, to, tags, ldflags string, env ...string) error
 	cmd.Stdout = io.MultiWriter(c.errs, &problems)
 	cmd.Stderr = cmd.Stdout
 	if err := cmd.Run(); err != nil {
-		if hint := renameHint(problems.String()); hint != "" {
+		if hint := renameHint(problems.String(), p); hint != "" {
 			fmt.Fprintf(c.errs, "\n%s\n", hint)
 		}
 		return goError(fmt.Errorf("the application does not compile"), "")
