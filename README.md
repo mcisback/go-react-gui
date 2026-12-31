@@ -7,8 +7,8 @@ single file for Windows, macOS or Linux.
 
 ![Two example applications in four themes](docs/images/apps.png)
 
-> **Status: early.** The foundation works and is tested, but it has not been used on
-> real Windows or macOS systems yet. The API may still change. See
+> **Status: early.** The foundation works and is tested automatically on
+> Windows, macOS and Linux, but hardly anybody has used it by hand yet. The API may still change. See
 > [What is tested](#what-is-tested) and [Limitations](#limitations).
 
 **Contents:** [Features](#features) · [A complete application](#a-complete-application) ·
@@ -332,13 +332,13 @@ to use these features and how to find out what is available. To write your own b
 | | Linux X11 | Linux Wayland | Windows | macOS |
 | --- | --- | --- | --- | --- |
 | Compiles, `go vet` | yes | yes | yes | yes |
-| Conformance suite, Ebitengine | yes | – | in CI, unproven | in CI, unproven |
-| Conformance suite, SDL | yes | yes, on Sway | in CI, unproven | in CI, unproven |
+| Conformance suite, Ebitengine | yes | – | yes, with DirectX | yes, with Metal |
+| Conformance suite, SDL | yes | yes, on Sway | yes | yes |
 | Used by a person | **not yet** | **not yet** | **not yet** | **not yet** |
 
-All tests so far ran on Linux/arm64 with simulated input and a software renderer. No run of
-the CI workflow has finished yet, so "in CI" describes what is set up, not a result. The
-conformance suite compares the pixels that a backend draws and opens real windows.
+The conformance suite opens real windows and compares the pixels that a backend draws. It runs
+in CI on Windows, macOS and Linux (X11) for every push; Wayland was tested by hand. It cannot
+simulate native input, so mouse and keyboard were tried only on Linux, with simulated events.
 
 ## Limitations
 
