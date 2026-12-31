@@ -619,7 +619,13 @@ func (g *generated) theme(base string) error {
 			continue
 		}
 		if t.accent == "" {
-			return fmt.Errorf("the theme %q cannot be used as a base; choose shadcn, bootstrap4-blue, bulma, macos or windows11", base)
+			var usable []string
+			for _, b := range builtinThemes {
+				if b.accent != "" {
+					usable = append(usable, b.name)
+				}
+			}
+			return fmt.Errorf("the theme %q cannot be used as a base; choose one of these: %s", base, strings.Join(usable, ", "))
 		}
 		g.Base, g.Accent, g.Radius = t.name, t.accent, t.radius
 		return nil
@@ -643,6 +649,14 @@ var builtinThemes = []builtin{
 	{"bulma", "Bulma()", "in the spirit of Bulma", "$primary", "$radius"},
 	{"macos", "MacOS()", "in the style of macOS", "$accent", "$radius"},
 	{"windows11", "Windows11()", "in the style of Windows 11", "$accent", "$radius"},
+	{"material3", "Material3()", "in the style of Material Design 3", "$primary", "$radius"},
+	{"material3-expressive", "Material3Expressive()", "in the style of Material Design 3 Expressive: larger, rounder, livelier", "$primary", "$radius"},
+	{"adwaita", "Adwaita()", "in the style of GNOME with GTK 4 and libadwaita", "$accent", "$radius"},
+	{"breeze", "Breeze()", "in the style of KDE Plasma", "$accent", "$radius"},
+	{"carbon", "Carbon()", "in the style of IBM's Carbon Design System", "$interactive", "$radius"},
+	{"ant-design", "AntDesign()", "in the style of Ant Design", "$primary", "$radius"},
+	{"mantine", "Mantine()", "in the style of Mantine", "$primary", "$radius"},
+	{"primer", "Primer()", "in the style of Primer, the design system of GitHub", "$accent", "$radius"},
 	{"blank", "Blank()", "without any design, as a starting point", "", ""},
 }
 

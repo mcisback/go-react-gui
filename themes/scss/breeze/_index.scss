@@ -1,0 +1,79 @@
+// An original theme for desktops in the style of KDE Plasma with Breeze: gray windows, white views, fine lines that become
+// blue under the pointer. It does not copy the system.
+
+$accent: #3daee9 !default;
+$radius: 5px !default;
+$font-size: 13.5px !default;
+$line-height: 1.4 !default;
+$font-family: system-ui !default;
+$control-height: 32px !default;
+$spacing-unit: 4px !default;
+
+@use "sass:color";
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 400, $focus-width: 2px, $focus-offset: 0px, $transition: 100ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #eff0f1, #232629, #e3e5e7, #bcc0c4, #5b666f, $accent, #0c2230, #fcfcfc, #232629,
+    $danger: #da4453, $success: #1d8348, $warning: #f67400, $info: #2980b9, $ring: $accent, $card: #ffffff, $selection: rgba($accent, 0.3)
+  );
+  --header: #dee0e2;
+  --tint: #{color.mix($accent, #fcfcfc, 28%)};
+  --tint-hover: #{color.mix($accent, #fcfcfc, 42%)};
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #202326, #fcfcfc, #292c30, #4d5256, #a1a9b1, $accent, #0c1c26, #292c30, #fcfcfc,
+      $danger: #da4453, $success: #27ae60, $warning: #f67400, $info: #1d99f3, $ring: $accent, $card: #141618, $dark: true, $selection: rgba($accent, 0.3)
+    );
+    --header: #292c30;
+    --tint: #{color.mix($accent, #292c30, 30%)};
+    --tint-hover: #{color.mix($accent, #292c30, 44%)};
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+@include fields-on-card;
+
+button.secondary, button.outline { background-color: var(--secondary); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12); &:hover { border-color: var(--primary); background-color: var(--secondary); } &:active { background-color: var(--tint); } }
+// The usual button of a dialog is only tinted, so its text stays dark.
+button.primary { border: 1px solid var(--primary); background-color: var(--tint); color: var(--foreground); &:hover { background-color: var(--tint-hover); } &:active { background-color: var(--primary); } }
+button.ghost { border: 1px solid transparent; &:hover { border-color: var(--primary); background-color: var(--selected); } }
+button.close:hover { border-width: 0; }
+
+input, textarea, select, taginput { &:hover { border-color: var(--primary); } }
+input, textarea { &:focus { border-color: var(--primary); outline: 2px solid rgba($accent, 0.35); } }
+checkbox::part(indicator), radio::part(indicator) { width: 20px; height: 20px; border-color: var(--border); background-color: var(--secondary); }
+checkbox::part(indicator) { border-radius: 4px; }
+radio::part(indicator) { border-radius: 10px; }
+radio::part(dot) { width: 8px; height: 8px; border-radius: 4px; }
+checkbox:checked, checkbox:indeterminate, radio:checked { &::part(indicator) { background-color: var(--tint); color: var(--foreground); } }
+switch::part(indicator) { width: 36px; height: 20px; padding: 1px; border-radius: 10px; border-color: var(--border); background-color: var(--surface-hover); }
+switch::part(thumb) { width: 16px; height: 16px; border-radius: 8px; border: 1px solid var(--muted-foreground); background-color: #fcfcfc; }
+switch:checked::part(indicator) { background-color: var(--tint-hover); }
+switch:checked::part(thumb) { border-color: var(--primary); background-color: #fcfcfc; transform: translateX(16px); }
+
+.badge { border: 1px solid var(--border); }
+@each $name in primary, danger, success, warning, info { .badge.#{$name} { border-color: transparent; } }
+.toolbar, menubar { background-color: var(--header); }
+.sidebar { background-color: var(--card); }
+.sidebar > button:selected, navitem:selected { background-color: var(--selected); font-weight: 400; }
+.sidebar > button:hover, navitem:hover { background-color: rgba($accent, 0.15); }
+list::part(row), tree::part(row) { &:hover { background-color: rgba($accent, 0.15); } &:selected { background-color: var(--selected); } }
+menuitem, option { &:selected { background-color: var(--selected); } }
+popup.menu { background-color: var(--background); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+dialog { border-radius: 6px; background-color: var(--background); }
+progress { height: 6px; border: 1px solid var(--border); border-radius: 3px; }
+progress::part(bar) { height: 6px; border-radius: 3px; }
+slider::part(rest), slider::part(range) { height: 6px; border-radius: 3px; }
+slider::part(thumb) { width: 20px; height: 20px; border-width: 1px; border-color: var(--muted-foreground); border-radius: 10px; background-color: var(--secondary); &:hover { border-color: var(--primary); } }
+segmented { padding: 0; gap: 0; border: 1px solid var(--border); background-color: var(--secondary); overflow: hidden; }
+segment { min-height: 30px; border-radius: 0; color: var(--foreground); &:selected { background-color: var(--tint-hover); font-weight: 400; box-shadow: none; } }
+
+// The line of the chosen tab is above it.
+tab { min-height: 34px; border-bottom-width: 0; border-top: 3px solid transparent; border-radius: 0; color: var(--foreground); &:hover { background-color: rgba($accent, 0.15); } &:selected { border-top-color: var(--primary); background-color: var(--card); font-weight: 400; } }
+popup.tooltip { border: 1px solid var(--border); border-radius: 5px; background-color: var(--background); color: var(--foreground); }

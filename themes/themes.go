@@ -31,6 +31,33 @@ func MacOS() *style.Theme { return theme("macos", MacosStyles) }
 // Windows11 returns a theme in the style of Windows 11. On other systems it looks the same.
 func Windows11() *style.Theme { return theme("windows11", Windows11Styles) }
 
+// Material3 returns a theme in the style of Material Design 3: tonal surfaces, and pills as buttons.
+func Material3() *style.Theme { return theme("material3", Material3Styles) }
+
+// Material3Expressive returns a larger, rounder and livelier theme in the style of Material Design 3
+// Expressive. Buttons change their shape while they are pressed.
+func Material3Expressive() *style.Theme {
+	return theme("material3-expressive", Material3ExpressiveStyles)
+}
+
+// Adwaita returns a theme in the style of GNOME with GTK 4 and libadwaita. On other systems it looks the same.
+func Adwaita() *style.Theme { return theme("adwaita", AdwaitaStyles) }
+
+// Breeze returns a theme in the style of KDE Plasma. On other systems it looks the same.
+func Breeze() *style.Theme { return theme("breeze", BreezeStyles) }
+
+// Carbon returns a theme in the style of IBM's Carbon Design System: strict, without round corners.
+func Carbon() *style.Theme { return theme("carbon", CarbonStyles) }
+
+// AntDesign returns a theme in the style of Ant Design.
+func AntDesign() *style.Theme { return theme("ant-design", AntDesignStyles) }
+
+// Mantine returns a theme in the style of Mantine.
+func Mantine() *style.Theme { return theme("mantine", MantineStyles) }
+
+// Primer returns a theme in the style of Primer, the design system of GitHub.
+func Primer() *style.Theme { return theme("primer", PrimerStyles) }
+
 // Blank returns a theme without any design, as a starting point for new ones.
 func Blank() *style.Theme { return theme("blank", BlankStyles) }
 
@@ -79,6 +106,14 @@ func All() []struct {
 		{"macOS", MacOS},
 		{"Windows 11", Windows11},
 		{"Bulma", Bulma},
+		{"Material 3", Material3},
+		{"Material 3 Expressive", Material3Expressive},
+		{"Adwaita", Adwaita},
+		{"Breeze", Breeze},
+		{"Carbon", Carbon},
+		{"Ant Design", AntDesign},
+		{"Mantine", Mantine},
+		{"Primer", Primer},
 		{"Blank", Blank},
 	}
 }

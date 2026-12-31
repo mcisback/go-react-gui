@@ -1,0 +1,114 @@
+// An original theme in the style of IBM's Carbon Design System: a strict grid without round corners, fields with a line
+// below, wide buttons with the text at the left. It does not contain the font IBM Plex or any icons.
+
+$interactive: #0f62fe !default;
+$radius: 0px !default;
+$font-size: 14px !default;
+$line-height: 1.29 !default;
+$font-family: system-ui !default;
+$control-height: 40px !default;
+$spacing-unit: 4px !default;
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 400, $focus-width: 2px, $focus-offset: -2px, $transition: 70ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #ffffff, #161616, #f4f4f4, #e0e0e0, #525252, $interactive, #ffffff, #393939, #ffffff,
+    $danger: #da1e28, $success: #198038, $warning: #f1c21b, $info: #0043ce, $card: #f4f4f4, $selection: #e0e0e0
+  );
+  --primary-hover: #0353e9;
+  --primary-active: #002d9c;
+  --secondary-hover: #474747;
+  --secondary-active: #6f6f6f;
+  --control-padding: 16px;
+  --card-padding: 16px;
+  --line: #8d8d8d;
+  --on: #24a148;
+  --head: #e0e0e0;
+  --link: #0f62fe;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #161616, #f4f4f4, #262626, #393939, #c6c6c6, $interactive, #ffffff, #6f6f6f, #ffffff,
+      $danger: #da1e28, $success: #24a148, $warning: #f1c21b, $info: #4589ff, $ring: #ffffff, $card: #262626, $dark: true, $selection: #393939
+    );
+    --primary-hover: #0353e9;
+    --primary-active: #002d9c;
+    --secondary-hover: #606060;
+    --secondary-active: #393939;
+    --line: #6f6f6f;
+    --on: #42be65;
+    --head: #393939;
+    --link: #78a9ff;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+button {
+  &.primary, &.secondary, &.danger, &.outline { justify-content: flex-start; padding-right: 48px; }
+  &.icon-button, &.sm, &.close { justify-content: center; padding: 0 8px; }
+  &.icon-button, &.close { padding: 0; }
+}
+button.secondary { border-width: 0; }
+button.outline { border-color: var(--link); color: var(--link); &:hover { background-color: var(--primary); border-color: var(--primary); color: #ffffff; } }
+button.ghost, button.link { color: var(--link); }
+button.icon-button, button.close { color: var(--foreground); }
+buttongroup button, pagination button, .toolbar button, dialog button { padding: 0 16px; }
+
+input, textarea, select, taginput, pininput::part(digit) { border-width: 0; border-bottom: 1px solid var(--line); background-color: var(--surface); &:hover { background-color: var(--surface-hover); } }
+input, textarea { padding: 0 16px; &:focus { border-bottom-color: var(--ring); outline: 2px solid var(--ring); outline-offset: -2px; } }
+textarea { padding: 11px 16px; }
+select { padding: 0 16px; }
+input:invalid, textarea:invalid, select:invalid { outline: 2px solid var(--danger); outline-offset: -2px; }
+input.plain, textarea.plain { border-width: 0; background-color: transparent; &:focus { outline-width: 0; } }
+.card { border-width: 0; input, textarea, select, taginput { background-color: var(--background); } }
+field { gap: 8px; }
+field::part(label) { color: var(--muted-foreground); font-size: 0.86em; font-weight: 400; }
+
+// Marks are black, not blue.
+checkbox::part(indicator) { border-radius: 2px; border-color: var(--foreground); }
+radio::part(indicator) { width: 18px; height: 18px; border-radius: 9px; border-color: var(--foreground); }
+radio::part(dot) { width: 8px; height: 8px; border-radius: 4px; background-color: var(--foreground); }
+checkbox:checked, checkbox:indeterminate { &::part(indicator) { border-color: var(--foreground); background-color: var(--foreground); color: var(--background); } }
+radio:checked::part(indicator) { border-color: var(--foreground); background-color: transparent; }
+switch::part(indicator) { width: 48px; height: 24px; padding: 3px; border-width: 0; border-radius: 12px; background-color: var(--line); }
+switch::part(thumb) { width: 18px; height: 18px; border-radius: 9px; background-color: #ffffff; }
+switch:checked::part(indicator) { background-color: var(--on); }
+switch:checked::part(thumb) { transform: translateX(24px); background-color: #ffffff; }
+
+.badge { padding: 3px 8px; background-color: var(--head); color: var(--foreground); font-weight: 400; }
+.alert { padding: 14px 16px; border-width: 0; border-left-width: 3px; }
+@each $name in danger, success, warning, info { .alert.#{$name} { color: var(--foreground); border-left-color: var(--#{$name}); } }
+chip { border-width: 0; border-radius: 12px; min-height: 24px; background-color: var(--head); }
+progress, progress::part(bar) { height: 8px; border-radius: 0; }
+segmented { padding: 0; gap: 0; border: 1px solid var(--foreground); background-color: transparent; }
+segment { min-height: 38px; padding: 0 16px; border-radius: 0; &:selected { background-color: var(--foreground); color: var(--background); font-weight: 400; box-shadow: none; } }
+slider::part(rest), slider::part(range) { height: 2px; border-radius: 0; }
+slider::part(rest) { background-color: var(--line); }
+slider::part(range) { background-color: var(--foreground); }
+slider::part(thumb) { width: 14px; height: 14px; border-width: 0; border-radius: 7px; background-color: var(--foreground); box-shadow: none; }
+
+tab { min-height: 40px; padding: 0 16px; }
+tabs.vertical tab { border-radius: 0; }
+.sidebar { padding: 8px 0; background-color: var(--background); border-right: 1px solid var(--border); }
+.sidebar > button { padding: 0 16px; border-left: 3px solid transparent; }
+.sidebar > button:selected { border-left-color: var(--primary); font-weight: 600; }
+navitem { min-height: 32px; padding: 0 13px; border-left: 3px solid transparent; &:selected { border-left-color: var(--primary); } }
+menuitem { min-height: 36px; padding: 0 16px; border-radius: 0; }
+option { border-radius: 0; }
+popup.menu, popup.popover, popup.card { padding: 0; border-width: 0; background-color: var(--surface); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+popup.popover, popup.card { padding: 16px; }
+popup.tooltip { padding: 8px 16px; border-radius: 2px; background-color: #393939; color: #ffffff; }
+dialog { padding: 16px; border-width: 0; border-radius: 0; }
+dialog::part(title) { font-size: 1.43em; font-weight: 400; }
+toast { border-width: 0; border-left: 3px solid var(--link); border-radius: 0; }
+@each $name in danger, success, warning, info { toast.#{$name} { border-left-color: var(--#{$name}); } }
+datagrid { border-width: 0; }
+datagrid::part(header), datagrid::part(heads), datagrid::part(frozen).head { background-color: var(--head); }
+list::part(row), tree::part(row), calendar::part(day), collapsible::part(header), code, skeleton { border-radius: 0; }
+accordion { border-width: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }

@@ -1,0 +1,98 @@
+// An original theme in the style of Mantine: friendly blue, bold text on buttons, soft gray lines, tinted backgrounds for
+// what is chosen.
+
+$primary: #228be6 !default;
+$primary-hover: #1c7ed6 !default;
+$dark-primary: #1971c2 !default;
+$dark-primary-hover: #1864ab !default;
+$radius: 8px !default;
+$font-size: 14px !default;
+$line-height: 1.55 !default;
+$font-family: system-ui !default;
+$control-height: 36px !default;
+$spacing-unit: 4px !default;
+
+@use "sass:color";
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 600, $focus-width: 2px, $focus-offset: 2px, $transition: 100ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #ffffff, #000000, #f1f3f5, #ced4da, #666e76, $primary, #ffffff, #ffffff, #000000,
+    $danger: #fa5252, $success: #2b8a3e, $warning: #fab005, $info: #1098ad, $selection: rgba($primary, 0.1)
+  );
+  --primary-hover: #{$primary-hover};
+  --primary-active: #{$primary-hover};
+  --secondary-hover: #f8f9fa;
+  --secondary-active: #f1f3f5;
+  --control-padding: 18px;
+  --line: #dee2e6;
+  --off: #ced4da;
+  --groove: #f1f3f5;
+  --thumb: #ffffff;
+  --chosen: #{color.adjust($primary, $lightness: -8%)};
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #242424, #c9c9c9, #2e2e2e, #424242, #9b9b9b, $dark-primary, #ffffff, #2e2e2e, #ffffff,
+      $danger: #e03131, $success: #2f9e44, $warning: #f08c00, $info: #0c8599, $card: #2e2e2e, $dark: true, $selection: rgba($primary, 0.15), $ring: $primary
+    );
+    --primary-hover: #{$dark-primary-hover};
+    --primary-active: #{$dark-primary-hover};
+    --secondary-hover: #3b3b3b;
+    --secondary-active: #424242;
+    --line: #424242;
+    --off: #4a4a4a;
+    --groove: #1f1f1f;
+    --thumb: #424242;
+    --chosen: #74c0fc;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+button { transition: background-color 100ms ease, transform 80ms ease; &:active { transform: translateY(1px); } }
+button.outline { border-color: var(--primary); color: var(--chosen); &:hover { background-color: var(--selected); } }
+button.ghost { color: var(--chosen); &:hover { background-color: var(--selected); } }
+button.icon-button, button.close { color: var(--muted-foreground); }
+
+input, textarea, select, taginput, pininput::part(digit) { background-color: var(--secondary); &:hover { border-color: var(--border); } }
+input, textarea { padding: 0 12px; &:focus { border-color: var(--primary); outline-width: 0; } }
+textarea { padding: 8px 12px; }
+input.plain, textarea.plain { background-color: transparent; }
+input:invalid, textarea:invalid, select:invalid { border-color: var(--danger); }
+taginput:focus-within { border-color: var(--primary); }
+field::part(label) { font-weight: 500; }
+
+checkbox::part(indicator), radio::part(indicator) { width: 20px; height: 20px; border-color: var(--border); background-color: var(--secondary); }
+checkbox::part(indicator) { border-radius: 5px; }
+radio::part(indicator) { border-radius: 10px; }
+radio::part(dot) { width: 8px; height: 8px; border-radius: 4px; }
+switch::part(indicator) { width: 42px; height: 22px; padding: 3px; border-width: 0; border-radius: 11px; background-color: var(--off); }
+switch::part(thumb) { width: 16px; height: 16px; border-radius: 8px; background-color: #ffffff; }
+switch:checked::part(thumb) { transform: translateX(20px); background-color: #ffffff; }
+
+.card { border-color: var(--line); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+.badge { padding: 1px 9px; background-color: var(--selected); color: var(--chosen); font-weight: 700; font-size: 0.78em; }
+.alert { border-width: 0; }
+divider { background-color: var(--line); }
+progress, progress::part(bar) { height: 8px; }
+segmented { padding: 4px; background-color: var(--groove); }
+segment { min-height: 28px; border-radius: 6px; font-weight: 500; &:selected { background-color: var(--thumb); color: var(--foreground); font-weight: 500; } }
+slider::part(rest), slider::part(range) { height: 8px; border-radius: 4px; }
+slider::part(thumb) { width: 20px; height: 20px; border-width: 4px; border-radius: 10px; background-color: #ffffff; box-shadow: none; }
+
+tab { min-height: 38px; padding: 0 16px; color: var(--foreground); &:hover { background-color: var(--secondary-hover); } }
+.sidebar { background-color: var(--background); border-right: 1px solid var(--line); }
+.sidebar > button { font-weight: 400; }
+.sidebar > button:selected { color: var(--chosen); }
+navitem { min-height: 36px; padding: 0 12px; &:hover { background-color: var(--secondary-hover); } &:selected { background-color: var(--selected); color: var(--chosen); font-weight: 500; } }
+menuitem { min-height: 32px; padding: 0 12px; border-radius: 6px; }
+option { border-radius: 6px; }
+popup.menu, popup.popover, popup.card { border-color: var(--line); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+dialog { border-width: 0; border-radius: 8px; padding: 16px 20px; }
+dialog::part(title) { font-size: 1.1em; font-weight: 500; }
+popup.tooltip { border-radius: 8px; background-color: #212529; color: #ffffff; }

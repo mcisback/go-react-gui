@@ -95,6 +95,14 @@ $focus-offset: 2px !default;
   }
 }
 
+// For themes whose page is gray and whose cards are white: fields and lists look like cards.
+@mixin fields-on-card {
+  input, textarea, select, taginput, pininput::part(digit), list, tree, datagrid, datagrid::part(frozen), datagrid::part(cell).editing {
+    background-color: var(--card);
+  }
+  input.plain, textarea.plain { background-color: transparent; }
+}
+
 @mixin button-colors($name) {
   background-color: var(--#{$name});
   color: var(--#{$name}-foreground);

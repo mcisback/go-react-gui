@@ -1,0 +1,83 @@
+// An original theme in the style of GitHub's design system Primer: quiet gray buttons with a fine edge, green for the
+// button that creates something, blue for what is chosen.
+
+$accent: #0969da !default;
+$button: #1f883d !default;
+$dark-accent: #4493f8 !default;
+$dark-button: #238636 !default;
+$radius: 6px !default;
+$font-size: 14px !default;
+$line-height: 1.5 !default;
+$font-family: system-ui !default;
+$control-height: 32px !default;
+$spacing-unit: 4px !default;
+
+@use "sass:color";
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 500, $focus-width: 2px, $focus-offset: -1px, $transition: 80ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #ffffff, #1f2328, #f6f8fa, #d1d9e0, #59636e, $accent, #ffffff, #f6f8fa, #25292e,
+    $danger: #cf222e, $success: #1a7f37, $warning: #d4a72c, $info: $accent, $selection: rgba(129, 139, 152, 0.15)
+  );
+  --button: #{$button};
+  --button-hover: #{color.adjust($button, $lightness: -2%)};
+  --button-active: #{color.adjust($button, $lightness: -4%)};
+  --line: #fd8c73; // below the chosen tab
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #0d1117, #f0f6fc, #151b23, #3d444d, #9198a1, $dark-accent, #ffffff, #212830, #f0f6fc,
+      $danger: #da3633, $success: #238636, $warning: #d29922, $info: $dark-accent, $card: #0d1117, $dark: true, $selection: rgba(101, 108, 118, 0.25)
+    );
+    --button: #{$dark-button};
+    --button-hover: #{color.adjust($dark-button, $lightness: 3%)};
+    --button-active: #{color.adjust($dark-button, $lightness: 5%)};
+    --line: #f78166;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+button.primary {
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  background-color: var(--button);
+  color: #ffffff;
+  &:hover { background-color: var(--button-hover); }
+  &:active { background-color: var(--button-active); }
+}
+button.secondary, button.outline { background-color: var(--secondary); box-shadow: 0 1px 0 rgba(31, 35, 40, 0.04); &:hover { background-color: var(--secondary-hover); } }
+// A dangerous button becomes red only under the pointer.
+button.danger { border: 1px solid var(--border); background-color: var(--secondary); color: var(--danger-text); &:hover { background-color: var(--danger); color: #ffffff; } &:active { background-color: var(--danger-active); color: #ffffff; } }
+
+input, textarea, select, taginput { &:hover { border-color: var(--border); } }
+input, textarea { padding: 0 12px; &:focus { border-color: var(--primary); outline: 1px solid var(--primary); } }
+textarea { padding: 8px 12px; }
+checkbox::part(indicator) { border-radius: 3px; }
+switch::part(indicator) { width: 48px; height: 26px; padding: 1px; border-radius: 6px; border-color: var(--border); background-color: var(--surface-hover); }
+switch::part(thumb) { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border); background-color: #ffffff; }
+switch:checked::part(thumb) { transform: translateX(22px); background-color: #ffffff; }
+
+.badge { padding: 0 7px; border: 1px solid var(--border); background-color: transparent; color: var(--foreground); }
+@each $name in primary, danger, success, warning, info { .badge.#{$name} { border-color: transparent; } }
+.badge.primary { background-color: var(--primary); color: #ffffff; }
+.card::part(title) { font-weight: 600; }
+segmented { padding: 0; border: 1px solid var(--border); gap: 0; }
+segment { min-height: 30px; border-radius: 6px; color: var(--foreground); &:selected { box-shadow: none; outline: 1px solid var(--muted-foreground); } }
+slider::part(range) { background-color: var(--primary); }
+
+tab { min-height: 40px; color: var(--foreground); &:hover { background-color: var(--selected); } &:selected { border-bottom-color: var(--line); } }
+.sidebar { background-color: var(--background); border-right: 1px solid var(--border); }
+.sidebar > button { font-weight: 400; border-left: 4px solid transparent; }
+.sidebar > button:selected { border-left-color: var(--primary); font-weight: 600; }
+navitem { min-height: 32px; padding: 0 8px; border-left: 4px solid transparent; &:hover { background-color: var(--selected); } &:selected { border-left-color: var(--primary); font-weight: 600; } }
+menuitem { min-height: 32px; border-radius: 6px; &:selected { background-color: var(--selected); } }
+option { border-radius: 6px; &:selected { background-color: var(--selected); } }
+popup.menu, popup.popover, popup.card { padding: 8px; border-radius: 12px; box-shadow: 0 6px 18px rgba(37, 41, 46, 0.16); }
+dialog { border-radius: 12px; padding: 16px; }
+dialog::part(title) { font-size: 1em; font-weight: 600; }
+popup.tooltip { border-radius: 6px; background-color: #25292e; color: #ffffff; }

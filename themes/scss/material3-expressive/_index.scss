@@ -1,0 +1,126 @@
+// An original theme in the style of Material Design 3 Expressive: larger, rounder and livelier than Material 3. Buttons
+// change their shape while they are pressed, and what moves overshoots a little, like on a spring.
+
+$primary: #6750a4 !default;
+$on-primary: #ffffff !default;
+$primary-container: #eaddff !default;
+$tertiary-container: #ffd8e4 !default;
+$dark-primary: #d0bcff !default;
+$dark-on-primary: #381e72 !default;
+$dark-primary-container: #4f378b !default;
+$dark-tertiary-container: #633b48 !default;
+$radius: 28px !default; // of cards; other corners are derived from it
+$font-size: 15px !default;
+$line-height: 1.45 !default;
+$font-family: system-ui !default;
+$control-height: 48px !default;
+$spacing-unit: 4px !default;
+$spring: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 600, $focus-width: 3px, $focus-offset: 3px, $disabled-opacity: 0.38, $transition: 200ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #fef7ff, #1d1b20, #ece6f0, #cac4d0, #49454f, $primary, $on-primary, $primary-container, #21005d,
+    $danger: #b3261e, $success: #146c2e, $warning: #f9bd49, $info: #00639b, $ring: #7d5260, $card: #f3edf7, $selection: $primary-container
+  );
+  --control-padding: 26px;
+  --card-padding: 24px;
+  --accent: #{$tertiary-container};
+  --accent-foreground: #31111d;
+  --popup: #ece6f0;
+  --inverse: #322f35;
+  --inverse-foreground: #f5eff7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #141218, #e6e0e9, #2b2930, #49454f, #cac4d0, $dark-primary, $dark-on-primary, $dark-primary-container, #eaddff,
+      $danger: #f2b8b5, $danger-foreground: #601410, $success: #6dd58c, $success-foreground: #0a3818, $warning: #ffd280, $info: #8fcdff, $info-foreground: #003353,
+      $dark: true, $card: #211f26, $ring: #efb8c8, $selection: $dark-primary-container
+    );
+    --accent: #{$dark-tertiary-container};
+    --accent-foreground: #ffd8e4;
+    --popup: #2b2930;
+    --inverse: #e6e0e9;
+    --inverse-foreground: #322f35;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+.h1, .h2, .title { font-weight: 800; }
+
+button {
+  border-radius: 24px;
+  transition: border-radius $spring, background-color 200ms ease;
+  &:active { border-radius: 12px; }
+}
+button.secondary { border-width: 0; }
+button.outline { border-width: 2px; }
+button.ghost { color: var(--primary); }
+button.close, .icon-button { color: var(--muted-foreground); }
+.sm { min-height: 34px; padding: 0 14px; border-radius: 17px; }
+
+input, textarea, select, taginput, pininput::part(digit) { border: 2px solid transparent; border-radius: 16px; background-color: var(--surface); &:hover { border-color: transparent; background-color: var(--surface-hover); } }
+input, textarea { padding: 0 18px; &:focus { border-color: var(--primary); outline-width: 0; background-color: var(--background); } }
+textarea { padding: 14px 18px; }
+select { padding: 0 18px; }
+input:invalid, textarea:invalid, select:invalid { border-color: var(--danger); }
+taginput:focus-within { border-color: var(--primary); }
+
+checkbox::part(indicator), radio::part(indicator) { width: 22px; height: 22px; border-width: 2px; }
+checkbox::part(indicator) { border-radius: 7px; transition: border-radius $spring, background-color 200ms ease; }
+checkbox:checked::part(indicator) { border-radius: 11px; }
+radio::part(indicator) { border-radius: 11px; }
+radio::part(dot) { width: 10px; height: 10px; border-radius: 5px; }
+switch::part(indicator) { width: 52px; height: 32px; padding: 6px; border: 2px solid var(--muted-foreground); border-radius: 16px; background-color: var(--surface-hover); }
+switch::part(thumb) { width: 16px; height: 16px; border-radius: 12px; transition: transform $spring; }
+switch:checked::part(indicator) { padding: 2px; }
+switch:checked::part(thumb) { width: 24px; height: 24px; transform: translateX(20px); }
+
+.card { border-width: 0; }
+.card::part(title) { font-size: 1.25em; font-weight: 800; }
+.badge { padding: 3px 10px; background-color: var(--accent); color: var(--accent-foreground); font-weight: 700; }
+.alert { border-width: 0; border-radius: 20px; padding: 14px 18px; }
+chip { min-height: 34px; padding: 0 14px; border-width: 0; border-radius: 12px; font-weight: 600; &:selected { border-radius: 17px; background-color: var(--accent); color: var(--accent-foreground); } }
+progress, progress::part(bar) { height: 10px; border-radius: 5px; }
+
+// Connected buttons: each one is a shape of its own, and the chosen one is a pill.
+segmented { padding: 0; gap: 3px; background-color: transparent; }
+segment { min-height: 40px; padding: 0 18px; border-radius: 10px; background-color: var(--secondary); color: var(--secondary-foreground); font-weight: 600; transition: border-radius $spring, background-color 200ms ease; &:hover { color: var(--secondary-foreground); }
+  &:selected { border-radius: 20px; background-color: var(--primary); color: var(--primary-foreground); font-weight: 700; box-shadow: none; } }
+
+// A thick track with a thin handle.
+slider { min-height: 44px; gap: 14px; }
+slider::part(track) { height: 40px; }
+slider::part(range), slider::part(rest) { height: 16px; border-radius: 6px; }
+slider::part(rest) { background-color: var(--secondary); }
+slider::part(thumb) { width: 5px; height: 38px; margin: 0 4px; border-width: 0; border-radius: 3px; background-color: var(--primary); box-shadow: none; }
+
+tab { min-height: 48px; padding: 0 18px; font-weight: 600; border-bottom-width: 4px; &:selected { color: var(--primary); font-weight: 800; } }
+.sidebar { background-color: var(--surface); border-radius: 28px; padding: 14px; gap: 4px; }
+.sidebar > button { padding: 0 18px; }
+.sidebar > button:selected { background-color: var(--secondary); color: var(--secondary-foreground); }
+navitem { min-height: 48px; padding: 0 18px; border-radius: 24px; font-weight: 600; &:selected { background-color: var(--secondary); color: var(--secondary-foreground); font-weight: 800; } }
+menuitem { min-height: 42px; padding: 0 14px; border-radius: 12px; }
+option { border-radius: 12px; }
+popup.menu, popup.popover, popup.card { padding: 6px; border-width: 0; border-radius: 20px; background-color: var(--popup); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+popup.popover, popup.card { padding: 18px; }
+popup.tooltip { background-color: var(--inverse); color: var(--inverse-foreground); border-radius: 10px; }
+toast { background-color: var(--inverse); color: var(--inverse-foreground); border-width: 0; border-radius: 20px; padding: 14px 18px; }
+toast button.outline { border-width: 0; color: var(--inverse-foreground); }
+toast button.close, toast > icon { color: var(--inverse-foreground); }
+dialog { padding: 28px; border-width: 0; border-radius: 32px; background-color: var(--popup); }
+dialog::part(title) { font-size: 1.7em; font-weight: 800; }
+drawer { background-color: var(--popup); }
+list, tree, accordion, groupbox::part(body), filedrop { border-radius: 20px; }
+list::part(row), tree::part(row) { border-radius: 14px; }
+calendar::part(day) { border-radius: 15px; }
+pagination button { min-width: var(--control-height); padding: 0; }
+datagrid::part(header) { background-color: transparent; }
+datagrid::part(frozen).head { background-color: var(--background); }
+datagrid { border-radius: 16px; }
