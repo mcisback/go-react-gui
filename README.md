@@ -21,8 +21,9 @@ single file for Windows, macOS or Linux.
 
 - **Components and hooks:** typed props, local state, effects, context and keyed lists. Hooks may be
   called in conditions, and there are no stale closures.
-- **Controls:** buttons, text fields, checkboxes, switches, radio buttons, scrolling areas, images,
-  menus and tooltips. All of them work with the keyboard.
+- **More than 60 components:** inputs, selections, sliders, dates, forms, tabs, menus, a command palette,
+  dialogs, notifications, tables with 100,000 rows, trees and more. All of them work with the keyboard.
+- **Icons and free drawing** with lines, curves and areas.
 - **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
   and your own. Stylesheets are compiled to Go, and components can have private ones.
 - **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur.
@@ -92,7 +93,8 @@ Clone the repository and start one. Always run the folder, not a single file.
 | --- | --- |
 | `go run ./examples/tasks` | **A complete task manager:** lists, search, editing, undo, keyboard, saving, all themes |
 | `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
-| `go run ./examples/showcase` | All elements, themes and effects |
+| `go run ./examples/gallery` | **All components,** live, with search and the source of each example |
+| `go run ./examples/showcase` | Themes and effects |
 | `go run ./examples/shopping` | The result of the [tutorial](docs/getting-started.md) |
 | `go run ./examples/hello-world` | The smallest useful application |
 | `go run ./examples/counter` | State, reusable components, themes |
@@ -100,7 +102,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/input` | Keyboard, wheel, clipboard, window functions |
 | `go run ./examples/windows` | Menus, several windows, dialogs |
 
-`tasks`, `budget`, `showcase` and `input` accept `-backend ebitengine`. The first three also accept
+`tasks`, `budget`, `gallery`, `showcase` and `input` accept `-backend ebitengine`. All but the last also accept
 `-theme "Windows 11"` and `-mode dark`.
 
 ## Documentation
@@ -109,7 +111,8 @@ Clone the repository and start one. Always run the folder, not a single file.
 | --- | --- |
 | [Getting started](docs/getting-started.md) | A tutorial from an empty folder to a tested application |
 | [Components, state and effects](docs/components.md) | How the framework thinks; also for people who know React |
-| [Widgets](docs/widgets.md) | Every element, and how to build your own |
+| [Widgets](docs/widgets.md) | The basic elements, and how to build your own |
+| [Component catalog](docs/components-catalog.md) | Menus, dialogs, tables, dates, forms and more; also what is planned |
 | [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
 | [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
@@ -124,6 +127,8 @@ Clone the repository and start one. Always run the folder, not a single file.
 compiled by a test.
 
 ## A tour
+
+![The gallery of components in four themes](docs/images/gallery.png)
 
 <!-- given: func Settings(ctx ui.Context) ui.Node { return nil } -->
 <!-- given: func App(ctx ui.Context) ui.Node { return nil } -->
@@ -347,12 +352,12 @@ simulate native input, so mouse and keyboard were tried only on Linux, with simu
 
 Not implemented yet:
 
-- Text areas with several lines, and virtualized lists. In a `ScrollView`, boxes that are
-  not visible are not drawn, but they are still evaluated and laid out. It scrolls only vertically.
+- Charts, docking, code and rich text editors, and more; see what is
+  [planned](docs/components-catalog.md#planned).
 - Accessibility: neither backend offers anything. It needs UI Automation on Windows,
   NSAccessibility on macOS and AT-SPI on Linux.
 - Native menu bars and system tray icons.
-- Absolute positioning, wrapping flex lines, grids and baseline alignment.
+- Baseline alignment, and grids with columns of different width.
 - Radial gradients and text shadows. The system's settings for reduced motion and high contrast
   are not read; applications can set them.
 
@@ -379,14 +384,15 @@ numbers cover everything up to the finished drawing commands, using the headless
 | Benchmark | Time | Allocated |
 | --- | --- | --- |
 | Frame in which nothing changed | 56 ns | 0 |
-| Counter: state change to drawing commands | 1.3 µs | 2.0 kB |
-| 1000 rows (4000 elements), all evaluated | 0.9 ms | 2.6 MB |
+| Counter: state change to drawing commands | 1.5 µs | 2.6 kB |
+| 1000 rows (4000 elements), all evaluated | 1.0 ms | 3.5 MB |
 | 1000 memoized rows, one changed | 0.13 ms | 0.4 MB |
 | Layout of 1000 rows from scratch | 0.42 ms | 66 kB |
 | Style of an element, cached | 0.11 µs | 0 |
-| Pointer moves across two of 1000 buttons | 0.20 ms | 6 kB |
-| Light to dark for 1000 rows | 0.9 ms | 17 kB |
-| One step of 100 animations | 16 µs | 53 kB |
+| Pointer moves across two of 1000 buttons | 0.21 ms | 9 kB |
+| Light to dark for 1000 rows | 0.9 ms | 19 kB |
+| Data grid with 100,000 rows: scroll by ten rows, twice | 0.22 ms | 0.6 MB |
+| One step of 100 animations | 18 µs | 75 kB |
 | Ebitengine: submit 3000 commands, 1000 of them text | 2.4 ms | 1.0 MB |
 | The same including rendering, by a *software* renderer | 15 ms | |
 | Blur behind 400 × 300 pixels, by the same renderer | 7 to 9 ms | |
@@ -395,7 +401,7 @@ An idle window blocks until there is an event and used no measurable CPU time, w
 backend.
 
 ```sh
-go test -run xxx -bench . ./ui ./style ./internal/layout
+go test -run xxx -bench . ./ui ./widgets ./style ./internal/layout
 GOREACTGUI_GUI=loop go test -run xxx -bench . ./backend/ebitengine   # needs a display
 ```
 
@@ -413,7 +419,8 @@ text and turns the interface into a list of simple drawing commands; a backend s
 
 | Folder | Content |
 | --- | --- |
-| [`ui`](ui) | The public API |
+| [`ui`](ui) | The public API: components, hooks and basic elements |
+| [`widgets`](widgets), [`icons`](icons) | Ready-made components, and icons |
 | [`themes`](themes), [`style`](style) | Built-in themes, and compiled stylesheets at run time |
 | [`cmd/goreactgui`](cmd/goreactgui), [`devstyles`](devstyles) | The style compiler, and reloading during development |
 | [`backend`](backend) | The contract for backends, three backends, and tools for writing and testing them |
@@ -439,8 +446,9 @@ style property or a theme.
 - [x] Themes, SCSS stylesheets, responsive layout, animations, blur
 - [x] Text field, form controls, scrolling, complete example applications
 - [ ] More use on real Windows, macOS and Linux desktops
-- [ ] Text areas, and input methods with a preview in the text
-- [ ] Virtualized lists, absolute positioning, more controls
+- [x] Component library: forms, menus, dialogs, dates, data grid, tree
+- [ ] Charts, drag and drop, docking, code editor
+- [ ] Input methods with a preview in the text
 - [ ] Accessibility
 
 ## License

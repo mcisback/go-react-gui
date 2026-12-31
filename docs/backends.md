@@ -77,6 +77,7 @@ app.Stop()               // once, on every way out after Start
   with fonts.
 - Shapes name the same texture, whose top-left corner is white, so that shapes and text
   can be drawn together. Backends may ignore that.
+- `KindMesh` is a list of triangles with a color per corner. Custom drawing, icons and curves use it.
 - Skip commands of an unknown `Kind`; later versions may add some.
 
 The comments in [`backend/command.go`](../backend/command.go) define each command.

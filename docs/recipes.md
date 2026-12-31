@@ -1,5 +1,8 @@
 # Recipes
 
+Ready-made menus, dialogs, messages, dropdowns, tooltips and forms are in the
+[component catalog](components-catalog.md). Some recipes here show how such things work inside.
+
 - [Loading data](#loading-data)
 - [Waiting for a pause while typing](#waiting-for-a-pause-while-typing)
 - [Saving data](#saving-data)

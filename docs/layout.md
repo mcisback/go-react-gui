@@ -9,6 +9,7 @@ be written in Go, as shown here, or in a stylesheet with the
 - [Sizes](#sizes)
 - [Free space and missing space](#free-space-and-missing-space)
 - [Alignment](#alignment)
+- [Several lines, layers and free positions](#several-lines-layers-and-free-positions)
 - [Scrolling](#scrolling)
 - [Reacting to the size of the window](#reacting-to-the-size-of-the-window)
 - [Typical arrangements](#typical-arrangements)
@@ -95,6 +96,22 @@ return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Justify: ui.Justi
 Children of a column are stretched, so a button in a column is as wide as the column. Use
 `Align: ui.AlignStart` there, or put the button into a row.
 
+## Several lines, layers and free positions
+
+| | |
+| --- | --- |
+| `ui.Wrap` | from left to right, with as many lines as necessary |
+| `ui.Grid` | columns of equal width: a fixed number (`Columns`) or as many as fit (`MinColumn`); `Style.Span` covers several |
+| `ui.Stack` | all children on top of each other |
+| `Style.Absolute` | taken out of the arrangement, and placed by `Top`, `Right`, `Bottom` and `Left` |
+| `Style.Aspect` | width divided by height, if only the width is known |
+
+```go
+return ui.Box(ui.BoxProps{},
+	content,
+	ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)}}, ui.Text("New")))
+```
+
 ## Scrolling
 
 `ScrollView` has the height that it is given, whatever its content needs. In a column of definite
@@ -166,15 +183,10 @@ return ui.Row(ui.StackProps{Gap: 8}, ui.Spacer(),
 	ui.Button("Save", nil))
 ```
 
-**A grid of cards.** Lines do not wrap by themselves, so make rows:
+**A grid of cards**, with as many columns as fit:
 
 ```go
-const perRow = 3
-var grid []ui.Node
-for i := 0; i < len(cards); i += perRow {
-	grid = append(grid, ui.Row(ui.StackProps{Gap: 12}, cards[i:min(i+perRow, len(cards))]...))
-}
-return ui.Column(ui.StackProps{Gap: 12}, grid...)
+return ui.Grid(ui.GridProps{MinColumn: 240, Gap: 12}, cards...)
 ```
 
 ## Differences from CSS
@@ -183,6 +195,7 @@ return ui.Column(ui.StackProps{Gap: 12}, grid...)
 - `flex-shrink` is 0 by default, except for text.
 - Sizes include padding and border (`box-sizing: border-box`), margins do not collapse, and there
   is no `margin: auto`; use `Spacer` or `Justify`.
-- There is no absolute positioning, wrapping, grid or baseline alignment. A `Popup` places
-  something above everything else, and `transform` moves an element without affecting others.
+- Absolute boxes are placed relative to their parent, whatever its own position is, and are drawn
+  in the order of the tree. There is no `z-index`.
+- A `Grid` has only columns of equal width, and there is no baseline alignment.
 - Text never loses lines when a column shrinks.

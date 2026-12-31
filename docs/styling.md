@@ -136,8 +136,9 @@ button { border-radius: 6px; }
 | `Checkbox` | `checkbox` | `indicator`, `check-short`, `check-long`, `dash`, `label` |
 | `Radio` | `radio` | `indicator`, `dot`, `label` |
 | `Switch` | `switch` | `indicator`, `thumb`, `label` |
-| `TextField` | `input` | `viewport`, `value`, `placeholder` |
+| `TextField`, `TextArea` | `input`, `textarea` | `viewport`, `value`, `placeholder` |
 | `ScrollView` | `scroll` | `content`, `thumb` |
+| `Stack`, `Wrap`, `Grid`, `Canvas`, `Icon` | `stack`, `wrap`, `grid`, `canvas`, `icon` | |
 | `Divider`, `Spacer`, `Image` | `divider` (and class `vertical`), `spacer`, `image` | |
 | windows and popups | `window`, `popup` | |
 
@@ -209,7 +210,7 @@ and then the order, as in CSS. Each property is decided on its own. `!important`
 | `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:disabled`, `:enabled` | set by the framework |
 | `:checked`, `:selected`, `:indeterminate`, `:invalid`, `:read-only` | set by `BoxProps.State` and the controls |
 | `:not(…)` | with one simple selector |
-| `::part(name)` | a part of a control or component |
+| `::part(name)`, `::part(name).class`, `::part(name):hover` | a part of a control or component |
 | `:host`, `:host(…)`, `:root` | |
 
 There are no sibling, attribute or positional selectors.
@@ -221,12 +222,17 @@ There are no sibling, attribute or positional selectors.
 | `display` | `flex` (the default), `none` |
 | `flex-direction` | `row`, `column` (the default) |
 | `justify-content`, `align-items`, `align-self` | as in CSS, without `baseline` |
+| `flex-wrap` | `nowrap`, `wrap` |
+| `position`; `top`, `right`, `bottom`, `left`, `inset` | `relative` (the default), `absolute`: relative to the parent |
+| `aspect-ratio` | a number |
 | `flex`, `flex-grow`, `flex-shrink`, `flex-basis`, `gap` | |
-| `width`, `height`, `min-*`, `max-*` | length, `%`, `auto` |
+| `width`, `height`, `min-*`, `max-*` | length, `%`, `auto`; for `width` also `fit-content` |
 | `padding`, `margin` and their sides | length; no `auto` |
 | `overflow` | `visible`, `hidden`; clips to a rectangle even with rounded corners |
 | `background-color`, `background`, `background-image` | color, `linear-gradient()` with any angle and number of colors |
 | `border`, `border-width`, `border-color`, `border-radius` | one solid line and one radius for all sides |
+| `border-top`, `border-right`, `border-bottom`, `border-left` | a solid line at one side, in addition to `border` |
+| `line-clamp` | number of lines after which text is cut off with an ellipsis |
 | `outline`, `outline-width`, `outline-color`, `outline-offset` | |
 | `box-shadow` | several; no `inset` |
 | `opacity`, `isolation` | see [effects](#effects) |

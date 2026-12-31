@@ -9,7 +9,8 @@
 
 **Guides**
 
-- [Widgets](widgets.md): every element, with its properties
+- [Widgets](widgets.md): the basic elements, with their properties
+- [Component catalog](components-catalog.md): menus, dialogs, tables, dates, forms and more, and what is planned
 - [Layout](layout.md): sizes, space and scrolling
 - [Styling](styling.md): themes, SCSS, animations and effects
 - [Input and focus](input.md): pointer, keyboard, shortcuts and text

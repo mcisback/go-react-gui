@@ -3,6 +3,32 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- Package `widgets` with more than 60 components: inputs, selections, sliders, dates, typed forms, tabs, menus,
+  command palette, dialogs, drawers, notifications, cards, split views, lists, trees and a data grid. See the
+  [catalog](docs/components-catalog.md), and `examples/gallery`.
+- Package `icons`, and `ui.Icon`.
+- `ui.TextArea`, and passwords, read-only text, prefixes and suffixes for `ui.TextField`.
+- `ui.VirtualList`, horizontal scrolling, and handles for scrolling from code.
+- `ui.Stack`, `ui.Wrap`, `ui.Grid`, absolute positions and aspect ratios.
+- `ui.Canvas` for free drawing with lines, curves, areas and text.
+- Popups that refer to the window, for dialogs and notifications.
+- In stylesheets: `position`, `flex-wrap`, `aspect-ratio`, `line-clamp`, `width: fit-content`, borders of single
+  sides, and classes of parts.
+- For backends: the command `KindMesh`. Backends that use `backend/mesh` support it already.
+
+### Changed
+
+- `ScrollProps` and `ui.BoxProps` have more fields, which costs up to a fifth of the time of evaluating many boxes.
+- A `TextField` passes Backspace and Delete on if there is nothing to delete.
+
+### Fixed
+
+- A class after `::part()` was matched against the element around the part.
+
 ## 0.1.0 (2026-12-31)
 
 The first release. It is a preview: the framework is tested automatically on Windows, macOS and Linux,

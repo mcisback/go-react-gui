@@ -81,15 +81,18 @@ return ui.ButtonWith(ui.ButtonProps{Text: "More", OnClick: func() { menuOpen.Set
 
 | `PopupProps` | |
 | --- | --- |
-| `Placement` | `PlaceBelow` (the default), `PlaceAbove`, `PlaceRight`, `PlaceLeft`; it moves if there is no room |
+| `Placement` | `PlaceBelow` (the default), `PlaceAbove`, `PlaceRight`, `PlaceLeft`; it moves if there is no room. `PlaceAt` with `X` and `Y`; `PlaceCenter`, `PlaceFill` and the corners refer to the window. |
 | `Gap` | distance from the box |
 | `MatchWidth` | at least as wide as the box, for dropdowns |
 | `Passive` | ignores all input, for tooltips |
+| `Persistent` | leaves the keyboard to the window and is not dismissed, for notifications |
+| `Inside` | is drawn in the window even if the backend can do otherwise |
 | `OnDismiss` | the user pressed Escape, clicked elsewhere or changed to another application |
 
 A popup receives the keyboard while it is open. The click that dismisses it does nothing else,
 so a button can open and close the same menu. Popups can contain popups, for submenus. The themes
-have the classes `menu` and `tooltip`.
+have the classes `menu` and `tooltip`. Ready-made [menus and dialogs](components-catalog.md) are in package
+`widgets`.
 
 With SDL, popups are windows of the system and can extend beyond yours. With Ebitengine, they are
 drawn inside of it, so they need room there.

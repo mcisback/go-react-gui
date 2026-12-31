@@ -110,8 +110,10 @@ var packages = []string{
 	"github.com/mcisback/go-react-gui/backend/ebitengine",
 	"github.com/mcisback/go-react-gui/backend/sdl",
 	"github.com/mcisback/go-react-gui/devstyles",
+	"github.com/mcisback/go-react-gui/icons",
 	"github.com/mcisback/go-react-gui/themes",
 	"github.com/mcisback/go-react-gui/ui",
+	"github.com/mcisback/go-react-gui/widgets",
 }
 
 func newImporter(t *testing.T, fset *token.FileSet) types.Importer {
@@ -296,5 +298,44 @@ func TestTutorial(t *testing.T) {
 	}
 	if css := read(t, "../examples/shopping/shopping.scss"); !strings.Contains(page, css) {
 		t.Error("the stylesheet differs from the example")
+	}
+}
+
+// TestCatalog makes sure that the catalog lists exactly what exists.
+func TestCatalog(t *testing.T) {
+	page := read(t, "components-catalog.md")
+	table, _, _ := strings.Cut(page[strings.Index(page, "\n## Components"):], "\nThe package `ui`")
+	fset := token.NewFileSet()
+	files, err := filepath.Glob("../widgets/*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	exists := map[string]bool{}
+	for _, name := range files {
+		f, err := parser.ParseFile(fset, name, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range f.Decls {
+			f, ok := d.(*ast.FuncDecl)
+			if !ok || f.Recv != nil || !f.Name.IsExported() || f.Type.Results == nil || strings.HasSuffix(name, "_test.go") {
+				continue
+			}
+			exists[f.Name.Name] = true
+			if r, ok := f.Type.Results.List[0].Type.(*ast.SelectorExpr); ok && r.Sel.Name == "Node" && !strings.Contains(table, "`"+f.Name.Name+"`") {
+				t.Errorf("%s is missing in the catalog", f.Name.Name)
+			}
+		}
+	}
+	for _, line := range strings.Split(table, "\n") {
+		cells := strings.Split(line, "|")
+		if len(cells) < 4 || !strings.Contains(cells[2], "Ready") && !strings.Contains(cells[2], "Experimental") {
+			continue
+		}
+		for _, m := range regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(cells[1], -1) {
+			if !exists[m[1]] {
+				t.Errorf("the catalog lists %s, which does not exist", m[1])
+			}
+		}
 	}
 }

@@ -1,6 +1,7 @@
 # Widgets
 
-All elements that exist, in the package `ui`. Names in stylesheets and parts are listed in
+The basic elements, in the package `ui`. Menus, dialogs, tables, dates and other ready-made components
+are in the [component catalog](components-catalog.md). Names in stylesheets and parts are listed in
 [Styling](styling.md#styling-elements).
 
 - [Containers](#containers): `Box`, `Row`, `Column`, `ScrollView`, `Spacer`, `Divider`
@@ -11,7 +12,7 @@ All elements that exist, in the package `ui`. Names in stylesheets and parts are
 - [Image](#image)
 - [Popups and windows](#popups-and-windows)
 - [Grouping and themes](#grouping-and-themes)
-- [What does not exist](#what-does-not-exist)
+- [Icons and drawing](#icons-and-drawing)
 - [Building your own](#building-your-own)
 
 <!-- given: func save() {} -->
@@ -45,6 +46,15 @@ ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 	ui.Text("Name"), ui.Spacer(), ui.Button("Save", save))
 ```
 
+Three more arrange their children in other ways: `Wrap` starts another line when one is full, `Grid`
+has columns of equal width, and `Stack` puts its children on top of each other.
+
+```go
+ui.Wrap(ui.StackProps{Gap: 8}, rows...)
+ui.Grid(ui.GridProps{MinColumn: 220, Gap: 16}, rows...) // as many columns as fit
+ui.Stack(ui.StackProps{Align: ui.AlignEnd}, rows...)
+```
+
 `Spacer` takes the free space. `Divider` is a horizontal line in a column, `VerticalDivider` a
 vertical one in a row.
 
@@ -70,6 +80,16 @@ around it, which therefore needs a definite height; see [Layout](layout.md#scrol
 
 ```go
 ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...)
+```
+
+`Horizontal` also scrolls sideways, and a `Handle` from `ui.UseScroll` moves the content from code.
+
+**`VirtualList`** shows any number of rows of equal height, but evaluates only the visible ones:
+
+```go
+ui.VirtualList(ui.VirtualListProps{Count: 100_000, RowHeight: 28, Row: func(i int) ui.Node {
+	return ui.Text(fmt.Sprint("Row ", i))
+}})
 ```
 
 ## Text
@@ -127,7 +147,7 @@ for _, s := range []string{"S", "M", "L"} {
 
 ## TextField
 
-One line of text.
+One line of text. `TextArea` is the same for several lines.
 
 ```go
 ui.TextField(ui.TextFieldProps{
@@ -144,6 +164,8 @@ ui.TextField(ui.TextFieldProps{
 | `OnSubmit` | Enter was pressed |
 | `OnFocus`, `OnBlur` | the field got or lost the keyboard |
 | `MaxLength` | in characters |
+| `Password`, `ReadOnly` | shows dots; can be selected and copied, but not changed |
+| `Prefix`, `Suffix` | something inside of the field, such as an icon |
 | `Invalid`, `Disabled` | states for styling; a disabled field cannot be used |
 | `AutoFocus` | take the focus when the field appears |
 | `Handle` | focus it later, see [Input](input.md#moving-the-focus) |
@@ -216,15 +238,37 @@ are rendered. See [Windows, popups and dialogs](windows.md).
 | `Scoped` | a component with [its own stylesheet](styling.md#components-with-their-own-stylesheet) |
 | `ThemeProvider` | another theme for a part of the interface |
 
-## What does not exist
+## Icons and drawing
 
-There is no text area, dropdown, slider, table, tab bar, date picker, tooltip or tree view yet.
-Some are short to build: [recipes](recipes.md#a-dropdown) has a dropdown and a tooltip, and
-[`examples/budget`](../examples/budget) has tabs, a table and a bar chart.
+An `Icon` has the color of the text around it and is sharp at every size. Package
+[`icons`](../icons/icons.go) contains about 90; make others from a path in the notation of SVG:
+
+```go
+var diamond = &icons.Icon{D: "M12 3l9 9-9 9-9-9z"} // in a square of 24 units
+
+func Mark(ctx ui.Context) ui.Node {
+	return ui.Row(ui.StackProps{Gap: 8}, ui.Icon(ui.IconProps{Icon: icons.Search, Size: 20}), ui.Icon(ui.IconProps{Icon: diamond}))
+}
+```
+
+A `Canvas` draws itself. Positions are in logical units, from its top-left corner:
+
+```go
+ui.Canvas(ui.BoxProps{Style: ui.Style{Height: ui.Px(120)}}, func(c *ui.Painter) {
+	c.Rect(ui.Rect{W: c.Width, H: c.Height}, 8, c.Token("surface"))
+	c.Line(10, 60, c.Width-10, 60, 2, c.Token("primary"))
+	c.Circle(c.Width/2, 60, 8, c.Token("primary"))
+	c.Text(c.Width/2, 90, "Middle", ui.TextOptions{Align: ui.AlignCenter})
+})
+```
+
+There are also `Border`, `Polyline`, `Area`, `Stroke` and `Fill` for a `Path`, `Image` and `Clip`. The function is
+called whenever the window is painted, so prepare data outside of it. Everything is drawn on the GPU,
+with smooth edges.
 
 ## Building your own
 
-A control is a component around a `Box`. This rating works with mouse and keyboard, and can be
+Look into the [catalog](components-catalog.md) first. A control is a component around a `Box`. This rating works with mouse and keyboard, and can be
 styled like the built-in ones:
 
 ```go

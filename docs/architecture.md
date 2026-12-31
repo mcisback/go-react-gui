@@ -27,6 +27,8 @@ ui                              public API: components, hooks, styles, widgets, 
     ├── backend/backendtest     conformance suite for all backends
     └── backend/mesh            commands to triangles, for use by backends
 style                           stylesheets as Go data, matching and computing styles
+widgets                         ready-made components, made with the public functions of ui
+icons                           icons as paths
 themes                          the built-in themes; sources in themes/scss
 cmd/goreactgui                  compiles SCSS with internal/stylecompiler
 geom                            points, sizes and rectangles
@@ -153,6 +155,14 @@ curve within the tolerance of the conformance suite, on both backends.
 **Scrolling moves boxes after the layout.** The scene places the content and the thumb of a scrolling
 box itself, so turning the wheel neither evaluates components nor lays anything out.
 `scene.Scroller` holds the position.
+
+**Custom drawing becomes triangles.** `ui.Painter` turns lines, curves and areas into one mesh with
+smooth edges, which is a command like any other. Icons use the same way instead of textures: they need
+no cache, and are sharp at every size and while they are transformed.
+
+**Large collections.** `ui.VirtualList` learns from the scene which part is visible, and evaluates rows only when
+that moves by several of them. If the layout leads to further updates, the engine repeats both within the
+same frame, so nobody sees an empty row.
 
 **A text field is a component around an editable text.** `ui.TextField` keeps the caret, the selection
 and the history, and decides what keys do. The scene knows where characters are: it paints caret and
