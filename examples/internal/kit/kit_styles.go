@@ -9,8 +9,6 @@ var KitStyles = &style.Sheet{Name: "kit.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Classes: []string{"app"}}}}, Decls: []style.Decl{
 		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword}},
-		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
-		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 	}, Layer: style.LayerApp},
 	{Selectors: []style.Selector{{{Classes: []string{"layout"}}}}, Decls: []style.Decl{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},

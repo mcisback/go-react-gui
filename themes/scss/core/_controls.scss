@@ -115,7 +115,8 @@ $focus-offset: 2px !default;
   &:focus-visible { outline: $focus-width solid var(--ring); outline-offset: $focus-offset; }
 }
 
-window {
+// Inside of a ThemeProvider, an element with the class covers the window, which keeps the theme from its options.
+window, .window-background {
   background-color: var(--background);
   color: var(--foreground);
   font-size: var(--font-size);

@@ -1,6 +1,7 @@
 package stylecompiler
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -72,17 +73,24 @@ func decl(t *testing.T, value string) string {
 
 func TestValues(t *testing.T) {
 	for in, want := range map[string]string{
-		"color: rgb(255 255 255 / 15%)":  "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
-		"color: #ffffff26":               "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
-		"color: hsl(210, 100%, 50%)":     "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0x0080ffff}},",
-		"color: rebeccapurple":           "",
-		"opacity: 0":                     "{Prop: Opacity, Value: Value{Kind: KindNumber}},",
-		"margin: 1px 2px 3px":            "{Prop: MarginTop, Value: Value{Kind: KindPx, Num: 1}},\n{Prop: MarginRight, Value: Value{Kind: KindPx, Num: 2}},\n{Prop: MarginBottom, Value: Value{Kind: KindPx, Num: 3}},\n{Prop: MarginLeft, Value: Value{Kind: KindPx, Num: 2}},",
-		"border: none":                   "{Prop: BorderWidth, Value: Value{Kind: KindPx}},",
-		"flex: 1":                        "{Prop: FlexGrow, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexShrink, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexBasis, Value: Value{Kind: KindPx}},",
-		"width: 50%":                     "{Prop: Width, Value: Value{Kind: KindPercent, Num: 50}},",
-		"font-family: Inter, sans-serif": "{Prop: FontFamily, Value: Value{Kind: KindString, Str: \"Inter\"}},",
-		"font-weight: bold":              "{Prop: FontWeight, Value: Value{Kind: KindNumber, Num: 700}},",
+		"color: rgb(255 255 255 / 15%)":              "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
+		"color: #ffffff26":                           "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0xffffff26}},",
+		"color: hsl(210, 100%, 50%)":                 "{Prop: TextColor, Value: Value{Kind: KindColor, RGBA: 0x0080ffff}},",
+		"color: rebeccapurple":                       "",
+		"opacity: 0":                                 "{Prop: Opacity, Value: Value{Kind: KindNumber}},",
+		"margin: 1px 2px 3px":                        "{Prop: MarginTop, Value: Value{Kind: KindPx, Num: 1}},\n{Prop: MarginRight, Value: Value{Kind: KindPx, Num: 2}},\n{Prop: MarginBottom, Value: Value{Kind: KindPx, Num: 3}},\n{Prop: MarginLeft, Value: Value{Kind: KindPx, Num: 2}},",
+		"border: none":                               "{Prop: BorderWidth, Value: Value{Kind: KindPx}},",
+		"flex: 1":                                    "{Prop: FlexGrow, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexShrink, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexBasis, Value: Value{Kind: KindPx}},",
+		"width: 50%":                                 "{Prop: Width, Value: Value{Kind: KindPercent, Num: 50}},",
+		"font-family: Inter, sans-serif":             "{Prop: FontFamily, Value: Value{Kind: KindString, Str: \"Inter\"}},",
+		"font-weight: bold":                          "{Prop: FontWeight, Value: Value{Kind: KindNumber, Num: 700}},",
+		"backdrop-filter: blur(4px)":                 "{Prop: BackdropFilter, Value: Value{Kind: KindPx, Num: 4}},\n{Prop: BackdropRefraction, Value: Value{Kind: KindPx}},",
+		"backdrop-filter: refract(9px) blur(4px)":    "{Prop: BackdropFilter, Value: Value{Kind: KindPx, Num: 4}},\n{Prop: BackdropRefraction, Value: Value{Kind: KindPx, Num: 9}},",
+		"backdrop-filter: blur(4px) blur(4px)":       "",
+		"backdrop-filter: blur(4px) sepia(1)":        "",
+		"filter: refract(4px)":                       "",
+		"border-image: url(x.png) 3":                 "",
+		"border-image: linear-gradient(red, lime) 1": "{Prop: BorderImage, Value: Value{Kind: KindGradient, More: &More{Gradient: &Gradient{Angle: 180, Stops: []Stop{{Color: Value{Kind: KindColor, RGBA: 0xff0000ff}}, {Color: Value{Kind: KindColor, RGBA: 0x00ff00ff}, At: 1}}}}}},",
 		"background-image: linear-gradient(to right, red, lime 25%, blue)": "{Prop: BackgroundImage, Value: Value{Kind: KindGradient, More: &More{Gradient: &Gradient{Angle: 90, Stops: []Stop{{Color: Value{Kind: KindColor, RGBA: 0xff0000ff}}, {Color: Value{Kind: KindColor, RGBA: 0x00ff00ff}, At: 0.25}, {Color: Value{Kind: KindColor, RGBA: 0x0000ffff}, At: 1}}}}}},",
 	} {
 		if want == "" {
@@ -164,14 +172,37 @@ func TestThemesAreComplete(t *testing.T) {
 				}
 			}
 			// Text must be readable, by the ratio of the accessibility guidelines.
+			w := style.Window{Width: 800, Height: 600}
+			background, _, _ := theme.Token("background")
+			below := []style.Color{background}
+			if c, _, _ := theme.Compute(&style.Element{Name: "window"}, w, theme.Root(w)); c.Gradient != nil {
+				for _, s := range c.Gradient.Stops {
+					below = append(below, s.Color)
+				}
+			}
+			look := func(e *style.Element) string {
+				c, _, _ := theme.Compute(e, w, theme.Root(w))
+				s := fmt.Sprint(c.Background, c.Text.Color)
+				if c.Gradient != nil {
+					s += fmt.Sprint(*c.Gradient)
+				}
+				return s
+			}
+			if a, b := look(&style.Element{Name: "window"}), look(&style.Element{Name: "box", Classes: []string{"window-background"}}); a != b {
+				t.Errorf("%s, mode %d: a window looks like %s, window-background like %s", x.Name, mode, a, b)
+			}
 			for _, pair := range [][2]string{{"background", "foreground"}, {"surface", "foreground"}, {"background", "muted-foreground"}} {
 				a, _, _ := theme.Token(pair[0])
 				b, _, _ := theme.Token(pair[1])
-				if r := contrast(a, b); r < 4.5 {
-					t.Errorf("%s, mode %d: the contrast between %s and %s is only %.1f", x.Name, mode, pair[0], pair[1], r)
+				for _, c := range below {
+					if pair[0] != "background" {
+						c = over(a, c)
+					}
+					if r := contrast(c, over(b, c)); r < 4.5 {
+						t.Errorf("%s, mode %d: the contrast between %s (%v) and %s is only %.1f", x.Name, mode, pair[0], c, pair[1], r)
+					}
 				}
 			}
-			w := style.Window{Width: 800, Height: 600}
 			for _, name := range []string{"window", "button", "checkbox", "divider", "popup"} {
 				theme.Compute(&style.Element{Name: name, Classes: []string{"primary", "menu"}}, w, theme.Root(w))
 			}
@@ -207,7 +238,7 @@ func TestDartSass(t *testing.T) {
 }
 
 func TestNone(t *testing.T) {
-	for _, p := range []string{"box-shadow", "filter", "backdrop-filter", "transform", "transition", "animation", "background-image", "background", "border", "outline"} {
+	for _, p := range []string{"box-shadow", "filter", "backdrop-filter", "transform", "transition", "animation", "background-image", "border-image", "background", "border", "outline"} {
 		if _, err := Compile("t.scss", []byte("a { "+p+": none }"), Options{}); err != nil {
 			t.Errorf("%s: %v", p, err)
 		}

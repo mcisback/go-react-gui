@@ -97,7 +97,7 @@ func Run(o Options, app func(ui.Context) ui.Node) error {
 		return lookContext.Provide(look, dirContext.Provide(o.Dir,
 			ui.ThemeProvider(
 				theme,
-				ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"app"}},
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"app", "window-background"}},
 					ui.Component(app),
 				),
 			)))

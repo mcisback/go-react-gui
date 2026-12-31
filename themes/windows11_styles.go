@@ -1633,7 +1633,7 @@ var Windows11Styles = &style.Sheet{Name: "windows11.scss", Rules: []style.Rule{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 	}},
-	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "window"}}, {{Classes: []string{"window-background"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindToken, Str: "--font-size"}},
@@ -2126,6 +2126,7 @@ var Windows11Styles = &style.Sheet{Name: "windows11.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Name: "popup", Classes: []string{"menu"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--acrylic"}},
 		{Prop: style.BackdropFilter, Value: style.Value{Kind: style.KindPx, Num: 24}},
+		{Prop: style.BackdropRefraction, Value: style.Value{Kind: style.KindPx}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 8, Blur: 16, Color: style.Value{Kind: style.KindColor, RGBA: 0x0000002e}}}}}},
 	}},

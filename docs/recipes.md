@@ -496,15 +496,13 @@ func Themed(ctx ui.Context) ui.Node {
 		return themes.Default()
 	}, ui.On(name.Get()))
 	return ui.ThemeProvider(current,
-		ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(App)),
+		ui.BoxWithProps(ui.BoxProps{CSSClasses: []string{"window-background"}, Style: ui.Style{Grow: 1}}, ui.Component(App)),
 	)
 }
 ```
 
-```scss
-// The window itself keeps the theme from WindowOptions, so cover it.
-.app { flex-grow: 1; background-color: var(--background); color: var(--foreground); }
-```
+The window itself keeps the theme from `WindowOptions`. An element with the class `window-background` covers it with the
+background of the current theme.
 
 [`examples/internal/kit/look.go`](../examples/internal/kit/look.go) has a complete page of settings,
 with a preview of each theme.

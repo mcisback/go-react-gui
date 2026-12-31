@@ -1633,7 +1633,7 @@ var Material3Styles = &style.Sheet{Name: "material3.scss", Rules: []style.Rule{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 	}},
-	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "window"}}, {{Classes: []string{"window-background"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindToken, Str: "--font-size"}},

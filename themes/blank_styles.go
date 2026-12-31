@@ -1663,7 +1663,7 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Token: "--danger", Value: style.Value{Kind: style.KindColor, RGBA: 0x101010ff}},
 		{Token: "--danger-foreground", Value: style.Value{Kind: style.KindColor, RGBA: 0xffffffff}},
 	}, Media: 1},
-	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "window"}}, {{Classes: []string{"window-background"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 	}},

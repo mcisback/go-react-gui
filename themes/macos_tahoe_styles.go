@@ -1633,7 +1633,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 	}},
-	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "window"}}, {{Classes: []string{"window-background"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindToken, Str: "--font-size"}},
@@ -2573,6 +2573,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 20}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--glass"}},
 		{Prop: style.BackdropFilter, Value: style.Value{Kind: style.KindPx, Num: 24}},
+		{Prop: style.BackdropRefraction, Value: style.Value{Kind: style.KindPx}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 8, Blur: 28, Color: style.Value{Kind: style.KindToken, Str: "--glass-shadow"}}}}}},
 	}},
 	{Selectors: []style.Selector{{{Classes: []string{"close"}}}}, Decls: []style.Decl{

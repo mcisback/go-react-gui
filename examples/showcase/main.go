@@ -227,6 +227,9 @@ func Effects(ctx ui.Context) ui.Node {
 				},
 					ui.Text("Glass"),
 				),
+				ui.BoxWithProps(ui.BoxProps{CSSClasses: class("glass", "lens")},
+					ui.Text("Lens"),
+				),
 			)),
 		card("Shadows",
 			ui.RowWithProps(ui.StackProps{
@@ -348,7 +351,7 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		"Animations": Animations,
 		"Components": Components,
 	}[p.Page.Get()]
-	return ui.BoxWithProps(ui.BoxProps{CSSClasses: class("page")},
+	return ui.BoxWithProps(ui.BoxProps{CSSClasses: class("page", "window-background")},
 		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("sidebar")},
 			ui.ScrollView(nav),
 			ui.Fragment(options...),

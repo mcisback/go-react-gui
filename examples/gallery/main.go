@@ -151,10 +151,12 @@ next:
 		ui.BoxWithProps(ui.BoxProps{CSSClasses: kit.Class("layout")},
 			ui.ColumnWithProps(ui.StackProps{CSSClasses: kit.Class("sidebar")},
 				kit.Label("brand", "Components"),
-				widgets.NavList(widgets.NavListProps{
-					Items: nav,
-					Value: ui.Bind(page.Get(), func(s string) { query.Set(""); page.Set(s) }),
-				}),
+				ui.ScrollView(
+					widgets.NavList(widgets.NavListProps{
+						Items: nav,
+						Value: ui.Bind(page.Get(), func(s string) { query.Set(""); page.Set(s) }),
+					}),
+				),
 			),
 			content,
 		), finder))

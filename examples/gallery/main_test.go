@@ -14,6 +14,7 @@ func run(t *testing.T, look kit.Look, script func(*headless.Window)) {
 	t.Helper()
 	o := options
 	o.Dir, o.Look, o.Backend = t.TempDir(), look, headless.New(script)
+	o.Height = 1100 // the whole navigation is visible, also in themes with large controls
 	if err := kit.Run(o, App); err != nil {
 		t.Fatal(err)
 	}

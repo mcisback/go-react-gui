@@ -74,8 +74,16 @@ var ShowcaseStyles = &style.Sheet{Name: "showcase.scss", Rules: []style.Rule{
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindColor, RGBA: 0xffffff59}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindColor, RGBA: 0xffffff2e}},
 		{Prop: style.BackdropFilter, Value: style.Value{Kind: style.KindPx, Num: 8}},
+		{Prop: style.BackdropRefraction, Value: style.Value{Kind: style.KindPx}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindColor, RGBA: 0xffffffff}},
 		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
+	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Classes: []string{"lens"}}}}, Decls: []style.Decl{
+		{Prop: style.Position, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.Top, Value: style.Value{Kind: style.KindPx, Num: 22}},
+		{Prop: style.Left, Value: style.Value{Kind: style.KindPx, Num: 90}},
+		{Prop: style.BackdropFilter, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BackdropRefraction, Value: style.Value{Kind: style.KindPx, Num: 22}},
 	}, Layer: style.LayerApp},
 	{Selectors: []style.Selector{{{Classes: []string{"blurred"}}}}, Decls: []style.Decl{
 		{Prop: style.Filter, Value: style.Value{Kind: style.KindPx, Num: 3}},
