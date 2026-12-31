@@ -32,11 +32,11 @@ type WindowOptions struct {
 	// Transparent lets the desktop show through where the window is not opaque, if the
 	// backend has the WindowTransparency capability.
 	Transparent bool
-	// Background opens the window without taking the focus from the application that the user
+	// BehindCurrentWindows opens the window without taking the focus from the application that the user
 	// is working with. By default, the window appears in front of all others, like those of any
 	// application. It does not stay there when the user changes to another one.
-	Background bool
-	Fonts      []FontFile
+	BehindCurrentWindows bool
+	Fonts                []FontFile
 
 	// Backend opens the window and draws. nil means the default: SDL, or
 	// Ebitengine on systems for which the SDL library is not included.
@@ -262,7 +262,7 @@ func Run(o WindowOptions, app func(Context) Node) error {
 	err = b.Run(backend.WindowOptions{
 		Title: o.Title, Width: o.Width, Height: o.Height,
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, FixedSize: o.FixedSize,
-		Transparent: o.Transparent, Background: o.Background,
+		Transparent: o.Transparent, BehindCurrentWindows: o.BehindCurrentWindows,
 	}, newApplication(o, app, b.Capabilities(), loaded))
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)

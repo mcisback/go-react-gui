@@ -179,11 +179,11 @@ type PortalProps struct {
 	Classes []string
 
 	// Windows only.
-	Title               string
-	Width, Height       int
-	MinWidth, MinHeight int
-	FixedSize, Modal    bool
-	Background          bool // do not activate it
+	Title                string
+	Width, Height        int
+	MinWidth, MinHeight  int
+	FixedSize, Modal     bool
+	BehindCurrentWindows bool // do not activate it
 
 	// Popups only.
 	Placement  Placement

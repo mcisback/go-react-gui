@@ -265,7 +265,7 @@ func (w *window) show() {
 	switch {
 	case w.options.Popup:
 		api.ShowWindow(w.ptr)
-	case w.options.Background:
+	case w.options.BehindCurrentWindows:
 		api.SetHint(hintActivateShown, "0")
 		api.ShowWindow(w.ptr)
 		api.SetHint(hintActivateShown, "1")

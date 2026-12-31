@@ -44,7 +44,7 @@ part of CI on Windows and macOS:
 ```sh
 go build -o fronttest.exe ./internal/fronttest
 bash internal/fronttest/front.sh ./fronttest.exe front
-bash internal/fronttest/front.sh ./fronttest.exe behind -background
+bash internal/fronttest/front.sh ./fronttest.exe behind -behind
 ```
 
 The conformance suite also writes to the clipboard. On a server, use `xvfb-run -s "-screen 0 1280x900x24" …`.

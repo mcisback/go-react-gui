@@ -194,9 +194,9 @@ type WindowOptions struct {
 	FixedSize           bool
 	// Transparent lets the desktop show through where nothing opaque is drawn.
 	Transparent bool
-	// Background opens the window without activating it. Otherwise it appears in front of the
+	// BehindCurrentWindows opens the window without activating it. Otherwise it appears in front of the
 	// windows of other applications and gets the focus, but is not kept there.
-	Background bool
+	BehindCurrentWindows bool
 
 	// Modal blocks the parent window. Only for OpenWindow.
 	Modal bool

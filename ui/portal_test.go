@@ -348,15 +348,15 @@ func TestAtlasGrowsAndRecovers(t *testing.T) {
 	}
 }
 
-func TestBackgroundWindows(t *testing.T) {
-	for _, background := range []bool{false, true} {
+func TestBehindCurrentWindows(t *testing.T) {
+	for _, behind := range []bool{false, true} {
 		b := headless.New(func(w *headless.Window) {
-			if w.Options.Background != background || len(w.Windows) != 1 || w.Windows[0].Options.Background != background {
-				t.Errorf("want %v: %+v", background, w.Options)
+			if w.Options.BehindCurrentWindows != behind || len(w.Windows) != 1 || w.Windows[0].Options.BehindCurrentWindows != behind {
+				t.Errorf("want %v: %+v", behind, w.Options)
 			}
 		})
-		if err := Run(WindowOptions{Backend: b, Background: background}, func(ctx Context) Node {
-			return SubWindow(WindowProps{Background: background})
+		if err := Run(WindowOptions{Backend: b, BehindCurrentWindows: behind}, func(ctx Context) Node {
+			return SubWindow(WindowProps{BehindCurrentWindows: behind})
 		}); err != nil {
 			t.Fatal(err)
 		}

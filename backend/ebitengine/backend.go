@@ -84,7 +84,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 		X11ClassName:             o.Title,
 		X11InstanceName:          o.Title,
 		ScreenTransparent:        o.Transparent,
-		InitUnfocused:            o.Background,
+		InitUnfocused:            o.BehindCurrentWindows,
 	})
 }
 

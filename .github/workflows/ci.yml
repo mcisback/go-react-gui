@@ -95,5 +95,5 @@ jobs:
           go build -o fronttest.exe ./internal/fronttest
           for backend in sdl ebitengine; do
             bash internal/fronttest/front.sh ./fronttest.exe front -backend $backend
-            bash internal/fronttest/front.sh ./fronttest.exe behind -backend $backend -background
+            bash internal/fronttest/front.sh ./fronttest.exe behind -backend $backend -behind
           done

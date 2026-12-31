@@ -7,7 +7,7 @@ may change the API; changes that break applications are listed here.
 
 ### Added
 
-- `Background` in `WindowOptions` and `WindowProps` opens a window without taking the focus.
+- `BehindCurrentWindows` in `WindowOptions` and `WindowProps` opens a window without taking the focus.
 
 ### Fixed
 

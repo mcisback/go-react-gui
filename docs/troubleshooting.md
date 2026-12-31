@@ -122,7 +122,7 @@ or put it into a `Row`.
 ## Windows and graphics
 
 **The window opens behind others.** On macOS, this was a mistake in versions up to 0.2.0. On Linux, the window
-manager decides. See [In front or in the background](windows.md#in-front-or-in-the-background).
+manager decides. See [In front or behind other windows](windows.md#in-front-or-behind-other-windows).
 
 **Black corners around menus.** On X11 without a compositor, windows cannot be transparent.
 

@@ -15,9 +15,9 @@ func main() {
 	name := flag.String("backend", "sdl", "sdl or ebitengine")
 	title := flag.String("title", "Front test", "of the window")
 	seconds := flag.Int("seconds", 8, "until the window closes")
-	background := flag.Bool("background", false, "do not take the focus")
+	behind := flag.Bool("behind", false, "do not take the focus")
 	flag.Parse()
-	o := ui.WindowOptions{Title: *title, Width: 400, Height: 300, Background: *background}
+	o := ui.WindowOptions{Title: *title, Width: 400, Height: 300, BehindCurrentWindows: *behind}
 	if *name == "ebitengine" {
 		o.Backend = ebitengine.New()
 	}

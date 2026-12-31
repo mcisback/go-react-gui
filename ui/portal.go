@@ -18,8 +18,8 @@ type WindowProps struct {
 	Width, Height       int
 	MinWidth, MinHeight int
 	FixedSize           bool
-	// Background opens the window without giving it the focus.
-	Background bool
+	// BehindCurrentWindows opens the window without giving it the focus.
+	BehindCurrentWindows bool
 	// Modal blocks the window that opened this one while it is open.
 	Modal bool
 	// OnClose is called when the user wants to close the window. It closes only
@@ -54,7 +54,7 @@ func subWindow(ctx Context, p WindowProps) Node {
 	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
 		Mode: scene.WindowPortal, Handle: handle, ID: p.ID, Classes: p.Classes,
 		Title: p.Title, Width: p.Width, Height: p.Height, MinWidth: p.MinWidth, MinHeight: p.MinHeight,
-		FixedSize: p.FixedSize, Modal: p.Modal, Background: p.Background, OnClose: p.OnClose,
+		FixedSize: p.FixedSize, Modal: p.Modal, BehindCurrentWindows: p.BehindCurrentWindows, OnClose: p.OnClose,
 	}, []Node{windowContext.Provide(Window{handle}, p.children...)})
 }
 

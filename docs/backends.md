@@ -112,7 +112,7 @@ its own `Application`, `Host`, frames and textures, all on the same UI thread:
   a change concerns them.
 - The close button only sends `EventCloseRequest`. The application answers with
   `CloseWindow`, or not at all. Closing a window closes the ones opened from it.
-- Windows open in front of those of other applications and get the focus, unless `WindowOptions.Background`
+- Windows open in front of those of other applications and get the focus, unless `WindowOptions.BehindCurrentWindows`
   is set. They are not pinned there. [`internal/fronttest`](../internal/fronttest) checks that.
 - Popups (`WindowOptions.Popup`) have no decorations and a transparent background, and are
   positioned relative to their parent. The framework decides when to dismiss them, for

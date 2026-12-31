@@ -107,7 +107,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	// it back and once when it passes it on. This costs smooth scrolling and
 	// touch on X11, but not on Wayland.
 	api.SetHint(hintXInput2, "0")
-	if o.Background {
+	if o.BehindCurrentWindows {
 		// SDL would activate the application when it starts.
 		api.SetHint(hintActivation, "0")
 	} else {
