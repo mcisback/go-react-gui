@@ -67,7 +67,7 @@ const (
 	// KindBackdrop blurs what has been drawn so far inside of Rect, rounded by
 	// Radius. Width is the standard deviation, as for KindLayer. Within a layer
 	// it only sees that layer. Bend is the width of a rim in which the picture is distorted,
-	// as by the edge of a lens.
+	// as by the edge of a lens. The alpha of Color says how much of it is visible.
 	KindBackdrop
 	// KindMesh draws the triangles of Mesh, multiplied by the alpha of Color. Rect is
 	// informative.

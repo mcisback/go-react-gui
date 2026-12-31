@@ -322,17 +322,14 @@ func (m *Mesh) Shadow(r geom.Rect, radius, blur float64, c backend.Color) {
 // ShadowAround is like Shadow, but leaves out the rounded rectangle h of the element that throws it, so that it does not
 // shine through a translucent one.
 func (m *Mesh) ShadowAround(r geom.Rect, radius, blur float64, c backend.Color, h geom.Rect, corner float64) {
+	if d := h.X - r.X; blur < 1 && d >= 1 && r.Inset(d) == h { // a plain ring
+		m.Stroke(r, radius, d, c)
+		return
+	}
+	blur = max(blur, 0.5) // a hard edge, antialiased
 	// How far the shadow reaches beyond the element.
 	reach := blur + max(h.X-r.X, h.Y-r.Y, r.X+r.W-h.X-h.W, r.Y+r.H-h.Y-h.H)
 	if r.Empty() || reach <= 0 {
-		return
-	}
-	if blur < 1 {
-		if d := h.X - r.X; d >= 1 && r.Inset(d) == h { // a plain ring
-			m.Stroke(r, radius, d, c)
-			return
-		}
-		m.Fill(r, radius, c, nil)
 		return
 	}
 	radius = min(radius, r.W/2, r.H/2)
@@ -347,7 +344,7 @@ func (m *Mesh) ShadowAround(r geom.Rect, radius, blur float64, c backend.Color, 
 	corner = max(0, min(corner, h.W/2, h.H/2))
 	s := &shade{color: c, bounds: r}
 	o := outline{corner: segments(corner + reach), side: 12, near: reach + blur}
-	steps := max(8, min(40, int(math.Ceil(4*reach/blur))))
+	steps := max(8, min(120, int(math.Ceil(4*reach/blur))))
 	rim := m.rim()
 	var prev uint32
 	for i := range steps + 2 {
@@ -374,9 +371,9 @@ func (m *Mesh) ShadowAround(r geom.Rect, radius, blur float64, c backend.Color, 
 // Lens adds a rounded rectangle whose vertices say in U and V from how far away the picture behind it is to be taken, in
 // pixels. In the middle, that is 0. In a rim of the given width, light is bent as by the round edge of a thick piece of
 // glass: the closer a point is to the edge, the further inside lies what is visible there.
-func (m *Mesh) Lens(r geom.Rect, radius, width float64) {
+func (m *Mesh) Lens(r geom.Rect, radius, width float64, alpha uint8) {
 	first := len(m.Vertices)
-	c := backend.Color{R: 255, G: 255, B: 255, A: 255}
+	c := backend.Color{R: 255, G: 255, B: 255, A: alpha}
 	radius, width = min(radius, r.W/2, r.H/2), min(width, r.W/2, r.H/2)
 	if width < 1 {
 		m.Fill(r, radius, c, nil)
@@ -391,12 +388,12 @@ func (m *Mesh) Lens(r geom.Rect, radius, width float64) {
 	rim := m.rim()
 	var prev uint32
 	for i := range steps + 2 {
-		d, alpha := -rim, 0.0
+		d, visible := -rim, 0.0
 		if i > 0 {
 			k := float64(i-1) / steps
-			d, alpha = rim+(width-rim)*k*k, 1 // closer together where more happens
+			d, visible = rim+(width-rim)*k*k, 1 // closer together where more happens
 		}
-		at := m.loop(r.Inset(d), max(0, radius-d), o, s, alpha)
+		at := m.loop(r.Inset(d), max(0, radius-d), o, s, visible)
 		t := 1 - max(0, d)/width
 		bend := width * t * t
 		for corner := range 4 {

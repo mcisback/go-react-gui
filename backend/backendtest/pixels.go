@@ -202,7 +202,7 @@ func (p *probe) pixelSteps() []step {
 			for x := 0.0; x < 64; x += 4 {
 				c = append(c, fill(x, 0, 2, 64, white), fill(x+2, 0, 2, 64, backend.Color{A: 255}))
 			}
-			c = append(c, backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 16, Y: 16, W: 32, H: 32}, Radius: 10, Width: 5})
+			c = append(c, backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 16, Y: 16, W: 32, H: 32}, Radius: 10, Width: 5, Color: white})
 			img, err := p.capture(1, c...)
 			if err != nil {
 				return true, err
@@ -219,8 +219,15 @@ func (p *probe) pixelSteps() []step {
 		}},
 		// The edge of the glass shows what lies further inside: the red and blue parts instead of the white one.
 		check("bent light", 1, list(fill(0, 0, 64, 64, white), fill(20, 0, 22, 64, red), fill(42, 0, 22, 64, blue),
-			backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 8, Y: 8, W: 48, H: 48}, Radius: 4, Bend: 16}),
+			backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 8, Y: 8, W: 48, H: 48}, Radius: 4, Bend: 16, Color: white}),
 			pixel{4, 32, white}, pixel{8, 32, red}, pixel{12, 32, red}, pixel{26, 32, red}, pixel{38, 32, red}, pixel{48, 32, blue}, pixel{60, 32, blue}),
+		check("border with a gradient", 1, list(backend.Command{Kind: backend.KindStroke, Rect: geom.Rect{X: 8, Y: 8, W: 48, H: 48}, Width: 4, Color: white,
+			Gradient: &backend.Gradient{Angle: 90, Stops: []backend.GradientStop{{Color: red}, {Color: blue, At: 1}}}}),
+			pixel{9, 32, backend.Color{R: 247, B: 8, A: 255}}, pixel{54, 32, backend.Color{R: 8, B: 247, A: 255}},
+			pixel{32, 9, backend.Color{R: 125, B: 130, A: 255}}, pixel{32, 32, none}),
+		check("translucent backdrop", 1, list(fill(0, 0, 64, 64, white), fill(20, 0, 22, 64, red),
+			backend.Command{Kind: backend.KindBackdrop, Rect: geom.Rect{X: 8, Y: 8, W: 48, H: 48}, Bend: 16, Color: backend.Color{R: 255, G: 255, B: 255, A: 128}}),
+			pixel{8, 32, backend.Color{R: 255, G: 127, B: 127, A: 255}}, pixel{30, 32, red}, pixel{60, 32, white}),
 		check("no shadow inside of the element", 1, list(fill(0, 0, 64, 64, white),
 			backend.Command{Kind: backend.KindHole, Rect: geom.Rect{X: 16, Y: 16, W: 32, H: 32}, Radius: 4},
 			backend.Command{Kind: backend.KindShadow, Rect: geom.Rect{X: 16, Y: 20, W: 32, H: 32}, Radius: 4, Width: 6, Color: backend.Color{A: 255}}),

@@ -253,7 +253,7 @@ func fontFamily(p *parser) (style.Value, *problem) {
 var shorthands = map[string][]string{
 	"padding":       {"padding-top", "padding-right", "padding-bottom", "padding-left"},
 	"margin":        {"margin-top", "margin-right", "margin-bottom", "margin-left"},
-	"border":        {"border-width", "border-color"},
+	"border":        {"border-width", "border-color", "border-image"},
 	"border-top":    {"border-top-width", "border-top-color"},
 	"border-right":  {"border-right-width", "border-right-color"},
 	"border-bottom": {"border-bottom-width", "border-bottom-color"},
@@ -263,6 +263,8 @@ var shorthands = map[string][]string{
 	"inset":         {"top", "right", "bottom", "left"},
 	"flex":          {"flex-grow", "flex-shrink", "flex-basis"},
 	"border-style":  {},
+	// The two parts of its value are kept separately.
+	"backdrop-filter": {"backdrop-filter", "backdrop-refraction"},
 }
 
 func longhands(name string) []string {
@@ -354,7 +356,11 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 				return nil, invalid("a width, \"solid\" and a color")
 			}
 		}
-		return []style.Decl{{Prop: width, Value: w}, {Prop: color, Value: col}}, nil
+		out := []style.Decl{{Prop: width, Value: w}, {Prop: color, Value: col}}
+		if name == "border" { // a gradient would hide the color
+			out = append(out, style.Decl{Prop: style.BorderImage})
+		}
+		return out, nil
 	case "border-style", "outline-style":
 		if d.value == "solid" {
 			return nil, nil

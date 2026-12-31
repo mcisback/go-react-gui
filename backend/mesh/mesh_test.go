@@ -107,6 +107,14 @@ func TestShadowAroundLeavesOutTheElement(t *testing.T) {
 	if a, b, c := alphaAt(&m, 48.3, 100.3), alphaAt(&m, 51.3, 100.3), alphaAt(&m, 46.2, 100.3); !near(a, 1) || a == b || b != 0 || c != 0 {
 		t.Errorf("ring: %v %v %v", a, b, c)
 	}
+	// So does a hard shadow at one side.
+	m.Reset()
+	m.ShadowAround(geom.Rect{X: 50, Y: 54, W: 100, H: 100}, 12, 0, black, element, 12)
+	for _, p := range []struct{ x, y, want float64 }{{100.3, 100.3, 0}, {100.3, 149.4, 0}, {100.3, 151.2, 1}, {100.3, 153.3, 1}, {100.3, 154.8, 0}, {49.2, 100.3, 0}} {
+		if a := alphaAt(&m, p.x, p.y); math.Abs(a-p.want) > 0.05 {
+			t.Errorf("hard shadow at %v, %v: %v, want %v", p.x, p.y, a, p.want)
+		}
+	}
 	m.Reset()
 	if m.ShadowAround(element.Inset(20), 0, 10, black, element, 12); len(m.Indices) != 0 {
 		t.Error("a covered shadow was drawn")
@@ -115,7 +123,7 @@ func TestShadowAroundLeavesOutTheElement(t *testing.T) {
 
 func TestLensBendsOnlyAtTheEdge(t *testing.T) {
 	var m Mesh
-	m.Lens(geom.Rect{W: 100, H: 60}, 20, 15)
+	m.Lens(geom.Rect{W: 100, H: 60}, 20, 15, 255)
 	middle := 0
 	for _, v := range m.Vertices {
 		x, y := v.X+v.U, v.Y+v.V
@@ -137,7 +145,7 @@ func TestLensBendsOnlyAtTheEdge(t *testing.T) {
 		t.Errorf("the middle: %d vertices, alpha %v", middle, a)
 	}
 	m.Reset()
-	m.Lens(geom.Rect{W: 100, H: 60}, 20, 0)
+	m.Lens(geom.Rect{W: 100, H: 60}, 20, 0, 255)
 	for _, v := range m.Vertices {
 		if v.U != 0 || v.V != 0 {
 			t.Fatal("plain glass bends light")
@@ -175,7 +183,7 @@ func TestDegenerateShapes(t *testing.T) {
 	m.Stroke(geom.Rect{W: 3, H: 3}, 1, 10, backend.Color{A: 255})
 	m.Shadow(geom.Rect{W: 4, H: 4}, 9, 30, backend.Color{A: 255})
 	m.ShadowAround(geom.Rect{W: 4, H: 4}, 9, 30, backend.Color{A: 255}, geom.Rect{W: 4, H: 4}, 9)
-	m.Lens(geom.Rect{W: 4, H: 4}, 9, 30)
+	m.Lens(geom.Rect{W: 4, H: 4}, 9, 30, 255)
 	for _, v := range m.Vertices {
 		if v.X != v.X || v.Y != v.Y {
 			t.Fatal("NaN vertex")

@@ -227,7 +227,7 @@ func (p *painter) box(c *style.Computed, r geom.Rect, in *inherited) {
 	translucent := !(in.opacity >= 1 && opaque(c))
 	if (c.Backdrop > 0 || c.Refract > 0) && p.canvas.layers && translucent && visible(r, in) {
 		// Before the shadows, which do not belong to what is behind the element.
-		p.canvas.add(backend.Command{Kind: backend.KindBackdrop, Rect: r, Radius: c.Radius, Width: c.Backdrop, Bend: float32(c.Refract)})
+		p.canvas.add(backend.Command{Kind: backend.KindBackdrop, Rect: r, Radius: c.Radius, Width: c.Backdrop, Bend: float32(c.Refract), Color: white(in.opacity)})
 	}
 	// The first shadow is on top.
 	for i := len(c.Shadows) - 1; i >= 0; i-- {

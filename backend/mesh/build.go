@@ -121,7 +121,7 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 		case backend.KindBackdrop:
 			b.Layered, b.Backdrop = true, true
 			step = StepBackdrop
-			b.Lens(Snap(c.Rect, scale), c.Radius*scale, float64(c.Bend)*scale)
+			b.Lens(Snap(c.Rect, scale), c.Radius*scale, float64(c.Bend)*scale, c.Color.A)
 		}
 		if len(b.Indices) == first {
 			continue

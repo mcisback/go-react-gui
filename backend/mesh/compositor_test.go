@@ -36,7 +36,7 @@ func TestBackdropIsCachedAndTargetsAreReused(t *testing.T) {
 		t.Helper()
 		err := c.Render(0, []backend.Command{
 			{Kind: backend.KindFill, Rect: geom.Rect{X: below, W: 50, H: 50}, Color: black},
-			{Kind: backend.KindBackdrop, Rect: geom.Rect{W: 100, H: 100}, Width: 10},
+			{Kind: backend.KindBackdrop, Rect: geom.Rect{W: 100, H: 100}, Width: 10, Color: black},
 			{Kind: backend.KindLayer, Rect: geom.Rect{X: 100, W: 100, H: 100}, Color: black, Width: 2},
 			{Kind: backend.KindFill, Rect: geom.Rect{X: 100 + above, W: 50, H: 50}, Color: black},
 			{Kind: backend.KindLayerEnd},

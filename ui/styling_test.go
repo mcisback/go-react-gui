@@ -330,6 +330,7 @@ func TestGlass(t *testing.T) {
 	src := `
 		box { height: 20px; border: 1px solid #000000; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) }
 		.glass { backdrop-filter: blur(8px) refract(12px); background-color: rgba(255,255,255,.2); border-image: linear-gradient(#ffffff, #000000) }
+		.glass:not(.plain) { opacity: 0.5 }
 		.solid { background-color: #ffffff }
 		.plain { backdrop-filter: none; border-image: none; box-shadow: none }
 	`
@@ -338,7 +339,7 @@ func TestGlass(t *testing.T) {
 			BoxWithProps(BoxProps{CSSClasses: []string{"glass", "plain"}}),
 			BoxWithProps(BoxProps{CSSClasses: []string{"glass", "plain"}, Style: Style{BorderColor: Hex("#ff0000")}}))
 	})
-	if b := w.Commands(backend.KindBackdrop); len(b) != 1 || b[0].Width != 8 || b[0].Bend != 12 {
+	if b := w.Commands(backend.KindBackdrop); len(b) != 1 || b[0].Width != 8 || b[0].Bend != 12 || b[0].Color.A != 128 {
 		t.Errorf("backdrop: %+v", b)
 	}
 	if s := w.Commands(backend.KindStroke); len(s) != 4 || s[0].Gradient == nil || s[1].Gradient != nil || s[2].Gradient != nil || s[3].Color.R != 255 {
