@@ -18,9 +18,9 @@ type Slice struct {
 
 // PieProps configures a Pie.
 type PieProps struct {
-	ID      string
-	Classes []string
-	Slices  []Slice
+	ID         string
+	CSSClasses []string
+	Slices     []Slice
 	// Hole is the share of the radius that is left out, from 0 to 0.95. About 0.6 makes a ring.
 	Hole float64
 	// Center is shown in the hole.
@@ -144,12 +144,12 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 					}
 				},
 			}, ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: colors[i]}}), ui.Text(s.Label),
-				ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, fmt.Sprintf("%s (%.0f %%)", format(s.Value), share(i)*100))))
+				ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, fmt.Sprintf("%s (%.0f %%)", format(s.Value), share(i)*100))))
 		}
 		legend = ui.Box(ui.BoxProps{Part: "legend"}, rows...)
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "pie", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style, OnBlur: func() { set(-1) },
+		Name: "pie", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, OnBlur: func() { set(-1) },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			n := len(p.Slices)
 			switch {
@@ -172,7 +172,7 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 // HeatmapProps configures a Heatmap.
 type HeatmapProps struct {
 	ID            string
-	Classes       []string
+	CSSClasses    []string
 	Rows, Columns []string
 	Values        [][]float64 // by row and column; math.NaN() leaves a gap
 	Min, Max      float64     // 0 and 0 mean that they follow from the values
@@ -308,10 +308,10 @@ func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 				style.Right, style.Left = ui.Dimension{}, ui.Px(plot.Current.X+6)
 			}
 			tip = ui.Box(ui.BoxProps{Part: "tip", Style: style},
-				ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, p.Rows[a[0]]+", "+p.Columns[a[1]]), ui.TextWith(ui.TextProps{Classes: []string{"strong"}}, format(v)))
+				ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, p.Rows[a[0]]+", "+p.Columns[a[1]]), ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, format(v)))
 		}
 	}
-	return ui.Box(ui.BoxProps{Name: "heatmap", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style,
+	return ui.Box(ui.BoxProps{Name: "heatmap", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			a := at.Get()
 			switch e.Key {

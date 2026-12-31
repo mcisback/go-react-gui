@@ -68,8 +68,8 @@ type GridLayout struct {
 
 // DataGridProps configures a DataGrid.
 type DataGridProps[T any, K comparable] struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 	// Rows are the data. Replace the slice instead of changing it, because the grid keeps
 	// the sorted order for as long as it gets the same one.
 	Rows    []T
@@ -371,7 +371,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		}
 		b := ui.BoxProps{Part: "frozen", Style: ui.Style{Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}
 		if head {
-			b.Classes = []string{"head"}
+			b.CSSClasses = []string{"head"}
 			b.Style.Left = ui.Px(0)
 			b.Style.Absolute = true
 		} else {
@@ -385,7 +385,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		moving, still := cells, ui.Node(nil)
 		if frozen > 0 {
 			moving = append([]ui.Node{ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}})}, cells[frozen:]...)
-			still = ui.Box(ui.BoxProps{Part: "frozen", Classes: []string{"head"}, Style: ui.Style{Absolute: true, Left: ui.Px(0), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}, cells[:frozen]...)
+			still = ui.Box(ui.BoxProps{Part: "frozen", CSSClasses: []string{"head"}, Style: ui.Style{Absolute: true, Left: ui.Px(0), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}, cells[:frozen]...)
 		}
 		return ui.Box(ui.BoxProps{Part: part}.Follows(r.handle), ui.Row(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, moving...), still)
 	}
@@ -502,7 +502,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			id := c.id()
 			var field ui.Node
 			if !c.NoFilter {
-				field = ui.TextField(ui.TextFieldProps{Value: filters.Get()[id], Placeholder: "Filter", Classes: []string{"gridfilter"}, OnChange: func(s string) {
+				field = ui.TextField(ui.TextFieldProps{Value: filters.Get()[id], Placeholder: "Filter", CSSClasses: []string{"gridfilter"}, OnChange: func(s string) {
 					next := maps.Clone(filters.Get())
 					next[id] = s
 					filters.Set(next)
@@ -577,14 +577,14 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				b.OnPointerUp = func(*ui.PointerEvent) { drag.Current.cells = false }
 			}
 			if i == r.at.Get() && j == at {
-				b.Classes = []string{"current"}
+				b.CSSClasses = []string{"current"}
 			}
 			var content ui.Node
 			switch {
 			case edit.row == i && edit.column == j:
-				b.Classes = []string{"editing"}
+				b.CSSClasses = []string{"editing"}
 				content = ui.TextField(ui.TextFieldProps{
-					Value: edit.text, AutoFocus: true, Invalid: edit.problem != "", Style: ui.Style{Grow: 1}, Classes: []string{"plain"},
+					Value: edit.text, AutoFocus: true, Invalid: edit.problem != "", Style: ui.Style{Grow: 1}, CSSClasses: []string{"plain"},
 					OnChange: func(s string) { editing.Set(gridEdit{i, j, s, ""}) },
 					OnSubmit: func() { finish(true) }, OnBlur: func() { finish(true) },
 				})
@@ -600,7 +600,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			class = "odd"
 		}
 		on := selected(r.value.Get().Has(p.Key(t)))
-		b := ui.BoxProps{Part: "row", Classes: classes(class, nil), State: on, OnPointerDown: func(e *ui.PointerEvent) {
+		b := ui.BoxProps{Part: "row", CSSClasses: classes(class, nil), State: on, OnPointerDown: func(e *ui.PointerEvent) {
 			if e.Button == ui.ButtonPrimary {
 				if edit.row != i {
 					r.pointer(i, e, draggable)
@@ -667,7 +667,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		summary = across("summary", cells)
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "datagrid", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Handle: grid, Style: p.Style, Drop: drop,
+		Name: "datagrid", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Handle: grid, Style: p.Style, Drop: drop,
 		OnFocus: func() {
 			if r.at.Get() >= 0 {
 				return

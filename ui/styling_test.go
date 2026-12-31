@@ -46,9 +46,9 @@ func TestIDsClassesAndNames(t *testing.T) {
 		LoginForm { padding: 7px }
 	`, func(ctx Context) Node {
 		return Column(StackProps{},
-			ButtonWith(ButtonProps{}), ButtonWith(ButtonProps{Classes: []string{"danger-button"}}), ButtonWith(ButtonProps{ID: "login"}),
+			ButtonWith(ButtonProps{}), ButtonWith(ButtonProps{CSSClasses: []string{"danger-button"}}), ButtonWith(ButtonProps{ID: "login"}),
 			Box(BoxProps{}), Box(BoxProps{Style: Style{Background: RGB(9, 0, 0)}}),
-			Scoped(ScopeProps{Name: "LoginForm"}, Box(BoxProps{}, TextWith(TextProps{Classes: []string{"big"}}, "hi"))))
+			Scoped(ScopeProps{Name: "LoginForm"}, Box(BoxProps{}, TextWith(TextProps{CSSClasses: []string{"big"}}, "hi"))))
 	})
 	for i, want := range []uint8{1, 2, 3, 4, 9, 4} {
 		if got := w.fill(i).R; got != want {
@@ -77,7 +77,7 @@ func TestHoverRestylesOnlyWhatDependsOnIt(t *testing.T) {
 		}
 		return Column(StackProps{},
 			Button("A", nil), Button("B", nil), Checkbox(CheckProps{Label: "C"}),
-			Column(StackProps{Classes: []string{"list"}, Style: Style{Height: Px(20)}}, TextWith(TextProps{Classes: []string{"marked"}}, "M")),
+			Column(StackProps{CSSClasses: []string{"list"}, Style: Style{Height: Px(20)}}, TextWith(TextProps{CSSClasses: []string{"marked"}}, "M")),
 			Fragment(rows...))
 	})
 	step := func(name string, most int, fn func()) {
@@ -114,8 +114,8 @@ func TestResponsiveLayout(t *testing.T) {
 		.dashboard { flex-direction: row }
 		@media (max-width: 300px) { .dashboard { flex-direction: column } .side { display: none } }
 	`, func(ctx Context) Node {
-		return Box(BoxProps{Classes: []string{"dashboard"}},
-			Box(BoxProps{Classes: []string{"side"}, Focusable: true}, Text("side")), Text("a"), Text("b"))
+		return Box(BoxProps{CSSClasses: []string{"dashboard"}},
+			Box(BoxProps{CSSClasses: []string{"side"}, Focusable: true}, Text("side")), Text("a"), Text("b"))
 	})
 	if a, b := w.Find("a"), w.Find("b"); a.Y != b.Y || a.X >= b.X {
 		t.Errorf("wide: %v, %v", a, b)
@@ -242,7 +242,7 @@ func TestKeyframes(t *testing.T) {
 		@keyframes move { to { transform: translateX(100px) } }
 		@keyframes grow { from { height: 0px } to { height: 100px } }
 	`, func(ctx Context) Node {
-		return column(Box(BoxProps{}), Box(BoxProps{Classes: []string{"grow"}}), Text("below"), Box(BoxProps{Classes: []string{"forever"}}, Text("x")))
+		return column(Box(BoxProps{}), Box(BoxProps{CSSClasses: []string{"grow"}}), Text("below"), Box(BoxProps{CSSClasses: []string{"forever"}}, Text("x")))
 	})
 	alpha := func(at time.Duration, want int) {
 		t.Helper()
@@ -304,8 +304,8 @@ func TestLayersAreUsedOnlyWhenNeeded(t *testing.T) {
 		.glass { backdrop-filter: blur(8px); background-color: rgba(255,255,255,.2); border-radius: 5px }
 	`
 	app := func(ctx Context) Node {
-		return column(Box(BoxProps{Classes: []string{"faded"}}), Box(BoxProps{Classes: []string{"group"}}, Text("x")),
-			Box(BoxProps{Classes: []string{"blur"}}), Box(BoxProps{Classes: []string{"glass"}}))
+		return column(Box(BoxProps{CSSClasses: []string{"faded"}}), Box(BoxProps{CSSClasses: []string{"group"}}, Text("x")),
+			Box(BoxProps{CSSClasses: []string{"blur"}}), Box(BoxProps{CSSClasses: []string{"glass"}}))
 	}
 	w := styled(t, src, app)
 	layers := w.Commands(backend.KindLayer)
@@ -329,11 +329,11 @@ func TestScopedComponent(t *testing.T) {
 	sheet := css(t, `:host { background-color: #00ff00; &:hover { background-color: #00c800 } } button { gap: 1px } .icon { width: 4px; height: 4px; background-color: #0000ff }`)
 	login := func(ctx Context) Node {
 		return Scoped(ScopeProps{Name: "LoginButton", Styles: sheet, ID: "it"},
-			ButtonWith(ButtonProps{Text: "Login"}, Box(BoxProps{Classes: []string{"icon"}})))
+			ButtonWith(ButtonProps{Text: "Login"}, Box(BoxProps{CSSClasses: []string{"icon"}})))
 	}
 	theme := NewTheme("test", css(t, `button { padding: 5px; background-color: #ff0000; color: #ffffff } .icon { height: 9px }`))
 	w := openThemed(t, headless.New(nil).Capabilities(), theme, func(ctx Context) Node {
-		return column(Component(login), Component(login), Button("Other", nil), Box(BoxProps{Classes: []string{"icon"}}))
+		return column(Component(login), Component(login), Button("Other", nil), Box(BoxProps{CSSClasses: []string{"icon"}}))
 	})
 	if f := w.Commands(backend.KindFill); len(f) != 5 || f[0].Color != RGB(0, 255, 0) || f[1].Color != RGB(0, 0, 255) || f[1].Rect.H != 4 || f[4].Color != RGB(255, 0, 0) {
 		t.Errorf("%+v", f)
@@ -388,7 +388,7 @@ func TestAllThemesWork(t *testing.T) {
 				theme := x.New().SetMode(mode).SetDensity(density)
 				w := openThemed(t, headless.New(nil).Capabilities(), theme, func(ctx Context) Node {
 					return column(Button("Button", nil), Checkbox(CheckProps{Label: "Check", Checked: true}), Divider(),
-						Box(BoxProps{Classes: []string{"card"}}, Text("Card"), Popup(PopupProps{Classes: []string{"menu"}}, Text("Menu"))))
+						Box(BoxProps{CSSClasses: []string{"card"}}, Text("Card"), Popup(PopupProps{CSSClasses: []string{"menu"}}, Text("Menu"))))
 				})
 				w.Press(KeyTab, 0)
 				w.expect("Button|Check|Card")

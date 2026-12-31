@@ -4,6 +4,9 @@ import "github.com/mcisback/go-react-gui/ui"
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
-		ui.Text("Hello from {{.Title}}"))
+	greeting := ui.Text("Hello from {{.Title}}")
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
+		greeting,
+	)
 }

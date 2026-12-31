@@ -17,7 +17,7 @@
 ```go
 return ui.Column(ui.StackProps{Gap: 8},
 	ui.Text("Plain text"),
-	ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, "Muted, a class of the built-in themes"),
+	ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, "Muted, a class of the built-in themes"),
 	ui.StyledText(ui.TextStyle{Size: 24, Weight: ui.WeightBold, Color: ui.Hex("#2563eb")}, "Styled in Go"))
 ```
 

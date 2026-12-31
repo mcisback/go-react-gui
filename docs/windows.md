@@ -115,7 +115,7 @@ backend.
 var menu ui.Node
 if menuOpen.Get() {
 	menu = ui.Popup(ui.PopupProps{
-		Classes: []string{"menu"}, Gap: 4, OnDismiss: func() { menuOpen.Set(false) },
+		CSSClasses: []string{"menu"}, Gap: 4, OnDismiss: func() { menuOpen.Set(false) },
 	},
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Rename"}),
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}))

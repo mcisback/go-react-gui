@@ -12,8 +12,8 @@ import (
 
 // TextFieldProps configures a TextField.
 type TextFieldProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 
 	// Value is the text. The field changes only if the application passes the new
 	// value from OnChange back.
@@ -433,11 +433,11 @@ func textField(ctx Context, p fieldProps) Node {
 		}
 		height := Px(float64(rows) * areaLine(ctx))
 		view := Style{Height: height, Basis: height}
-		content = []Node{ScrollView(ScrollProps{Classes: []string{"viewport"}, Style: view},
+		content = []Node{ScrollView(ScrollProps{CSSClasses: []string{"viewport"}, Style: view},
 			Stack(StackProps{}, value, placeholder))}
 	}
 	return box(&BoxProps{
-		Name: name, ID: p.ID, Classes: p.Classes, State: state, Style: p.Style, secret: p.Password || p.Secret,
+		Name: name, ID: p.ID, CSSClasses: p.CSSClasses, State: state, Style: p.Style, secret: p.Password || p.Secret,
 		Focusable: true, Disabled: p.Disabled, Handle: p.Handle,
 		OnFocus: func() {
 			focused.Set(true)

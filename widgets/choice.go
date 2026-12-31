@@ -41,7 +41,7 @@ func Options[T comparable](values ...T) []Option[T] {
 // SelectProps configures a Select.
 type SelectProps[T comparable] struct {
 	ID          string
-	Classes     []string
+	CSSClasses  []string
 	Options     []Option[T]
 	Value       ui.Binding[T]
 	Default     T
@@ -78,7 +78,7 @@ func selectOne[T comparable](ctx ui.Context, p SelectProps[T]) ui.Node {
 			close:    func() { open.Set(false) },
 		})
 	}
-	return selectBox(p.ID, p.Classes, p.Disabled, p.Invalid, open, mark, shown, popup)
+	return selectBox(p.ID, p.CSSClasses, p.Disabled, p.Invalid, open, mark, shown, popup)
 }
 
 // selectBox is what a Select looks like while it is closed.
@@ -89,7 +89,7 @@ func selectBox(id string, class []string, disabled, invalid bool, open ui.State[
 	}
 	popup := content[len(content)-1]
 	return ui.Box(ui.BoxProps{
-		Name: "select", ID: id, Classes: class, State: st, Composite: true, Focusable: true, Disabled: disabled,
+		Name: "select", ID: id, CSSClasses: class, State: st, Composite: true, Focusable: true, Disabled: disabled,
 		OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); open.Set(!open.Get()) },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			if e.Key == ui.KeyArrowDown || e.Key == ui.KeyArrowUp {
@@ -190,7 +190,7 @@ next:
 			}
 			var mark ui.Node
 			if on || p.multi {
-				mark = ui.Icon(ui.IconProps{Icon: icons.Check, Size: 14, Classes: []string{"tick"}})
+				mark = ui.Icon(ui.IconProps{Icon: icons.Check, Size: 14, CSSClasses: []string{"tick"}})
 			}
 			return ui.Box(b, icon(o.Icon, 16), ui.TextWith(ui.TextProps{MaxLines: 1}, o.label()), ui.Spacer(),
 				when(o.Hint != "", text("small muted", o.Hint)), mark)
@@ -212,7 +212,7 @@ next:
 			Prefix: icon(icons.Search, 14),
 		})
 	}
-	return ui.Popup(ui.PopupProps{Classes: []string{"menu", "options"}, Gap: 4, MatchWidth: true, OnDismiss: p.close},
+	return ui.Popup(ui.PopupProps{CSSClasses: []string{"menu", "options"}, Gap: 4, MatchWidth: true, OnDismiss: p.close},
 		ui.Box(ui.BoxProps{
 			Style: ui.Style{Gap: 4}, Focusable: !p.searchable, Handle: focus,
 			OnKeyDown: func(e *ui.KeyEvent) {
@@ -248,7 +248,7 @@ next:
 // MultiSelectProps configures a MultiSelect.
 type MultiSelectProps[T comparable] struct {
 	ID          string
-	Classes     []string
+	CSSClasses  []string
 	Options     []Option[T]
 	Value       ui.Binding[[]T] // in the order in which they were chosen
 	Default     []T
@@ -296,13 +296,13 @@ func selectMany[T comparable](ctx ui.Context, p MultiSelectProps[T]) ui.Node {
 			close:    func() { open.Set(false) },
 		})
 	}
-	return selectBox(p.ID, classes("multi", p.Classes), p.Disabled, p.Invalid, open, shown, popup)
+	return selectBox(p.ID, classes("multi", p.CSSClasses), p.Disabled, p.Invalid, open, shown, popup)
 }
 
 // GroupProps configures a RadioGroup, CheckboxGroup or Segmented.
 type GroupProps[T comparable] struct {
 	ID         string
-	Classes    []string
+	CSSClasses []string
 	Options    []Option[T]
 	Value      ui.Binding[T]
 	Default    T
@@ -327,7 +327,7 @@ func radioGroup[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 	if p.Horizontal {
 		style.Direction, style.Gap, style.Wrap = ui.DirectionRow, 16, true
 	}
-	return ui.Box(ui.BoxProps{Name: "radiogroup", ID: p.ID, Classes: p.Classes, Style: style, OnKeyDown: arrows(p.Options, v)}, out...)
+	return ui.Box(ui.BoxProps{Name: "radiogroup", ID: p.ID, CSSClasses: p.CSSClasses, Style: style, OnKeyDown: arrows(p.Options, v)}, out...)
 }
 
 // arrows changes the value of a group with the arrow keys.
@@ -355,14 +355,14 @@ func arrows[T comparable](options []Option[T], v ui.Binding[T]) func(*ui.KeyEven
 
 // CheckboxGroupProps configures a CheckboxGroup.
 type CheckboxGroupProps[T comparable] struct {
-	ID       string
-	Classes  []string
-	Options  []Option[T]
-	Value    ui.Binding[[]T]
-	Default  []T
-	All      string // label of a box for all options; empty leaves it out
-	Disabled bool
-	OnChange func([]T)
+	ID         string
+	CSSClasses []string
+	Options    []Option[T]
+	Value      ui.Binding[[]T]
+	Default    []T
+	All        string // label of a box for all options; empty leaves it out
+	Disabled   bool
+	OnChange   func([]T)
 }
 
 // CheckboxGroup shows options of which any number can be chosen. Its name in stylesheets is
@@ -405,7 +405,7 @@ func checkboxGroup[T comparable](ctx ui.Context, p CheckboxGroupProps[T]) ui.Nod
 			set(func(x Option[T]) bool { return x.Value == o.Value && on || x.Value != o.Value && has(x) })
 		}}))
 	}
-	return ui.Box(ui.BoxProps{Name: "checkboxgroup", ID: p.ID, Classes: p.Classes}, out...)
+	return ui.Box(ui.BoxProps{Name: "checkboxgroup", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
 }
 
 // Segmented shows a few choices side by side, as one control. Its name in stylesheets is
@@ -422,19 +422,19 @@ func segmented[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 		}, icon(o.Icon, 16), when(o.Label != "" || o.Icon == nil, ui.Text(o.label()))))
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "segmented", ID: p.ID, Classes: p.Classes, Focusable: true, Disabled: p.Disabled, OnKeyDown: arrows(p.Options, v),
+		Name: "segmented", ID: p.ID, CSSClasses: p.CSSClasses, Focusable: true, Disabled: p.Disabled, OnKeyDown: arrows(p.Options, v),
 	}, out...)
 }
 
 // SliderProps configures a Slider.
 type SliderProps struct {
-	ID       string
-	Classes  []string
-	Value    ui.Binding[float64]
-	Default  float64
-	Min, Max float64 // 0 and 0 mean 0 to 100
-	Step     float64 // 0 means 1
-	Disabled bool
+	ID         string
+	CSSClasses []string
+	Value      ui.Binding[float64]
+	Default    float64
+	Min, Max   float64 // 0 and 0 mean 0 to 100
+	Step       float64 // 0 means 1
+	Disabled   bool
 	// Format shows the value next to the slider.
 	Format   func(float64) string
 	OnChange func(float64)
@@ -480,15 +480,15 @@ type Range struct{ From, To float64 }
 
 // RangeSliderProps configures a RangeSlider.
 type RangeSliderProps struct {
-	ID       string
-	Classes  []string
-	Value    ui.Binding[Range]
-	Default  Range
-	Min, Max float64
-	Step     float64
-	Disabled bool
-	Format   func(float64) string
-	OnChange func(Range)
+	ID         string
+	CSSClasses []string
+	Value      ui.Binding[Range]
+	Default    Range
+	Min, Max   float64
+	Step       float64
+	Disabled   bool
+	Format     func(float64) string
+	OnChange   func(Range)
 }
 
 // RangeSlider chooses two numbers. It looks and works like a Slider with two thumbs; the
@@ -496,7 +496,7 @@ type RangeSliderProps struct {
 func RangeSlider(p RangeSliderProps) ui.Node { return ui.ComponentWith(rangeSlider, p) }
 
 func rangeSlider(ctx ui.Context, p RangeSliderProps) ui.Node {
-	s := SliderProps{ID: p.ID, Classes: p.Classes, Min: p.Min, Max: p.Max, Step: p.Step, Disabled: p.Disabled, Format: p.Format}
+	s := SliderProps{ID: p.ID, CSSClasses: p.CSSClasses, Min: p.Min, Max: p.Max, Step: p.Step, Disabled: p.Disabled, Format: p.Format}
 	s.limits()
 	if p.Default == (Range{}) {
 		p.Default = Range{s.Min, s.Max}
@@ -555,7 +555,7 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 		label = part("value", s)
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "slider", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Disabled: p.Disabled,
+		Name: "slider", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			i := active.Current
 			v := values[i]
@@ -610,13 +610,13 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 
 // RatingProps configures a Rating.
 type RatingProps struct {
-	ID       string
-	Classes  []string
-	Value    ui.Binding[int]
-	Default  int
-	Max      int // 0 means 5
-	ReadOnly bool
-	OnChange func(int)
+	ID         string
+	CSSClasses []string
+	Value      ui.Binding[int]
+	Default    int
+	Max        int // 0 means 5
+	ReadOnly   bool
+	OnChange   func(int)
 }
 
 // Rating chooses a number of stars. Clicking the current one again removes the rating. Its
@@ -642,7 +642,7 @@ func rating(ctx ui.Context, p RatingProps) ui.Node {
 			set(i)
 		}}, ui.Icon(ui.IconProps{Icon: icons.Star, Size: 18})))
 	}
-	return ui.Box(ui.BoxProps{Name: "rating", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "rating", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
 		case ui.KeyArrowRight, ui.KeyArrowUp:
 			set(v.Get() + 1)
@@ -657,12 +657,12 @@ func rating(ctx ui.Context, p RatingProps) ui.Node {
 
 // SwatchesProps configures ColorSwatches.
 type SwatchesProps struct {
-	ID       string
-	Classes  []string
-	Colors   []ui.Color
-	Value    ui.Binding[ui.Color]
-	Default  ui.Color
-	OnChange func(ui.Color)
+	ID         string
+	CSSClasses []string
+	Colors     []ui.Color
+	Value      ui.Binding[ui.Color]
+	Default    ui.Color
+	OnChange   func(ui.Color)
 }
 
 // ColorSwatches chooses one of some colors. Its name in stylesheets is "swatches"; each color
@@ -678,5 +678,5 @@ func swatches(ctx ui.Context, p SwatchesProps) ui.Node {
 		}))
 	}
 	options := Options(p.Colors...)
-	return ui.Box(ui.BoxProps{Name: "swatches", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, OnKeyDown: arrows(options, v)}, out...)
+	return ui.Box(ui.BoxProps{Name: "swatches", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, OnKeyDown: arrows(options, v)}, out...)
 }

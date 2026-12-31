@@ -13,13 +13,13 @@ import (
 
 // FieldProps configures a Field.
 type FieldProps struct {
-	ID       string
-	Classes  []string
-	Label    string
-	Required bool   // marks the label
-	Help     string // below the control
-	Error    string // instead of Help
-	Style    ui.Style
+	ID         string
+	CSSClasses []string
+	Label      string
+	Required   bool   // marks the label
+	Help       string // below the control
+	Error      string // instead of Help
+	Style      ui.Style
 }
 
 // Field adds a label and an explanation or problem to a control. Its name in stylesheets is
@@ -34,13 +34,13 @@ func Field(p FieldProps, control ui.Node) ui.Node {
 	} else if p.Help != "" {
 		note = part("help", p.Help)
 	}
-	return ui.Box(ui.BoxProps{Name: "field", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style}, label, control, note)
+	return ui.Box(ui.BoxProps{Name: "field", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style}, label, control, note)
 }
 
 // InputProps configures an Input.
 type InputProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 
 	Value    ui.Binding[string]
 	Default  string
@@ -91,7 +91,7 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 			eye = icons.EyeOff
 		}
 		end = append(end, ui.ButtonWith(ui.ButtonProps{
-			Variant: ui.Ghost, Classes: []string{"icon-button", "close"}, OnClick: func() { revealed.Set(!revealed.Get()) },
+			Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: func() { revealed.Set(!revealed.Get()) },
 		}, icon(eye, 14)))
 	}
 	place, look := placement(p.Style)
@@ -108,7 +108,7 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 	if p.Counter && p.MaxLength > 0 && p.Help == "" {
 		p.Help = strconv.Itoa(len([]rune(v.Get()))) + " / " + strconv.Itoa(p.MaxLength)
 	}
-	return Field(FieldProps{ID: p.ID, Classes: p.Classes, Label: p.Label, Required: p.Required, Help: p.Help, Error: p.Error, Style: place}, control)
+	return Field(FieldProps{ID: p.ID, CSSClasses: p.CSSClasses, Label: p.Label, Required: p.Required, Help: p.Help, Error: p.Error, Style: place}, control)
 }
 
 // placement splits a style into what concerns the place among other elements, and the rest.
@@ -134,18 +134,18 @@ func SearchInput(p InputProps) ui.Node {
 
 // NumberInputProps configures a NumberInput.
 type NumberInputProps struct {
-	ID       string
-	Classes  []string
-	Value    ui.Binding[float64]
-	Default  float64
-	Min, Max float64 // 0 and 0 mean no limits
-	Step     float64 // of the buttons and arrow keys; 0 means 1
-	Decimals int     // digits after the point
-	Prefix   string
-	Suffix   string
-	Disabled bool
-	Invalid  bool
-	OnChange func(float64)
+	ID         string
+	CSSClasses []string
+	Value      ui.Binding[float64]
+	Default    float64
+	Min, Max   float64 // 0 and 0 mean no limits
+	Step       float64 // of the buttons and arrow keys; 0 means 1
+	Decimals   int     // digits after the point
+	Prefix     string
+	Suffix     string
+	Disabled   bool
+	Invalid    bool
+	OnChange   func(float64)
 }
 
 // NumberInput is a field for a number, with buttons for making it smaller and larger. The
@@ -182,9 +182,9 @@ func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 	}
 	add := func(d float64) func() { return func() { set(current() + d) } }
 	button := func(i *icons.Icon, fn func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Classes: []string{"icon-button", "close"}, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
+		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
 	}
-	return ui.Box(ui.BoxProps{Name: "numberinput", ID: p.ID, Classes: p.Classes, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "numberinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
 		case ui.KeyArrowUp:
 			add(p.Step)()
@@ -213,7 +213,7 @@ func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 // TagInputProps configures a TagInput.
 type TagInputProps struct {
 	ID          string
-	Classes     []string
+	CSSClasses  []string
 	Value       ui.Binding[[]string]
 	Default     []string
 	Placeholder string
@@ -251,7 +251,7 @@ func tagInput(ctx ui.Context, p TagInputProps) ui.Node {
 		placeholder = ""
 	}
 	chips = append(chips, ui.Keyed("", ui.TextField(ui.TextFieldProps{
-		Value: draft.Get(), Placeholder: placeholder, Disabled: p.Disabled, Classes: []string{"plain"}, Style: ui.Style{Grow: 1},
+		Value: draft.Get(), Placeholder: placeholder, Disabled: p.Disabled, CSSClasses: []string{"plain"}, Style: ui.Style{Grow: 1},
 		OnSubmit: func() { add(draft.Get()) }, OnBlur: func() { add(draft.Get()) },
 		OnChange: func(s string) {
 			if strings.Contains(s, ",") {
@@ -261,7 +261,7 @@ func tagInput(ctx ui.Context, p TagInputProps) ui.Node {
 			}
 		},
 	})))
-	return ui.Box(ui.BoxProps{Name: "taginput", ID: p.ID, Classes: p.Classes, Disabled: p.Disabled, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "taginput", ID: p.ID, CSSClasses: p.CSSClasses, Disabled: p.Disabled, OnKeyDown: func(e *ui.KeyEvent) {
 		if e.Key == ui.KeyBackspace && draft.Get() == "" && len(v.Get()) > 0 {
 			remove(len(v.Get()) - 1)
 			e.StopPropagation()
@@ -272,7 +272,7 @@ func tagInput(ctx ui.Context, p TagInputProps) ui.Node {
 // PinInputProps configures a PinInput.
 type PinInputProps struct {
 	ID         string
-	Classes    []string
+	CSSClasses []string
 	Length     int // 0 means 6
 	Value      ui.Binding[string]
 	Disabled   bool
@@ -323,7 +323,7 @@ func pinInput(ctx ui.Context, p PinInputProps) ui.Node {
 		cells = append(cells, ui.Box(ui.BoxProps{Part: "digit", State: selected(i == min(len(code), p.Length-1)) | st}, ui.Text(s)))
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "pininput", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Disabled: p.Disabled, State: st, Cursor: ui.CursorText,
+		Name: "pininput", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled, State: st, Cursor: ui.CursorText,
 		OnText: func(e *ui.TextEvent) { add(e.Text); e.StopPropagation() },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			switch {

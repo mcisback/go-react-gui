@@ -12,19 +12,19 @@ import (
 
 // AlertProps configures an Alert.
 type AlertProps struct {
-	ID      string
-	Classes []string
-	Tone    Tone
-	Title   string
-	Text    string
-	Action  ui.Node // for example a button
-	OnClose func()  // shows a button for closing
+	ID         string
+	CSSClasses []string
+	Tone       Tone
+	Title      string
+	Text       string
+	Action     ui.Node // for example a button
+	OnClose    func()  // shows a button for closing
 }
 
 // Alert shows a message in the flow of the page. In stylesheets it is an element with the
 // class "alert" and that of its tone.
 func Alert(p AlertProps) ui.Node {
-	return ui.Row(ui.StackProps{ID: p.ID, Classes: classes("alert "+string(p.Tone), p.Classes)},
+	return ui.Row(ui.StackProps{ID: p.ID, CSSClasses: classes("alert "+string(p.Tone), p.CSSClasses)},
 		ui.Icon(ui.IconProps{Icon: p.Tone.icon(), Size: 18, Style: ui.Style{AlignSelf: ui.AlignStart, Margin: ui.Edges{Top: 1}}}),
 		ui.Column(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
 			when(p.Title != "", text("strong", p.Title)), when(p.Text != "", ui.Text(p.Text))),
@@ -32,28 +32,28 @@ func Alert(p AlertProps) ui.Node {
 }
 
 func closeButton(fn func()) ui.Node {
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Classes: []string{"icon-button", "close"}, OnClick: fn}, icon(icons.X, 14))
+	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: fn}, icon(icons.X, 14))
 }
 
 // Badge shows a short mark. In stylesheets it has the class "badge" and that of its tone.
 func Badge(s string, tone Tone) ui.Node {
-	return ui.Row(ui.StackProps{Classes: classes("badge "+string(tone), nil)}, ui.Text(s))
+	return ui.Row(ui.StackProps{CSSClasses: classes("badge "+string(tone), nil)}, ui.Text(s))
 }
 
 // ChipProps configures a Chip.
 type ChipProps struct {
-	Classes  []string
-	Text     string
-	Icon     *icons.Icon
-	Selected bool
-	OnClick  func()
-	OnRemove func() // shows a button for removing it
+	CSSClasses []string
+	Text       string
+	Icon       *icons.Icon
+	Selected   bool
+	OnClick    func()
+	OnRemove   func() // shows a button for removing it
 }
 
 // Chip shows a small object, such as a filter or a selected value. Its name in stylesheets
 // is "chip".
 func Chip(p ChipProps) ui.Node {
-	b := ui.BoxProps{Name: "chip", Classes: p.Classes, State: selected(p.Selected)}
+	b := ui.BoxProps{Name: "chip", CSSClasses: p.CSSClasses, State: selected(p.Selected)}
 	if p.OnClick != nil {
 		b.Focusable, b.Cursor = true, ui.CursorPointer
 		b.OnClick = func(e *ui.PointerEvent) { e.StopPropagation(); trace.Called("OnClick", p.OnClick)() }
@@ -63,9 +63,9 @@ func Chip(p ChipProps) ui.Node {
 
 // ProgressBarProps configures a ProgressBar.
 type ProgressBarProps struct {
-	ID      string
-	Classes []string
-	Value   float64 // from 0 to 1
+	ID         string
+	CSSClasses []string
+	Value      float64 // from 0 to 1
 	// Indeterminate shows that something is going on, but not how much is left.
 	Indeterminate bool
 	Tone          Tone
@@ -78,7 +78,7 @@ func ProgressBar(p ProgressBarProps) ui.Node {
 	if p.Indeterminate {
 		own, width = own+" indeterminate", 40
 	}
-	return ui.Box(ui.BoxProps{Name: "progress", ID: p.ID, Classes: classes(own, p.Classes), Composite: true},
+	return ui.Box(ui.BoxProps{Name: "progress", ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Composite: true},
 		ui.Box(ui.BoxProps{Part: "bar", Style: ui.Style{Width: ui.Percent(width)}}))
 }
 
@@ -266,7 +266,7 @@ func toaster(ctx ui.Context, p toasterProps) ui.Node {
 		for _, s := range l.shown[max(0, len(l.shown)-p.Max):] {
 			var action ui.Node
 			if s.Action != "" {
-				action = ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Classes: []string{"sm"}, Text: s.Action, OnClick: func() {
+				action = ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, CSSClasses: []string{"sm"}, Text: s.Action, OnClick: func() {
 					t.Dismiss(s.id)
 					call("OnAction", s.OnAction)
 				}})
@@ -275,7 +275,7 @@ func toaster(ctx ui.Context, p toasterProps) ui.Node {
 			if s.Tone != Neutral {
 				mark = icon(s.Tone.icon(), 18)
 			}
-			rows = append(rows, ui.Keyed(s.id, ui.Box(ui.BoxProps{Name: "toast", Classes: classes(string(s.Tone), nil), Composite: true},
+			rows = append(rows, ui.Keyed(s.id, ui.Box(ui.BoxProps{Name: "toast", CSSClasses: classes(string(s.Tone), nil), Composite: true},
 				mark,
 				ui.Column(ui.StackProps{Gap: 2, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
 					when(s.Title != "", part("title", s.Title)), when(s.Text != "", part("text", s.Text))),

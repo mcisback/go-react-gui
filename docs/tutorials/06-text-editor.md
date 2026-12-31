@@ -149,7 +149,7 @@ func Editor(ctx ui.Context) ui.Node {
 			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
 			ui.TextArea(ui.TextAreaProps{
 				TextFieldProps: ui.TextFieldProps{
-					Classes: []string{"document"}, AutoFocus: true, Value: d.Text,
+					CSSClasses: []string{"document"}, AutoFocus: true, Value: d.Text,
 					OnChange: func(s string) {
 						document.Update(func(d Document) Document { d.Text = s; return d })
 					},
@@ -381,7 +381,7 @@ func Editor(ctx ui.Context) ui.Node {
 			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
 			ui.TextArea(ui.TextAreaProps{
 				TextFieldProps: ui.TextFieldProps{
-					Classes: classes, AutoFocus: true, Value: d.Text,
+					CSSClasses: classes, AutoFocus: true, Value: d.Text,
 					OnChange: func(s string) {
 						document.Update(func(d Document) Document { d.Text = s; return d })
 					},

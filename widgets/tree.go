@@ -12,9 +12,9 @@ import (
 // TreeProps configures a Tree. The nodes of the tree are described by keys, for example paths
 // or IDs, and functions that say more about them. They are called only for what is visible.
 type TreeProps[K comparable] struct {
-	ID      string
-	Classes []string
-	Roots   []K
+	ID         string
+	CSSClasses []string
+	Roots      []K
 	// Children returns the nodes inside of an open one. If they have to be loaded first,
 	// start that here or in OnToggle, return nil, and pass new props later.
 	Children func(K) []K
@@ -241,11 +241,11 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 					Drag:    d.source(i, func() ui.Node { return label(t) }),
 				}
 				if i == r.at.Get() {
-					b.Classes = []string{"current"}
+					b.CSSClasses = []string{"current"}
 				}
 				mark, into := d.mark(i)
 				if into {
-					b.Classes = append(b.Classes, "into")
+					b.CSSClasses = append(b.CSSClasses, "into")
 				}
 				row := ui.Box(b, arrow, box, label(t), mark)
 				if p.Menu != nil {
@@ -256,7 +256,7 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 		})
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "tree", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
+		Name: "tree", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
 		OnFocus: func() {
 			if r.at.Get() < 0 && len(rows) > 0 {
 				r.at.Set(0)

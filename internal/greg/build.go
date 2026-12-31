@@ -1,8 +1,10 @@
 package greg
 
 import (
+	"bytes"
 	"cmp"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,8 +22,13 @@ func (c *cli) goBuild(p *project, to, tags, ldflags string, env ...string) error
 	}
 	cmd := exec.Command("go", append(args, "--", p.Main)...)
 	cmd.Env = append(os.Environ(), env...)
-	cmd.Stdout, cmd.Stderr = c.errs, c.errs
+	var problems bytes.Buffer
+	cmd.Stdout = io.MultiWriter(c.errs, &problems)
+	cmd.Stderr = cmd.Stdout
 	if err := cmd.Run(); err != nil {
+		if hint := renameHint(problems.String()); hint != "" {
+			fmt.Fprintf(c.errs, "\n%s\n", hint)
+		}
 		return goError(fmt.Errorf("the application does not compile"), "")
 	}
 	return nil

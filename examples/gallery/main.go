@@ -83,22 +83,22 @@ next:
 	if len(cards) == 0 {
 		cards = append(cards, widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.Search, Title: "Nothing found", Text: "Try a shorter word, or choose a category."}))
 	}
-	content := ui.Column(ui.StackProps{Classes: kit.Class("main")},
-		ui.Row(ui.StackProps{Classes: kit.Class("gallery-head")},
+	content := ui.Column(ui.StackProps{CSSClasses: kit.Class("main")},
+		ui.Row(ui.StackProps{CSSClasses: kit.Class("gallery-head")},
 			widgets.Heading(1, title), ui.Spacer(),
 			widgets.SearchInput(widgets.InputProps{Value: query.Bind(), Style: ui.Style{Width: ui.Px(230)}}),
 			widgets.IconButton(widgets.IconButtonProps{Icon: icons.Terminal, Label: open.Label + "  " + open.Shortcut.String(), Variant: ui.Ghost, OnClick: open.Run})),
-		ui.Keyed(title, ui.ScrollView(ui.ScrollProps{Classes: kit.Class("gallery"), Gap: 16}, cards...)))
+		ui.Keyed(title, ui.ScrollView(ui.ScrollProps{CSSClasses: kit.Class("gallery"), Gap: 16}, cards...)))
 	if page.Get() == "Appearance" && len(words) == 0 {
-		content = ui.Column(ui.StackProps{Classes: kit.Class("main")}, ui.Component(kit.Appearance))
+		content = ui.Column(ui.StackProps{CSSClasses: kit.Class("main")}, ui.Component(kit.Appearance))
 	}
 	var finder ui.Node
 	if palette.Get() {
 		finder = widgets.CommandPalette(widgets.CommandPaletteProps{Commands: commands, OnClose: func() { palette.Set(false) }})
 	}
 	return widgets.Toaster(widgets.ToasterProps{}, widgets.Shortcuts([]widgets.Command{open},
-		ui.Box(ui.BoxProps{Classes: kit.Class("layout")},
-			ui.Column(ui.StackProps{Classes: kit.Class("sidebar")}, kit.Label("brand", "Components"),
+		ui.Box(ui.BoxProps{CSSClasses: kit.Class("layout")},
+			ui.Column(ui.StackProps{CSSClasses: kit.Class("sidebar")}, kit.Label("brand", "Components"),
 				widgets.NavList(widgets.NavListProps{Items: nav, Value: ui.Bind(page.Get(), func(s string) { query.Set(""); page.Set(s) })})),
 			content), finder))
 }
@@ -114,7 +114,7 @@ func DemoCard(ctx ui.Context, d Demo) ui.Node {
 	}
 	return widgets.Card(widgets.CardProps{Title: d.Name, Description: d.About, Actions: []ui.Node{
 		widgets.ToggleButton(widgets.ToggleButtonProps{Text: "Code", Icon: icons.Code, Value: code.Bind()}),
-	}}, ui.Column(ui.StackProps{Classes: kit.Class("demo")}, ui.Component(d.Show)), text)
+	}}, ui.Column(ui.StackProps{CSSClasses: kit.Class("demo")}, ui.Component(d.Show)), text)
 }
 
 var options = kit.Options{Name: "gallery", Title: "Gallery", Width: 1080, Height: 760, Styles: GalleryStyles}

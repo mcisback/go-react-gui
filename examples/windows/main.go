@@ -53,7 +53,7 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 			}, ui.Text(item.Label), ui.Spacer()))
 		}
 		popup = ui.Popup(ui.PopupProps{
-			Classes: []string{"menu"}, Gap: 4, Placement: p.Placement, MatchWidth: true, OnDismiss: func() { open.Set(false) },
+			CSSClasses: []string{"menu"}, Gap: 4, Placement: p.Placement, MatchWidth: true, OnDismiss: func() { open.Set(false) },
 		}, rows...)
 	}
 	return ui.Box(ui.BoxProps{},

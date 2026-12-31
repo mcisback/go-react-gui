@@ -100,7 +100,7 @@ func NoteWindow(ctx ui.Context, p NoteWindowProps) ui.Node {
 func noteContent(ctx ui.Context, p NoteWindowProps) ui.Node {
 	return ui.Column(ui.StackProps{Grow: 1},
 		ui.TextArea(ui.TextAreaProps{TextFieldProps: ui.TextFieldProps{
-			Classes: []string{"note"}, Value: p.Text, OnChange: p.OnChange, AutoFocus: true, Placeholder: "Write something",
+			CSSClasses: []string{"note"}, Value: p.Text, OnChange: p.OnChange, AutoFocus: true, Placeholder: "Write something",
 		}}),
 		widgets.StatusBar(ui.Text(fmt.Sprint(len(strings.Fields(p.Text)), " words")), ui.Spacer(), widgets.Link("Close", p.OnClose)))
 }
@@ -151,7 +151,7 @@ func App(ctx ui.Context) ui.Node {
 		}
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Notes"), ui.Spacer(),
 			widgets.ActionButton(widgets.ActionButtonProps{Text: "New", Icon: icons.Plus, OnClick: add})),

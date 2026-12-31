@@ -10,18 +10,24 @@ import (
 // Settings lets the user choose the appearance.
 func Settings(ctx ui.Context) ui.Node {
 	mode := ui.UseState(ctx, "mode", styles.Theme.Mode())
-	return ui.Column(ui.StackProps{Classes: []string{"page"}},
-		widgets.Heading(1, "Settings"),
-		widgets.Field(widgets.FieldProps{Label: "Appearance", Help: "Automatic follows the system."},
-			widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
-				Options: []widgets.Option[ui.ThemeMode]{
-					{Value: ui.ThemeSystem, Label: "Automatic"},
-					{Value: ui.ThemeLight, Label: "Light"},
-					{Value: ui.ThemeDark, Label: "Dark"},
-				},
-				Value: ui.Bind(mode.Get(), func(m ui.ThemeMode) {
-					mode.Set(m)
-					styles.Theme.SetMode(m)
-				}),
-			})))
+	choose := func(m ui.ThemeMode) {
+		mode.Set(m)
+		styles.Theme.SetMode(m)
+	}
+
+	title := widgets.Heading(1, "Settings")
+	modes := widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
+		Value: ui.Bind(mode.Get(), choose),
+		Options: []widgets.Option[ui.ThemeMode]{
+			{Value: ui.ThemeSystem, Label: "Automatic"},
+			{Value: ui.ThemeLight, Label: "Light"},
+			{Value: ui.ThemeDark, Label: "Dark"},
+		},
+	})
+	appearance := widgets.Field(widgets.FieldProps{Label: "Appearance", Help: "Automatic follows the system."}, modes)
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+		title,
+		appearance,
+	)
 }

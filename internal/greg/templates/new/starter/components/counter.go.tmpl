@@ -16,9 +16,21 @@ type CounterProps struct {
 // Counter counts how often its button was clicked.
 func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	count := ui.UseState(ctx, "count", 0)
-	return ui.Row(ui.StackProps{Classes: []string{"counter"}},
-		ui.Text(p.Label+": "+strconv.Itoa(count.Get())),
+
+	// What the buttons do.
+	add := func() { count.Set(count.Get() + p.Step) }
+	reset := func() { count.Set(0) }
+
+	// The elements.
+	label := ui.Text(p.Label + ": " + strconv.Itoa(count.Get()))
+	resetButton := ui.ButtonWith(ui.ButtonProps{Text: "Reset", Variant: ui.Ghost, OnClick: reset})
+	addButton := ui.Button("Add", add)
+
+	// How they are arranged.
+	return ui.Row(ui.StackProps{CSSClasses: []string{"counter"}},
+		label,
 		ui.Spacer(),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Reset", OnClick: func() { count.Set(0) }}),
-		ui.Button("Add", func() { count.Update(func(n int) int { return n + p.Step }) }))
+		resetButton,
+		addButton,
+	)
 }

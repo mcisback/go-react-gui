@@ -203,7 +203,7 @@ func App(ctx ui.Context) ui.Node {
 			widgets.Heading(2, "Hello "+user),
 			ui.Button("Log out", c.LogOut))
 	}
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1}, content)
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content)
 }
 ```
 

@@ -50,7 +50,7 @@ var demos = []Demo{
 }
 
 func line(children ...ui.Node) ui.Node {
-	return ui.Box(ui.BoxProps{Classes: kit.Class("line")}, children...)
+	return ui.Box(ui.BoxProps{CSSClasses: kit.Class("line")}, children...)
 }
 
 func Typography(ctx ui.Context) ui.Node {
@@ -110,7 +110,7 @@ func Inputs(ctx ui.Context) ui.Node {
 		widgets.Input(widgets.InputProps{Label: "Price", Prefix: "€", Suffix: "per month", Default: "12.50"}),
 		widgets.SearchInput(widgets.InputProps{Label: "Search"}),
 		widgets.Input(widgets.InputProps{Label: "Fixed", Default: "Can be copied, but not changed", ReadOnly: true}),
-		widgets.Input(widgets.InputProps{Label: "Message", Rows: 4, MaxLength: 200, Counter: true, Placeholder: "Several lines", Classes: []string{"span"}}))
+		widgets.Input(widgets.InputProps{Label: "Message", Rows: 4, MaxLength: 200, Counter: true, Placeholder: "Several lines", CSSClasses: []string{"span"}}))
 }
 
 func SpecialInputs(ctx ui.Context) ui.Node {
@@ -228,7 +228,7 @@ func TabsDemo(ctx ui.Context) ui.Node {
 	for _, f := range files.Get() {
 		items = append(items, widgets.TabItem{Label: f, Icon: icons.File, Closable: true, Content: widgets.Paragraph("The content of " + f)})
 	}
-	return ui.Box(ui.BoxProps{Classes: kit.Class("tall")}, widgets.Tabs(widgets.TabsProps{
+	return ui.Box(ui.BoxProps{CSSClasses: kit.Class("tall")}, widgets.Tabs(widgets.TabsProps{
 		Items: items, OnMove: func(from, to int) { files.Set(widgets.Move(files.Get(), from, to)) },
 		OnClose: func(id string) {
 			var rest []string
@@ -289,7 +289,7 @@ func Panels(ctx ui.Context) ui.Node {
 		widgets.Accordion(widgets.AccordionProps{Default: []string{"What is this?"}, Items: []widgets.AccordionItem{
 			{Title: "What is this?", Icon: icons.Help, Content: widgets.Paragraph("An accordion. Only one section is open at a time.")},
 			{Title: "And this?", Content: widgets.Paragraph("Another section.")}, {Title: "Not yet", Disabled: true}}}),
-		ui.Column(ui.StackProps{Classes: kit.Class("tall surface")}, widgets.SplitView(widgets.SplitViewProps{Default: 180, Max: 400},
+		ui.Column(ui.StackProps{CSSClasses: kit.Class("tall surface")}, widgets.SplitView(widgets.SplitViewProps{Default: 180, Max: 400},
 			widgets.Paragraph("Drag the line."),
 			widgets.SplitView(widgets.SplitViewProps{Vertical: true, Default: 90}, widgets.Paragraph("Top"), widgets.Paragraph("Bottom")))))
 }
@@ -329,7 +329,7 @@ func Messages(ctx ui.Context) ui.Node {
 		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: label, OnClick: func() { toasts.Show(t) }})
 	}
 	return ui.Column(ui.StackProps{Gap: 10},
-		widgets.Alert(widgets.AlertProps{Tone: widgets.Info, Title: "An update is available", Text: "It will be installed at the next start.", Action: ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Classes: []string{"sm"}, Text: "Restart"})}),
+		widgets.Alert(widgets.AlertProps{Tone: widgets.Info, Title: "An update is available", Text: "It will be installed at the next start.", Action: ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, CSSClasses: []string{"sm"}, Text: "Restart"})}),
 		widgets.Alert(widgets.AlertProps{Tone: widgets.Success, Text: "Everything was saved."}),
 		widgets.Alert(widgets.AlertProps{Tone: widgets.Warning, Text: "The disk is almost full."}),
 		widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "No connection", Text: "Check your network.", OnClose: func() {}}),
@@ -406,7 +406,7 @@ func ListAndTree(ctx ui.Context) ui.Node {
 		widgets.List(widgets.ListProps[string, string]{
 			Items: tasks.Get(), Key: func(s string) string { return s }, Mode: widgets.SelectMany, OnMove: func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) },
 			Row: func(s string) ui.Node {
-				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, ui.Icon(ui.IconProps{Icon: icons.Grip, Classes: []string{"muted"}}), ui.Text(s))
+				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, ui.Icon(ui.IconProps{Icon: icons.Grip, CSSClasses: []string{"muted"}}), ui.Text(s))
 			},
 		}),
 		widgets.Tree(widgets.TreeProps[string]{
@@ -453,7 +453,7 @@ func DragAndDrop(ctx ui.Context) ui.Node {
 func Drawing(ctx ui.Context) ui.Node {
 	phase := ui.UseState(ctx, "phase", 30.0)
 	return ui.Column(ui.StackProps{Gap: 12},
-		ui.Canvas(ui.BoxProps{Classes: kit.Class("surface"), Style: ui.Style{Height: ui.Px(180)}}, func(c *ui.Painter) {
+		ui.Canvas(ui.BoxProps{CSSClasses: kit.Class("surface"), Style: ui.Style{Height: ui.Px(180)}}, func(c *ui.Painter) {
 			color := c.Token("primary")
 			for i := range 5 {
 				y := 20 + float64(i)*35

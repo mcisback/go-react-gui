@@ -318,7 +318,7 @@ with the line in your file. Single elements can also be styled in Go, which has 
 
 ```go
 ui.Box(ui.BoxProps{
-	Classes: []string{"card"},
+	CSSClasses: []string{"card"},
 	Style:   ui.Style{Width: ui.Px(300), Padding: ui.Insets(16), Background: ui.Hex("#18181B")},
 }, ui.Text("Hello world"))
 ```
@@ -343,7 +343,7 @@ if settingsOpen.Get() {
 	}, ui.Component(Settings))
 }
 if menuOpen.Get() {
-	menu = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, OnDismiss: func() { menuOpen.Set(false) }},
+	menu = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, OnDismiss: func() { menuOpen.Set(false) }},
 		ui.Button("Settings", func() { settingsOpen.Set(true) }))
 }
 ```

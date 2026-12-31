@@ -274,12 +274,12 @@ func TestPositionInStylesheets(t *testing.T) {
 		.frame.wide::part(x).y { color: #00ff00 }
 	`, func(ctx Context) Node {
 		return Column(StackProps{Grow: 1},
-			TextWith(TextProps{Classes: []string{"corner"}}, "X"),
-			TextWith(TextProps{Classes: []string{"one"}}, strings.Repeat("long ", 50)),
-			Box(BoxProps{Classes: []string{"tags"}}, Text("aaaaaaaaaaaaaaaaaaaaaaaaa"), Text("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")),
-			Box(BoxProps{Classes: []string{"frame"}}),
+			TextWith(TextProps{CSSClasses: []string{"corner"}}, "X"),
+			TextWith(TextProps{CSSClasses: []string{"one"}}, strings.Repeat("long ", 50)),
+			Box(BoxProps{CSSClasses: []string{"tags"}}, Text("aaaaaaaaaaaaaaaaaaaaaaaaa"), Text("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")),
+			Box(BoxProps{CSSClasses: []string{"frame"}}),
 			// Parts inside of a scroll view belong to what is around it.
-			Box(BoxProps{Name: "grid", Composite: true}, ScrollView(ScrollProps{Style: Style{Height: Px(50)}}, TextWith(TextProps{Part: "cell"}, "cell"), TextWith(TextProps{Part: "cell", Classes: []string{"other"}}, "other"))))
+			Box(BoxProps{Name: "grid", Composite: true}, ScrollView(ScrollProps{Style: Style{Height: Px(50)}}, TextWith(TextProps{Part: "cell"}, "cell"), TextWith(TextProps{Part: "cell", CSSClasses: []string{"other"}}, "other"))))
 	})
 	if r := w.Find("X"); r.X+r.W != 390 || r.Y < 4 || r.Y > 10 {
 		t.Errorf("the corner is at %v", r)

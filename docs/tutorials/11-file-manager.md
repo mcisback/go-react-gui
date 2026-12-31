@@ -56,8 +56,8 @@ func App(ctx ui.Context) ui.Node {
 	folder := ui.UseState(ctx, "folder", root)
 
 	return widgets.SplitView(widgets.SplitViewProps{Default: 210, Min: 120, Max: 400},
-		files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), Classes: []string{"tree"}}),
-		ui.Column(ui.StackProps{Classes: []string{"main"}, Grow: 1},
+		files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), CSSClasses: []string{"tree"}}),
+		ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
 			files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root})))
 }
 ```
@@ -248,9 +248,9 @@ func Manager(ctx ui.Context) ui.Node {
 
 	return ui.Column(ui.StackProps{Grow: 1},
 		widgets.SplitView(widgets.SplitViewProps{Default: 190, Min: 120, Max: 400},
-			files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), Classes: []string{"tree"}}),
+			files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), CSSClasses: []string{"tree"}}),
 			widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
-				ui.Column(ui.StackProps{Classes: []string{"main"}, Grow: 1}, explorer),
+				ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1}, explorer),
 				files.Preview(selected.Get()))),
 		dialog)
 }

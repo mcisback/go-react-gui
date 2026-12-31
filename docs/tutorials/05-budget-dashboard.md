@@ -173,11 +173,11 @@ func App(ctx ui.Context) ui.Node {
 		}
 	}
 	return stores.ProvideLedger(ctx, widgets.Toaster(widgets.ToasterProps{},
-		ui.Row(ui.StackProps{Classes: []string{"layout"}, Grow: 1},
-			ui.Column(ui.StackProps{Classes: []string{"navigation"}},
-				ui.TextWith(ui.TextProps{Classes: []string{"brand"}}, "Budget"),
+		ui.Row(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
+			ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
+				ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget"),
 				widgets.NavList(widgets.NavListProps{Items: items, Value: current.Bind()})),
-			ui.ScrollView(ui.ScrollProps{Classes: []string{"content"}}, page))))
+			ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page))))
 }
 ```
 
@@ -228,7 +228,7 @@ func Home(ctx ui.Context) ui.Node {
 		change = (spent/before - 1) * 100
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"page"}},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Overview"),
 			ui.Spacer(),
@@ -339,7 +339,7 @@ func Home(ctx ui.Context) ui.Node {
 		change = (spent/before - 1) * 100
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"page"}},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Overview"),
 			ui.Spacer(),
@@ -396,7 +396,7 @@ func Expenses(ctx ui.Context) ui.Node {
 		text.Set("")
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"page"}},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
 		widgets.Heading(1, "Expenses"),
 		ui.Grid(ui.GridProps{MinColumn: 150, Gap: 10},
 			widgets.Input(widgets.InputProps{Label: "What", Value: text.Bind(), OnSubmit: add, AutoFocus: true}),

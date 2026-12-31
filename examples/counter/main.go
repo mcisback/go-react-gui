@@ -19,8 +19,8 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	count := ui.UseState(ctx, "count", 0)
 
 	return ui.Column(
-		ui.StackProps{Classes: []string{"card"}, Style: ui.Style{Width: ui.Px(260)}},
-		ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, p.Label),
+		ui.StackProps{CSSClasses: []string{"card"}, Style: ui.Style{Width: ui.Px(260)}},
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, p.Label),
 		ui.StyledText(ui.TextStyle{Size: 36, Weight: ui.WeightBold}, fmt.Sprintf("Count: %d", count.Get())),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("Increment", func() {

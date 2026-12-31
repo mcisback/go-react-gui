@@ -121,7 +121,7 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 	if p.Item.Done {
 		classes = append(classes, "done")
 	}
-	return ui.Row(ui.StackProps{Classes: classes},
+	return ui.Row(ui.StackProps{CSSClasses: classes},
 		ui.Checkbox(ui.CheckProps{Label: p.Item.Name, Checked: p.Item.Done, OnChange: p.OnToggle}),
 		ui.Spacer(),
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Remove", OnClick: p.OnRemove}))
@@ -277,7 +277,7 @@ Give the outer column the class, instead of the gap and padding written in Go:
 <!-- given: var children []ui.Node -->
 
 ```go
-return ui.Column(ui.StackProps{Classes: []string{"shopping"}, Grow: 1}, children...)
+return ui.Column(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1}, children...)
 ```
 
 Try another theme: replace `themes.Default()` with `themes.Windows11()` or `themes.Bulma()`. The

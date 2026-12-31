@@ -173,7 +173,7 @@ dragpreview { background-color: #00ff00; padding: 4px; }
 		plain, own := Drag("a"), Drag("b")
 		own.Preview = func() Node { return preview() }
 		return Column(StackProps{},
-			Box(BoxProps{Style: square(50), Classes: []string{"card"}, Drag: plain}, Text("Plain")),
+			Box(BoxProps{Style: square(50), CSSClasses: []string{"card"}, Drag: plain}, Text("Plain")),
 			count.Provide(1, Box(BoxProps{Style: square(50), Drag: own}, Text("Own"))))
 	})
 	drag := func(y float64) {
@@ -216,7 +216,7 @@ dragpreview { background-color: #00ff00; padding: 4px; }
 			UseEffect(ctx, "count", func() func() { mounted++; return func() { mounted-- } }, On())
 			n := UseState(ctx, "n", UseContext(ctx, count))
 			UseEffect(ctx, "more", func() func() { n.Set(n.Get() + 1); return nil }, On())
-			return TextWith(TextProps{Classes: []string{"red"}}, fmt.Sprint(n.Get(), " items"))
+			return TextWith(TextProps{CSSClasses: []string{"red"}}, fmt.Sprint(n.Get(), " items"))
 		})
 	}
 	drag(60)

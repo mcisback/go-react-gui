@@ -118,7 +118,7 @@ Tokens can also be set for other selectors and then apply to everything inside.
 Elements have a name, and can have an ID and classes:
 
 ```go
-ui.ButtonWith(ui.ButtonProps{ID: "login-submit", Classes: []string{"large"}, Text: "Login"})
+ui.ButtonWith(ui.ButtonProps{ID: "login-submit", CSSClasses: []string{"large"}, Text: "Login"})
 ```
 
 ```scss
@@ -159,14 +159,14 @@ A component can bring its stylesheet along, as a self-contained Go package:
 func LoginButton(ctx ui.Context) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "LoginButton", Styles: LoginButtonStyles},
 		ui.ButtonWith(ui.ButtonProps{Text: "Login"},
-			ui.Box(ui.BoxProps{Classes: []string{"icon"}, Part: "icon"})))
+			ui.Box(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"})))
 }
 ```
 
 - `:host` is the outermost element that the component renders.
 - All other selectors reach only elements that the component itself renders. Nothing outside
   is affected, and neither are other components inside it that use `Scoped`.
-- From outside, a component is selected by its name, by the `ID` and `Classes` in
+- From outside, a component is selected by its name, by the `ID` and `CSSClasses` in
   `ScopeProps`, and by its parts: `LoginButton { … }`, `LoginButton::part(icon) { … }`.
 - Themes reach everywhere, also into components, but with a lower priority.
 - Inherited properties and tokens cross all boundaries.

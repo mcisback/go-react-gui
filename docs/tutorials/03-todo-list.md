@@ -72,7 +72,7 @@ func App(ctx ui.Context) ui.Node {
 		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done})))
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
 }
@@ -117,7 +117,7 @@ func App(ctx ui.Context) ui.Node {
 		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done})))
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
@@ -192,7 +192,7 @@ func TaskRow(ctx ui.Context, p TaskRowProps) ui.Node {
 	if p.Task.Done {
 		classes = append(classes, "done")
 	}
-	return ui.Row(ui.StackProps{Classes: classes},
+	return ui.Row(ui.StackProps{CSSClasses: classes},
 		ui.Checkbox(ui.CheckProps{Label: p.Task.Text, Checked: p.Task.Done, OnChange: p.OnToggle}),
 		ui.Spacer(),
 		widgets.IconButton(widgets.IconButtonProps{Icon: icons.Trash, Label: "Delete", Variant: ui.Ghost, OnClick: p.OnDelete}))
@@ -235,7 +235,7 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
@@ -360,7 +360,7 @@ func App(ctx ui.Context) ui.Node {
 		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{Title: "Nothing here"}))
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
@@ -542,7 +542,7 @@ func List(ctx ui.Context) ui.Node {
 		{Label: "Undo", Run: undo, Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true}},
 	}
 	return widgets.Shortcuts(commands,
-		ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+		ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 			widgets.Heading(1, "To do"),
 			ui.Row(ui.StackProps{Gap: 8},
 				widgets.Input(widgets.InputProps{

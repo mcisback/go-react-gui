@@ -104,7 +104,7 @@ The basic elements of package `ui`, such as `ui.Checkbox` and `ui.TextField`, ha
 
 | | |
 | --- | --- |
-| `ID`, `Classes` | for [stylesheets](../styling.md#styling-elements), and to find an element in tests |
+| `ID`, `CSSClasses` | for [stylesheets](../styling.md#styling-elements), and to find an element in tests |
 | `Style` | appearance and layout in Go. It has priority over stylesheets. Zero values mean "not set" |
 | `Disabled` | ignores the user |
 

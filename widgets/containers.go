@@ -11,7 +11,7 @@ import (
 // CardProps configures a Card.
 type CardProps struct {
 	ID          string
-	Classes     []string
+	CSSClasses  []string
 	Title       string
 	Description string
 	Icon        *icons.Icon
@@ -31,19 +31,19 @@ func Card(p CardProps, children ...ui.Node) ui.Node {
 	if len(p.Footer) > 0 {
 		footer = partOf("footer", p.Footer...)
 	}
-	return ui.Box(ui.BoxProps{ID: p.ID, Classes: classes("card", p.Classes), Composite: true, Style: p.Style}, header, ui.Fragment(children...), footer)
+	return ui.Box(ui.BoxProps{ID: p.ID, CSSClasses: classes("card", p.CSSClasses), Composite: true, Style: p.Style}, header, ui.Fragment(children...), footer)
 }
 
 // StatCardProps configures a StatCard.
 type StatCardProps struct {
-	Classes []string
-	Label   string
-	Value   string
-	Icon    *icons.Icon
-	Change  float64 // in percent, compared to before; 0 is not shown
-	Inverse bool    // less is better
-	Note    string
-	Trend   []float64 // shown as a line
+	CSSClasses []string
+	Label      string
+	Value      string
+	Icon       *icons.Icon
+	Change     float64 // in percent, compared to before; 0 is not shown
+	Inverse    bool    // less is better
+	Note       string
+	Trend      []float64 // shown as a line
 }
 
 // StatCard shows an important number. In stylesheets it is a "card" with the class "stat"; its
@@ -58,9 +58,9 @@ func StatCard(p StatCardProps) ui.Node {
 		if p.Change < 0 != p.Inverse {
 			tone = Danger
 		}
-		change = ui.Box(ui.BoxProps{Part: "change", Classes: []string{string(tone)}}, icon(i, 12), ui.Text(fmt.Sprintf("%.1f%%", max(p.Change, -p.Change))))
+		change = ui.Box(ui.BoxProps{Part: "change", CSSClasses: []string{string(tone)}}, icon(i, 12), ui.Text(fmt.Sprintf("%.1f%%", max(p.Change, -p.Change))))
 	}
-	return ui.Box(ui.BoxProps{Classes: classes("card stat", p.Classes), Composite: true},
+	return ui.Box(ui.BoxProps{CSSClasses: classes("card stat", p.CSSClasses), Composite: true},
 		ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, part("label", p.Label), ui.Spacer(), icon(p.Icon, 16)),
 		part("value", p.Value),
 		when(change != nil || p.Note != "", ui.Row(ui.StackProps{Gap: 6, Align: ui.AlignCenter}, change, when(p.Note != "", part("note", p.Note)))),
@@ -75,12 +75,12 @@ func GroupBox(title string, children ...ui.Node) ui.Node {
 
 // CollapsibleProps configures a Collapsible.
 type CollapsibleProps struct {
-	ID      string
-	Classes []string
-	Title   string
-	Icon    *icons.Icon
-	Open    ui.Binding[bool]
-	Default bool // open at first
+	ID         string
+	CSSClasses []string
+	Title      string
+	Icon       *icons.Icon
+	Open       ui.Binding[bool]
+	Default    bool // open at first
 	// Keep leaves the content in place while it is hidden, so that it keeps its state.
 	Keep     bool
 	Disabled bool
@@ -109,9 +109,9 @@ func collapsible(ctx ui.Context, p collapsibleProps) ui.Node {
 	case open.Get():
 		body = partOf("body", p.children...)
 	case p.Keep:
-		body = ui.Box(ui.BoxProps{Part: "body", Classes: []string{"hidden"}}, p.children...)
+		body = ui.Box(ui.BoxProps{Part: "body", CSSClasses: []string{"hidden"}}, p.children...)
 	}
-	return ui.Box(ui.BoxProps{Name: "collapsible", ID: p.ID, Classes: p.Classes, Composite: true, State: selected(open.Get())},
+	return ui.Box(ui.BoxProps{Name: "collapsible", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, State: selected(open.Get())},
 		ui.Box(ui.BoxProps{Part: "header", Focusable: true, Disabled: p.Disabled, OnClick: func(e *ui.PointerEvent) {
 			e.StopPropagation()
 			open.Set(!open.Get())
@@ -129,13 +129,13 @@ type AccordionItem struct {
 
 // AccordionProps configures an Accordion.
 type AccordionProps struct {
-	ID       string
-	Classes  []string
-	Items    []AccordionItem
-	Open     ui.Binding[[]string] // IDs of the open sections
-	Default  []string
-	Multiple bool // more than one section can be open
-	OnChange func([]string)
+	ID         string
+	CSSClasses []string
+	Items      []AccordionItem
+	Open       ui.Binding[[]string] // IDs of the open sections
+	Default    []string
+	Multiple   bool // more than one section can be open
+	OnChange   func([]string)
 }
 
 // Accordion shows sections of which normally only one is open. Its name in stylesheets is
@@ -161,13 +161,13 @@ func accordion(ctx ui.Context, p AccordionProps) ui.Node {
 			}),
 		}, it.Content)))
 	}
-	return ui.Box(ui.BoxProps{Name: "accordion", ID: p.ID, Classes: p.Classes}, out...)
+	return ui.Box(ui.BoxProps{Name: "accordion", ID: p.ID, CSSClasses: p.CSSClasses}, out...)
 }
 
 // SplitViewProps configures a SplitView.
 type SplitViewProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 	// Vertical puts the panes on top of each other.
 	Vertical bool
 	// Size is that of the first pane, or of the second one with FromEnd, in logical units.
@@ -233,10 +233,10 @@ func splitView(ctx ui.Context, p splitViewProps) ui.Node {
 	if p.FromEnd {
 		styles = [2]ui.Style{rest, fixed}
 	}
-	return ui.Box(ui.BoxProps{Name: "splitview", ID: p.ID, Classes: classes(class, p.Classes), Composite: true, Style: ui.Style{Direction: dir}},
+	return ui.Box(ui.BoxProps{Name: "splitview", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true, Style: ui.Style{Direction: dir}},
 		ui.Box(ui.BoxProps{Part: "pane", Style: styles[0]}, p.first),
 		ui.Box(ui.BoxProps{
-			Part: "handle", Classes: classes(class, nil), Cursor: cursor, Focusable: true,
+			Part: "handle", CSSClasses: classes(class, nil), Cursor: cursor, Focusable: true,
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonPrimary {
 					drag.Current.on, drag.Current.start, drag.Current.from = true, at(e), size.Get()

@@ -89,7 +89,7 @@ func Run(o Options, app func(ui.Context) ui.Node) error {
 			return nil
 		}, ui.On(l))
 		return lookContext.Provide(look, dirContext.Provide(o.Dir,
-			ui.ThemeProvider(theme, ui.Box(ui.BoxProps{Classes: []string{"app"}}, ui.Component(app)))))
+			ui.ThemeProvider(theme, ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(app)))))
 	})
 }
 
@@ -242,7 +242,7 @@ func notice(ctx ui.Context, s ui.State[Notice]) ui.Node {
 	if n.Undo != nil {
 		undo = ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Undo", OnClick: n.Undo})
 	}
-	return ui.Keyed(n.ID, ui.Row(ui.StackProps{Classes: []string{"notice"}},
+	return ui.Keyed(n.ID, ui.Row(ui.StackProps{CSSClasses: []string{"notice"}},
 		ui.Text(n.Text), ui.Spacer(), undo,
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Close", OnClick: hide})))
 }
@@ -293,7 +293,7 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			}
 			rows = append(rows, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: o.Label, State: st, OnClick: func() { pick(i) }}))
 		}
-		menu = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) }},
+		menu = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) }},
 			ui.Box(ui.BoxProps{Style: ui.Style{Gap: 2}, OnShortcut: func(e *ui.KeyEvent) {
 				n := len(p.Options)
 				switch e.Key {
@@ -310,9 +310,9 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			}}, rows...))
 	}
 	return ui.ButtonWith(ui.ButtonProps{
-		Variant: ui.Outlined, Classes: []string{"select"}, Text: p.Prefix + label,
+		Variant: ui.Outlined, CSSClasses: []string{"select"}, Text: p.Prefix + label,
 		OnClick: func() { at.Set(current); open.Set(!open.Get()) },
-	}, ui.TextWith(ui.TextProps{Classes: []string{"arrow"}}, "▼"), menu)
+	}, ui.TextWith(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"), menu)
 }
 
 // Count returns "1 task" or "3 tasks".
@@ -328,7 +328,7 @@ func Class(names string) []string { return strings.Fields(names) }
 
 // Label shows text with classes.
 func Label(classes, text string) ui.Node {
-	return ui.TextWith(ui.TextProps{Classes: Class(classes)}, text)
+	return ui.TextWith(ui.TextProps{CSSClasses: Class(classes)}, text)
 }
 
 func findTheme(name string) int {

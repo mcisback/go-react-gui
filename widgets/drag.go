@@ -187,10 +187,10 @@ func moves(rows []int, gap int) (out [][2]int) {
 
 // SortableProps configures a Sortable.
 type SortableProps[T any, K comparable] struct {
-	ID      string
-	Classes []string
-	Items   []T
-	Key     func(T) K // identifies an item
+	ID         string
+	CSSClasses []string
+	Items      []T
+	Key        func(T) K // identifies an item
 	// Item returns the content of an item, such as a card. It can have any size.
 	Item func(T) ui.Node
 	// Horizontal puts the items next to each other.
@@ -284,7 +284,7 @@ func sortable[T any, K comparable](ctx ui.Context, p SortableProps[T, K]) ui.Nod
 	}
 	style := p.Style
 	style.Gap = p.Gap
-	b := ui.BoxProps{Name: "sortable", ID: p.ID, Classes: p.Classes, Composite: true, Style: style, Drop: target}
+	b := ui.BoxProps{Name: "sortable", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: style, Drop: target}
 	if p.Horizontal {
 		b.Style.Direction = ui.DirectionRow
 	}
@@ -311,11 +311,11 @@ func (p *SortableProps[T, K]) line(after bool) ui.Node {
 
 // FileDropProps configures a FileDrop.
 type FileDropProps struct {
-	ID      string
-	Classes []string
-	Text    string      // by default "Drop a file here" or "Drop files here"
-	Hint    string      // below, for example what kind of files; by default the Extensions
-	Icon    *icons.Icon // by default an arrow
+	ID         string
+	CSSClasses []string
+	Text       string      // by default "Drop a file here" or "Drop files here"
+	Hint       string      // below, for example what kind of files; by default the Extensions
+	Icon       *icons.Icon // by default an arrow
 	// Extensions limits what is accepted, such as "png" and "jpg". Without them, everything is, also
 	// folders.
 	Extensions []string
@@ -396,7 +396,7 @@ func fileDrop(ctx ui.Context, p FileDropProps) ui.Node {
 		})
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "filedrop", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style, Focusable: true, Disabled: p.Disabled,
+		Name: "filedrop", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true, Disabled: p.Disabled,
 		Drop: ui.DropFiles(func(paths []string, _ *ui.DropEvent) { take(paths) }), OnClick: func(e *ui.PointerEvent) { e.StopPropagation(); choose() },
 	}, icon(p.Icon, 26), part("text", p.Text), when(p.Hint != "", part("hint", p.Hint)), when(problem.Get() != "", part("problem", problem.Get())))
 }

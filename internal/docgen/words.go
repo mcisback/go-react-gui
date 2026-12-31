@@ -16,7 +16,7 @@ const (
 // common describes properties that mean the same everywhere.
 var common = map[string]string{
 	"ID":           "For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window.",
-	"Classes":      "Classes for stylesheets (`.class`).",
+	"CSSClasses":   "Classes for stylesheets (`.class`).",
 	"Style":        "Appearance and layout set in Go. It has priority over stylesheets.",
 	"Disabled":     "Ignores the user, and looks like it.",
 	"Invalid":      "Marks the value as wrong, usually in red.",

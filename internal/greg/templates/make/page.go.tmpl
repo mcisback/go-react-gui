@@ -7,7 +7,11 @@ import (
 
 // {{.Name}} is a page.
 func {{.Name}}(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{Classes: []string{"page"}, Gap: 16},
-		widgets.Heading(1, "{{.Title}}"),
-		widgets.Paragraph("The content of the page."))
+	title := widgets.Heading(1, "{{.Title}}")
+	content := widgets.Paragraph("The content of the page.")
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}, Gap: 16},
+		title,
+		content,
+	)
 }

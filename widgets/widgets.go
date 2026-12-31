@@ -10,7 +10,7 @@
 //   - Values are passed as a ui.Binding: name.Bind() for a state, ui.Bind(value, set) for
 //     anything else. If Value is left out, the component keeps the value itself, beginning
 //     with Default. OnChange is called for every change that the user makes.
-//   - ID and Classes are for stylesheets. The documentation of each component says its name
+//   - ID and CSSClasses are for stylesheets. The documentation of each component says its name
 //     there, and its parts.
 //   - Functions are called on the UI thread.
 //
@@ -54,7 +54,7 @@ func (t Tone) icon() *icons.Icon {
 func classes(own string, given []string) []string { return append(strings.Fields(own), given...) }
 
 func text(class, s string) ui.Node {
-	return ui.TextWith(ui.TextProps{Classes: strings.Fields(class)}, s)
+	return ui.TextWith(ui.TextProps{CSSClasses: strings.Fields(class)}, s)
 }
 
 func part(name, s string) ui.Node { return ui.TextWith(ui.TextProps{Part: name}, s) }

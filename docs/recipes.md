@@ -172,7 +172,7 @@ func SignUp(ctx ui.Context, onDone func(email string)) ui.Node {
 
 	var note ui.Node
 	if tried.Get() && problem != "" {
-		note = ui.TextWith(ui.TextProps{Classes: []string{"problem"}}, problem)
+		note = ui.TextWith(ui.TextProps{CSSClasses: []string{"problem"}}, problem)
 	}
 	return ui.Column(ui.StackProps{Gap: 8},
 		ui.Text("Email"),
@@ -201,7 +201,7 @@ func ConfirmButton(ctx ui.Context, p ConfirmProps) ui.Node {
 	asking := ui.UseState(ctx, "asking", false)
 	var question ui.Node
 	if asking.Get() {
-		question = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, Gap: 4, OnDismiss: func() { asking.Set(false) }},
+		question = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Gap: 4, OnDismiss: func() { asking.Set(false) }},
 			ui.Column(ui.StackProps{Gap: 8, Padding: 8},
 				ui.Text(p.Question),
 				ui.Row(ui.StackProps{Gap: 8, Justify: ui.JustifyEnd},
@@ -243,7 +243,7 @@ func Toast(ctx ui.Context, message ui.State[Message]) ui.Node {
 	if m.Text == "" {
 		return nil
 	}
-	return ui.Keyed(m.ID, ui.Row(ui.StackProps{Classes: []string{"toast"}}, ui.Text(m.Text)))
+	return ui.Keyed(m.ID, ui.Row(ui.StackProps{CSSClasses: []string{"toast"}}, ui.Text(m.Text)))
 }
 ```
 
@@ -288,7 +288,7 @@ func Dropdown(ctx ui.Context, p DropdownProps) ui.Node {
 			}))
 		}
 		menu = ui.Popup(ui.PopupProps{
-			Classes: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) },
+			CSSClasses: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) },
 		}, rows...)
 	}
 	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: p.Value + " ▼", OnClick: func() { open.Set(true) }}, menu)
@@ -310,7 +310,7 @@ func Tooltip(ctx ui.Context, p TooltipProps) ui.Node {
 	over := ui.UseState(ctx, "over", false)
 	var tip ui.Node
 	if over.Get() {
-		tip = ui.Popup(ui.PopupProps{Classes: []string{"tooltip"}, Placement: ui.PlaceAbove, Gap: 6, Passive: true}, ui.Text(p.Text))
+		tip = ui.Popup(ui.PopupProps{CSSClasses: []string{"tooltip"}, Placement: ui.PlaceAbove, Gap: 6, Passive: true}, ui.Text(p.Text))
 	}
 	return ui.Box(ui.BoxProps{
 		OnPointerEnter: func(*ui.PointerEvent) { over.Set(true) },
@@ -435,7 +435,7 @@ func Themed(ctx ui.Context) ui.Node {
 		return themes.Default()
 	}, ui.On(name.Get()))
 	return ui.ThemeProvider(current,
-		ui.Box(ui.BoxProps{Classes: []string{"app"}}, ui.Component(App)))
+		ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(App)))
 }
 ```
 

@@ -19,12 +19,15 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 		}
 		p.OnClose()
 	}
-	return widgets.Dialog(widgets.DialogProps{
-		Title: "{{.Title}}", OnClose: p.OnClose,
-		Footer: []ui.Node{
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel", OnClick: p.OnClose}),
-			ui.Button("OK", confirm),
-		},
-	},
-		widgets.Paragraph("The content of the dialog."))
+
+	content := widgets.Paragraph("The content of the dialog.")
+	cancelButton := ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost, OnClick: p.OnClose})
+	okButton := ui.Button("OK", confirm)
+
+	dialog := widgets.DialogProps{
+		Title:   "{{.Title}}",
+		OnClose: p.OnClose,
+		Footer:  []ui.Node{cancelButton, okButton},
+	}
+	return widgets.Dialog(dialog, content)
 }

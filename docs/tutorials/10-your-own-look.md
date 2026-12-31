@@ -39,7 +39,7 @@ import (
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
 	news := ui.UseState(ctx, "news", true)
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{Title: "Your account", Description: "Everything about you", Icon: icons.User, Footer: []ui.Node{
 			ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost}), ui.Button("Save", func() {}),
 		}},
@@ -208,7 +208,7 @@ devstyles.Watch(styles.Theme, map[string]*ui.Stylesheet{
 Every element can get classes in Go, and rules in the stylesheet:
 
 ```go
-ui.ButtonWith(ui.ButtonProps{Text: "Buy now", Classes: []string{"buy"}})
+ui.ButtonWith(ui.ButtonProps{Text: "Buy now", CSSClasses: []string{"buy"}})
 ```
 
 ```scss
@@ -261,7 +261,7 @@ func App(ctx ui.Context) ui.Node {
 		styles.Theme.SetColor("primary", c).SetColor("ring", c)
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{Title: "Appearance", Icon: icons.Settings},
 			widgets.Field(widgets.FieldProps{Label: "Mode"}, widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
 				Options: []widgets.Option[ui.ThemeMode]{

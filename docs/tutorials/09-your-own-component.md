@@ -71,7 +71,7 @@ func arc(x, y, radius, begin, end float64) []ui.Point {
 func Dial(ctx ui.Context, p DialProps) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
 		ui.Column(ui.StackProps{},
-			ui.Canvas(ui.BoxProps{Classes: []string{"knob"}}, func(c *ui.Painter) {
+			ui.Canvas(ui.BoxProps{CSSClasses: []string{"knob"}}, func(c *ui.Painter) {
 				x, y := c.Width/2, c.Height/2
 				radius := min(x, y) - 6
 				angle := from + p.Value/100*(to-from)
@@ -117,7 +117,7 @@ func App(ctx ui.Context) ui.Node {
 	bass := ui.UseState(ctx, "bass", 35.0)
 	treble := ui.UseState(ctx, "treble", 50.0)
 
-	return ui.Row(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.ComponentWith(components.Dial, components.DialProps{Label: "Volume", Value: volume.Get(), OnChange: volume.Set}),
 		ui.ComponentWith(components.Dial, components.DialProps{Label: "Bass", Value: bass.Get(), OnChange: bass.Set}),
 		ui.ComponentWith(components.Dial, components.DialProps{Label: "Treble", Value: treble.Get(), OnChange: treble.Set}))
@@ -182,7 +182,7 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
 		ui.Column(ui.StackProps{},
 			ui.Canvas(ui.BoxProps{
-				Classes: []string{"knob"}, Focusable: true, Cursor: ui.CursorPointer,
+				CSSClasses: []string{"knob"}, Focusable: true, Cursor: ui.CursorPointer,
 				OnPointerDown: func(e *ui.PointerEvent) {
 					drag.Current.on, drag.Current.y, drag.Current.value = true, e.WindowY, p.Value
 				},

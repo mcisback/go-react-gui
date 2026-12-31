@@ -167,7 +167,7 @@ func menu(ctx ui.Context, p MenuProps) ui.Node {
 			},
 		}, mark, part("label", m.Label), ui.Spacer(), trailing, submenu))
 	}
-	return ui.Popup(ui.PopupProps{Classes: []string{"menu"}, Placement: p.Placement, X: p.X, Y: p.Y, Gap: 4, OnDismiss: p.OnClose, Attached: p.parent != nil},
+	return ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Placement: p.Placement, X: p.X, Y: p.Y, Gap: 4, OnDismiss: p.OnClose, Attached: p.parent != nil},
 		ui.Box(ui.BoxProps{Style: ui.Style{Gap: 1}, OnShortcut: func(e *ui.KeyEvent) {
 			now := at.Get()
 			n := len(p.Items)
@@ -318,7 +318,7 @@ func Toolbar(commands []Command, extra ...ui.Node) ui.Node {
 		}
 		out = append(out, IconButton(IconButtonProps{Icon: c.Icon, Label: label, Variant: ui.Ghost, Disabled: c.Disabled, Selected: c.Checked, OnClick: c.Run}))
 	}
-	return ui.Row(ui.StackProps{Classes: []string{"toolbar"}}, append(out, extra...)...)
+	return ui.Row(ui.StackProps{CSSClasses: []string{"toolbar"}}, append(out, extra...)...)
 }
 
 // StatusBar shows information at the bottom of the window. Its name in stylesheets is
@@ -389,9 +389,9 @@ func commandPalette(ctx ui.Context, p CommandPaletteProps) ui.Node {
 	}
 	const height = 36.0
 	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"top"}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
+		ui.Box(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"top"}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
 			ui.Box(ui.BoxProps{
-				Name: "dialog", Classes: []string{"palette"}, Style: ui.Style{Width: ui.Px(560), MaxWidth: ui.Percent(100)},
+				Name: "dialog", CSSClasses: []string{"palette"}, Style: ui.Style{Width: ui.Px(560), MaxWidth: ui.Percent(100)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 				OnKeyDown: func(e *ui.KeyEvent) {
 					if i, ok := step(e, now, len(list), 8, nil); ok {

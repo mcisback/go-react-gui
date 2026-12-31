@@ -377,12 +377,20 @@ type Listeners struct {
 	// anymore.
 	OnFocus func()
 	OnBlur  func()
+	// OnClick is called for clicks on elements that do not handle them themselves, such as a button without
+	// a function. Enter and Space count, too, if the element has the focus.
+	OnClick func()
 }
 
 // Listen reports events of any elements, also of those that have no properties for them. It has no influence on
 // layout and styles.
 //
 //	ui.Listen(ui.Listeners{OnHover: c.ShowHint}, ui.Button("Save", c.Save))
+//
+// It can also connect elements that were made without functions:
+//
+//	addButton := ui.Button("Add")
+//	return ui.Listen(ui.Listeners{OnClick: c.Add}, addButton)
 func Listen(l Listeners, children ...Node) Node {
 	b := &scene.BoxProps{Meta: scene.Meta{Name: "listen"}, Contents: true}
 	if l.OnHover != nil {
@@ -390,6 +398,9 @@ func Listen(l Listeners, children ...Node) Node {
 			return func(*PointerEvent) { trace.Called("OnHover", l.OnHover)(over) }
 		}
 		b.OnPointerEnter, b.OnPointerLeave = hover(true), hover(false)
+	}
+	if l.OnClick != nil {
+		b.OnClick = clicked(l.OnClick)
 	}
 	if l.OnFocus != nil || l.OnBlur != nil {
 		b.OnFocusWithin = func(focused bool) {

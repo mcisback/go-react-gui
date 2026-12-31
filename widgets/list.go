@@ -177,10 +177,10 @@ func (r *rowSelector[K]) keyDown(e *ui.KeyEvent) bool {
 
 // ListProps configures a List.
 type ListProps[T any, K comparable] struct {
-	ID      string
-	Classes []string
-	Items   []T
-	Key     func(T) K // identifies an item
+	ID         string
+	CSSClasses []string
+	Items      []T
+	Key        func(T) K // identifies an item
 	// Row returns the content of a row.
 	Row       func(T) ui.Node
 	RowHeight float64 // 0 means 36
@@ -280,7 +280,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 					OnClick: func(*ui.PointerEvent) { r.released(i) },
 				}
 				if i == r.at.Get() {
-					b.Classes = []string{"current"}
+					b.CSSClasses = []string{"current"}
 				}
 				if p.RowDrop != nil {
 					b.Drop = p.RowDrop(item)
@@ -294,7 +294,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 		})
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "list", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
+		Name: "list", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
 		OnFocus: func() {
 			if r.at.Get() < 0 && len(p.Items) > 0 {
 				r.at.Set(0)

@@ -46,14 +46,25 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 	if s := form.Problem(); s != "" {
 		problem = widgets.ErrorText(s)
 	}
-	return ui.Column(ui.StackProps{Classes: []string{"{{.Kebab}}"}, Gap: 14},
+	saveButton := widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "Save",
+		Loading: form.Sending(),
+		OnClick: form.Submit,
+	})
+	resetButton := ui.ButtonWith(ui.ButtonProps{
+		Text:     "Reset",
+		Variant:  ui.Ghost,
+		Disabled: !form.Dirty(),
+		OnClick:  form.Reset,
+	})
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"{{.Kebab}}"}, Gap: 14},
 {{- range .Fields}}
 		{{.Show}},
 {{- end}}
 		problem,
-		ui.Row(ui.StackProps{Gap: 8},
-			widgets.ActionButton(widgets.ActionButtonProps{Text: "Save", Loading: form.Sending(), OnClick: form.Submit}),
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Reset", Disabled: !form.Dirty(), OnClick: form.Reset})))
+		ui.Row(ui.StackProps{Gap: 8}, saveButton, resetButton),
+	)
 }
 
 // validate{{.Data}} says what is wrong with the values. The keys are the names given to FormField.

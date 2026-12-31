@@ -9,16 +9,16 @@ import (
 
 // Tooltip explains its child after the pointer has rested on it for a moment.
 func Tooltip(s string, child ui.Node) ui.Node {
-	return HoverCard(HoverCardProps{Child: child, Classes: []string{"tooltip"}, Placement: ui.PlaceAbove, Passive: true}, ui.Text(s))
+	return HoverCard(HoverCardProps{Child: child, CSSClasses: []string{"tooltip"}, Placement: ui.PlaceAbove, Passive: true}, ui.Text(s))
 }
 
 // HoverCardProps configures a HoverCard.
 type HoverCardProps struct {
-	Child     ui.Node
-	Classes   []string // of the popup; "card" by default
-	Placement ui.Placement
-	Delay     time.Duration // 0 means half a second
-	Passive   bool          // the popup ignores the pointer
+	Child      ui.Node
+	CSSClasses []string // of the popup; "card" by default
+	Placement  ui.Placement
+	Delay      time.Duration // 0 means half a second
+	Passive    bool          // the popup ignores the pointer
 }
 
 // HoverCard shows more about its child while the pointer is on it or, unless Passive is set, on
@@ -37,8 +37,8 @@ func hoverCard(ctx ui.Context, p hoverCardProps) ui.Node {
 	if p.Delay == 0 {
 		p.Delay = 500 * time.Millisecond
 	}
-	if p.Classes == nil {
-		p.Classes = []string{"card"}
+	if p.CSSClasses == nil {
+		p.CSSClasses = []string{"card"}
 	}
 	ui.UseEffect(ctx, "wait", func() func() {
 		show, delay := over.Get(), p.Delay
@@ -60,14 +60,14 @@ func hoverCard(ctx ui.Context, p hoverCardProps) ui.Node {
 	return ui.Box(ui.BoxProps{
 		Name: "hover", OnPointerEnter: enter, OnPointerLeave: leave,
 		OnPointerDown: func(*ui.PointerEvent) { over.Set(false); visible.Set(false) },
-	}, p.Child, when(visible.Get(), ui.Popup(ui.PopupProps{Classes: p.Classes, Placement: p.Placement, Gap: 6, Passive: p.Passive, Persistent: true}, card)))
+	}, p.Child, when(visible.Get(), ui.Popup(ui.PopupProps{CSSClasses: p.CSSClasses, Placement: p.Placement, Gap: 6, Passive: p.Passive, Persistent: true}, card)))
 }
 
 // PopoverProps configures a Popover.
 type PopoverProps struct {
-	Classes   []string // in addition to "popover"
-	Placement ui.Placement
-	Open      ui.Binding[bool]
+	CSSClasses []string // in addition to "popover"
+	Placement  ui.Placement
+	Open       ui.Binding[bool]
 	// Trigger returns what opens the popover, usually a button that calls toggle.
 	Trigger func(toggle func()) ui.Node
 	// Content is evaluated while the popover is open. close closes it.
@@ -83,19 +83,19 @@ func popover(ctx ui.Context, p PopoverProps) ui.Node {
 	var panel ui.Node
 	if open.Get() {
 		close := func() { open.Set(false) }
-		panel = ui.Popup(ui.PopupProps{Classes: classes("popover", p.Classes), Placement: p.Placement, Gap: 6, OnDismiss: close}, p.Content(close))
+		panel = ui.Popup(ui.PopupProps{CSSClasses: classes("popover", p.CSSClasses), Placement: p.Placement, Gap: 6, OnDismiss: close}, p.Content(close))
 	}
 	return ui.Box(ui.BoxProps{Name: "hover"}, p.Trigger(func() { open.Set(!open.Get()) }), panel)
 }
 
 // DialogProps configures a Dialog.
 type DialogProps struct {
-	ID      string
-	Classes []string
-	Title   string
-	Text    string
-	Width   float64 // 0 means 440
-	Tone    Tone    // shows an icon
+	ID         string
+	CSSClasses []string
+	Title      string
+	Text       string
+	Width      float64 // 0 means 440
+	Tone       Tone    // shows an icon
 	// Footer is at the bottom, usually buttons.
 	Footer []ui.Node
 	// OnClose is called when the user presses Escape or clicks on the close button or, unless
@@ -117,7 +117,7 @@ func Dialog(p DialogProps, children ...ui.Node) ui.Node {
 	}
 	var mark, close ui.Node
 	if p.Tone != Neutral {
-		mark = ui.Icon(ui.IconProps{Icon: p.Tone.icon(), Size: 20, Classes: []string{string(p.Tone)}})
+		mark = ui.Icon(ui.IconProps{Icon: p.Tone.icon(), Size: 20, CSSClasses: []string{string(p.Tone)}})
 	}
 	if p.OnClose != nil && !p.Modal {
 		close = closeButton(p.OnClose)
@@ -129,7 +129,7 @@ func Dialog(p DialogProps, children ...ui.Node) ui.Node {
 			}
 		}},
 			ui.Box(ui.BoxProps{
-				Name: "dialog", ID: p.ID, Classes: p.Classes, Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(100)},
+				Name: "dialog", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(100)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 			},
 				when(p.Title != "" || close != nil, partOf("header", mark, part("title", p.Title), ui.Spacer(), close)),
@@ -183,12 +183,12 @@ func confirmDialog(ctx ui.Context, p ConfirmDialogProps) ui.Node {
 
 // DrawerProps configures a Drawer.
 type DrawerProps struct {
-	ID      string
-	Classes []string
-	Title   string
-	Width   float64 // 0 means 360
-	Left    bool    // at the left edge instead of the right one
-	OnClose func()
+	ID         string
+	CSSClasses []string
+	Title      string
+	Width      float64 // 0 means 360
+	Left       bool    // at the left edge instead of the right one
+	OnClose    func()
 }
 
 // Drawer shows a panel along the edge of the window, above everything else, for as long as it
@@ -202,13 +202,13 @@ func Drawer(p DrawerProps, children ...ui.Node) ui.Node {
 		justify, side = ui.JustifyStart, "left"
 	}
 	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
+		ui.Box(ui.BoxProps{Name: "backdrop", CSSClasses: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
 			ui.Box(ui.BoxProps{
-				Name: "drawer", ID: p.ID, Classes: classes(side, p.Classes), Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(90)},
+				Name: "drawer", ID: p.ID, CSSClasses: classes(side, p.CSSClasses), Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(90)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 			},
 				partOf("header", part("title", p.Title), ui.Spacer(), closeButton(p.OnClose)),
-				ui.ScrollView(ui.ScrollProps{Classes: []string{"body"}, Gap: 12}, children...))))
+				ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"body"}, Gap: 12}, children...))))
 }
 
 var _ = icons.X

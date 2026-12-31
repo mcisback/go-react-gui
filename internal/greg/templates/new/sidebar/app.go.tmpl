@@ -30,11 +30,19 @@ func App(ctx ui.Context) ui.Node {
 			page = ui.Keyed(n.Label, ui.Component(n.Show))
 		}
 	}
-	// Components show messages with widgets.UseToasts.
+
+	brand := ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "{{.Title}}")
+	sidebar := ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
+		brand,
+		widgets.NavList(widgets.NavListProps{Items: items, Value: current.Bind()}),
+	)
+	content := ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page)
+
+	// The Toaster lets all components show messages, with widgets.UseToasts.
 	return widgets.Toaster(widgets.ToasterProps{},
-		ui.Row(ui.StackProps{Classes: []string{"layout"}, Grow: 1},
-			ui.Column(ui.StackProps{Classes: []string{"navigation"}},
-				ui.TextWith(ui.TextProps{Classes: []string{"brand"}}, "{{.Title}}"),
-				widgets.NavList(widgets.NavListProps{Items: items, Value: current.Bind()})),
-			ui.ScrollView(ui.ScrollProps{Classes: []string{"content"}}, page)))
+		ui.Row(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
+			sidebar,
+			content,
+		),
+	)
 }

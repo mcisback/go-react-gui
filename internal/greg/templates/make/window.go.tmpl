@@ -12,13 +12,22 @@ type {{.Name}}Props struct {
 
 // {{.Name}} is a window of its own, which is open for as long as it is rendered.
 func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
-	return ui.SubWindow(ui.WindowProps{Title: "{{.Title}}", Width: 480, Height: 320, OnClose: p.OnClose},
-		ui.ComponentWith({{.Private}}Content, p))
+	window := ui.WindowProps{
+		Title:   "{{.Title}}",
+		Width:   480,
+		Height:  320,
+		OnClose: p.OnClose,
+	}
+	return ui.SubWindow(window, ui.ComponentWith({{.Private}}Content, p))
 }
 
 func {{.Private}}Content(ctx ui.Context, p {{.Name}}Props) ui.Node {
+	content := widgets.Paragraph("The content of the window.")
+	closeButton := ui.Button("Close", p.OnClose)
+
 	return ui.Column(ui.StackProps{Grow: 1, Gap: 12, Padding: 20},
-		widgets.Paragraph("The content of the window."),
+		content,
 		ui.Spacer(),
-		ui.Button("Close", p.OnClose))
+		closeButton,
+	)
 }

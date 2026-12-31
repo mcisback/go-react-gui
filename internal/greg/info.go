@@ -307,6 +307,9 @@ func (c *cli) upgrade(args []string) error {
 	if _, err := goOutput(".", "tool", toolPath, "styles", "build"); err != nil && !strings.Contains(err.Error(), errNoStyles.Error()) {
 		return err
 	}
+	if err := c.updateCode("."); err != nil {
+		return err
+	}
 	if now.framework == p.framework {
 		fmt.Fprintf(c.out, "The project uses GoReactGUI %s already.\n", p.framework)
 	} else {

@@ -132,7 +132,7 @@ var catalog = []*widget{
 
 	// Text
 	{name: "Text", pkg: "ui", group: "Text", page: "text.md#text", about: "a text", words: "text", code: `ui.Text({{label}})`},
-	{name: "TextWith", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with classes for a stylesheet", words: "styled text", code: `ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, {{label}})`},
+	{name: "TextWith", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with classes for a stylesheet", words: "styled text", code: `ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, {{label}})`},
 	{name: "StyledText", pkg: "ui", group: "Text", page: "text.md#text", about: "a text with its own size and color", words: "logo text,big text", code: `ui.StyledText(ui.TextStyle{Size: 24, Weight: ui.WeightBold}, {{label}})`},
 	{name: "Heading", pkg: "widgets", group: "Text", page: "text.md#heading-paragraph-caption-label", about: "a heading", words: "heading,title,headline,header", code: `widgets.Heading(1, {{label}})`},
 	{name: "Paragraph", pkg: "widgets", group: "Text", page: "text.md#heading-paragraph-caption-label", about: "a longer text", words: "paragraph,description,intro,text", code: `widgets.Paragraph({{label}})`},
@@ -165,7 +165,7 @@ var catalog = []*widget{
 	{name: "Box", pkg: "ui", group: "Containers", page: "containers.md#box", about: "a box that can be styled and clicked", words: "box,tile,area,panel,container",
 		events: []event{{"Click", "func(*ui.PointerEvent)", byClick}, {"Hover", "func(over bool)", "when the pointer comes and goes"}},
 		code: `ui.Box(ui.BoxProps{
-	Classes: []string{"card"}, Focusable: true, Cursor: ui.CursorPointer, OnClick: {{on "Click"}},
+	CSSClasses: []string{"card"}, Focusable: true, Cursor: ui.CursorPointer, OnClick: {{on "Click"}},
 	OnPointerEnter: func(*ui.PointerEvent) { {{call "Hover" "true"}} },
 	OnPointerLeave: func(*ui.PointerEvent) { {{call "Hover" "false"}} },
 }, ui.Text({{label}}))`},
@@ -256,7 +256,7 @@ var catalog = []*widget{
 		return ui.Column(ui.StackProps{Gap: 10}, ui.Text("The content"), ui.Button("Close", close))
 	},
 })`},
-	{name: "Popup", pkg: "ui", group: "Dialogs, messages and popups", page: "overlays.md#popup", about: "anything above the other elements", words: "popup,pop up,overlay", open: true, code: `ui.Popup(ui.PopupProps{Classes: []string{"card"}, Gap: 4, OnDismiss: p.OnClose}, ui.Text({{label}}))`},
+	{name: "Popup", pkg: "ui", group: "Dialogs, messages and popups", page: "overlays.md#popup", about: "anything above the other elements", words: "popup,pop up,overlay", open: true, code: `ui.Popup(ui.PopupProps{CSSClasses: []string{"card"}, Gap: 4, OnDismiss: p.OnClose}, ui.Text({{label}}))`},
 
 	// Feedback
 	{name: "Alert", pkg: "widgets", group: "Feedback", page: "feedback.md#alert", about: "a message in the page", words: "alert,message,warning,notice,banner,notification", events: []event{{"Close", "func()", "when the user closes it; stop rendering it then"}},

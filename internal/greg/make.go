@@ -44,7 +44,7 @@ func render(name string, data any) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("template %s: %w\n%s", name, err, b.Bytes())
 	}
-	return code, nil
+	return spread(code)
 }
 
 // kind is something that "greg make" generates.

@@ -41,7 +41,7 @@ func Code(s string) ui.Node { return ui.Box(ui.BoxProps{Name: "code"}, ui.Text(s
 func CodeBlock(s string) ui.Node { return ui.ComponentWith(codeBlock, s) }
 
 func codeBlock(ctx ui.Context, s string) ui.Node {
-	return ui.Stack(ui.StackProps{Classes: []string{"codeblock"}},
+	return ui.Stack(ui.StackProps{CSSClasses: []string{"codeblock"}},
 		SelectableText(s),
 		ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(4), Right: ui.Px(4)}}, CopyButton(CopyButtonProps{Text: s})))
 }
@@ -55,7 +55,7 @@ func SelectableText(s string) ui.Node {
 			rows++
 		}
 	}
-	return ui.TextArea(ui.TextAreaProps{Rows: rows, TextFieldProps: ui.TextFieldProps{Value: s, ReadOnly: true, Classes: []string{"plain"}}})
+	return ui.TextArea(ui.TextAreaProps{Rows: rows, TextFieldProps: ui.TextFieldProps{Value: s, ReadOnly: true, CSSClasses: []string{"plain"}}})
 }
 
 // Quote shows a quotation. Its name in stylesheets is "quote".

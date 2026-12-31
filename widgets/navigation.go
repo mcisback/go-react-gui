@@ -31,11 +31,11 @@ func (t TabItem) id() string {
 
 // TabsProps configures Tabs.
 type TabsProps struct {
-	ID      string
-	Classes []string
-	Items   []TabItem
-	Value   ui.Binding[string] // ID of the visible tab
-	Default string             // by default the first one
+	ID         string
+	CSSClasses []string
+	Items      []TabItem
+	Value      ui.Binding[string] // ID of the visible tab
+	Default    string             // by default the first one
 	// Vertical puts the tabs at the side.
 	Vertical bool
 	// Keep leaves the pages that were visible before in place, so that they keep their
@@ -106,7 +106,7 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 		case on:
 			pages = append(pages, ui.Keyed(id, partOf("panel", t.Content)))
 		case p.Keep && seen.Current[id]:
-			pages = append(pages, ui.Keyed(id, ui.Box(ui.BoxProps{Part: "panel", Classes: []string{"hidden"}}, t.Content)))
+			pages = append(pages, ui.Keyed(id, ui.Box(ui.BoxProps{Part: "panel", CSSClasses: []string{"hidden"}}, t.Content)))
 		}
 	}
 	class := ""
@@ -121,8 +121,8 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 			}
 		}
 	}
-	return ui.Box(ui.BoxProps{Name: "tabs", ID: p.ID, Classes: classes(class, p.Classes), Composite: true},
-		ui.Box(ui.BoxProps{Part: "list", Classes: classes(class, nil), Focusable: true, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "tabs", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true},
+		ui.Box(ui.BoxProps{Part: "list", CSSClasses: classes(class, nil), Focusable: true, OnKeyDown: func(e *ui.KeyEvent) {
 			switch e.Key {
 			case ui.KeyArrowLeft, ui.KeyArrowUp:
 				move(now-1, -1)
@@ -164,17 +164,17 @@ func Breadcrumb(max int, crumbs ...Crumb) ui.Node {
 	}
 	var out []ui.Node
 	arrow := func() ui.Node {
-		return ui.Icon(ui.IconProps{Icon: icons.ChevronRight, Size: 12, Classes: []string{"muted"}})
+		return ui.Icon(ui.IconProps{Icon: icons.ChevronRight, Size: 12, CSSClasses: []string{"muted"}})
 	}
 	for i, c := range crumbs {
 		if i > 0 {
 			out = append(out, arrow())
 		}
 		if i == 1 && len(hidden) > 0 {
-			out = append(out, MenuButton(MenuButtonProps{Variant: ui.Ghost, Classes: []string{"icon-button", "close"}, Icon: icons.More, Items: hidden}), arrow())
+			out = append(out, MenuButton(MenuButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Icon: icons.More, Items: hidden}), arrow())
 		}
 		if i == len(crumbs)-1 || c.OnClick == nil {
-			out = append(out, icon(c.Icon, 14), ui.TextWith(ui.TextProps{Classes: []string{"current"}}, c.Label))
+			out = append(out, icon(c.Icon, 14), ui.TextWith(ui.TextProps{CSSClasses: []string{"current"}}, c.Label))
 			continue
 		}
 		out = append(out, ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, OnClick: c.OnClick}, icon(c.Icon, 14), ui.Text(c.Label)))
@@ -184,11 +184,11 @@ func Breadcrumb(max int, crumbs ...Crumb) ui.Node {
 
 // PaginationProps configures a Pagination.
 type PaginationProps struct {
-	ID       string
-	Classes  []string
-	Pages    int
-	Value    ui.Binding[int] // beginning with 0
-	OnChange func(int)
+	ID         string
+	CSSClasses []string
+	Pages      int
+	Value      ui.Binding[int] // beginning with 0
+	OnChange   func(int)
 }
 
 // Pagination chooses one of several pages of a list. Its name in stylesheets is "pagination".
@@ -198,7 +198,7 @@ func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, 0, p.OnChange)
 	now := max(0, min(v.Get(), p.Pages-1))
 	arrow := func(i *icons.Icon, to int) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Classes: []string{"icon-button"}, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
+		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button"}, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
 	}
 	out := []ui.Node{arrow(icons.ChevronLeft, now-1)}
 	last := -1
@@ -213,7 +213,7 @@ func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 		last = i
 		out = append(out, ui.Keyed(i, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, State: selected(i == now), Text: fmt.Sprint(i + 1), OnClick: func() { v.Set(i) }})))
 	}
-	return ui.Box(ui.BoxProps{Name: "pagination", ID: p.ID, Classes: p.Classes}, append(out, arrow(icons.ChevronRight, now+1))...)
+	return ui.Box(ui.BoxProps{Name: "pagination", ID: p.ID, CSSClasses: p.CSSClasses}, append(out, arrow(icons.ChevronRight, now+1))...)
 }
 
 // NavItem is an entry of a NavList.
@@ -236,11 +236,11 @@ func (n NavItem) id() string {
 
 // NavListProps configures a NavList.
 type NavListProps struct {
-	ID      string
-	Classes []string
-	Items   []NavItem
-	Value   ui.Binding[string] // ID of the current entry
-	Default string
+	ID         string
+	CSSClasses []string
+	Items      []NavItem
+	Value      ui.Binding[string] // ID of the current entry
+	Default    string
 	// Compact shows only icons, with the labels as tooltips.
 	Compact  bool
 	OnChange func(string)
@@ -301,7 +301,7 @@ func navList(ctx ui.Context, p NavListProps) ui.Node {
 		}
 		return out
 	}
-	return ui.Box(ui.BoxProps{Name: "navlist", ID: p.ID, Classes: p.Classes, Composite: true}, add(p.Items, 0)...)
+	return ui.Box(ui.BoxProps{Name: "navlist", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true}, add(p.Items, 0)...)
 }
 
 // Steps shows how far the user is in a sequence. now is the index of the current step. Its name

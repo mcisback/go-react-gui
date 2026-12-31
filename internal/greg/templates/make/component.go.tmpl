@@ -23,15 +23,20 @@ func {{.Name}}(ctx ui.Context{{if .Fields}}, p {{.Name}}Props{{end}}) ui.Node {
 {{- if .Controller}}
 	c := ui.UseController(ctx, New{{.Name}}Controller)
 {{end}}
-	{{if .Style}}return ui.Scoped(ui.ScopeProps{Name: "{{.Name}}", Styles: {{.Sheet}}},
-		{{end}}{{if not .Style}}return {{end}}ui.Column(ui.StackProps{ {{- if not .Style}}Classes: []string{"{{.Kebab}}"}, Gap: 8{{end}}},
-			{{- range .Fields}}
-			{{.Show}},
-			{{- else}}
-			ui.Text("{{.Title}}"),
-			{{- end}}
-			{{- if .Controller}}
-			ui.Button(fmt.Sprint("Clicked ", c.Count.Get(), " times"), c.Click),
-			{{- end}}
-		){{if .Style}}){{end}}
+{{- if .Controller}}
+	button := ui.Button(fmt.Sprint("Clicked ", c.Count.Get(), " times"), c.Click)
+{{end}}
+	{{if .Style}}content{{else}}return{{end}} {{if .Style}}:= {{end}}ui.Column(ui.StackProps{ {{- if not .Style}}CSSClasses: []string{"{{.Kebab}}"}, Gap: 8{{end}}},
+		{{- range .Fields}}
+		{{.Show}},
+		{{- else}}
+		ui.Text("{{.Title}}"),
+		{{- end}}
+		{{- if .Controller}}
+		button,
+		{{- end}}
+	)
+	{{- if .Style}}
+	return ui.Scoped(ui.ScopeProps{Name: "{{.Name}}", Styles: {{.Sheet}}}, content)
+	{{- end}}
 }

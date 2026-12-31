@@ -145,7 +145,7 @@ func App(ctx ui.Context) ui.Node {
 	search := func() { name.Set(strings.TrimSpace(text.Get())) }
 	again := func() { attempt.Set(attempt.Get() + 1) }
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{Value: text.Bind(), OnSubmit: search, Icon: icons.Search, AutoFocus: true, Style: ui.Style{Grow: 1}}),
 			ui.Button("Show", search)),

@@ -397,3 +397,38 @@ func TestOutline(t *testing.T) {
 		}
 	})
 }
+
+func TestButtonWithoutFunction(t *testing.T) {
+	var log []string
+	add := func(s string) func() { return func() { log = append(log, s) } }
+	step := func(name string, want ...string) {
+		t.Helper()
+		if !slices.Equal(log, want) {
+			t.Errorf("%s: %q, want %q", name, log, want)
+		}
+		log = nil
+	}
+	_, _, text := app(t, func(ui.Context) ui.Node {
+		plain, both, own := ui.Button("plain"), ui.Button("both", add("1"), nil, add("2")), ui.Button("own", add("own"))
+		disabled := ui.ButtonWith(ui.ButtonProps{Text: "off", Disabled: true})
+		return ui.Box(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log = append(log, "card") }},
+			ui.Listen(ui.Listeners{OnClick: add("listen")}, plain, own, disabled), both, ui.Button("alone"), ui.Button("nil", nil))
+	}, func(w *headless.Window) {
+		w.Click("plain")
+		step("a button without a function", "listen")
+		w.Press(ui.KeyEnter, 0)
+		step("with the keyboard", "listen")
+		w.Click("own")
+		step("a button that handles it itself", "own")
+		w.Click("off")
+		step("disabled")
+		w.Click("both")
+		step("several functions", "1", "2")
+		w.Click("alone")
+		w.Click("nil")
+		step("in a card that can be clicked", "card", "card")
+	})
+	if !strings.Contains(text, "(OnClick)") {
+		t.Error(text)
+	}
+}

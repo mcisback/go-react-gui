@@ -8,10 +8,10 @@ import (
 
 // ScrollProps configures a ScrollView.
 type ScrollProps struct {
-	ID      string
-	Classes []string
-	Gap     float64 // between the children
-	Style   Style   // of the visible area
+	ID         string
+	CSSClasses []string
+	Gap        float64 // between the children
+	Style      Style   // of the visible area
 	// Horizontal also scrolls sideways. The content is then as wide as it needs to be.
 	Horizontal bool
 	// ContentWidth fixes the width of the content if Horizontal is set.
@@ -96,7 +96,7 @@ func scrollView(ctx Context, p scrollProps) Node {
 			class = []string{"horizontal"}
 		}
 		return box(&BoxProps{
-			Part: "thumb", Classes: class, Style: Style{AlignSelf: AlignStart},
+			Part: "thumb", CSSClasses: class, Style: Style{AlignSelf: AlignStart},
 			OnPointerDown: func(e *PointerEvent) {
 				if e.Button != ButtonPrimary {
 					return
@@ -134,7 +134,7 @@ func scrollView(ctx Context, p scrollProps) Node {
 		children = append(children, thumb(true))
 	}
 	return box(&BoxProps{
-		Name: "scroll", ID: p.ID, Classes: p.Classes, Style: st, scroller: s,
+		Name: "scroll", ID: p.ID, CSSClasses: p.CSSClasses, Style: st, scroller: s,
 		OnScroll: func(e *ScrollEvent) {
 			// At the end, the scroll view around this one continues.
 			if s.Set(s.X()+e.DX, s.Y()+e.DY) {
@@ -165,9 +165,9 @@ func scrollView(ctx Context, p scrollProps) Node {
 
 // VirtualListProps configures a VirtualList.
 type VirtualListProps struct {
-	ID      string
-	Classes []string
-	Style   Style
+	ID         string
+	CSSClasses []string
+	Style      Style
 
 	Count     int     // of rows
 	RowHeight float64 // of each row; 0 means 32
@@ -232,6 +232,6 @@ func virtualList(ctx Context, p VirtualListProps) Node {
 		rows = append(rows, Box(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))
 	}
 	return ScrollView(ScrollProps{
-		ID: p.ID, Classes: p.Classes, Style: p.Style, Horizontal: p.Horizontal, ContentWidth: p.ContentWidth, Handle: p.Handle,
+		ID: p.ID, CSSClasses: p.CSSClasses, Style: p.Style, Horizontal: p.Horizontal, ContentWidth: p.ContentWidth, Handle: p.Handle,
 	}, rows...)
 }

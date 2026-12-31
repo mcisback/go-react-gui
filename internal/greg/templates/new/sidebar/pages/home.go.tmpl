@@ -10,13 +10,20 @@ import (
 // Home is the first page.
 func Home(ctx ui.Context) ui.Node {
 	toasts := widgets.UseToasts(ctx)
-	return ui.Column(ui.StackProps{Classes: []string{"page"}},
-		widgets.Heading(1, "Home"),
-		widgets.Paragraph("This is pages/home.go. Its colors and spaces are in styles/app.scss."),
-		widgets.EmptyState(widgets.EmptyStateProps{
-			Icon: icons.Star, Title: "Nothing here yet", Text: "Your application starts here.",
-			Action: ui.Button("Say hello", func() {
-				toasts.Show(widgets.Toast{Tone: widgets.Success, Title: "Hello!"})
-			}),
-		}))
+	sayHello := func() { toasts.Show(widgets.Toast{Tone: widgets.Success, Title: "Hello!"}) }
+
+	title := widgets.Heading(1, "Home")
+	hint := widgets.Paragraph("This is pages/home.go. Its colors and spaces are in styles/app.scss.")
+	nothing := widgets.EmptyState(widgets.EmptyStateProps{
+		Icon:   icons.Star,
+		Title:  "Nothing here yet",
+		Text:   "Your application starts here.",
+		Action: ui.Button("Say hello", sayHello),
+	})
+
+	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
+		title,
+		hint,
+		nothing,
+	)
 }

@@ -102,7 +102,7 @@ import (
 func App(ctx ui.Context) ui.Node {
 	contacts := ui.UseState(ctx, "contacts", examples)
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Contacts"),
 		widgets.DataGrid(widgets.DataGridProps[Contact, int]{
 			Rows:    contacts.Get(),
@@ -162,9 +162,9 @@ func App(ctx ui.Context) ui.Node {
 
 	found := matching(contacts.Get(), query.Get())
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Contacts"),
-		ui.Row(ui.StackProps{Classes: []string{"toolbar-row"}},
+		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 			widgets.SearchInput(widgets.InputProps{Value: query.Bind(), Style: ui.Style{Width: ui.Px(260)}}),
 			widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get())))),
 		widgets.DataGrid(widgets.DataGridProps[Contact, int]{
@@ -338,9 +338,9 @@ func Contacts(ctx ui.Context) ui.Node {
 		})
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Contacts"),
-		ui.Row(ui.StackProps{Classes: []string{"toolbar-row"}},
+		ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 			widgets.SearchInput(widgets.InputProps{Value: query.Bind(), Style: ui.Style{Width: ui.Px(260)}}),
 			widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get()))),
 			ui.Spacer(),
@@ -467,7 +467,7 @@ func write(path string, contacts []Contact) error {
 Place it in `app.go`, before the button *New contact*. The row above the table then is:
 
 ```go
-ui.Row(ui.StackProps{Classes: []string{"toolbar-row"}},
+ui.Row(ui.StackProps{CSSClasses: []string{"toolbar-row"}},
 	widgets.SearchInput(widgets.InputProps{Value: query.Bind(), Style: ui.Style{Width: ui.Px(260)}}),
 	widgets.Caption(fmt.Sprintf("%d of %d", len(found), len(contacts.Get()))),
 	ui.Spacer(),

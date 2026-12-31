@@ -23,8 +23,8 @@ func Wrap(p StackProps, children ...Node) Node {
 
 // GridProps configures a Grid.
 type GridProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 	// Columns is the number of columns, which are equally wide. With MinColumn instead,
 	// there are as many as fit with at least that width.
 	Columns   int
@@ -44,7 +44,7 @@ func Grid(p GridProps, children ...Node) Node {
 	if p.Gap != 0 {
 		s.Gap = p.Gap
 	}
-	return box(&BoxProps{Name: "grid", ID: p.ID, Classes: p.Classes, Style: s}, false, children)
+	return box(&BoxProps{Name: "grid", ID: p.ID, CSSClasses: p.CSSClasses, Style: s}, false, children)
 }
 
 // Painter draws the content of a box; see BoxProps.Draw.
@@ -76,14 +76,14 @@ func Canvas(p BoxProps, draw func(*Painter), children ...Node) Node {
 
 // IconProps configures an Icon.
 type IconProps struct {
-	ID      string
-	Classes []string
-	Part    string
-	Icon    *icons.Icon
-	Size    float64 // 0 means 16
-	Width   float64 // of the lines, on the grid of 24 units; 0 means that of the icon
-	Color   Color   // by default that of the text
-	Style   Style
+	ID         string
+	CSSClasses []string
+	Part       string
+	Icon       *icons.Icon
+	Size       float64 // 0 means 16
+	Width      float64 // of the lines, on the grid of 24 units; 0 means that of the icon
+	Color      Color   // by default that of the text
+	Style      Style
 }
 
 // Icon shows an icon in the color of the text. Its name in stylesheets is "icon".
@@ -94,7 +94,7 @@ func Icon(p IconProps) Node {
 	set(&st.Height, Px(p.Size))
 	set(&st.AlignSelf, AlignCenter)
 	if p.Icon == nil {
-		return Box(BoxProps{Name: "icon", ID: p.ID, Classes: p.Classes, Part: p.Part, Style: st})
+		return Box(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st})
 	}
 	path, err := p.Icon.Path()
 	if err != nil {
@@ -109,7 +109,7 @@ func Icon(p IconProps) Node {
 	if p.Color.IsSet() {
 		st.TextColor = p.Color
 	}
-	return Box(BoxProps{Name: "icon", ID: p.ID, Classes: p.Classes, Part: p.Part, Style: st, Draw: func(c *Painter) {
+	return Box(BoxProps{Name: "icon", ID: p.ID, CSSClasses: p.CSSClasses, Part: p.Part, Style: st, Draw: func(c *Painter) {
 		size := math.Min(c.Width, c.Height)
 		if filled {
 			c.FillIcon(path, 0, 0, size, c.Color)

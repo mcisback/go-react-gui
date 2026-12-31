@@ -153,7 +153,7 @@ fits.
 open := ui.UseState(ctx, "open", false)
 var popup ui.Node
 if open.Get() {
-	popup = ui.Popup(ui.PopupProps{Classes: []string{"menu"}, Gap: 4, OnDismiss: func() { open.Set(false) }}, ui.Text("Anything you like"))
+	popup = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Gap: 4, OnDismiss: func() { open.Set(false) }}, ui.Text("Anything you like"))
 }
 return ui.Row(ui.StackProps{}, ui.ButtonWith(ui.ButtonProps{Text: "Open", OnClick: func() { open.Set(true) }}, popup))
 ```

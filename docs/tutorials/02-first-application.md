@@ -55,7 +55,7 @@ The last word, `App`, is the name of a function. This function is in `app.go`, a
 ```go
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Text("Hello from Water"))
 }
 ```
@@ -84,7 +84,7 @@ import (
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Water"),
 		ui.Text("0 of 8 glasses"),
 		ui.Row(ui.StackProps{Gap: 8},
@@ -125,7 +125,7 @@ func App(ctx ui.Context) ui.Node {
 	drink := func() { glasses.Set(glasses.Get() + 1) }
 	reset := func() { glasses.Set(0) }
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Water"),
 		ui.Text(fmt.Sprintf("%d of %d glasses", glasses.Get(), goal)),
 		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal}),
@@ -176,7 +176,7 @@ How things look is not in the Go code, but in a **stylesheet**. If you know CSS,
 progress { width: 260px; }
 ```
 
-The first part belongs to the class `app`, which the column has in `Classes`. It puts everything into the middle. The second one is for a class `number` that does not exist yet. Give it to the
+The first part belongs to the class `app`, which the column has in `CSSClasses`. It puts everything into the middle. The second one is for a class `number` that does not exist yet. Give it to the
 text. Replace the line with `ui.Text(fmt.Sprintf(…))` in `app.go`, so that the file looks like this:
 
 <!-- file: app.go -->
@@ -199,9 +199,9 @@ func App(ctx ui.Context) ui.Node {
 	drink := func() { glasses.Set(glasses.Get() + 1) }
 	reset := func() { glasses.Set(0) }
 
-	return ui.Column(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Water"),
-		ui.TextWith(ui.TextProps{Classes: []string{"number"}}, fmt.Sprint(glasses.Get())),
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(glasses.Get())),
 		widgets.Caption(fmt.Sprintf("of %d glasses", goal)),
 		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal}),
 		ui.Row(ui.StackProps{Gap: 8},
@@ -260,7 +260,7 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 		message = "Done for today!"
 	}
 	return widgets.Card(widgets.CardProps{Title: p.Title},
-		ui.TextWith(ui.TextProps{Classes: []string{"number"}}, fmt.Sprint(count.Get())),
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(count.Get())),
 		widgets.Caption(message),
 		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(count.Get()) / float64(p.Goal)}),
 		ui.Row(ui.StackProps{Gap: 8},
@@ -283,7 +283,7 @@ import (
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	return ui.Row(ui.StackProps{Classes: []string{"app"}, Grow: 1},
+	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.ComponentWith(components.Counter, components.CounterProps{Title: "Water", Goal: 8}),
 		ui.ComponentWith(components.Counter, components.CounterProps{Title: "Coffee", Goal: 3}))
 }

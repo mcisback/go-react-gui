@@ -8,9 +8,9 @@ import (
 
 // WindowProps configures a SubWindow.
 type WindowProps struct {
-	// ID and Classes are for stylesheets, in which the name is "window".
-	ID      string
-	Classes []string
+	// ID and CSSClasses are for stylesheets, in which the name is "window".
+	ID         string
+	CSSClasses []string
 
 	Title string
 	// Width and Height are the initial size in logical units; 0 means 480 by 320.
@@ -52,7 +52,7 @@ func subWindow(ctx Context, p WindowProps) Node {
 	set(&p.Width, 480)
 	set(&p.Height, 320)
 	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
-		Mode: scene.WindowPortal, Handle: handle, ID: p.ID, Classes: p.Classes,
+		Mode: scene.WindowPortal, Handle: handle, ID: p.ID, Classes: p.CSSClasses,
 		Title: p.Title, Width: p.Width, Height: p.Height, MinWidth: p.MinWidth, MinHeight: p.MinHeight,
 		FixedSize: p.FixedSize, Modal: p.Modal, BehindCurrentWindows: p.BehindCurrentWindows, OnClose: p.OnClose,
 	}, []Node{windowContext.Provide(Window{handle}, p.children...)})
@@ -83,10 +83,10 @@ const (
 
 // PopupProps configures a Popup.
 type PopupProps struct {
-	// ID and Classes are for stylesheets, in which the name is "popup". The
+	// ID and CSSClasses are for stylesheets, in which the name is "popup". The
 	// built-in themes have the classes "menu" and "tooltip".
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 
 	Placement  Placement
 	Gap        float64 // distance from the anchor, or from the edge of the window
@@ -116,7 +116,7 @@ type PopupProps struct {
 // backend that has the Popups capability, it can extend beyond the window.
 func Popup(p PopupProps, children ...Node) Node {
 	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
-		Mode: scene.PopupPortal, ID: p.ID, Classes: p.Classes, Placement: p.Placement, Gap: p.Gap,
+		Mode: scene.PopupPortal, ID: p.ID, Classes: p.CSSClasses, Placement: p.Placement, Gap: p.Gap,
 		MatchWidth: p.MatchWidth, Passive: p.Passive, OnClose: p.OnDismiss,
 		X: p.X, Y: p.Y, Inside: p.Inside, Persistent: p.Persistent, Attached: p.Attached,
 	}, children)

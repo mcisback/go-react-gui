@@ -150,9 +150,9 @@ type ScopeProps struct {
 	Name string
 	// Styles is the stylesheet of the component. It applies only inside of it.
 	Styles *Stylesheet
-	// ID and Classes let the surroundings select this instance.
-	ID      string
-	Classes []string
+	// ID and CSSClasses let the surroundings select this instance.
+	ID         string
+	CSSClasses []string
 	// Override is a further stylesheet for this instance alone. For all instances,
 	// use Theme.OverrideComponent.
 	Override *Stylesheet
@@ -185,9 +185,9 @@ func Scoped(p ScopeProps, children ...Node) Node {
 		id, classes string
 		override    *Stylesheet
 	}
-	return runtime.HostContext(token{def, p.ID, strings.Join(p.Classes, " "), p.Override}, func(outer any) any {
+	return runtime.HostContext(token{def, p.ID, strings.Join(p.CSSClasses, " "), p.Override}, func(outer any) any {
 		c := *outer.(*scene.Context)
-		c.Scope = &style.Scope{Def: def, ID: p.ID, Classes: p.Classes, Override: p.Override, Parent: c.Scope}
+		c.Scope = &style.Scope{Def: def, ID: p.ID, Classes: p.CSSClasses, Override: p.Override, Parent: c.Scope}
 		return &c
 	}, children)
 }

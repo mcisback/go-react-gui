@@ -178,8 +178,8 @@ func byName(a, b Entry) int {
 
 // ExplorerProps configures an Explorer.
 type ExplorerProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 	// Folder is the visible folder. Without it, the explorer begins with Default, or the
 	// home folder of the user.
 	Folder   ui.Binding[string]
@@ -385,7 +385,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 		Columns: []widgets.Column[Entry]{
 			{Title: "Name", Width: 300, Value: func(e Entry) string { return e.Name }, Compare: byName, Cell: func(e Entry) ui.Node {
 				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter, Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
-					ui.Icon(ui.IconProps{Icon: IconFor(e), Classes: []string{map[bool]string{true: "folder", false: "file"}[e.Folder]}}), ui.TextWith(ui.TextProps{MaxLines: 1}, e.Name))
+					ui.Icon(ui.IconProps{Icon: IconFor(e), CSSClasses: []string{map[bool]string{true: "folder", false: "file"}[e.Folder]}}), ui.TextWith(ui.TextProps{MaxLines: 1}, e.Name))
 			}},
 			{Title: "Size", Width: 90, Align: ui.AlignEnd, Value: func(e Entry) string {
 				if e.Folder {
@@ -436,7 +436,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	if !r.done {
 		status = "Reading\u2026"
 	}
-	return ui.Box(ui.BoxProps{Name: "explorer", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style, Drop: dropInto(now, dropped), OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "explorer", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Drop: dropInto(now, dropped), OnKeyDown: func(e *ui.KeyEvent) {
 		switch {
 		case e.Key == ui.KeyBackspace && e.Mods == 0, e.Key == ui.KeyArrowUp && e.Mods.Has(ui.ModAlt):
 			up()
@@ -483,8 +483,8 @@ func PathBreadcrumb(path, root string, visit func(folder string)) ui.Node {
 
 // FolderTreeProps configures a FolderTree.
 type FolderTreeProps struct {
-	ID      string
-	Classes []string
+	ID         string
+	CSSClasses []string
 	// Roots are the folders at the top; by default those of Roots.
 	Roots      []string
 	Value      ui.Binding[string] // the selected folder
@@ -577,7 +577,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 		drop = func(e *ui.DropEvent, to widgets.TreePlace[string]) { into(to.Parent).OnDrop(e) }
 	}
 	return widgets.Tree(widgets.TreeProps[string]{
-		ID: p.ID, Classes: p.Classes, Style: p.Style, Roots: roots, Open: open.Bind(), Mode: widgets.SelectOne,
+		ID: p.ID, CSSClasses: p.CSSClasses, Style: p.Style, Roots: roots, Open: open.Bind(), Mode: widgets.SelectOne,
 		Children: func(f string) []string { return known.Get()[f].folders },
 		// Until a folder was read, it may contain something.
 		Branch: func(f string) bool { b := known.Get()[f]; return !b.done || len(b.folders) > 0 },
@@ -592,7 +592,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 			b := known.Get()[f]
 			switch {
 			case b.err != nil:
-				i, note = icons.Lock, ui.TextWith(ui.TextProps{Classes: []string{"small", "muted"}}, "no access")
+				i, note = icons.Lock, ui.TextWith(ui.TextProps{CSSClasses: []string{"small", "muted"}}, "no access")
 			case open && !b.done:
 				note = widgets.Spinner(12)
 			case open:
@@ -602,7 +602,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 			if name == string(filepath.Separator) || name == "." || filepath.Dir(f) == f {
 				name = f
 			}
-			return ui.Fragment(ui.Icon(ui.IconProps{Icon: i, Classes: []string{"folder"}}), ui.TextWith(ui.TextProps{MaxLines: 1}, name), note)
+			return ui.Fragment(ui.Icon(ui.IconProps{Icon: i, CSSClasses: []string{"folder"}}), ui.TextWith(ui.TextProps{MaxLines: 1}, name), note)
 		},
 		Selection: ui.Bind(widgets.NewSelection(v.Get()), func(s widgets.Selection[string]) {
 			if k := s.Keys(); len(k) == 1 && k[0] != v.Get() {

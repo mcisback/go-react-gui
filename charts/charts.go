@@ -93,9 +93,9 @@ type Reference struct {
 
 // ChartProps configures a Chart.
 type ChartProps struct {
-	ID      string
-	Classes []string
-	Title   string
+	ID         string
+	CSSClasses []string
+	Title      string
 	// Labels name the values of series without X.
 	Labels []string
 	Series []Series
@@ -264,7 +264,7 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 		title = ui.TextWith(ui.TextProps{Part: "title"}, p.Title)
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "chart", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style, Focusable: true,
+		Name: "chart", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true,
 		OnBlur: func() { set(spot{}) },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			switch e.Key {
@@ -581,12 +581,12 @@ func (d *data) tip() ui.Node {
 	} else {
 		x = float64(at.index)
 	}
-	rows := []ui.Node{ui.TextWith(ui.TextProps{Classes: []string{"strong"}}, d.formatX(x, at.index))}
+	rows := []ui.Node{ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, d.formatX(x, at.index))}
 	add := func(j int, value string) {
 		name := d.p.Series[j].Name
 		rows = append(rows, ui.Box(ui.BoxProps{Part: "tiprow"},
 			ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: d.colors[j]}}), ui.Text(name), ui.Spacer(),
-			ui.TextWith(ui.TextProps{Classes: []string{"strong"}}, value)))
+			ui.TextWith(ui.TextProps{CSSClasses: []string{"strong"}}, value)))
 	}
 	for j := range d.p.Series {
 		o := &d.p.Series[j]

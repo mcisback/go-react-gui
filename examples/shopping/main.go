@@ -29,7 +29,7 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 	if p.Item.Done {
 		classes = append(classes, "done")
 	}
-	return ui.Row(ui.StackProps{Classes: classes},
+	return ui.Row(ui.StackProps{CSSClasses: classes},
 		ui.Checkbox(ui.CheckProps{Label: p.Item.Name, Checked: p.Item.Done, OnChange: p.OnToggle}),
 		ui.Spacer(),
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Remove", OnClick: p.OnRemove}))
@@ -95,11 +95,11 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, ui.TextWith(ui.TextProps{Classes: []string{"muted"}}, "Nothing to buy."))
+		rows = append(rows, ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, "Nothing to buy."))
 	}
 
-	return ui.Column(ui.StackProps{Classes: []string{"shopping"}, Grow: 1},
-		ui.TextWith(ui.TextProps{Classes: []string{"title"}}, "Shopping"),
+	return ui.Column(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1},
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"title"}}, "Shopping"),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.TextField(ui.TextFieldProps{
 				Value: name.Get(), OnChange: name.Set, OnSubmit: add,

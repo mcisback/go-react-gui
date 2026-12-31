@@ -124,19 +124,19 @@ func App(ctx ui.Context) ui.Node {
 			columns = append(columns, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{doc, name, remove})))
 		}
 		content = ui.Fragment(
-			ui.Row(ui.StackProps{Classes: kit.Class("columns")}, columns...),
+			ui.Row(ui.StackProps{CSSClasses: kit.Class("columns")}, columns...),
 			ui.Box(ui.BoxProps{
-				Classes: kit.Class("trash"),
-				Drop:    ui.Drop(func(cards []Card, _ *ui.DropEvent) { remove(cards[0]) }),
+				CSSClasses: kit.Class("trash"),
+				Drop:       ui.Drop(func(cards []Card, _ *ui.DropEvent) { remove(cards[0]) }),
 			}, ui.Icon(ui.IconProps{Icon: icons.Trash, Size: 18}), ui.Text("Drop a card here to delete it")))
 	}
-	return ui.Box(ui.BoxProps{Classes: kit.Class("board"), OnShortcut: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{CSSClasses: kit.Class("board"), OnShortcut: func(e *ui.KeyEvent) {
 		if e.Key == ui.KeyZ && e.Mods.Primary() {
 			doc.Undo()
 			e.StopPropagation()
 		}
 	}},
-		ui.Row(ui.StackProps{Classes: kit.Class("head")}, kit.Label("brand", "Board"), ui.Spacer(),
+		ui.Row(ui.StackProps{CSSClasses: kit.Class("head")}, kit.Label("brand", "Board"), ui.Spacer(),
 			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: map[bool]string{true: "Back to the board", false: "Appearance"}[settings.Get()], OnClick: func() { settings.Set(!settings.Get()) }})),
 		content, doc.Notice())
 }
@@ -165,9 +165,9 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 			})
 		}
 	}
-	return ui.Box(ui.BoxProps{Classes: kit.Class("lane"), Drop: ui.Drop(func(c []Card, _ *ui.DropEvent) { put(c[0], len(cards)) })},
-		ui.Row(ui.StackProps{Classes: kit.Class("lanehead")}, kit.Label("strong", p.Name), widgets.Badge(fmt.Sprint(len(cards)), widgets.Neutral)),
-		ui.ScrollView(ui.ScrollProps{Classes: kit.Class("cards")},
+	return ui.Box(ui.BoxProps{CSSClasses: kit.Class("lane"), Drop: ui.Drop(func(c []Card, _ *ui.DropEvent) { put(c[0], len(cards)) })},
+		ui.Row(ui.StackProps{CSSClasses: kit.Class("lanehead")}, kit.Label("strong", p.Name), widgets.Badge(fmt.Sprint(len(cards)), widgets.Neutral)),
+		ui.ScrollView(ui.ScrollProps{CSSClasses: kit.Class("cards")},
 			widgets.Sortable(widgets.SortableProps[Card, int]{
 				Items: cards, Key: func(c Card) int { return c.ID }, Drag: true,
 				Item:   func(c Card) ui.Node { return ui.ComponentWith(CardView, CardProps{p, c}) },
@@ -203,13 +203,13 @@ func CardView(ctx ui.Context, p CardProps) ui.Node {
 		details = append(details, widgets.Badge(c.Tag, widgets.Info))
 	}
 	for _, f := range c.Files {
-		details = append(details, ui.Keyed(f, ui.Row(ui.StackProps{Classes: kit.Class("file")},
+		details = append(details, ui.Keyed(f, ui.Row(ui.StackProps{CSSClasses: kit.Class("file")},
 			ui.Icon(ui.IconProps{Icon: icons.File, Size: 13}), ui.TextWith(ui.TextProps{MaxLines: 1}, filepath.Base(f)))))
 	}
-	return widgets.ContextMenu(menu, ui.Box(ui.BoxProps{Classes: kit.Class("card"), Drop: ui.DropFiles(attach)},
-		ui.Row(ui.StackProps{Classes: kit.Class("line")},
-			ui.TextWith(ui.TextProps{Classes: kit.Class("name")}, c.Title),
-			widgets.MenuButton(widgets.MenuButtonProps{Icon: icons.More, Classes: []string{"icon-button"}, Variant: ui.Ghost, Items: menu})),
+	return widgets.ContextMenu(menu, ui.Box(ui.BoxProps{CSSClasses: kit.Class("card"), Drop: ui.DropFiles(attach)},
+		ui.Row(ui.StackProps{CSSClasses: kit.Class("line")},
+			ui.TextWith(ui.TextProps{CSSClasses: kit.Class("name")}, c.Title),
+			widgets.MenuButton(widgets.MenuButtonProps{Icon: icons.More, CSSClasses: []string{"icon-button"}, Variant: ui.Ghost, Items: menu})),
 		when(len(details) > 0, ui.Wrap(ui.StackProps{Gap: 6}, details...))))
 }
 
