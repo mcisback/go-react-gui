@@ -24,7 +24,7 @@ greg dev
 > **Status: early.** Everything here works and is tested automatically on Windows, macOS and Linux, but it has hardly been used by hand yet, and the API
 > may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
 
-**Contents:** [Why?](#why) · [A complete application](#a-complete-application) · [Installation](#installation) ·
+**Contents:** [Why?](#why) · [Compared with Electron, Tauri, Wails and Fyne](#compared-with-electron-tauri-wails-and-fyne) · [A complete application](#a-complete-application) · [Installation](#installation) ·
 [Tutorials](#tutorials) · [Documentation](#documentation) · [greg](#greg-the-command-line-tool) · [Examples](#examples) · [A tour](#a-tour) · [Controllers](#controllers) ·
 [Backends](#backends) · [Limitations](#limitations) · [Performance](#performance) · [How it works](#how-it-works) ·
 [Development](#development) · [Roadmap](#roadmap) · [License](#license)
@@ -40,6 +40,66 @@ greg dev
 - **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginForm` writes the first version for you, with fields, checks, and a controller for the logic if you want one. Then it explains how to use it.
 - **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
 - **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
+
+## Compared with Electron, Tauri, Wails and Fyne
+
+Every other framework asks you to give something up. With Electron, Tauri and Wails, your application is a website in a window: you write it in HTML, CSS and JavaScript, and then connect it with the language that does the
+work. Fyne stays in Go, but it needs a C compiler, and you update the widgets yourself.
+
+**GoReactGUI is the only one of the five that asks for none of that:** one language, no browser, no C compiler, components and state like in React, and more than 100 ready-made components that fit together.
+
+| | **GoReactGUI** | Electron | Tauri | Wails | Fyne |
+| --- | --- | --- | --- | --- | --- |
+| You write | **Go, and nothing else** | JavaScript, HTML, CSS | Rust, JavaScript, HTML, CSS | Go, JavaScript, HTML, CSS | Go |
+| What draws the window | **its own GPU renderer, the same on every system** | Chromium, in every application | the browser of the system: Chromium on Windows, WebKit on macOS and Linux | as with Tauri | its own GPU renderer |
+| You install | **Go** | Node.js | Rust, C++ build tools or Xcode tools, WebKitGTK on Linux | Go, usually npm; Xcode tools on macOS; gcc and WebKitGTK on Linux | Go and a C compiler |
+| Applications for all three systems from one computer | **`greg package -target macos,windows,linux`** | yes, with Electron Packager | Windows from elsewhere only ["as a last resort"](https://v2.tauri.app/distribute/windows-installer/) | [with Docker](https://v3.wails.io/guides/build/cross-platform) for macOS and Linux | [with a C compiler for each system](https://docs.fyne.io/started/cross-compiling/), or Docker |
+| The interface | **follows the state, as in React** | follows the state with a web framework of your choice | as with Electron | as with Electron | you change widgets, or bind data to them |
+| Components | **100+ included: forms, data grid, charts, dates, file explorer, command palette** | you choose web libraries, and combine them | as with Electron | as with Electron | included: forms, lists, table, tree; no charts |
+| Look | **SCSS with live changes, and themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11** | CSS | CSS | CSS | a theme in Go |
+
+### The same application, measured
+
+A window with a text and a button that counts, built with each of them for release:
+
+| | **GoReactGUI** | Electron | Tauri | Wails | Fyne |
+| --- | --- | --- | --- | --- | --- |
+| Size of what you ship | **8.3 MB** | 290 MB | 3.5 MB + browser of the system | 9.2 MB + browser of the system | 22 MB |
+| Memory, all processes | **137 MB** | 293 MB | 341 MB | 390 MB | 136 MB |
+| Processes | **1** | 6 | 3 | 8 | 1 |
+| From the start until you see it | **0.13 s** | 0.13 s | 0.20 s | 0.19 s | 0.10 s |
+
+**35 times smaller than Electron, and less than half the memory of everything with a browser.** Tauri has the smallest file, because the browser is not in it. In memory, it is there again. Fyne needs as little memory and opens a blink earlier, but its file is almost three times as large.
+
+<sub>Electron 45.8.3, Tauri 2.13.1, Wails 3.2.0 and Fyne 2.8.5, in December 2026, on Linux/arm64 in a virtual machine without a graphics card, so all of them drew in software. Median of several runs; memory that processes share is counted once. Other systems give other numbers. Measure it
+yourself with [`benchmarks/comparison`](benchmarks/comparison).</sub>
+
+### What that means every day
+
+**A click is a function call.** With Electron, reading a file on a click takes code in three places: the page, a preload script, and the main process. With Tauri and Wails, the call goes from JavaScript to another language and back. Here, it is this:
+
+<!-- given: func readNotes() string { return "" } -->
+
+```go
+notes := ui.UseState(ctx, "notes", "")
+open := func() { notes.Set(readNotes()) }
+
+return ui.Column(
+	ui.Button("Open", open),
+	ui.Text(notes.Get()),
+)
+```
+
+- **You come from Electron?** Keep what you like: components, state, stylesheets, changes that appear at once. Leave the 280 MB, and the second language, behind.
+- **You come from Tauri or Wails?** The window looks the same on every system, because the same code draws it. There are no versions of a browser to test, and no bridge between two languages.
+- **You come from Fyne?** No C compiler anymore, so every system is one flag away. The interface follows your data by itself, stylesheets change it while it runs, and data grid, charts and file explorer are already there.
+
+**When is another one the better choice?** If you already have a web application, Electron and Tauri can show it. If you need phones, look at Tauri or Fyne. And screen readers cannot use applications made with GoReactGUI [yet](#limitations). For a desktop application in Go, start here:
+
+```sh
+go install github.com/mcisback/go-react-gui/greg@latest
+greg new MyApp
+```
 
 ## A complete application
 

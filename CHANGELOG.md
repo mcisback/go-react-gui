@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- The README compares GoReactGUI with Electron, Tauri, Wails and Fyne, with measured numbers. `benchmarks/comparison` contains the applications and the scripts, to repeat it.
+
 ## 0.10.0 (2026-12-31)
 
 Names that say what they do: the plain name takes only content, and `…WithProps` takes properties first. This breaks existing code, and
