@@ -280,8 +280,10 @@ func (c *cli) upgrade(args []string) error {
 		return err
 	}
 	switch {
-	case p.module == framework || p.framework == "":
-		return fmt.Errorf("the module %s does not use GoReactGUI", p.module)
+	case p.module == framework:
+		return fmt.Errorf("%s is the folder of GoReactGUI itself, not of an application.\nGo to the folder of your application first, for example: cd ../my-app", p.root)
+	case p.framework == "":
+		return fmt.Errorf("the module %s in %s does not use GoReactGUI", p.module, p.root)
 	case p.replaced:
 		return errors.New("the project uses GoReactGUI from a local folder; remove the replace line from go.mod first")
 	}

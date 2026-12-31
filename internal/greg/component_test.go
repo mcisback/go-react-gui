@@ -153,6 +153,16 @@ func TestHandover(t *testing.T) {
 	}
 }
 
+func TestUpgradeInTheWrongFolder(t *testing.T) {
+	other := t.TempDir()
+	write(t, other, "go.mod", "module example.com/other\n\ngo 1.25.0\n")
+	for dir, want := range map[string]string{"../..": "the folder of GoReactGUI itself", other: "example.com/other in "} {
+		if out, code := fast(t, dir, "", "upgrade", "dev"); code != 1 || !strings.Contains(out, want) {
+			t.Errorf("%s: exit code %d: %s", dir, code, out)
+		}
+	}
+}
+
 func TestTargets(t *testing.T) {
 	for name, want := range map[string]string{
 		"macos": "darwin/universal", "macos-silicon": "darwin/arm64", "macOS-ARM64": "darwin/arm64", "darwin/amd64": "darwin/amd64", "macos_x86_64": "darwin/amd64",
