@@ -137,3 +137,6 @@ compares pixels, and must pass on both backends.
 
 One commit per feature or fix, each of which builds and passes the tests. The first line says what
 the commit does, in the imperative: "Add TextField", not "Added" or "Changes".
+
+Contributions are published under the [MIT license](LICENSE) of the project. If you add a dependency,
+check its license and add it to [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

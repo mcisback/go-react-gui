@@ -442,7 +442,8 @@ style property or a theme.
 
 ## License
 
-No license has been chosen yet. Until then, the usual copyright applies and others may not
-use or distribute the code. The SDL library in `backend/sdl` is under the
-[zlib license](backend/sdl/internal/libsdl/LICENSE-SDL.txt). The built-in Go fonts and the
-other dependencies have licenses of their own.
+[MIT](LICENSE). You may use GoReactGUI in open and in commercial applications.
+
+Applications also contain SDL, the Go fonts and some libraries, all under permissive licenses that
+ask for a notice. Ship [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) with your application; it
+contains all texts.
