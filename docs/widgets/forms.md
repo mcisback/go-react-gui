@@ -10,7 +10,11 @@ while saving, and what the server says.
 
 ```sh
 greg make:form Contact name:text email:email born:date
+greg make:component LoginForm                             # the same with questions
 ```
+
+The page that shows the form decides what happens, with the properties `Save`, `OnSaved` and `OnFailed`. With `-controller`, that is up to a [controller](../controllers.md) next to it, with the methods `Validate`, `OnSubmit`, `OnSuccess` and
+`OnFailure`. [The tutorial about a login](../tutorials/15-login-form.md) shows it step by step.
 
 ## A complete form
 
@@ -76,7 +80,7 @@ func AccountForm(ctx ui.Context) ui.Node {
 			ui.ButtonWith(ui.ButtonProps{
 				Variant:  ui.Ghost,
 				Text:     "Reset",
-				Disabled: !form.Dirty(),
+				Disabled: !form.Dirty() || form.Sending(),
 				OnClick:  form.Reset,
 			}),
 		),
@@ -105,12 +109,12 @@ they had a chance to enter it.
 | --- | --- |
 | `Values()`, `Set(v)` | all values; replaces them |
 | `Submit()` | checks, and saves |
-| `Reset()` | back to `Initial` |
+| `Reset()` | back to `Initial`. A `Submit` that is still running goes on, but the form does not show its result |
 | `Dirty()` | something differs from `Initial` |
 | `Valid()` | nothing is wrong |
 | `Sending()` | `Submit` is running |
 | `Failed()` | the last attempt has failed, until the next one |
-| `Succeeded()` | the last attempt has worked, until the user changes something |
+| `Succeeded()` | the last attempt has worked, until something changes |
 | `Problem()` | the error that your `Submit` returned, as text |
 | `Problems()` | everything that is wrong, for example for a list above the form |
 

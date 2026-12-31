@@ -37,7 +37,7 @@ greg dev
 - **More than 100 components are ready:** inputs, forms, menus, dialogs, tables with 100,000 rows, trees, calendars, charts with a million values, a file explorer. All of them can be used with the keyboard.
   [See them all](docs/widgets/README.md).
 - **It looks good.** Themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11, light and dark, and your own in SCSS, with transitions, shadows, gradients and blur.
-- **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginButton` writes the first version for you, and explains how to use it.
+- **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginForm` writes the first version for you, with fields, checks, and a controller for the logic if you want one. Then it explains how to use it.
 - **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
 - **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
 
@@ -119,7 +119,8 @@ Step by step, with every line of code. Each one builds a complete application. A
 | [<img src="docs/images/tutorials/budget-overview.png" width="280" alt="Numbers and charts">](docs/tutorials/05-budget-dashboard.md)<br>**[Budget](docs/tutorials/05-budget-dashboard.md)**<br>pages, charts, shared data | [<img src="docs/images/tutorials/editor-menu.png" width="280" alt="A menu">](docs/tutorials/06-text-editor.md)<br>**[Text editor](docs/tutorials/06-text-editor.md)**<br>menus, shortcuts, file dialogs | [<img src="docs/images/tutorials/github-found.png" width="280" alt="Data of a project">](docs/tutorials/07-loading-data.md)<br>**[Loading data](docs/tutorials/07-loading-data.md)**<br>goroutines, errors, canceling |
 | [<img src="docs/images/tutorials/notes-windows.png" width="280" alt="Two windows">](docs/tutorials/08-several-windows.md)<br>**[Several windows](docs/tutorials/08-several-windows.md)**<br>that share their data | [<img src="docs/images/tutorials/dial.png" width="280" alt="Three dials">](docs/tutorials/09-your-own-component.md)<br>**[Your own component](docs/tutorials/09-your-own-component.md)**<br>drawing, mouse, keyboard | [<img src="docs/images/tutorials/look-dark.png" width="280" alt="A dark violet theme">](docs/tutorials/10-your-own-look.md)<br>**[Your own look](docs/tutorials/10-your-own-look.md)**<br>themes, dark mode |
 
-Also: [Install everything](docs/tutorials/01-install.md), [a file manager](docs/tutorials/11-file-manager.md), and [publishing](docs/tutorials/12-publishing.md) with an icon and packages for all systems.
+Also: [Install everything](docs/tutorials/01-install.md), [a file manager](docs/tutorials/11-file-manager.md), [a board with cards](docs/tutorials/13-board.md) that can be dragged, [controllers](docs/tutorials/14-controllers.md), [a login form](docs/tutorials/15-login-form.md)
+that works or fails, and [publishing](docs/tutorials/12-publishing.md) with an icon and packages for all systems.
 
 ## Documentation
 
@@ -155,8 +156,8 @@ All examples in the documentation are compiled by a test.
 | --- | --- |
 | `greg new Notes -template sidebar` | creates a project that runs; templates `starter`, `sidebar`, `blank` |
 | `greg dev` | runs it, and applies changes while you work |
-| `greg make:component LoginButton` | creates a component. It recognizes the button in the name, asks, and tells you how to use it. That works for all ready-made components |
-| `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event, next to the component in `components/loginform` |
+| `greg make:component LoginButton` | creates a component in a folder of its own. It recognizes the button in the name, asks what you want, and tells you how to use it. That works for all ready-made components |
+| `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event: `OnSubmit`, `OnSuccess`, `OnFailure`. With `-style`, it also gets a stylesheet |
 | `greg make:page`, `form`, `dialog`, `window`, `store` … | generates other code |
 | `greg dev -trace`, `greg events`, `greg drive` | shows what happens, who handles what, and uses the application without a window |
 | `greg list:components`, `greg list:widgets` | shows what there is, in your project and ready-made |
@@ -547,6 +548,8 @@ style property or a theme.
 - [x] Charts, file explorer
 - [x] Application icons, packages for macOS, Windows and Linux
 - [x] Command line tool with templates, generators and live changes
+- [x] Drag and drop, also of files from other applications
+- [x] Controllers, events between components, tools that show what happens
 - [ ] Docking, code editor
 - [ ] Input methods with a preview in the text
 - [ ] Accessibility

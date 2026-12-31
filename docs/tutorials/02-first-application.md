@@ -354,7 +354,7 @@ func App(ctx ui.Context) ui.Node {
 greg make:component LoginButton
 ```
 
-It asks whether you want a button, writes the file, and tells you which lines to add to your application, also for reacting to clicks. Try it with `NoteTextArea` or `VolumeSlider`, too.
+It asks whether you want a button, and whether it should have a [controller](14-controllers.md) or a stylesheet of its own; press Enter if you do not know. Then it writes the file, and tells you which lines to add to your application, also for reacting to clicks. Try it with `NoteTextArea` or `VolumeSlider`, too.
 `greg list:widgets` shows what there is.
 
 Two things to notice:

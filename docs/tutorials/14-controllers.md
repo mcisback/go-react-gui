@@ -4,6 +4,8 @@ A login with everything that belongs to it: checks, a slow server, errors, and a
 
 <img src="../images/tutorials/login-error.png" width="420" alt="A form with an error below the password">
 
+You only need a form? [Tutorial 15](15-login-form.md) lets greg write it. Here, you build everything by hand, to see how it fits together.
+
 You learn what a [controller](../controllers.md) is, how components talk to each other, and how to [find mistakes](../debugging.md). You should know [the first two tutorials](README.md).
 
 - [Step 1: the project](#step-1-the-project)
@@ -361,3 +363,5 @@ greg test
 
 - Put the logic of an earlier tutorial into a controller: `greg make:controller` helps. The [budget](05-budget-dashboard.md) is a good one.
 - Add a page to sign up that sends `LoggedIn`, too. The application does not have to change for it.
+
+Next: [A login form that greg writes](15-login-form.md). It does the same with less code of your own.

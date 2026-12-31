@@ -338,7 +338,7 @@ func checkContact(c Contact) widgets.Problems {
 - **`FormField`** connects one input with one field of the type. The function returns *where* the value is: `&c.Name`.
 - **`Validate`** returns messages by name. They appear only after the user has left the field, or has tried to save.
 
-This form saves at once. If saving takes time, or can fail, add `Submit`; see [Forms](../widgets/forms.md#saving).
+This form saves at once. If saving takes time, or can fail, add `Submit`, and `OnFailure` for what should happen then; see [Forms](../widgets/forms.md#saving), and [the tutorial about a login](15-login-form.md).
 
 greg can write such a file for you: `greg make:form Contact name:text email:email birthday:date`.
 

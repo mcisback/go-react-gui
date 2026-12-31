@@ -1452,11 +1452,11 @@ Form manages the values of a form: which fields were touched, what is wrong, and
 | `Failed() bool` | Failed reports whether the last attempt to submit has failed: Submit returned an error or problems. It ends with the next attempt, or with Reset. if form.Failed() { message = widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "Login failed", Text: form.Problem()}) } |
 | `Problem() string` | Problem returns what to show for the form as a whole. |
 | `Problems() (names []string, all Problems)` | Problems returns everything that is wrong, for a summary. It is empty before the first attempt to submit. |
-| `Reset()` | Reset returns to the initial values and forgets all problems. |
+| `Reset()` | Reset returns to the initial values and forgets all problems. If Submit is still running, it goes on, and OnSuccess or OnFailure is called at the end, but the form does not show the result anymore. |
 | `Sending() bool` | Sending reports whether Submit is running. |
 | `Set(v T)` | Set changes the values from outside, for example after loading them. |
 | `Submit()` | Submit checks the values and, if nothing is wrong, calls FormOptions.Submit. It does nothing while that is still running. |
-| `Succeeded() bool` | Succeeded reports whether the last attempt to submit has worked. It ends when the user changes something, with the next attempt, or with Reset. |
+| `Succeeded() bool` | Succeeded reports whether the last attempt to submit has worked. It ends when something changes, with the next attempt, or with Reset. |
 | `Valid() bool` | Valid reports whether Validate finds nothing wrong. |
 | `Values() T` | Values returns the current values. |
 

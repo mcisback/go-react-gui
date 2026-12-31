@@ -148,6 +148,9 @@ older value still uses.
 
 ## A form with validation
 
+For more than one field, use [`UseForm`](widgets/forms.md), or let greg write the form: `greg make:component LoginForm`. It also shows what went wrong while saving; see
+[When it fails](widgets/forms.md#when-it-fails). With a single field, it is quickly done by hand:
+
 Complain only after the first attempt to submit, and from then on immediately. Move the focus to
 the first problem.
 
