@@ -63,7 +63,7 @@ keys go through the menus.
 
 ## Toolbar
 
-Commands as buttons with icons, and their label and keys as a tooltip. An empty command `{}` makes a gap. Further elements can follow, such as a
+Commands as buttons with icons, and their label and keys as a tooltip. An empty command `{}` makes a line between groups. Further elements can follow, such as a
 search field.
 
 ## StatusBar
@@ -72,7 +72,7 @@ A line at the bottom for short information. It takes any elements.
 
 ## ContextMenu
 
-Opens with a right click, or with the menu key.
+Opens with a right click.
 
 <!-- show: contextmenu 340x170 right=60,50 -->
 <img src="../images/widgets/contextmenu.png" width="340" alt="A menu at the pointer">

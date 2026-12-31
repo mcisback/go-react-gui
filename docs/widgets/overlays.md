@@ -96,7 +96,7 @@ func Files(ctx ui.Context) ui.Node {
 ```
 
 `UseToasts` must be called in a component *below* the `Toaster`, not in the one that renders it. `Show` works from any goroutine, and returns a
-number for `Dismiss`. `Duration` changes how long the message stays; the time stops while the pointer is over it.
+number for `Dismiss`. `Duration` changes how long the message stays; with a negative one, until the user closes it.
 
 ## Tooltip
 

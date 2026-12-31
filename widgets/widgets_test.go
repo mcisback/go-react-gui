@@ -1052,3 +1052,64 @@ func TestSmallThings(t *testing.T) {
 		}
 	})
 }
+
+func TestHoverCard(t *testing.T) {
+	for _, inside := range []bool{false, true} { // the popup is drawn in the window, or in its own
+		for _, passive := range []bool{false, true} {
+			clicks := 0
+			b := headless.New(func(w *headless.Window) {
+				card := func() *headless.Window {
+					w.Frame()
+					for _, o := range append([]*headless.Window{w}, w.Windows...) {
+						if strings.Contains(o.Text(), "More") {
+							return o
+						}
+					}
+					return nil
+				}
+				wait := func(open bool) {
+					t.Helper()
+					for end := time.Now().Add(3 * time.Second); (card() != nil) != open; time.Sleep(5 * time.Millisecond) {
+						if time.Now().After(end) {
+							t.Fatalf("inside %v, passive %v: open should be %v", inside, passive, open)
+						}
+					}
+				}
+				r := w.Find("Child")
+				w.Move(r.X+2, r.Y+2)
+				wait(true)
+				if passive {
+					w.Move(700, 500)
+					wait(false)
+					return
+				}
+				// From the child to the card, where a click works, and away.
+				c := card()
+				if c != w {
+					w.Move(-1, -1)
+				}
+				more := c.Find("More")
+				c.Move(more.X+3, more.Y+3)
+				time.Sleep(300 * time.Millisecond)
+				wait(true)
+				c.Click("More")
+				if clicks != 1 {
+					t.Errorf("inside %v: %d clicks", inside, clicks)
+				}
+				c.Move(-1, -1)
+				if c == w {
+					w.Move(700, 500)
+				}
+				wait(false)
+			})
+			if inside {
+				b.Limit = &backend.Capabilities{}
+			}
+			if err := ui.Run(ui.WindowOptions{Backend: b, Width: 800, Height: 600, OnError: func(err error) { t.Error(err) }}, func(ctx ui.Context) ui.Node {
+				return page(HoverCard(HoverCardProps{Child: ui.Text("Child"), Delay: time.Millisecond, Passive: passive}, ui.Button("More", func() { clicks++ })))
+			}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}

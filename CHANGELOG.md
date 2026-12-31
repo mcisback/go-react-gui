@@ -36,6 +36,7 @@ compile without changes.
 - Axes could pass a negative zero to `Format`, which was visible as "-0".
 - `Heatmap` with `Numbers` shows whole numbers without decimals.
 - `files.Preview` spoke of a folder when a file was missing.
+- The pointer can move into a `HoverCard`, as its option `Passive` promised.
 
 ## 0.3.0 (2026-12-31)
 

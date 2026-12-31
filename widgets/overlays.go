@@ -21,7 +21,8 @@ type HoverCardProps struct {
 	Passive   bool          // the popup ignores the pointer
 }
 
-// HoverCard shows more about its child while the pointer is on it.
+// HoverCard shows more about its child while the pointer is on it or, unless Passive is set, on
+// the card itself.
 func HoverCard(p HoverCardProps, content ...ui.Node) ui.Node {
 	return ui.ComponentWith(hoverCard, hoverCardProps{p, content})
 }
@@ -40,17 +41,26 @@ func hoverCard(ctx ui.Context, p hoverCardProps) ui.Node {
 		p.Classes = []string{"card"}
 	}
 	ui.UseEffect(ctx, "wait", func() func() {
-		if !over.Get() {
-			visible.Set(false)
-			return nil
+		show, delay := over.Get(), p.Delay
+		if !show {
+			if p.Passive || !visible.Get() {
+				visible.Set(false)
+				return nil
+			}
+			delay = 200 * time.Millisecond // time to reach the card
 		}
-		t := time.AfterFunc(p.Delay, func() { visible.Set(true) })
+		t := time.AfterFunc(delay, func() { visible.Set(show) })
 		return func() { t.Stop() }
 	}, ui.On(over.Get()))
+	enter, leave := func(*ui.PointerEvent) { over.Set(true) }, func(*ui.PointerEvent) { over.Set(false) }
+	card := ui.Fragment(p.content...)
+	if !p.Passive {
+		card = ui.Box(ui.BoxProps{OnPointerEnter: enter, OnPointerLeave: leave, OnPointerDown: func(e *ui.PointerEvent) { e.StopPropagation() }}, p.content...)
+	}
 	return ui.Box(ui.BoxProps{
-		Name: "hover", OnPointerEnter: func(*ui.PointerEvent) { over.Set(true) }, OnPointerLeave: func(*ui.PointerEvent) { over.Set(false) },
-		OnPointerDown: func(*ui.PointerEvent) { over.Set(false) },
-	}, p.Child, when(visible.Get(), ui.Popup(ui.PopupProps{Classes: p.Classes, Placement: p.Placement, Gap: 6, Passive: true}, p.content...)))
+		Name: "hover", OnPointerEnter: enter, OnPointerLeave: leave,
+		OnPointerDown: func(*ui.PointerEvent) { over.Set(false); visible.Set(false) },
+	}, p.Child, when(visible.Get(), ui.Popup(ui.PopupProps{Classes: p.Classes, Placement: p.Placement, Gap: 6, Passive: p.Passive, Persistent: true}, card)))
 }
 
 // PopoverProps configures a Popover.

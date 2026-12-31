@@ -117,7 +117,7 @@ return widgets.TagInput(widgets.TagInputProps{Default: []string{"go", "desktop"}
 
 ## PinInput
 
-A code of fixed length, such as one from a text message. A code from the clipboard fills all places at once.
+A code with a fixed number of digits, such as one from a text message. Pasting fills all places at once.
 
 <!-- show: pininput 340x90 -->
 <img src="../images/widgets/pininput.png" width="340" alt="Six places, three of them filled">
@@ -127,7 +127,7 @@ code := ui.UseState(ctx, "code", "471")
 return widgets.PinInput(widgets.PinInputProps{Length: 6, Value: code.Bind(), OnComplete: func(code string) { save() }})
 ```
 
-`Secret` shows dots instead of the characters.
+`Secret` shows dots instead of the digits. Everything that is not a digit is ignored.
 
 ## TextField and TextArea
 

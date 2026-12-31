@@ -487,7 +487,7 @@ Heading shows a heading of level 1, the largest, to 4. In stylesheets it is a te
 func HoverCard(p HoverCardProps, content ...ui.Node) ui.Node
 ```
 
-HoverCard shows more about its child while the pointer is on it.
+HoverCard shows more about its child while the pointer is on it or, unless Passive is set, on the card itself.
 
 | Property | Type | |
 | --- | --- | --- |
