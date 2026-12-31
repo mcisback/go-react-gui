@@ -154,6 +154,9 @@ func TestHandover(t *testing.T) {
 }
 
 func TestUpgradeInTheWrongFolder(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the compiled tool")
+	}
 	other := t.TempDir()
 	write(t, other, "go.mod", "module example.com/other\n\ngo 1.25.0\n")
 	for dir, want := range map[string]string{"../..": "the folder of GoReactGUI itself", other: "example.com/other in "} {
