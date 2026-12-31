@@ -7,6 +7,7 @@ import (
 	"log"
 	"math"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 	"unsafe"
@@ -530,7 +531,8 @@ func (w *window) ReadClipboard() (string, error) {
 		return "", sdlError("read clipboard")
 	}
 	defer api.Free(uintptr(unsafe.Pointer(p)))
-	return goString(p), nil
+	// Windows stores line breaks as "\r\n".
+	return strings.ReplaceAll(goString(p), "\r\n", "\n"), nil
 }
 
 // WriteClipboard implements backend.Clipboard.

@@ -172,7 +172,7 @@ type Display struct {
 // capability. Both methods block the window, so they must not wait for long.
 type Clipboard interface {
 	// ReadClipboard returns the text on the clipboard, or an empty string if
-	// it holds no text.
+	// it holds no text. Lines end with "\n", also on Windows.
 	ReadClipboard() (string, error)
 	// WriteClipboard replaces the content. Texts of up to 240 kB must work.
 	WriteClipboard(string) error

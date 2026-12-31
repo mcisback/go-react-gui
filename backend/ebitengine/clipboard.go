@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"runtime"
 	"slices"
+	"strings"
 	"time"
 
 	"golang.design/x/clipboard"
@@ -60,7 +61,8 @@ func (h *host) ReadClipboard() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("read clipboard: %w", err)
 	}
-	return string(text), nil
+	// Windows stores line breaks as "\r\n".
+	return strings.ReplaceAll(string(text), "\r\n", "\n"), nil
 }
 
 // WriteClipboard implements backend.Clipboard.
