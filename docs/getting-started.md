@@ -1,4 +1,4 @@
-# Getting started
+# Getting started without greg
 
 This page builds a shopping list: a text field, a list that scrolls, a stylesheet and a test.
 The result is in [`examples/shopping`](../examples/shopping).
@@ -342,6 +342,7 @@ software that it contains.
 ## What next?
 
 - [Components, state and effects](components.md) explains the rules behind this page.
-- [Widgets](widgets.md) lists what there is.
+- The [tutorials](tutorials/README.md) build larger applications, with greg.
+- The [widget guide](widgets/README.md) shows what there is, with pictures.
 - [`examples/tasks`](../examples/tasks) and [`examples/budget`](../examples/budget) are complete
   applications with undo, saved data and a choice of themes.

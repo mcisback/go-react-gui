@@ -2,6 +2,7 @@
 
 - [The main window](#the-main-window)
 - [In front or behind other windows](#in-front-or-behind-other-windows)
+- [Before the window closes](#before-the-window-closes)
 - [More windows](#more-windows)
 - [Popups](#popups)
 - [Native dialogs](#native-dialogs)
@@ -63,6 +64,28 @@ the focus, but can still be visible above the others. On Linux, the window manag
 Some ignore `BehindCurrentWindows`, and some, above all with Wayland, show a hint instead of putting a new window in
 front.
 
+## Before the window closes
+
+When the user closes the main window, or quits the application in another way, it ends. If something could be lost, ask first:
+
+<!-- given: var changed, asking ui.State[bool] -->
+
+```go
+window := ui.UseWindow(ctx)
+ui.UseCloseRequest(ctx, "unsaved", func() bool {
+	if changed.Get() {
+		asking.Set(true) // shows a question, whose buttons call window.Close
+	}
+	return !changed.Get() // false keeps the window open
+})
+```
+
+The function is asked as long as the component is part of the tree. If several components ask, all of them have to agree. `window.Close()` closes
+without asking. The [tutorial about a text editor](tutorials/06-text-editor.md#step-5-nothing-gets-lost) has the complete dialog. Other windows
+have `OnClose` instead, see below.
+
+A crash or a computer that is switched off does not ask. Save important things early.
+
 ## More windows
 
 A `SubWindow` is open for as long as it is rendered. This needs a backend with the capability
@@ -112,7 +135,7 @@ return ui.ButtonWith(ui.ButtonProps{Text: "More", OnClick: func() { menuOpen.Set
 
 A popup receives the keyboard while it is open. The click that dismisses it does nothing else,
 so a button can open and close the same menu. Popups can contain popups, for submenus. The themes
-have the classes `menu` and `tooltip`. Ready-made [menus and dialogs](components-catalog.md) are in package
+have the classes `menu` and `tooltip`. Ready-made [menus and dialogs](widgets/overlays.md) are in package
 `widgets`.
 
 With SDL, popups are windows of the system and can extend beyond yours. With Ebitengine, they are

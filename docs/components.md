@@ -98,7 +98,11 @@ reported.
 Another key means another instance. That is the way to *reset* a component: a form with
 `ui.Keyed(customer.ID, …)` starts afresh for every customer.
 
-`ui.Fragment` groups nodes without a box around them, for components that return several rows.
+`ui.Fragment` groups nodes without a box around them, for components that return several rows:
+
+```go
+return ui.Fragment(ui.Text("First row"), ui.Text("Second row"))
+```
 
 ## State
 

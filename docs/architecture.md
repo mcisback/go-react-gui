@@ -35,6 +35,8 @@ greg                            the command line tool, in internal/greg: templat
 ├── internal/stylecompiler      SCSS to Go
 └── internal/packager           applications to install
 cmd/goreactgui                  the former name of greg
+internal/docgen, docshots       the reference and the pictures of the documentation
+internal/tutorial               follows the tutorials in tests
 geom                            points, sizes and rectangles
 ```
 

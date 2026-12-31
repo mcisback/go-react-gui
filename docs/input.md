@@ -109,7 +109,7 @@ focused box.
 
 `OnText` receives entered characters, after the keyboard layout and dead keys. A focused box with
 this handler tells the system that text is expected, which matters for input methods. Normally
-you use a [`TextField`](widgets.md#textfield).
+you use a [`TextField`](widgets/inputs.md#textfield-and-textarea).
 
 ## Focus
 

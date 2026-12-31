@@ -1,7 +1,8 @@
 # Recipes
 
-Ready-made menus, dialogs, messages, dropdowns, tooltips and forms are in the
-[component catalog](components-catalog.md). Some recipes here show how such things work inside.
+Short answers to "How do I …?". Ready-made menus, dialogs, messages, dropdowns, tooltips and forms are in the
+[widget guide](widgets/README.md); some recipes here show how such things work inside. If you are new, begin with the
+[tutorials](tutorials/README.md).
 
 - [Loading data](#loading-data)
 - [Waiting for a pause while typing](#waiting-for-a-pause-while-typing)
@@ -14,6 +15,7 @@ Ready-made menus, dialogs, messages, dropdowns, tooltips and forms are in the
 - [A tooltip](#a-tooltip)
 - [Pages and navigation](#pages-and-navigation)
 - [Sharing state in a larger application](#sharing-state-in-a-larger-application)
+- [Opening a web page](#opening-a-web-page)
 - [Letting the user choose the theme](#letting-the-user-choose-the-theme)
 
 ## Loading data
@@ -374,6 +376,29 @@ func CustomerList(ctx ui.Context) ui.Node {
 `Root` owns the state, so every change evaluates it and the components that it places. Use `Memo`
 for the parts that do not depend on it. Keep the logic in functions without `ui`, like
 [`examples/tasks/data.go`](../examples/tasks/data.go), and test them directly.
+
+## Opening a web page
+
+Every system has a program that opens addresses and files with the right application:
+
+```go
+// openWith opens a web address or a file with the program that the user prefers.
+func openWith(target string) error {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("open", target).Start()
+	case "windows":
+		return exec.Command("rundll32", "url.dll,FileProtocolHandler", target).Start()
+	}
+	return exec.Command("xdg-open", target).Start()
+}
+```
+
+```go
+widgets.Link("Read the manual", func() { openWith("https://go.dev/doc") })
+```
+
+Only pass on what you trust. A text from the internet could be the path of a program.
 
 ## Letting the user choose the theme
 

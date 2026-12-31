@@ -34,12 +34,21 @@ import (
 
 func pages(t *testing.T) []string {
 	t.Helper()
-	files, err := filepath.Glob("*.md")
+	var files []string
+	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+		if err == nil && strings.HasSuffix(path, ".md") {
+			files = append(files, path)
+		}
+		return err
+	})
 	if err != nil || len(files) == 0 {
 		t.Fatal(files, err)
 	}
 	return append(files, "../README.md", "../CONTRIBUTING.md", "../CHANGELOG.md")
 }
+
+// generated reports whether a page consists of declarations from the source code.
+func generated(file string) bool { return strings.HasPrefix(filepath.ToSlash(file), "reference/") }
 
 func read(t *testing.T, file string) string {
 	t.Helper()
@@ -52,7 +61,7 @@ func read(t *testing.T, file string) string {
 
 var (
 	blocks   = regexp.MustCompile("(?ms)^(?:```(\\w*)\\n(.*?)^```|<!-- given:(.*?)-->)")
-	links    = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	links    = regexp.MustCompile(`(?:\]\(([^)\s]+)\)|<img src="([^"]+)")`)
 	indented = regexp.MustCompile("(?m)^[ \\t]+```")
 	heading  = regexp.MustCompile(`(?m)^#+ (.*)$`)
 	noise    = regexp.MustCompile(`[^\p{L}\p{N} _-]`)
@@ -70,6 +79,7 @@ func TestLinks(t *testing.T) {
 	for _, file := range pages(t) {
 		page := blocks.ReplaceAllString(read(t, file), "")
 		for _, m := range links.FindAllStringSubmatch(page, -1) {
+			m[1] += m[2]
 			if strings.Contains(m[1], "://") {
 				continue
 			}
@@ -103,7 +113,8 @@ func TestStylesheets(t *testing.T) {
 
 // packages are imported by every block that is not a complete file.
 var packages = []string{
-	"context", "encoding/json", "errors", "fmt", "image", "image/png", "log", "os", "strings", "testing", "time", "embed",
+	"context", "embed", "encoding/json", "errors", "fmt", "image", "image/color", "image/png", "io", "log", "math", "net/http",
+	"net/http/httptest", "os", "os/exec", "path/filepath", "runtime", "slices", "sort", "strconv", "strings", "sync", "testing", "time",
 	"github.com/mcisback/go-react-gui/backend",
 	"github.com/mcisback/go-react-gui/backend/backendtest",
 	"github.com/mcisback/go-react-gui/backend/headless",
@@ -167,12 +178,17 @@ func TestGoCode(t *testing.T) {
 		header += fmt.Sprintf("import %q\n", p)
 	}
 	checked := 0
+	// Package tutorial checks complete files by following the tutorials.
+	files := regexp.MustCompile("(?ms)^<!-- file: .*?^```\\w+\\n.*?^```")
 	for _, file := range pages(t) {
+		if generated(file) {
+			continue
+		}
 		if hidden := indented.FindString(read(t, file)); hidden != "" {
 			t.Errorf("%s: code blocks must not be indented, because they would not be checked", file)
 		}
 		known := map[string]string{} // declarations by name
-		for _, m := range blocks.FindAllStringSubmatch(read(t, file), -1) {
+		for _, m := range blocks.FindAllStringSubmatch(files.ReplaceAllString(read(t, file), ""), -1) {
 			src, given := m[2], m[3] != ""
 			if given {
 				src = m[3]
@@ -303,41 +319,85 @@ func TestTutorial(t *testing.T) {
 	}
 }
 
-// TestCatalog makes sure that the catalog lists exactly what exists.
-func TestCatalog(t *testing.T) {
-	page := read(t, "components-catalog.md")
-	table, _, _ := strings.Cut(page[strings.Index(page, "\n## Components"):], "\nThe package `ui`")
-	fset := token.NewFileSet()
-	files, err := filepath.Glob("../widgets/*.go")
-	if err != nil {
-		t.Fatal(err)
+// placed are functions of ui that only place other components in the tree.
+var placed = []string{"Component", "ComponentWith", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider"}
+
+// TestWidgetGuide makes sure that every component is listed, and shown with an example.
+func TestWidgetGuide(t *testing.T) {
+	overview := read(t, "widgets/README.md")
+	var guide, everything strings.Builder // all examples
+	for _, file := range pages(t) {
+		for _, m := range blocks.FindAllStringSubmatch(read(t, file), -1) {
+			if m[1] == "go" && !generated(file) {
+				everything.WriteString(m[2])
+				if strings.HasPrefix(filepath.ToSlash(file), "widgets/") {
+					guide.WriteString(m[2])
+				}
+			}
+		}
 	}
-	exists := map[string]bool{}
-	for _, name := range files {
-		f, err := parser.ParseFile(fset, name, nil, 0)
+	for _, pkg := range []string{"ui", "widgets", "charts", "files"} {
+		files, err := filepath.Glob("../" + pkg + "/*.go")
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, d := range f.Decls {
-			f, ok := d.(*ast.FuncDecl)
-			if !ok || f.Recv != nil || !f.Name.IsExported() || f.Type.Results == nil || strings.HasSuffix(name, "_test.go") {
+		for _, name := range files {
+			if strings.HasSuffix(name, "_test.go") {
 				continue
 			}
-			exists[f.Name.Name] = true
-			if r, ok := f.Type.Results.List[0].Type.(*ast.SelectorExpr); ok && r.Sel.Name == "Node" && !strings.Contains(table, "`"+f.Name.Name+"`") {
-				t.Errorf("%s is missing in the catalog", f.Name.Name)
+			f, err := parser.ParseFile(token.NewFileSet(), name, nil, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, d := range f.Decls {
+				f, ok := d.(*ast.FuncDecl)
+				if !ok || f.Recv != nil || !f.Name.IsExported() || f.Type.Results == nil {
+					continue
+				}
+				result := ""
+				switch r := f.Type.Results.List[0].Type.(type) {
+				case *ast.SelectorExpr:
+					result = r.Sel.Name
+				case *ast.Ident:
+					result = r.Name
+				}
+				if result != "Node" {
+					continue
+				}
+				name, examples := f.Name.Name, guide.String()
+				if pkg == "ui" && slices.Contains(placed, name) {
+					examples = everything.String()
+				}
+				if !regexp.MustCompile(`\b` + pkg + `\.` + name + `\b[(\[,)]`).MatchString(examples) {
+					t.Errorf("%s.%s has no example", pkg, name)
+				}
+				short := strings.TrimSuffix(strings.TrimSuffix(name, "With"), "ed")
+				if !strings.Contains(overview, "`"+name+"`") && !strings.Contains(overview, "`"+short+"`") && name != "StyledText" && name != "VerticalDivider" {
+					t.Errorf("widgets/README.md does not list %s.%s", pkg, name)
+				}
 			}
 		}
 	}
-	for _, line := range strings.Split(table, "\n") {
-		cells := strings.Split(line, "|")
-		if len(cells) < 4 || !strings.Contains(cells[2], "Ready") && !strings.Contains(cells[2], "Experimental") {
-			continue
+}
+
+// TestPictures makes sure that examples with a picture have one. "go run ./internal/docshots" makes them.
+func TestPictures(t *testing.T) {
+	shows := regexp.MustCompile(`<!-- show: (\S+) (\d+)x\d+[^>]*-->\n<img src="([^"]+)" width="(\d+)" alt="[^"]+">\n`)
+	count := 0
+	for _, file := range pages(t) {
+		page := read(t, file)
+		found := shows.FindAllStringSubmatch(page, -1)
+		if len(found) != strings.Count(page, "<!-- show: ") {
+			t.Errorf("%s: a picture has no <img> below its comment", file)
 		}
-		for _, m := range regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(cells[1], -1) {
-			if !exists[m[1]] {
-				t.Errorf("the catalog lists %s, which does not exist", m[1])
+		for _, m := range found {
+			count++
+			if m[2] != m[4] || !strings.HasSuffix(m[3], "/"+m[1]+".png") {
+				t.Errorf("%s: the picture of %s has another size or name", file, m[1])
 			}
 		}
+	}
+	if count < 80 {
+		t.Errorf("only %d pictures", count)
 	}
 }

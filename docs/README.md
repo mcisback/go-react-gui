@@ -1,40 +1,40 @@
 # Documentation
 
-**Start here**
+**New here?** Do the first two [tutorials](tutorials/README.md): [install everything](tutorials/01-install.md) and
+[your first application](tutorials/02-first-application.md). They take about an hour, and after that you can find your way through everything else.
 
-1. [Getting started](getting-started.md): install the framework and build a small application,
-   with styles and a test.
-2. [greg](greg.md): the command line tool, which creates projects, runs them while you change them, and more.
-3. [Components, state and effects](components.md): how the framework thinks. Read this before
-   writing anything larger.
+## I want to …
 
-**Guides**
+| | |
+| --- | --- |
+| … learn it step by step | [Tutorials](tutorials/README.md): twelve complete applications, from a counter to a file manager |
+| … find a component | [Widget guide](widgets/README.md): all of them with pictures and code |
+| … know every option of a component, function or type | [Reference](reference/README.md) |
+| … do something specific | [Recipes](recipes.md): loading, saving, undo, pages, sharing state, opening web pages |
+| … understand why something does not work | [Troubleshooting](troubleshooting.md) |
+| … give my application to others | [Publishing](tutorials/12-publishing.md), [Icon and packaging](packaging.md) |
 
-- [Widgets](widgets.md): the basic elements, with their properties
-- [Component catalog](components-catalog.md): menus, dialogs, tables, dates, forms and more, and what is planned
+## Topics
+
+- [Components, state and effects](components.md): how the framework thinks. Read it after the second tutorial.
+- [greg](greg.md): the command line tool, and what to do without it
 - [Layout](layout.md): sizes, space and scrolling
 - [Styling](styling.md): themes, SCSS, animations and effects
 - [Input and focus](input.md): pointer, keyboard, shortcuts and text
-- [Windows, popups and dialogs](windows.md): also the clipboard and what backends support
+- [Windows, popups and dialogs](windows.md): also the clipboard, closing, and what backends support
 - [Icon and packaging](packaging.md): an application for the Dock, the Explorer and menus
 - [Testing](testing.md): components and whole applications without a display
+- [Getting started without greg](getting-started.md): a tutorial with nothing but Go
 
-**When you need something specific**
-
-- [Recipes](recipes.md): loading data, saving, undo, confirmations, menus, forms
-- [Troubleshooting](troubleshooting.md): messages and surprises, with their causes
-
-**Working on the framework**
+## Working on the framework
 
 - [Architecture](architecture.md): packages, the path of a frame, and why things are as they are
 - [Writing a backend](backends.md)
 - [Contributing](../CONTRIBUTING.md): setup, tests, and how to add a widget, property or theme
 
-The reference of all functions and types is in the source. Read it with `go doc`:
+## How this documentation stays correct
 
-```sh
-go doc github.com/mcisback/go-react-gui/ui             # overview
-go doc github.com/mcisback/go-react-gui/ui BoxProps    # one type
-```
-
-A test compiles every example in these pages, so they fit the version they come with.
+- Every example is compiled by a test, and so is every stylesheet.
+- A program follows all tutorials, step by step, and runs their tests.
+- The reference is generated from the source code, and incomplete descriptions are an error.
+- Every component must have an example. The pictures are made from the examples.

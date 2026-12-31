@@ -10,6 +10,7 @@ it, and makes packages that can be installed.
 - [Generating code](#generating-code)
 - [Building and packaging](#building-and-packaging)
 - [All commands](#all-commands)
+- [If greg does not work](#if-greg-does-not-work)
 - [Versions](#versions)
 - [In a project without greg](#in-a-project-without-greg)
 
@@ -143,7 +144,30 @@ Both work for other systems, too, with `-os darwin`, `-os windows` or `-os linux
 | `greg upgrade` | uses the latest version of GoReactGUI in the project |
 | `greg version` | shows the versions |
 
-`greg help <command>` explains each of them with all flags. Commands work in every folder of a project.
+`greg help <command>` explains each of them with all flags; the [reference](reference/greg.md) shows the same for all commands. Commands work in every
+folder of a project.
+
+## If greg does not work
+
+`greg doctor` checks the installation of Go, the versions, and in a project also the settings, stylesheets, icon and code.
+
+| | |
+| --- | --- |
+| `command not found: greg` | The folder of Go programs is not in the `PATH`; see [Installation](#installation) |
+| It cannot be installed | `go run github.com/mcisback/go-react-gui/greg@latest new MyApp` works without installing, and so does a [download](https://github.com/mcisback/go-react-gui/releases/latest) |
+| Inside of a project | `go tool greg dev` uses the version that the project has noted |
+| Downloads fail | greg lists the commands that are missing. Repeat them later. Behind a proxy, set `HTTPS_PROXY` |
+
+Everything greg does can also be done with Go alone:
+
+| Instead of | |
+| --- | --- |
+| `greg new` | [Getting started without greg](getting-started.md) |
+| `greg dev` | `go run -tags dev .` applies changes of stylesheets; restart it after changes of code |
+| `greg run`, `test`, `build` | `go run .`, `go test ./...`, `go build -ldflags "-s -w" .` |
+| `greg styles build` | `go tool greg styles build`; there is no way around the compiler for stylesheets |
+| `greg package` | `go build` makes a program without an icon; see [Building the application](getting-started.md#building-the-application) |
+| `greg make:…` | write the files yourself, or copy an example from the [widget guide](widgets/README.md) |
 
 ## Versions
 
