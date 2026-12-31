@@ -81,10 +81,11 @@ type Meta struct {
 	Part      string
 	State     style.State // beyond what the scene finds out itself
 	Composite bool
+	Slot      bool
 }
 
 func (m *Meta) equal(o *Meta) bool {
-	return m.Name == o.Name && m.ID == o.ID && m.Part == o.Part && m.State == o.State && m.Composite == o.Composite &&
+	return m.Name == o.Name && m.ID == o.ID && m.Part == o.Part && m.State == o.State && m.Composite == o.Composite && m.Slot == o.Slot &&
 		slices.Equal(m.Classes, o.Classes)
 }
 
@@ -112,7 +113,9 @@ type BoxProps struct {
 	OnBlur         func()
 	// OnShortcut receives keys that no box around the focus wanted.
 	OnShortcut func(*KeyEvent)
-	Scroller   *Scroller    // makes the box scroll
+	Scroller   *Scroller // makes the box scroll
+	Follow     *Scroller // the first child moves sideways with this one
+	Draw       func(*Painter)
 	Handle     *FocusHandle // lets the owner focus the box
 }
 
@@ -125,6 +128,7 @@ type TextProps struct {
 	Align      layout.Align // Start, Center or End
 	Color      backend.Color
 	Edit       Edit
+	MaxLines   int // 0 means not set
 }
 
 // ImageProps are the props of an image.
@@ -151,6 +155,17 @@ const (
 	PlaceAbove
 	PlaceRight
 	PlaceLeft
+	// At a position relative to the anchor, for context menus.
+	PlaceAt
+	// The following refer to the window instead of the anchor.
+	PlaceFill
+	PlaceCenter
+	PlaceTop
+	PlaceBottom
+	PlaceTopLeft
+	PlaceTopRight
+	PlaceBottomLeft
+	PlaceBottomRight
 )
 
 // PortalProps are the props of a node whose children live in another window or
@@ -173,6 +188,11 @@ type PortalProps struct {
 	Gap        float64
 	MatchWidth bool // at least as wide as the anchor
 	Passive    bool
+	X, Y       float64 // for PlaceAt
+	Inside     bool    // never a window of its own
+	// Persistent popups leave the keyboard to the window and stay when the user clicks
+	// elsewhere.
+	Persistent bool
 
 	// OnClose is called when the user wants to close the window or popup.
 	OnClose func()
@@ -244,6 +264,7 @@ type Host struct {
 	panics    func(phase string, v any)
 	scrollers []*Node
 	wanted    *Node                   // to be focused
+	follow    *Node                   // whose caret has to become visible
 	themes    map[*style.Theme]uint64 // in use, with the version seen last
 	system    style.Mode
 	styles    int // changes when all styles have to be computed again
@@ -376,6 +397,9 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 		n.box = p
 		h.bindBox(n)
 		n.updateMeta(&o.Meta, &p.Meta, "box")
+		if o.Draw != nil || p.Draw != nil {
+			n.repaint() // functions cannot be compared
+		}
 		if o.Layout != p.Layout || o.Paint != p.Paint || !sameStates(o.States, p.States) || o.Clip != p.Clip || o.Cursor != p.Cursor {
 			n.restyle()
 		}
@@ -393,7 +417,7 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 			n.repaint()
 		}
 		n.updateMeta(&o.Meta, &p.Meta, "text")
-		if o.Text != p.Text {
+		if o.Text != p.Text || o.MaxLines != p.MaxLines {
 			n.Layout.MarkDirty()
 			n.repaint()
 		}
@@ -478,6 +502,10 @@ func (h *Host) Remove(hn runtime.HostNode) {
 	if n.box != nil && n.box.Scroller != nil {
 		h.scrollers = slices.DeleteFunc(h.scrollers, func(o *Node) bool { return o == n })
 	}
+	if n.box != nil && n.box.Follow != nil {
+		s := n.box.Follow
+		s.followers = slices.DeleteFunc(s.followers, func(o *Node) bool { return o == n })
+	}
 	if n.image != nil {
 		h.images.release(n.image.Bitmap)
 	}
@@ -519,6 +547,7 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 		s.paintDirty = true
 		s.hoverStale = true // content may have moved under a resting pointer
 	}
+	s.revealCaret()
 	if s.hoverStale {
 		s.hoverStale = false
 		s.refreshHover()

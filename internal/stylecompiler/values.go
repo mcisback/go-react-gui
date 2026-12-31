@@ -660,6 +660,8 @@ var keywords = map[style.Prop]map[string]float32{
 	style.AlignItems: alignments,
 	style.AlignSelf:  alignments,
 	style.Overflow:   {"visible": 0, "hidden": 1, "clip": 1},
+	style.Position:   {"relative": 0, "static": 0, "absolute": 1},
+	style.FlexWrap:   {"nowrap": 0, "wrap": 1},
 	style.Isolation:  {"auto": 0, "isolate": 1},
 	style.FontStyle:  {"normal": 0, "italic": 1, "oblique": 1},
 	style.TextAlign: {

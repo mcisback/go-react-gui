@@ -22,7 +22,8 @@ type position struct {
 type PointerEvent struct {
 	propagation
 	position
-	Button backend.MouseButton // for down, up and click
+	Button        backend.MouseButton // for down, up and click
+	Width, Height float64             // size of the box whose handler is running
 }
 
 // ScrollEvent describes a turn of the mouse wheel or a scroll gesture. DX and DY
@@ -49,8 +50,11 @@ type TextEvent struct {
 
 func (p *propagation) locate(*Scene, *Node) {}
 
-func (e *PointerEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) }
-func (e *ScrollEvent) locate(s *Scene, n *Node)  { e.position = s.positionIn(n) }
+func (e *PointerEvent) locate(s *Scene, n *Node) {
+	e.position = s.positionIn(n)
+	e.Width, e.Height = n.Layout.Rect.W, n.Layout.Rect.H
+}
+func (e *ScrollEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) }
 
 func (s *Scene) positionIn(n *Node) position {
 	p := position{WindowX: s.pointer.x, WindowY: s.pointer.y}
@@ -95,10 +99,15 @@ func call[E event](s *Scene, n *Node, e E, handler func(*BoxProps) func(E)) {
 }
 
 // guard runs a handler and reports whether it returned normally.
-func (s *Scene) guard(fn func()) (ok bool) {
+func (s *Scene) guard(fn func()) (ok bool) { return s.host.run("event handler", fn) }
+
+// guard runs a Draw function.
+func (h *Host) guard(fn func()) { h.run("drawing function", fn) }
+
+func (h *Host) run(phase string, fn func()) (ok bool) {
 	defer func() {
 		if v := recover(); v != nil {
-			s.host.panics("event handler", v)
+			h.panics(phase, v)
 		}
 	}()
 	fn()

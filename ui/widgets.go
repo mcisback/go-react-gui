@@ -21,6 +21,8 @@ type BoxProps struct {
 	// is selected with ::part(name).
 	Part  string
 	State StyleState
+	// Composite makes the box the owner of the parts inside, as if it were a control.
+	Composite bool
 
 	// Style has priority over all stylesheets.
 	Style  Style
@@ -59,7 +61,13 @@ type BoxProps struct {
 	// Handle lets the component focus the box; see UseFocus.
 	Handle *FocusHandle
 
+	// Draw paints on the background of the box, below its children. It is called each time
+	// the window is painted; see Canvas.
+	Draw func(*Painter)
+
 	scroller *scene.Scroller
+	follow   *scene.Scroller
+	slot     bool
 }
 
 // FocusHandle focuses the box that it was given to.
@@ -79,7 +87,7 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		states = &scene.States{Hover: p.Hover.paint(), Active: p.Active.paint(), Focus: p.Focus.paint()}
 	}
 	return runtime.Primitive(scene.BoxKind, &scene.BoxProps{
-		Meta:           scene.Meta{Name: p.Name, ID: p.ID, Classes: p.Classes, Part: p.Part, State: p.State, Composite: composite},
+		Meta:           scene.Meta{Name: p.Name, ID: p.ID, Classes: p.Classes, Part: p.Part, State: p.State, Composite: composite || p.Composite, Slot: p.slot},
 		Layout:         p.Style.layout(),
 		Paint:          p.Style.paint(),
 		States:         states,
@@ -102,6 +110,8 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnShortcut:     p.OnShortcut,
 		Handle:         p.Handle,
 		Scroller:       p.scroller,
+		Follow:         p.follow,
+		Draw:           p.Draw,
 	}, children)
 }
 
@@ -162,7 +172,9 @@ type TextProps struct {
 	ID      string
 	Classes []string
 	Part    string
-	Style   TextStyle // has priority over stylesheets
+	// MaxLines cuts longer texts off with an ellipsis; 0 means no limit.
+	MaxLines int
+	Style    TextStyle // has priority over stylesheets
 }
 
 // Text shows text, which wraps to the available width.
@@ -180,6 +192,7 @@ func TextWith(p TextProps, s string) Node {
 		LineHeight: p.Style.LineHeight,
 		Align:      p.Style.Align,
 		Color:      p.Style.Color,
+		MaxLines:   p.MaxLines,
 	}, nil)
 }
 
@@ -241,7 +254,8 @@ type ButtonProps struct {
 	Disabled bool
 	OnClick  func()
 	// Text is shown before the children.
-	Text string
+	Text   string
+	Handle *FocusHandle // see UseFocus
 
 	// Style has priority over all stylesheets.
 	Style         Style
@@ -267,7 +281,7 @@ func ButtonWith(p ButtonProps, children ...Node) Node {
 	return box(&BoxProps{
 		Name: "button", ID: p.ID, Classes: classes, State: p.State,
 		Style: p.Style, Hover: p.Hover, Active: p.Active, Focus: p.Focus,
-		Focusable: true, Disabled: p.Disabled, OnClick: clicked(p.OnClick),
+		Focusable: true, Disabled: p.Disabled, OnClick: clicked(p.OnClick), Handle: p.Handle,
 	}, true, children)
 }
 

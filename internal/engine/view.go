@@ -148,6 +148,15 @@ func (v *View) refresh() {
 // place computes the size and position of a popup from its content and anchor.
 func (v *View) place(p *scene.PortalProps) {
 	surface, ox, oy := v.parent.surface()
+	if p.Placement >= scene.PlaceFill {
+		// Popups of popups with a window of their own refer to the main one, too.
+		for surface.popup {
+			ox, oy = ox+surface.x, oy+surface.y
+			var x, y float64
+			surface, x, y = surface.parent.surface()
+			ox, oy = ox+x, oy+y
+		}
+	}
 	if surface.w == 0 {
 		return
 	}
@@ -173,11 +182,31 @@ func (v *View) place(p *scene.PortalProps) {
 			return anchor.X + anchor.W + p.Gap, anchor.Y
 		case scene.PlaceLeft:
 			return anchor.X - w - p.Gap, anchor.Y
+		case scene.PlaceAt:
+			return anchor.X + p.X, anchor.Y + p.Y
 		}
 		return anchor.X, anchor.Y + anchor.H + p.Gap
 	}
 	x, y := at(p.Placement)
-	if !v.native {
+	if p.Placement >= scene.PlaceFill {
+		if p.Placement == scene.PlaceFill {
+			w, h = surface.w, surface.h
+		}
+		x, y = (surface.w-w)/2, (surface.h-h)/2
+		switch p.Placement {
+		case scene.PlaceTopLeft, scene.PlaceBottomLeft:
+			x = p.Gap
+		case scene.PlaceTopRight, scene.PlaceBottomRight:
+			x = surface.w - w - p.Gap
+		}
+		switch p.Placement {
+		case scene.PlaceTop, scene.PlaceTopLeft, scene.PlaceTopRight:
+			y = p.Gap
+		case scene.PlaceBottom, scene.PlaceBottomLeft, scene.PlaceBottomRight:
+			y = surface.h - h - p.Gap
+		}
+		x, y = math.Floor(x)-ox, math.Floor(y)-oy
+	} else if !v.native {
 		// Use the opposite side if only that has enough room, and stay in the
 		// window. Native popups are kept on the screen by the system.
 		fits := func(x, y float64) bool {
@@ -187,7 +216,7 @@ func (v *View) place(p *scene.PortalProps) {
 			return y+oy >= 0 && y+oy+h <= surface.h
 		}
 		opposite := [...]scene.Placement{scene.PlaceAbove, scene.PlaceBelow, scene.PlaceLeft, scene.PlaceRight}
-		if !fits(x, y) {
+		if p.Placement != scene.PlaceAt && !fits(x, y) {
 			if x2, y2 := at(opposite[p.Placement]); fits(x2, y2) {
 				x, y = x2, y2
 			}
@@ -423,7 +452,7 @@ func (v *View) pressButton(ev *backend.Event) {
 // dismiss asks the owners of the matching popups to close them, topmost first.
 func (e *Engine) dismiss(match func(*View) bool) (any bool) {
 	for i := len(e.views) - 1; i >= 0; i-- {
-		if p := e.views[i]; p.popup && !p.props().Passive && match(p) {
+		if p := e.views[i]; p.popup && !p.props().Passive && !p.props().Persistent && match(p) {
 			p.scene.Call(p.props().OnClose)
 			any = true
 		}
@@ -436,7 +465,7 @@ func (v *View) keyTarget() *View {
 	w := v.window()
 	t := w
 	for _, p := range v.engine.views {
-		if p.popup && !p.props().Passive && p.window() == w {
+		if p.popup && !p.props().Passive && !p.props().Persistent && p.window() == w {
 			t = p
 		}
 	}

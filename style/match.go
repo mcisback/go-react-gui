@@ -15,6 +15,9 @@ type Element struct {
 	Scope   *Scope // innermost component with a stylesheet, or nil
 	// Composite elements own the parts inside them.
 	Composite bool
+	// Slot elements contain what the user of a composite element put into it. Parts in there
+	// belong to whoever is around the composite element.
+	Slot bool
 	// Detached elements start a new window; they are not the root of a component.
 	Detached bool
 }
@@ -123,6 +126,12 @@ func visible(e *Element, in *Scope) bool {
 // owner returns the element that a part belongs to.
 func (e *Element) owner() *Element {
 	for p := e.Parent; p != nil; p = p.Parent {
+		if p.Slot {
+			if p = p.owner(); p == nil {
+				return nil
+			}
+			continue
+		}
 		if p.Composite || (p.Scope != nil && p.rootOf(p.Scope)) {
 			return p
 		}

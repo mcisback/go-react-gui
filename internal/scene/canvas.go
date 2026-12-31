@@ -90,7 +90,7 @@ func (c *Canvas) Paint(scale float64, draw func()) {
 	}
 	for i := range c.Commands {
 		switch c.Commands[i].Kind {
-		case backend.KindFill, backend.KindStroke, backend.KindShadow, backend.KindText:
+		case backend.KindFill, backend.KindStroke, backend.KindShadow, backend.KindText, backend.KindMesh:
 			c.Commands[i].Texture = atlas
 		}
 	}

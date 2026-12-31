@@ -256,6 +256,7 @@ var shorthands = map[string][]string{
 	"border":       {"border-width", "border-color"},
 	"outline":      {"outline-width", "outline-color"},
 	"background":   {"background-color", "background-image"},
+	"inset":        {"top", "right", "bottom", "left"},
 	"flex":         {"flex-grow", "flex-shrink", "flex-basis"},
 	"border-style": {},
 }
@@ -270,9 +271,7 @@ func longhands(name string) []string {
 // hints explain why common CSS is missing.
 var hints = map[string]string{
 	"grid":       "The current layout engine does not support CSS grid layout.",
-	"position":   "Elements cannot be positioned freely; popups are created with ui.Popup.",
 	"float":      "Use a row instead.",
-	"flex-wrap":  "Lines cannot be wrapped yet.",
 	"z-index":    "Later elements are always above earlier ones.",
 	"font":       "Set font-size, font-weight and font-family separately.",
 	"overflow-x": "Use overflow.", "overflow-y": "Use overflow.",
@@ -304,7 +303,7 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 	}
 
 	switch name {
-	case "padding", "margin":
+	case "padding", "margin", "inset":
 		v, err := values()
 		if err != nil {
 			return nil, err
@@ -480,13 +479,14 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 		if !isColor(v) {
 			return nil, invalid("a color")
 		}
-	case style.Width, style.Height, style.MinWidth, style.MinHeight, style.MaxWidth, style.MaxHeight, style.FlexBasis:
+	case style.Width, style.Height, style.MinWidth, style.MinHeight, style.MaxWidth, style.MaxHeight, style.FlexBasis,
+		style.Top, style.Right, style.Bottom, style.Left:
 		if v.Kind == style.KindString && (v.Str == "auto" || v.Str == "none") {
 			v = style.Value{}
 		} else if !isLength(v) && v.Kind != style.KindPercent {
 			return nil, invalid("a length, a percentage or auto")
 		}
-	case style.FlexGrow, style.FlexShrink:
+	case style.FlexGrow, style.FlexShrink, style.AspectRatio, style.LineClamp:
 		if v.Kind != style.KindNumber || v.Num < 0 {
 			return nil, invalid("a number")
 		}

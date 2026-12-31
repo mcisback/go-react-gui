@@ -21,6 +21,7 @@ type Direction uint8
 const (
 	Column Direction = iota
 	Row
+	Stack // on top of each other, the last child in front
 )
 
 // Align positions children on the cross axis.
@@ -110,6 +111,24 @@ type Style struct {
 	Basis  Dimension // main-axis size before growing and shrinking
 	Grow   float64
 	Shrink float64
+
+	// Wrap starts another line when a Row is full. Columns arranges the children in a
+	// grid with columns of equal width instead, and MinColumn in as many of them as fit
+	// with at least that width. A child can cover several columns with Span.
+	Wrap      bool
+	Columns   int
+	MinColumn float64
+	Span      int
+
+	Aspect float64 // width divided by height, used if only the width is known
+
+	// Absolute children take up no room. They are placed relative to the inner edge
+	// of the border of their parent.
+	Absolute                 bool
+	Top, Right, Bottom, Left Dimension
+
+	// ScrollX offers the children unlimited width.
+	ScrollX bool
 }
 
 // Constraint is the space offered to a node. A length is either exact, an upper
@@ -218,6 +237,9 @@ func (n *Node) measure(st *scratch, c Constraint) geom.Size {
 	in := n.inset()
 	inner := c
 	inner.W, inner.H = max(0, c.W-in.W), max(0, c.H-in.H)
+	if n.Style.Aspect > 0 && c.ExactW && !c.ExactH {
+		return geom.Size{W: c.W, H: c.W / n.Style.Aspect}
+	}
 
 	var s geom.Size
 	switch {
@@ -244,10 +266,17 @@ func (n *Node) measure(st *scratch, c Constraint) geom.Size {
 }
 
 func (n *Node) contentSize(st *scratch, c Constraint) geom.Size {
+	if n.Style.Direction == Stack {
+		return n.stacked(st, c)
+	}
+	if n.inLines() {
+		_, size := n.lines(st, c)
+		return size
+	}
 	items := n.flex(st, c)
 	defer st.pop(len(items))
 	row := n.Style.Direction == Row
-	main, cross := n.gaps(), 0.0
+	main, cross := n.gaps(len(items)), 0.0
 	for i := range items {
 		main += items[i].main + items[i].marginMain
 		cross = max(cross, items[i].cross+items[i].marginCross)
@@ -255,9 +284,7 @@ func (n *Node) contentSize(st *scratch, c Constraint) geom.Size {
 	return axes(row, main, cross)
 }
 
-func (n *Node) gaps() float64 {
-	return n.Style.Gap * float64(max(0, len(n.Children)-1))
-}
+func (n *Node) gaps(count int) float64 { return n.Style.Gap * float64(max(0, count-1)) }
 
 // axes builds a Size from main- and cross-axis lengths.
 func axes(row bool, main, cross float64) geom.Size {
@@ -298,7 +325,8 @@ func clamp(v, lo, hi float64) float64 { return max(lo, min(v, hi)) }
 // flex computes the size of every child in a content box described by c. The
 // caller has to pop the result off the stack.
 func (n *Node) flex(st *scratch, c Constraint) []item {
-	items := st.push(len(n.Children))
+	kids := n.flow()
+	items := st.push(len(kids))
 	row := n.Style.Direction == Row
 	// Percentages resolve only against known lengths.
 	knownW, knownH := inf, inf
@@ -308,9 +336,9 @@ func (n *Node) flex(st *scratch, c Constraint) []item {
 	if c.ExactH {
 		knownH = c.H
 	}
-	total := n.gaps()
+	total := n.gaps(len(kids))
 
-	for i, ch := range n.Children {
+	for i, ch := range kids {
 		it := &items[i]
 		cc, lim := n.childConstraint(ch, c, knownW, knownH)
 		if row {
@@ -339,11 +367,11 @@ func (n *Node) flex(st *scratch, c Constraint) []item {
 		avail, exact = c.W, c.ExactW
 	}
 	if (exact && total < avail) || total > avail {
-		n.distribute(items, avail)
+		n.distribute(kids, items, avail)
 	}
 
 	// With the main size settled, find the cross size.
-	for i, ch := range n.Children {
+	for i, ch := range kids {
 		it := &items[i]
 		cc, lim := n.childConstraint(ch, c, knownW, knownH)
 		if row {
@@ -371,6 +399,9 @@ func (n *Node) childConstraint(ch *Node, c Constraint, knownW, knownH float64) (
 	stretch := n.alignOf(ch) == AlignStretch
 
 	cc := Constraint{W: clamp(c.W-s.Margin.Horizontal(), l.minW, l.maxW), H: inf}
+	if n.Style.ScrollX {
+		cc.W, stretch = l.maxW, false
+	}
 	if w, ok := s.Width.resolve(knownW); ok {
 		cc.W, cc.ExactW = clamp(w, l.minW, l.maxW), true
 	} else if !row && stretch && c.ExactW {
@@ -378,7 +409,7 @@ func (n *Node) childConstraint(ch *Node, c Constraint, knownW, knownH float64) (
 	}
 	if h, ok := s.Height.resolve(knownH); ok {
 		cc.H, cc.ExactH = clamp(h, l.minH, l.maxH), true
-	} else if row && stretch && c.ExactH {
+	} else if row && stretch && c.ExactH && s.Aspect == 0 {
 		cc.H, cc.ExactH = clamp(c.H-s.Margin.Vertical(), l.minH, l.maxH), true
 	}
 	return cc, l
@@ -386,17 +417,17 @@ func (n *Node) childConstraint(ch *Node, c Constraint, knownW, knownH float64) (
 
 // distribute grows or shrinks items to fill avail, honoring minimum and maximum
 // sizes. Items that hit a limit are frozen and the rest is redistributed.
-func (n *Node) distribute(items []item, avail float64) {
-	used := n.gaps()
+func (n *Node) distribute(kids []*Node, items []item, avail float64) {
+	used := n.gaps(len(items))
 	for i := range items {
 		used += items[i].main + items[i].marginMain
 	}
 	grow := used < avail
 	weight := func(i int) float64 {
 		if grow {
-			return n.Children[i].Style.Grow
+			return kids[i].Style.Grow
 		}
-		return n.Children[i].Style.Shrink * items[i].basis
+		return kids[i].Style.Shrink * items[i].basis
 	}
 	for i := range items {
 		it := &items[i]
@@ -405,7 +436,7 @@ func (n *Node) distribute(items []item, avail float64) {
 	}
 
 	for range items {
-		free, weights, factors := avail-n.gaps(), 0.0, 0.0
+		free, weights, factors := avail-n.gaps(len(items)), 0.0, 0.0
 		for i := range items {
 			it := &items[i]
 			free -= it.marginMain
@@ -416,9 +447,9 @@ func (n *Node) distribute(items []item, avail float64) {
 			free -= it.basis
 			weights += weight(i)
 			if grow {
-				factors += n.Children[i].Style.Grow
+				factors += kids[i].Style.Grow
 			} else {
-				factors += n.Children[i].Style.Shrink
+				factors += kids[i].Style.Shrink
 			}
 		}
 		if weights == 0 {
@@ -479,20 +510,56 @@ func (n *Node) arrange(st *scratch, w, h float64) {
 	}
 	in := n.inset()
 	inner := Constraint{W: max(0, w-in.W), H: max(0, h-in.H), ExactW: true, ExactH: true}
+	for _, ch := range n.Children {
+		if ch.Style.Absolute {
+			n.arrangeAbsolute(st, ch, w, h)
+		}
+	}
+	originX := n.Style.Padding.Left + n.Style.Border
+	originY := n.Style.Padding.Top + n.Style.Border
+	if n.Style.Direction == Stack {
+		for _, ch := range n.flow() {
+			m := ch.Style.Margin
+			size := n.within(st, ch, inner)
+			r := geom.Rect{X: m.Left, Y: m.Top, W: size.W, H: size.H}
+			freeW, freeH := inner.W-m.Horizontal()-size.W, inner.H-m.Vertical()-size.H
+			switch n.alignOf(ch) {
+			case AlignCenter:
+				r.X += freeW / 2
+			case AlignEnd:
+				r.X += freeW
+			}
+			switch n.Style.Justify {
+			case JustifyCenter:
+				r.Y += freeH / 2
+			case JustifyEnd:
+				r.Y += freeH
+			}
+			r.X, r.Y = r.X+originX, r.Y+originY
+			n.put(st, ch, r)
+		}
+		return
+	}
+	if n.inLines() {
+		rects, _ := n.lines(st, inner)
+		for i, ch := range n.flow() {
+			rects[i].X, rects[i].Y = rects[i].X+originX, rects[i].Y+originY
+			n.put(st, ch, rects[i])
+		}
+		return
+	}
 	items := n.flex(st, inner)
 	defer st.pop(len(items))
 
 	row := n.Style.Direction == Row
 	availMain, availCross := split(row, geom.Size{W: inner.W, H: inner.H})
-	free := availMain - n.gaps()
+	free := availMain - n.gaps(len(items))
 	for i := range items {
 		free -= items[i].main + items[i].marginMain
 	}
 	pos, between := n.justify(free, len(items))
 
-	originX := n.Style.Padding.Left + n.Style.Border
-	originY := n.Style.Padding.Top + n.Style.Border
-	for i, ch := range n.Children {
+	for i, ch := range n.flow() {
 		it := &items[i]
 		off := 0.0
 		switch n.alignOf(ch) {
@@ -503,15 +570,11 @@ func (n *Node) arrange(st *scratch, w, h float64) {
 		}
 		size := axes(row, it.main, it.cross)
 		at := axes(row, pos, off)
-		old := ch.Rect
-		ch.Rect = geom.Rect{
+		n.put(st, ch, geom.Rect{
 			X: originX + at.W + ch.Style.Margin.Left,
 			Y: originY + at.H + ch.Style.Margin.Top,
 			W: size.W, H: size.H,
-		}
-		if !ch.clean || old.W != size.W || old.H != size.H {
-			ch.arrange(st, size.W, size.H)
-		}
+		})
 		pos += it.main + it.marginMain + n.Style.Gap + between
 	}
 }

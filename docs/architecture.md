@@ -89,7 +89,7 @@ After that, nothing is dirty, and following frames end after some comparisons.
 ## Decisions
 
 **One retained command list per frame.** The backend gets a slice of plain values
-(at most 128 bytes each) through a single call. There is no begin, submit and end, because
+(at most 136 bytes each) through a single call. There is no begin, submit and end, because
 backends with callbacks such as Ebitengine decide themselves when to draw. Keeping the
 list also lets them repaint an uncovered window without involving the framework.
 

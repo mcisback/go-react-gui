@@ -47,11 +47,11 @@ divider { background-color: currentColor; }
 
 popup.menu, popup.tooltip { background-color: var(--background); color: var(--foreground); border: 1px solid currentColor; }
 
-input {
+input, textarea {
   padding: 0 8px;
   border: 1px solid currentColor;
 
   &:focus { outline: 1px solid currentColor; }
   &:disabled { opacity: 0.5; }
 }
-input::part(placeholder) { opacity: 0.6; }
+input::part(placeholder), textarea::part(placeholder) { opacity: 0.6; }

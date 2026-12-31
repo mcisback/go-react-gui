@@ -65,6 +65,18 @@ const (
 	PlaceAbove = scene.PlaceAbove
 	PlaceRight = scene.PlaceRight
 	PlaceLeft  = scene.PlaceLeft
+	// PlaceAt puts the popup at PopupProps.X and Y, relative to the box around it.
+	PlaceAt = scene.PlaceAt
+
+	// These refer to the window instead of the box. PlaceFill covers all of it.
+	PlaceFill        = scene.PlaceFill
+	PlaceCenter      = scene.PlaceCenter
+	PlaceTop         = scene.PlaceTop
+	PlaceBottom      = scene.PlaceBottom
+	PlaceTopLeft     = scene.PlaceTopLeft
+	PlaceTopRight    = scene.PlaceTopRight
+	PlaceBottomLeft  = scene.PlaceBottomLeft
+	PlaceBottomRight = scene.PlaceBottomRight
 )
 
 // PopupProps configures a Popup.
@@ -75,10 +87,17 @@ type PopupProps struct {
 	Classes []string
 
 	Placement  Placement
-	Gap        float64 // distance from the anchor
+	Gap        float64 // distance from the anchor, or from the edge of the window
+	X, Y       float64 // for PlaceAt
 	MatchWidth bool    // at least as wide as the anchor
 	// Passive popups, such as tooltips, ignore all input.
 	Passive bool
+	// Persistent popups, such as notifications, react to the pointer, but leave the
+	// keyboard to the window and stay when the user clicks elsewhere.
+	Persistent bool
+	// Inside draws the popup in the window even if the backend can do otherwise. Use it
+	// for what covers the window.
+	Inside bool
 	// OnDismiss is called when the user presses Escape or a mouse button outside
 	// of the popup, or changes to another application. The popup disappears only
 	// if the application stops rendering it.
@@ -95,5 +114,6 @@ func Popup(p PopupProps, children ...Node) Node {
 	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
 		Mode: scene.PopupPortal, ID: p.ID, Classes: p.Classes, Placement: p.Placement, Gap: p.Gap,
 		MatchWidth: p.MatchWidth, Passive: p.Passive, OnClose: p.OnDismiss,
+		X: p.X, Y: p.Y, Inside: p.Inside, Persistent: p.Persistent,
 	}, children)
 }

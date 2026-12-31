@@ -78,10 +78,14 @@ func (h *Handle) View() *View {
 // update evaluates components and brings the set of views and all layouts up to
 // date.
 func (e *Engine) update() {
-	for again := true; again; {
+	// The layout can lead to more updates, such as the visible rows of a list, and they
+	// to another layout. What is left after some rounds is done in the next frame.
+	for range 4 {
 		e.runtime.Flush()
 		e.syncViews()
-		again = e.nodes.ApplyFocus()
+		if !e.nodes.ApplyFocus() && !e.runtime.Pending() {
+			break
+		}
 	}
 }
 
@@ -107,7 +111,7 @@ func (e *Engine) syncViews() {
 		props, content := n.Portal()
 		v := &View{engine: e, scene: content, parent: parent, portal: n, popup: props.Mode == scene.PopupPortal}
 		if v.popup {
-			v.native = e.config.Capabilities.Popups
+			v.native = e.config.Capabilities.Popups && !props.Inside
 		} else {
 			v.native = true
 			if h, ok := props.Handle.(*Handle); ok {

@@ -68,6 +68,9 @@ const (
 	// Radius. Width is the standard deviation, as for KindLayer. Within a layer
 	// it only sees that layer.
 	KindBackdrop
+	// KindMesh draws the triangles of Mesh, multiplied by the alpha of Color. Rect is
+	// informative.
+	KindMesh
 )
 
 // Gradient is a linear color gradient across a shape. An angle of 0 points up and 90 to
@@ -114,6 +117,19 @@ func (m Matrix) Bounds(r geom.Rect) geom.Rect {
 	return geom.Rect{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
 }
 
+// Mesh is a set of triangles. It is not modified after it was part of a command.
+type Mesh struct {
+	Vertices []MeshVertex
+	Indices  []uint32 // three per triangle
+}
+
+// MeshVertex is a corner of a triangle, in logical units. Colors change gradually between
+// the corners.
+type MeshVertex struct {
+	X, Y  float32
+	Color Color
+}
+
 // Region is a part of a texture in pixels.
 type Region struct{ X, Y, W, H uint16 }
 
@@ -140,6 +156,7 @@ type Command struct {
 	Kind     Kind
 	Gradient *Gradient
 	Matrix   *Matrix
+	Mesh     *Mesh
 	Glyphs   []Glyph
 	Text     string
 }

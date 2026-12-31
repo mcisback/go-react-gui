@@ -252,6 +252,14 @@ const (
 	TextAlign
 	TransitionProp
 	AnimationProp
+	Position // 1 absolute
+	Top
+	Right
+	Bottom
+	Left
+	FlexWrap // 1 wrap
+	AspectRatio
+	LineClamp
 
 	propCount
 )
@@ -270,7 +278,8 @@ var names = [propCount]string{
 	BackdropFilter: "backdrop-filter", TransformProp: "transform", Cursor: "cursor", AccentColor: "accent-color",
 	TextColor: "color", FontFamily: "font-family", FontSize: "font-size", FontWeight: "font-weight",
 	FontStyle: "font-style", LineHeight: "line-height", TextAlign: "text-align", TransitionProp: "transition",
-	AnimationProp: "animation",
+	AnimationProp: "animation", Position: "position", Top: "top", Right: "right", Bottom: "bottom", Left: "left",
+	FlexWrap: "flex-wrap", AspectRatio: "aspect-ratio", LineClamp: "line-clamp",
 }
 
 // String returns the name of the property in CSS.

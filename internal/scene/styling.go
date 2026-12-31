@@ -33,7 +33,7 @@ type styling struct {
 }
 
 func (n *Node) setMeta(m *Meta, name string) {
-	n.el.Name, n.el.ID, n.el.Classes, n.el.Part, n.el.Composite = m.Name, m.ID, m.Classes, m.Part, m.Composite
+	n.el.Name, n.el.ID, n.el.Classes, n.el.Part, n.el.Composite, n.el.Slot = m.Name, m.ID, m.Classes, m.Part, m.Composite, m.Slot
 	if n.el.Name == "" {
 		n.el.Name = name
 	}
@@ -49,7 +49,7 @@ func (n *Node) updateMeta(old, new *Meta, name string) {
 		return
 	}
 	before := n.el.State
-	named := old.Name != new.Name || old.ID != new.ID || old.Part != new.Part || !slices.Equal(old.Classes, new.Classes)
+	named := old.Name != new.Name || old.ID != new.ID || old.Part != new.Part || old.Composite != new.Composite || old.Slot != new.Slot || !slices.Equal(old.Classes, new.Classes)
 	n.setMeta(new, name)
 	if named {
 		n.restyleAll()
@@ -327,6 +327,17 @@ func mergeLayout(a, b layout.Style) layout.Style {
 	set(&a.Basis, b.Basis)
 	set(&a.Grow, b.Grow)
 	set(&a.Shrink, b.Shrink)
+	set(&a.Wrap, b.Wrap)
+	set(&a.Columns, b.Columns)
+	set(&a.MinColumn, b.MinColumn)
+	set(&a.Span, b.Span)
+	set(&a.Aspect, b.Aspect)
+	set(&a.Absolute, b.Absolute)
+	set(&a.Top, b.Top)
+	set(&a.Right, b.Right)
+	set(&a.Bottom, b.Bottom)
+	set(&a.Left, b.Left)
+	set(&a.ScrollX, b.ScrollX)
 	return a
 }
 
@@ -369,12 +380,22 @@ func (n *Node) font() (f text.Font, lineHeight float64) {
 	return text.Font{Family: t.Family, Size: t.Size, Weight: t.Weight, Italic: t.Italic}, t.LineHeight
 }
 
-func (n *Node) layoutText(e *text.Engine, maxW float64) *text.Layout {
-	if n.text.Edit.Editor != nil {
-		return n.layoutLine(e, n.text.Text)
+func (n *Node) maxLines() int {
+	if n.text.MaxLines != 0 || n.shown == nil {
+		return n.text.MaxLines
 	}
+	return n.shown.LineClamp
+}
+
+func (n *Node) layoutText(e *text.Engine, maxW float64) *text.Layout {
 	f, lh := n.font()
-	return e.Layout(n.text.Text, f, lh, maxW)
+	if ed := &n.text.Edit; ed.Editor != nil {
+		if !ed.Multi {
+			return n.layoutLine(e, n.text.Text)
+		}
+		maxW -= 2 // room for the caret at the end
+	}
+	return e.Layout(n.text.Text, f, lh, maxW, n.maxLines())
 }
 
 // animator runs all transitions and animations of a scene. There is no goroutine or

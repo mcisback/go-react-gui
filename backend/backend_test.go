@@ -13,7 +13,7 @@ func TestColor(t *testing.T) {
 
 // Commands are copied and scanned every frame, so they should stay small.
 func TestCommandSize(t *testing.T) {
-	if s := unsafe.Sizeof(Command{}); s > 128 {
+	if s := unsafe.Sizeof(Command{}); s > 136 {
 		t.Errorf("a Command has %d bytes", s)
 	}
 }

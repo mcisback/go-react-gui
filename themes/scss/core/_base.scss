@@ -79,11 +79,15 @@ switch::part(thumb) {
 
 switch:checked::part(thumb) { transform: translateX(14px); }
 
+textarea { min-width: 120px; cursor: text; }
+textarea:disabled { cursor: not-allowed; }
+
 input { min-width: 120px; min-height: 28px; cursor: text; }
 input:disabled { cursor: not-allowed; }
 
 scroll::part(thumb) {
   width: 6px;
+  height: 6px;
   border-radius: 3px;
   background-color: var(--muted-foreground);
 }

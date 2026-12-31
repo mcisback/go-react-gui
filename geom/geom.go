@@ -40,3 +40,6 @@ func (e Edges) Horizontal() float64 { return e.Left + e.Right }
 
 // Vertical returns the sum of the top and bottom values.
 func (e Edges) Vertical() float64 { return e.Top + e.Bottom }
+
+// Point is a position.
+type Point struct{ X, Y float64 }

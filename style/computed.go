@@ -47,6 +47,8 @@ type Computed struct {
 	Cursor      backend.Cursor
 	AccentColor Color
 
+	LineClamp int // 0 for any number of lines
+
 	Text     Text
 	ColorSet bool // the text color is not merely inherited
 
@@ -73,8 +75,10 @@ func (c *Computed) setDefaults(e *Element) {
 		return
 	}
 	switch e.Name {
-	case "row":
+	case "row", "wrap":
 		l.Direction = layout.Row
+	case "stack":
+		l.Direction = layout.Stack
 	case "spacer":
 		l.Grow = 1
 	case "text":
@@ -188,6 +192,22 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 		l.Margin.Bottom = length()
 	case MarginLeft:
 		l.Margin.Left = length()
+	case Position:
+		l.Absolute = v.Num == 1
+	case Top:
+		l.Top = dimension()
+	case Right:
+		l.Right = dimension()
+	case Bottom:
+		l.Bottom = dimension()
+	case Left:
+		l.Left = dimension()
+	case FlexWrap:
+		l.Wrap = v.Num == 1
+	case AspectRatio:
+		l.Aspect = num
+	case LineClamp:
+		c.LineClamp = int(num)
 	case Overflow:
 		c.Clip = v.Num == 1
 	case BorderWidth:
@@ -413,6 +433,14 @@ func dimensionOf(l *layout.Style, p Prop) *layout.Dimension {
 		return &l.MaxHeight
 	case FlexBasis:
 		return &l.Basis
+	case Top:
+		return &l.Top
+	case Right:
+		return &l.Right
+	case Bottom:
+		return &l.Bottom
+	case Left:
+		return &l.Left
 	}
 	return nil
 }
@@ -422,7 +450,7 @@ var Animatable = []Prop{
 	BackgroundColor, BackgroundImage, BorderColor, OutlineColor, OutlineWidth, OutlineOffset, AccentColor, TextColor,
 	Opacity, TransformProp, BorderRadius, ShadowProp, Filter, BackdropFilter,
 	Gap, PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, MarginTop, MarginRight, MarginBottom, MarginLeft,
-	BorderWidth, FlexGrow, Width, Height, MinWidth, MinHeight, MaxWidth, MaxHeight, FlexBasis,
+	BorderWidth, FlexGrow, Width, Height, MinWidth, MinHeight, MaxWidth, MaxHeight, FlexBasis, Top, Right, Bottom, Left,
 }
 
 // AffectsLayout reports whether a change of the property moves elements.

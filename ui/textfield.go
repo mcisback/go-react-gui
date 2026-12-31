@@ -23,6 +23,13 @@ type TextFieldProps struct {
 	OnFocus     func()
 	OnBlur      func()
 
+	// Password shows dots instead of the text and does not let it be copied.
+	Password bool
+	// ReadOnly lets the user select and copy the text, but not change it.
+	ReadOnly bool
+	// Prefix and Suffix are shown inside the field, for example icons or buttons.
+	Prefix, Suffix Node
+
 	MaxLength int  // in characters; 0 means no limit
 	Invalid   bool // :invalid in stylesheets
 	Disabled  bool
@@ -33,7 +40,32 @@ type TextFieldProps struct {
 
 // TextField is a line of text that the user can edit, with selection, clipboard and undo.
 // Its name in stylesheets is "input"; its parts are viewport, value and placeholder.
-func TextField(p TextFieldProps) Node { return ComponentWith(textField, p) }
+func TextField(p TextFieldProps) Node { return ComponentWith(textField, fieldProps{TextFieldProps: p}) }
+
+// TextAreaProps configures a TextArea.
+type TextAreaProps struct {
+	TextFieldProps
+	// Rows is the height in lines; 0 means 4. With AutoGrow, the area gets higher with
+	// each line break, up to MaxRows if that is set.
+	Rows, MaxRows int
+	AutoGrow      bool
+	// Tab inserts a tab instead of moving the focus.
+	Tab bool
+}
+
+// TextArea is a text of several lines that the user can edit. Long lines wrap. Enter begins
+// another line, and Ctrl+Enter, or ⌘ on macOS, calls OnSubmit. Its name in stylesheets is
+// "textarea"; its parts are the same as those of a TextField.
+func TextArea(p TextAreaProps) Node {
+	set(&p.Rows, 4)
+	return ComponentWith(textField, fieldProps{p.TextFieldProps, true, &p})
+}
+
+type fieldProps struct {
+	TextFieldProps
+	multi bool
+	area  *TextAreaProps
+}
 
 // line is an edited text with a caret and a selection between anchor and caret.
 type line struct {
@@ -110,6 +142,8 @@ type fieldMemory struct {
 	clicks      int
 	clicked     time.Time
 	at          int
+	x           float64 // to return to while moving through lines
+	keepX       bool
 }
 
 const (
@@ -117,7 +151,7 @@ const (
 	blinks  = 20 // even, so that the caret is visible in the end
 )
 
-func textField(ctx Context, p TextFieldProps) Node {
+func textField(ctx Context, p fieldProps) Node {
 	window := UseWindow(ctx)
 	still := false
 	if t := UseContext(ctx, themeContext); t != nil {
@@ -168,7 +202,11 @@ func textField(ctx Context, p TextFieldProps) Node {
 		return func() { close(done) }
 	}, On(focused.Get(), still, p.Value, sel))
 
-	show := func(l line) { selection.Set([2]int{l.anchor, l.caret}) }
+	show := func(l line) {
+		selection.Set([2]int{l.anchor, l.caret})
+		m.keepX = false
+		m.editor.Reveal()
+	}
 	selectOnly := func(l line) { m.typing = false; show(l) }
 	apply := func(l line) {
 		show(l)
@@ -178,7 +216,7 @@ func textField(ctx Context, p TextFieldProps) Node {
 		}
 	}
 	change := func(l line, typing bool) {
-		if string(l.text) == p.Value {
+		if string(l.text) == p.Value || p.ReadOnly {
 			selectOnly(l)
 			return
 		}
@@ -194,6 +232,8 @@ func textField(ctx Context, p TextFieldProps) Node {
 	insert := func(s string, typing bool) {
 		s = strings.Map(func(r rune) rune {
 			switch {
+			case p.multi && (r == '\n' || r == '\t'):
+				return r
 			case r == '\n' || r == '\t':
 				return ' '
 			case unicode.IsControl(r):
@@ -212,7 +252,7 @@ func textField(ctx Context, p TextFieldProps) Node {
 	}
 	// restore takes a step from one history and leaves the present in the other.
 	restore := func(from, to *[]line) {
-		if n := len(*from); n > 0 {
+		if n := len(*from); n > 0 && !p.ReadOnly {
 			l := (*from)[n-1]
 			*from, *to = (*from)[:n-1], append(*to, now)
 			m.typing = false
@@ -229,7 +269,7 @@ func textField(ctx Context, p TextFieldProps) Node {
 			case KeyA:
 				selectOnly(line{now.text, 0, len(now.text)})
 			case KeyC, KeyX:
-				if from == to {
+				if from == to || p.Password {
 					return
 				}
 				if window.WriteClipboard(string(now.text[from:to])) == nil && e.Key == KeyX {
@@ -237,7 +277,11 @@ func textField(ctx Context, p TextFieldProps) Node {
 				}
 			case KeyV:
 				if s, err := window.ReadClipboard(); err == nil {
-					insert(strings.TrimRight(strings.ReplaceAll(s, "\r\n", "\n"), "\n"), false)
+					s = strings.ReplaceAll(s, "\r\n", "\n")
+					if !p.multi {
+						s = strings.TrimRight(s, "\n")
+					}
+					insert(s, false)
 				}
 			case KeyZ:
 				if len(m.undo) == 0 && !shift || len(m.redo) == 0 && shift {
@@ -253,6 +297,15 @@ func textField(ctx Context, p TextFieldProps) Node {
 					return
 				}
 				restore(&m.redo, &m.undo)
+			case KeyHome:
+				selectOnly(now.move(0, shift))
+			case KeyEnd:
+				selectOnly(now.move(len(now.text), shift))
+			case KeyEnter, KeyNumpadEnter:
+				if !p.multi || p.OnSubmit == nil {
+					return
+				}
+				p.OnSubmit()
 			default:
 				goto plain
 			}
@@ -276,9 +329,32 @@ func textField(ctx Context, p TextFieldProps) Node {
 			}
 			selectOnly(now.move(target, shift))
 		case KeyHome:
-			selectOnly(now.move(0, shift))
+			start, _ := m.editor.Line(now.caret)
+			selectOnly(now.move(start, shift))
 		case KeyEnd:
-			selectOnly(now.move(len(now.text), shift))
+			_, end := m.editor.Line(now.caret)
+			selectOnly(now.move(end, shift))
+		case KeyArrowUp, KeyArrowDown, KeyPageUp, KeyPageDown:
+			if !p.multi {
+				return
+			}
+			lines := 1
+			if e.Key == KeyPageUp || e.Key == KeyPageDown {
+				lines = m.editor.PageLines()
+			}
+			if e.Key == KeyArrowUp || e.Key == KeyPageUp {
+				lines = -lines
+			}
+			if !m.keepX {
+				m.x = m.editor.X(now.caret)
+			}
+			selectOnly(now.move(m.editor.Vertical(now.caret, lines, m.x), shift))
+			m.keepX = true
+		case KeyTab:
+			if !p.multi || !p.area.Tab || e.Mods != 0 || p.ReadOnly {
+				return
+			}
+			insert("\t", false)
 		case KeyBackspace, KeyDelete:
 			back := e.Key == KeyBackspace
 			l := now
@@ -295,6 +371,13 @@ func textField(ctx Context, p TextFieldProps) Node {
 			}
 			change(l.replace(nil), false)
 		case KeyEnter, KeyNumpadEnter:
+			if p.multi {
+				if p.ReadOnly {
+					return
+				}
+				insert("\n", false)
+				break
+			}
 			if p.OnSubmit == nil || e.Repeat {
 				return
 			}
@@ -309,6 +392,9 @@ func textField(ctx Context, p TextFieldProps) Node {
 	if p.Invalid {
 		state = StateInvalid
 	}
+	if p.ReadOnly {
+		state |= StateReadOnly
+	}
 	var placeholder Node
 	if p.Value == "" && p.Placeholder != "" {
 		// An inactive Edit keeps it on one line.
@@ -316,12 +402,43 @@ func textField(ctx Context, p TextFieldProps) Node {
 			Meta: scene.Meta{Part: "placeholder"}, Text: p.Placeholder, Edit: scene.Edit{Editor: &m.placeholder},
 		}, nil)
 	}
+	text := p.Value
+	if p.Password {
+		text = strings.Repeat("•", len(now.text))
+	}
+	value := runtime.Primitive(scene.TextKind, &scene.TextProps{
+		Meta: scene.Meta{Part: "value"}, Text: text,
+		Edit: scene.Edit{
+			Editor: m.editor, Multi: p.multi, From: from, To: to, At: now.caret,
+			Active: focused.Get(), Caret: caret.Get() && !p.ReadOnly,
+		},
+	}, nil)
+	name := "input"
+	content := []Node{p.Prefix, box(&BoxProps{
+		Part: "viewport", Style: Style{Direction: DirectionRow, Grow: 1, Shrink: 1, Basis: Px(0), Clip: true},
+	}, false, []Node{value, placeholder}), p.Suffix}
+	if p.multi {
+		name = "textarea"
+		rows := p.area.Rows
+		if p.area.AutoGrow {
+			rows = max(rows, strings.Count(p.Value, "\n")+1)
+			if p.area.MaxRows > 0 {
+				rows = min(rows, p.area.MaxRows)
+			}
+		}
+		height := Px(float64(rows) * areaLine(ctx))
+		view := Style{Height: height, Basis: height}
+		content = []Node{ScrollView(ScrollProps{Classes: []string{"viewport"}, Style: view},
+			Stack(StackProps{}, value, placeholder))}
+	}
 	return box(&BoxProps{
-		Name: "input", ID: p.ID, Classes: p.Classes, State: state, Style: p.Style,
+		Name: name, ID: p.ID, Classes: p.Classes, State: state, Style: p.Style,
 		Focusable: true, Disabled: p.Disabled, Handle: p.Handle,
 		OnFocus: func() {
 			focused.Set(true)
-			selectOnly(line{now.text, 0, len(now.text)}) // a click changes that
+			if !p.multi {
+				selectOnly(line{now.text, 0, len(now.text)}) // a click changes that
+			}
 			if p.OnFocus != nil {
 				p.OnFocus()
 			}
@@ -362,13 +479,14 @@ func textField(ctx Context, p TextFieldProps) Node {
 		},
 		OnPointerUp: func(*PointerEvent) { m.dragging = false },
 		OnClick:     func(e *PointerEvent) { e.StopPropagation() },
-	}, true, []Node{
-		box(&BoxProps{Part: "viewport", Style: Style{Direction: DirectionRow, Grow: 1, Shrink: 1, Basis: Px(0), Clip: true}}, false, []Node{
-			runtime.Primitive(scene.TextKind, &scene.TextProps{
-				Meta: scene.Meta{Part: "value"}, Text: p.Value,
-				Edit: scene.Edit{Editor: m.editor, From: from, To: to, At: now.caret, Active: focused.Get(), Caret: caret.Get()},
-			}, nil),
-			placeholder,
-		}),
-	})
+	}, true, content)
+}
+
+// areaLine returns the height of a line in a TextArea.
+func areaLine(ctx Context) float64 {
+	t := UseTheme(ctx).Typography
+	if t.Size == 0 {
+		return 20
+	}
+	return t.Size * max(1, t.LineHeight)
 }

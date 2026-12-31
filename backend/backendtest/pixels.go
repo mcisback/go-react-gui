@@ -73,6 +73,14 @@ func (p *probe) pixelSteps() []step {
 
 	steps := []step{
 		check("empty frame is transparent", 1, list(), pixel{0, 0, none}, pixel{63, 63, none}),
+		check("mesh", 2, list(backend.Command{Kind: backend.KindMesh, Color: white, Mesh: &backend.Mesh{
+			Vertices: []backend.MeshVertex{{X: 4, Y: 4, Color: red}, {X: 24, Y: 4, Color: red}, {X: 4, Y: 24, Color: red}, {X: 24, Y: 24, Color: red}},
+			Indices:  []uint32{0, 1, 2, 1, 2, 3},
+		}}), pixel{9, 9, red}, pixel{30, 30, red}, pixel{46, 46, red}, pixel{6, 20, none}, pixel{50, 20, none}),
+		check("mesh colors fade", 1, list(backend.Command{Kind: backend.KindMesh, Color: backend.Color{A: 128}, Mesh: &backend.Mesh{
+			Vertices: []backend.MeshVertex{{X: 0, Y: 0, Color: red}, {X: 64, Y: 0, Color: red}, {X: 0, Y: 64, Color: backend.Color{R: 255}}, {X: 64, Y: 64, Color: backend.Color{R: 255}}},
+			Indices:  []uint32{0, 1, 2, 1, 2, 3},
+		}}), pixel{32, 0, backend.Color{R: 127, A: 127}}, pixel{32, 32, backend.Color{R: 63, A: 63}}),
 		check("fill has sharp edges", 1, list(fill(8, 8, 10, 10, red)),
 			pixel{8, 8, red}, pixel{17, 17, red}, pixel{7, 12, none}, pixel{18, 12, none}, pixel{12, 7, none}, pixel{12, 18, none}),
 		check("scale", 2, list(fill(4, 4, 5, 5, red)),

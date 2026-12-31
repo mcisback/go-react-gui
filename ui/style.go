@@ -79,6 +79,7 @@ type Direction = layout.Direction
 const (
 	DirectionColumn = layout.Column
 	DirectionRow    = layout.Row
+	DirectionStack  = layout.Stack // on top of each other
 )
 
 // Align positions children across the direction of their container.
@@ -147,6 +148,20 @@ type Style struct {
 	Basis               Dimension // size before growing and shrinking
 	Grow                float64   // share of the free space to take up
 	Shrink              float64   // share of the missing space to give up
+	Aspect              float64   // width divided by height, if only the width is known
+
+	// Absolute takes the box out of the normal arrangement and places it by its distance
+	// from the edges of its parent.
+	Absolute                 bool
+	Top, Right, Bottom, Left Dimension
+
+	// Several lines; see Wrap and Grid.
+	Wrap      bool
+	Columns   int
+	MinColumn float64
+	Span      int // columns that the box covers in a Grid
+
+	scrollX bool
 
 	// Appearance.
 	Background   Color
@@ -185,7 +200,9 @@ func (s *Style) layout() layout.Style {
 		Width: s.Width, Height: s.Height,
 		MinWidth: s.MinWidth, MinHeight: s.MinHeight,
 		MaxWidth: s.MaxWidth, MaxHeight: s.MaxHeight,
-		Basis: s.Basis, Grow: s.Grow, Shrink: s.Shrink,
+		Basis: s.Basis, Grow: s.Grow, Shrink: s.Shrink, Aspect: s.Aspect,
+		Absolute: s.Absolute, Top: s.Top, Right: s.Right, Bottom: s.Bottom, Left: s.Left,
+		Wrap: s.Wrap, Columns: s.Columns, MinColumn: s.MinColumn, Span: s.Span, ScrollX: s.scrollX,
 	}
 }
 

@@ -81,6 +81,20 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 			d := Snap(c.Rect, scale)
 			a := float32(c.Color.A) / 255
 			b.quad(float32(d.X), float32(d.Y), float32(d.X+d.W), float32(d.Y+d.H), c.Source, a, a, a, a)
+		case backend.KindMesh:
+			if c.Mesh == nil {
+				continue
+			}
+			base, fade := uint32(len(b.Vertices)), float32(c.Color.A)/255
+			for _, v := range c.Mesh.Vertices {
+				r, g, bl, a := premultiplied(v.Color)
+				b.Vertices = append(b.Vertices, Vertex{
+					X: v.X * float32(scale), Y: v.Y * float32(scale), R: r * fade, G: g * fade, B: bl * fade, A: a * fade, U: white, V: white,
+				})
+			}
+			for _, j := range c.Mesh.Indices {
+				b.Indices = append(b.Indices, base+j)
+			}
 		case backend.KindClip:
 			clip = area(c.Rect)
 			continue

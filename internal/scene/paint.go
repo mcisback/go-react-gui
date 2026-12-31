@@ -122,6 +122,9 @@ func (p *painter) node(n *Node, x, y float64, in inherited) {
 		in.color = c.Text.Color
 	}
 	p.box(c, r, &in)
+	if n.box != nil && n.box.Draw != nil && visible(r, &in) {
+		p.custom(n, r, &in)
+	}
 	outer := in.clip
 	if c.Clip {
 		area := r.Inset(c.Layout.Border)
@@ -248,7 +251,7 @@ func (p *painter) text(n *Node, r geom.Rect, in *inherited) {
 	l := n.layoutText(p.host.text, content.W)
 	if n.text.Edit.Editor != nil {
 		var caret geom.Rect
-		content, caret = p.edit(n, content, in)
+		content, caret = p.edit(n, l, content, in)
 		if caret.W > 0 {
 			defer p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: caret, Color: color})
 		}

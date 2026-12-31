@@ -178,8 +178,7 @@ checkbox::part(indicator) { border-radius: 4px; }
 switch::part(thumb) { background-color: var(--muted-foreground); transition: transform $transition ease, background-color $transition ease; }
 switch:checked::part(thumb) { background-color: var(--primary-foreground); }
 
-input {
-  min-height: var(--control-height);
+input, textarea {
   padding: 0 var(--item-padding);
   border: $border-width solid var(--border);
   border-radius: var(--radius);
@@ -193,7 +192,9 @@ input {
   &:invalid { border-color: var(--danger); }
   &:disabled { opacity: $disabled-opacity; }
 }
-input::part(placeholder) { color: var(--muted-foreground); }
+input { min-height: var(--control-height); gap: 6px; }
+textarea { padding: var(--item-padding); }
+input::part(placeholder), textarea::part(placeholder) { color: var(--muted-foreground); }
 
 scroll::part(thumb) {
   opacity: 0.35;
@@ -296,6 +297,6 @@ popup.tooltip {
 }
 
 @media (prefers-contrast: more) {
-  button, .card, .alert, input { border: 2px solid var(--foreground); }
+  button, .card, .alert, input, textarea { border: 2px solid var(--foreground); }
   button:focus-visible { outline-width: 3px; }
 }

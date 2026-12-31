@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/go-text/typesetting/di"
 	"github.com/go-text/typesetting/font"
@@ -27,6 +28,7 @@ type Line struct {
 	Text   string
 	Width  float64
 	Glyphs []Glyph // from left to right
+	From   int     // index of the first character in the text, in runes
 }
 
 // Layout is a laid out paragraph. It must not be modified.
@@ -43,6 +45,7 @@ type cacheKey struct {
 	font       Font
 	lineHeight float64
 	maxW       float64
+	maxLines   int
 }
 
 // maxCached bounds each of the two cache generations.
@@ -74,15 +77,19 @@ func NewEngine(f *Fonts) *Engine {
 }
 
 // Layout wraps s to maxW, which may be infinite. lineHeight is a multiple of
-// the font size; 0 selects the font's natural line height.
-func (e *Engine) Layout(s string, f Font, lineHeight, maxW float64) *Layout {
-	k := cacheKey{s, f, lineHeight, maxW}
+// the font size; 0 selects the font's natural line height. If maxLines is not 0, text beyond
+// that many lines is replaced by an ellipsis.
+func (e *Engine) Layout(s string, f Font, lineHeight, maxW float64, maxLines int) *Layout {
+	k := cacheKey{s, f, lineHeight, maxW, maxLines}
 	if l := e.young[k]; l != nil {
 		return l
 	}
 	l := e.old[k]
 	if l == nil {
 		l = e.layout(s, f, lineHeight, maxW)
+		if maxLines > 0 && len(l.Lines) > maxLines {
+			l = e.truncate(l, s, f, lineHeight, maxW, maxLines)
+		}
 	}
 	if len(e.young) >= maxCached {
 		e.old, e.young = e.young, make(map[cacheKey]*Layout)
@@ -105,8 +112,19 @@ func (e *Engine) layout(s string, f Font, lineHeight, maxW float64) *Layout {
 	l.Baseline = (l.LineHeight-l.Ascent-l.Descent)/2 + l.Ascent
 
 	s = strings.ReplaceAll(s, "\r\n", "\n")
-	for para := range strings.SplitSeq(s, "\n") {
-		e.paragraph(l, para, f, faces, maxW)
+	if strings.Contains(s, "\n") {
+		// Paragraphs are cached one by one, so that a change in a long text only
+		// lays out the paragraph that it affects.
+		from := 0
+		for para := range strings.SplitSeq(s, "\n") {
+			for _, line := range e.Layout(para, f, lineHeight, maxW, 0).Lines {
+				line.From += from
+				l.Lines = append(l.Lines, line)
+			}
+			from += utf8.RuneCountInString(para) + 1
+		}
+	} else {
+		e.paragraph(l, s, f, faces, maxW)
 	}
 	for _, line := range l.Lines {
 		l.W = max(l.W, line.Width)
@@ -115,14 +133,49 @@ func (e *Engine) layout(s string, f Font, lineHeight, maxW float64) *Layout {
 	return l
 }
 
+// truncate cuts a layout off after some lines.
+func (e *Engine) truncate(full *Layout, s string, f Font, lineHeight, maxW float64, maxLines int) *Layout {
+	l := *full
+	l.Lines = append([]Line(nil), full.Lines[:maxLines]...)
+	last := &l.Lines[maxLines-1]
+	rest := []rune(strings.ReplaceAll(s, "\r\n", "\n"))[last.From:]
+	if i := slices.Index(rest, '\n'); i >= 0 {
+		rest = rest[:i]
+	}
+	// As many characters as fit together with the ellipsis.
+	lo, hi := 0, len(rest)
+	cut := func(n int) string { return strings.TrimRight(string(rest[:n]), " ") + "…" }
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if e.Layout(cut(mid), f, lineHeight, math.Inf(1), 0).W <= maxW+0.01 {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	from := last.From
+	*last = e.Layout(cut(lo), f, lineHeight, math.Inf(1), 0).Lines[0]
+	last.From = from
+	l.W = 0
+	for _, line := range l.Lines {
+		l.W = max(l.W, line.Width)
+	}
+	l.H = l.LineHeight * float64(maxLines)
+	return &l
+}
+
+// tabWidth is that of a tab in spaces.
+const tabWidth = 4
+
 func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW float64) {
-	para = strings.ReplaceAll(para, "\t", "    ")
 	runes := []rune(para)
 	if len(runes) == 0 || f.Size <= 0 {
 		l.Lines = append(l.Lines, Line{Text: para})
 		return
 	}
+	tabs := false
 	for i, r := range runes {
+		tabs = tabs || r == '\t'
 		if unicode.IsControl(r) {
 			runes[i] = ' '
 		}
@@ -135,6 +188,15 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 	shaped := make([]shaping.Output, len(runs))
 	for i, run := range runs {
 		shaped[i] = e.shaper.Shape(run)
+		if tabs {
+			original := []rune(para)
+			for j := range shaped[i].Glyphs {
+				if g := &shaped[i].Glyphs[j]; original[g.TextIndex()] == '\t' {
+					g.Advance *= tabWidth
+				}
+			}
+			shaped[i].RecalculateAll()
+		}
 	}
 
 	perUnit := f.Size / emUnits
@@ -167,7 +229,7 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 		}
 		line.Width = float64(x) * perUnit
 		if from < to {
-			line.Text = string(runes[from:to])
+			line.Text, line.From = string(runes[from:to]), from
 		}
 		trimmed := strings.TrimRight(line.Text, " ")
 		if i < len(lines)-1 {

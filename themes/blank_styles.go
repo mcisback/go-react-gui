@@ -90,6 +90,13 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Name: "switch", States: style.Checked, Part: "thumb"}}}, Decls: []style.Decl{
 		{Prop: style.TransformProp, Value: style.Value{Kind: style.KindTransform, More: &style.More{Transform: style.Transform{X: 14}}}},
 	}},
+	{Selectors: []style.Selector{{{Name: "textarea"}}}, Decls: []style.Decl{
+		{Prop: style.MinWidth, Value: style.Value{Kind: style.KindPx, Num: 120}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "textarea", States: style.Disabled}}}, Decls: []style.Decl{
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 5}},
+	}},
 	{Selectors: []style.Selector{{{Name: "input"}}}, Decls: []style.Decl{
 		{Prop: style.MinWidth, Value: style.Value{Kind: style.KindPx, Num: 120}},
 		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 28}},
@@ -100,6 +107,7 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	}},
 	{Selectors: []style.Selector{{{Name: "scroll", Part: "thumb"}}}, Decls: []style.Decl{
 		{Prop: style.Width, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 3}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
 	}},
@@ -162,7 +170,7 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindCurrent}},
 	}},
-	{Selectors: []style.Selector{{{Name: "input"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "input"}}, {{Name: "textarea"}}}, Decls: []style.Decl{
 		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
@@ -170,14 +178,14 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindCurrent}},
 	}},
-	{Selectors: []style.Selector{{{Name: "input", States: style.Focus}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "input", States: style.Focus}}, {{Name: "textarea", States: style.Focus}}}, Decls: []style.Decl{
 		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindCurrent}},
 	}},
-	{Selectors: []style.Selector{{{Name: "input", States: style.Disabled}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "input", States: style.Disabled}}, {{Name: "textarea", States: style.Disabled}}}, Decls: []style.Decl{
 		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.5}},
 	}},
-	{Selectors: []style.Selector{{{Name: "input", Part: "placeholder"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "input", Part: "placeholder"}}, {{Name: "textarea", Part: "placeholder"}}}, Decls: []style.Decl{
 		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.6}},
 	}},
 }, Media: []style.Media{
