@@ -132,6 +132,23 @@ func TestDrive(t *testing.T) {
 	}
 }
 
+// TestHomeOfDrive checks the folders of all systems, wherever it runs.
+func TestHomeOfDrive(t *testing.T) {
+	for goos, want := range map[string]string{"darwin": "Library/Application Support", "linux": "config", "windows": "config"} {
+		dir := t.TempDir()
+		env, err := makeHome(dir, goos)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i, err := os.Stat(filepath.Join(dir, filepath.FromSlash(want))); err != nil || !i.IsDir() {
+			t.Errorf("%s: %v", goos, err)
+		}
+		if !slices.Contains(env, "HOME="+dir) {
+			t.Errorf("%s: %q", goos, env)
+		}
+	}
+}
+
 func TestDriveKeepsOwnData(t *testing.T) {
 	t.Parallel()
 	dir := create(t, "Keeper", "-template", "blank")

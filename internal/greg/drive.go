@@ -144,13 +144,30 @@ func (c *cli) drive(args []string) error {
 				folder = *home
 			}
 		}
-		for _, sub := range []string{"", "config", "data"} {
-			if err := os.MkdirAll(filepath.Join(folder, sub), 0o755); err != nil {
-				return err
-			}
+		env, err := makeHome(folder, runtime.GOOS)
+		if err != nil {
+			return err
 		}
-		cmd.Env = append(cmd.Env, "HOME="+folder, "USERPROFILE="+folder, "XDG_CONFIG_HOME="+filepath.Join(folder, "config"), "XDG_DATA_HOME="+filepath.Join(folder, "data"),
-			"XDG_CACHE_HOME="+filepath.Join(folder, "cache"), "AppData="+filepath.Join(folder, "config"), "LocalAppData="+filepath.Join(folder, "data"))
+		cmd.Env = append(cmd.Env, env...)
 	}
 	return c.foreground(cmd)
+}
+
+// makeHome makes a home folder with the folders that applications expect in it, and returns the environment for it.
+func makeHome(folder, goos string) (env []string, err error) {
+	config, data, cache := "config", "data", "cache"
+	if goos == "darwin" { // there, they always have these names
+		config, data, cache = "Library/Application Support", "Library/Preferences", "Library/Caches"
+	}
+	for _, sub := range []string{config, data, cache, "Documents", "Downloads", "Desktop"} {
+		if err := os.MkdirAll(filepath.Join(folder, filepath.FromSlash(sub)), 0o755); err != nil {
+			return nil, err
+		}
+	}
+	env = []string{"HOME=" + folder, "USERPROFILE=" + folder}
+	if goos != "darwin" {
+		env = append(env, "XDG_CONFIG_HOME="+filepath.Join(folder, config), "XDG_DATA_HOME="+filepath.Join(folder, data), "XDG_CACHE_HOME="+filepath.Join(folder, cache),
+			"AppData="+filepath.Join(folder, config), "LocalAppData="+filepath.Join(folder, data))
+	}
+	return env, nil
 }
