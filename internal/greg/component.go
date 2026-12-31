@@ -16,12 +16,17 @@ import (
 const componentHelp = `
   greg make:component LoginButton             recognizes the button, and asks you
   greg make:component --button LoginButton    a button, without questions
-  greg make:component forms/NameInput         in the folder components/forms
+  greg make:component LoginForm -controller   with its logic in a file of its own
+  greg make:component forms/NameInput         in components/forms/nameinput
   greg make:component PriceTag amount:float   your own component with properties
 
 greg guesses from the name which ready-made component you want: LoginButton is a button,
 NoteTextArea a text area. It always asks first. If you say no, you can choose from all of them,
-or begin with an empty component. "greg list:widgets" shows what there is.
+or begin with an empty component. "greg list:widgets" shows what there is. Then it asks whether
+you want a controller and a stylesheet.
+
+Each component gets a folder of its own, which is also its package: LoginButton is in
+components/loginbutton, and is used as loginbutton.LoginButton.
 
 Properties are given as name:type. Types: string, int, float, bool, time, func, node
 
@@ -34,7 +39,8 @@ flags:
   -props         text and events become properties, so that the page decides about them
   -style         with a stylesheet of its own
   -test          with a test
-  -yes           accept the guess without asking
+  -yes           accept the guess, and ask nothing
+  -flat          directly into the folder, without one of its own for the component
   -dir folder    where to put it; the default is components
   -force         replace existing files`
 
@@ -160,12 +166,10 @@ func (c *cli) ask(name string) (*widget, error) {
 func (c *cli) makeComponent(args []string) error {
 	f := c.flags()
 	dir, force := f.String("dir", "", ""), f.Bool("force", false, "")
-	style, test := f.Bool("style", false, ""), f.Bool("test", false, "")
 	outside, custom := f.Bool("props", false, ""), f.Bool("custom", false, "")
-	named, controller := f.String("widget", "", ""), f.Bool("controller", false, "")
-	var yes bool
-	f.BoolVar(&yes, "yes", false, "")
-	f.BoolVar(&yes, "y", false, "")
+	named := f.String("widget", "", "")
+	var with extras
+	with.register(f)
 	wanted := map[string]*bool{}
 	for _, w := range catalog {
 		names := []string{kebab(w.name), key(w.name)}
@@ -215,7 +219,7 @@ func (c *cli) makeComponent(args []string) error {
 	if !explicit {
 		what, found := guess(t.name)
 		switch {
-		case yes:
+		case with.yes:
 			if len(found) > 0 {
 				chosen = found[0]
 			}
@@ -224,11 +228,6 @@ func (c *cli) makeComponent(args []string) error {
 		case interactive():
 			if chosen, err = c.ask(t.name); err != nil {
 				return err
-			}
-			if !*controller && !*outside && (chosen == nil || chosen.make == "" && !chosen.inline && (len(chosen.events) > 0 || chosen.value != "")) {
-				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller? Small components might not need it.", false); err != nil {
-					return err
-				}
 			}
 		case len(found) > 0:
 			hint = fmt.Sprintf("The name contains %q. To start from the ready-made component: greg make:component --%s %s", what, kebab(found[0].name), args[0])
@@ -239,38 +238,38 @@ func (c *cli) makeComponent(args []string) error {
 	case chosen != nil && chosen.inline:
 		fmt.Fprintf(c.out, "A %s needs no component of its own. Use it directly:\n\n    %s\n\n%s\n", chosen.name, chosen.code, more(chosen))
 		return nil
-	case chosen != nil && chosen.make != "":
-		if chosen.make == "form" && len(fields) == 0 && interactive() {
-			answer, err := c.prompter().input("Which fields does it have?", "name:text email:email born:date")
-			if err != nil {
-				return err
-			}
-			fields = strings.Fields(answer)
+	case chosen != nil && chosen.make == "form" && len(fields) == 0:
+		if fields, err = c.askFields(t.name, with.yes); err != nil {
+			return err
 		}
-		again := append([]string{t.name}, fields...)
-		again = append(again, "-dir", c.absolute(t.folder))
-		if *force {
-			again = append(again, "-force")
+	}
+	if !explicit {
+		if err := with.ask(c, f); err != nil {
+			return err
 		}
+	}
+	if with.controller && *outside {
+		return c.usagef("Choose either -controller or -props: the events are handled in the controller, or by the page.")
+	}
+	if chosen != nil && chosen.make != "" {
 		for _, k := range kinds {
 			if k.name == chosen.make {
-				return c.make(k, again)
+				return c.generate(k, t, fields, with, "", *force)
 			}
 		}
+	}
+	if err := t.settle(exported(t.name), with.flat); err != nil {
+		return err
 	}
 	g, err := t.generated()
 	if err != nil {
 		return err
 	}
-	g.Style = *style
+	g.Style, g.Controller = with.style, with.controller
 	if err := g.parseFields(&kind{name: "component"}, fields); err != nil {
 		return c.usagef("%v", err)
 	}
-	if *controller && *outside {
-		return c.usagef("Choose either -controller or -props: the events are handled in the controller, or by the page.")
-	}
-	b := &blueprint{generated: g, widget: chosen, outside: *outside, controller: *controller}
-	g.Controller = *controller
+	b := &blueprint{generated: g, widget: chosen, outside: *outside, controller: with.controller}
 	if err := b.complete(); err != nil {
 		return c.usagef("%v", err)
 	}
@@ -278,8 +277,8 @@ func (c *cli) makeComponent(args []string) error {
 	files := map[string][]byte{}
 	file := goFile(g.Name)
 	var sheet string
-	if *style {
-		sheet = filepath.Join(t.folder, g.Kebab+".scss")
+	if with.style {
+		sheet = filepath.Join(t.folder, snake(g.Name)+".scss")
 		g.Sheet = stylecompiler.TargetOf(sheet).Variable
 		name := "component.scss"
 		if chosen != nil {
@@ -297,17 +296,12 @@ func (c *cli) makeComponent(args []string) error {
 	if err != nil {
 		return err
 	}
-	if *controller {
-		if files[filepath.Join(t.folder, snake(g.Name)+"_controller.go")], err = b.controllerSource(); err != nil {
+	if with.controller {
+		if err := b.controllerFiles(files, t.folder, file, with.test); err != nil {
 			return err
 		}
-		if *test {
-			if files[filepath.Join(t.folder, snake(g.Name)+"_controller_test.go")], err = b.controllerTest(); err != nil {
-				return err
-			}
-		}
 	}
-	if *test {
+	if with.test {
 		g.Call = b.call("", false)
 		g.Groups = [][]string{{"testing"}, {framework + "/backend/headless"}}
 		for _, group := range importsOf(g.Call, "ui") {
@@ -337,7 +331,7 @@ func (c *cli) makeComponent(args []string) error {
 	}
 	s := b.steps()
 	s.file = filepath.ToSlash(filepath.Join(t.folder, file+".go"))
-	if *controller {
+	if with.controller {
 		s.file = filepath.ToSlash(filepath.Join(t.folder, snake(g.Name)+"_controller.go"))
 	}
 	c.explain(s)
@@ -425,6 +419,7 @@ type blueprint struct {
 	widget     *widget
 	outside    bool // -props
 	controller bool
+	kind       string // of the generator, for those without a widget: form, dialog …
 	label      string // the text from the name
 	props      []prop
 	inside     []event // are handled in the component itself
@@ -560,7 +555,7 @@ func (b *blueprint) source() ([]byte, error) {
 		"title": func() string { return fmt.Sprintf("%q", b.label) },
 		"on": func(name string) string {
 			if b.method(name) {
-				return "c." + name
+				return "c.On" + name
 			}
 			if slices.ContainsFunc(b.inside, func(e event) bool { return e.name == name }) {
 				return "on" + name
@@ -569,7 +564,7 @@ func (b *blueprint) source() ([]byte, error) {
 		},
 		"call": func(name string, args ...string) string {
 			if b.method(name) {
-				return "c." + name + "(" + strings.Join(args, ", ") + ")"
+				return "c.On" + name + "(" + strings.Join(args, ", ") + ")"
 			}
 			if slices.ContainsFunc(b.inside, func(e event) bool { return e.name == name }) {
 				return "on" + name + "(" + strings.Join(args, ", ") + ")"
@@ -592,7 +587,7 @@ func (b *blueprint) source() ([]byte, error) {
 			text = regexp.MustCompile(`\bp\.Value\b`).ReplaceAllString(text, "c.Value.Bind()")
 			text = regexp.MustCompile(`\bp\.On([A-Z]\w*)`).ReplaceAllStringFunc(text, func(s string) string {
 				if name := strings.TrimPrefix(s, "p.On"); b.method(name) {
-					return "c." + name
+					return "c.On" + name
 				}
 				return s
 			})
@@ -794,9 +789,9 @@ func whileOpen(state, variable, call string) string {
 
 func (b *blueprint) steps() steps {
 	in := b.Package
-	s := steps{name: b.Name, imports: fmt.Sprintf("import %q", b.Import), inside: b.inside, reports: b.reports, custom: b.widget == nil, more: more(b.widget), controller: b.controller, methods: b.handled}
+	s := steps{name: b.Name, imports: fmt.Sprintf("import %q", b.Import), inside: b.inside, reports: b.reports, custom: b.widget == nil, more: more(b.widget), controller: b.controller, methods: asMethods(b.handled)}
 	if b.controller && b.widget == nil {
-		s.methods = []event{{"Click", "func()", "on a click on the button, which is only an example"}}
+		s.methods = methodsOf("")
 	}
 	if b.controller {
 		s.more += "\nAll about controllers: " + controllerGuide
@@ -819,8 +814,8 @@ func (b *blueprint) steps() steps {
 	switch {
 	case b.widget != nil && b.widget.open:
 		s.open = true
-		s.setup = whileOpen(b.Kebab, b.Private, s.node)
-		s.node = b.Private
+		s.setup = whileOpen(b.Kebab, b.local(), s.node)
+		s.node = b.local()
 	case b.widget != nil && b.widget.value != "" && !b.controller:
 		s.value = b.variable()
 		s.setup = fmt.Sprintf("%s := ui.UseState(ctx, %q, %s)", s.value, kebab(s.value), starts[b.widget.value])
@@ -884,7 +879,8 @@ func (c *cli) explain(s steps) {
 	case s.controller:
 		next("Decide what happens. Each event has a method in %s:", s.file)
 		list("", " runs", s.methods)
-		fmt.Fprintf(c.out, "\n    To tell a component around it, send an event of your own, such as: c.Emit(Saved{})\n")
+		fmt.Fprintf(c.out, "\n    At the end of this file is a list of all other events, to copy from.\n")
+		fmt.Fprintf(c.out, "    To tell a component around it, send an event of your own, such as: c.Emit(Saved{})\n")
 		fmt.Fprintf(c.out, "    To see what happens while you use it: greg dev -trace\n")
 	case len(s.inside) > 0:
 		next("Decide what happens. In %s, replace the call of log.Print:", s.file)

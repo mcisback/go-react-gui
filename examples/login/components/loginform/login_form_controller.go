@@ -1,4 +1,4 @@
-package main
+package loginform
 
 import (
 	"context"
@@ -10,8 +10,8 @@ import (
 // LoggedIn is the event that the form sends when it is done.
 type LoggedIn struct{ User string }
 
-// LoginController is the logic of LoginForm: its state, and a method for each event.
-type LoginController struct {
+// LoginFormController is the logic of LoginForm: its state, and a method for each event.
+type LoginFormController struct {
 	ui.Controller
 	Email, Password     ui.State[string]
 	EmailError, Problem ui.State[string]
@@ -20,13 +20,13 @@ type LoginController struct {
 	login func(ctx context.Context, email, password string) (user string, err error)
 }
 
-// NewLoginController creates it.
-func NewLoginController() *LoginController {
-	return ui.NewController(&LoginController{login: login})
+// NewLoginFormController creates it.
+func NewLoginFormController() *LoginFormController {
+	return ui.NewController(&LoginFormController{login: login})
 }
 
-// CheckEmail runs when the user leaves the field.
-func (c *LoginController) CheckEmail() {
+// OnEmailBlur runs when the user leaves the field.
+func (c *LoginFormController) OnEmailBlur() {
 	if strings.Contains(c.Email.Get(), "@") {
 		c.EmailError.Set("")
 	} else {
@@ -34,9 +34,9 @@ func (c *LoginController) CheckEmail() {
 	}
 }
 
-// Submit runs on a click on the button, and on Enter.
-func (c *LoginController) Submit() {
-	if c.CheckEmail(); c.EmailError.Get() != "" || c.Busy.Get() {
+// OnSubmit runs on a click on the button, and on Enter.
+func (c *LoginFormController) OnSubmit() {
+	if c.OnEmailBlur(); c.EmailError.Get() != "" || c.Busy.Get() {
 		return
 	}
 	c.Busy.Set(true)
@@ -50,7 +50,7 @@ func (c *LoginController) Submit() {
 }
 
 // finished runs when the server has answered.
-func (c *LoginController) finished(user string, err error) {
+func (c *LoginFormController) finished(user string, err error) {
 	c.Busy.Set(false)
 	if err != nil {
 		c.Problem.Set(err.Error())

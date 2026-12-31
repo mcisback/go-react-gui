@@ -1,0 +1,40 @@
+// {{.Data}} contains the values of {{.Article}} {{.Name}}.
+type {{.Data}} struct {
+{{- range .Fields}}
+	{{.Name}} {{.Type}}
+{{- end}}
+}
+
+// {{.Name}}Controller is the logic of {{.Name}}: what the values must be like, and what happens with them.
+type {{.Name}}Controller struct {
+	ui.Controller
+	Initial {{.Data}} // what is in the fields at the beginning
+}
+
+// New{{.Name}}Controller creates it.
+func New{{.Name}}Controller() *{{.Name}}Controller {
+	return ui.NewController(&{{.Name}}Controller{})
+}
+
+// Validate says what is wrong with the values. The keys are the names given to FormField.
+func (c *{{.Name}}Controller) Validate(v {{.Data}}) widgets.Problems {
+	p := widgets.Problems{}
+{{- range .Fields}}{{if .Check}}
+	if {{.Check}} {
+		p["{{.Key}}"] = "{{.Problem}}"
+	}
+{{- end}}{{end}}
+	return p
+}
+
+// OnSubmit stores the values when they are right, in a file or on a server. It runs in the background, so it may take
+// its time. The form shows an error that it returns, and Problems next to the fields.
+func (c *{{.Name}}Controller) OnSubmit(v {{.Data}}) (widgets.Problems, error) {
+	log.Print("{{.Name}}: submit")
+	return nil, nil
+}
+
+// OnSuccess runs after OnSubmit has returned without an error.
+func (c *{{.Name}}Controller) OnSuccess(v {{.Data}}) {
+	log.Print("{{.Name}}: success")
+}

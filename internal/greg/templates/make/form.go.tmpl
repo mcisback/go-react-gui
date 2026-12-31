@@ -9,6 +9,7 @@ import (
 	"github.com/mcisback/go-react-gui/widgets"
 )
 
+{{- if not .Controller}}
 // {{.Data}} contains the values of {{.Article}} {{.Name}}.
 type {{.Data}} struct {
 {{- range .Fields}}
@@ -24,9 +25,18 @@ type {{.Name}}Props struct {
 	// OnSaved is called after Save returned without an error.
 	OnSaved func({{.Data}})
 }
-
+{{end}}
 // {{.Name}} lets the user enter {{.Article2}} {{.Data}}.
-func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
+func {{.Name}}(ctx ui.Context{{if not .Controller}}, p {{.Name}}Props{{end}}) ui.Node {
+{{- if .Controller}}
+	c := ui.UseController(ctx, New{{.Name}}Controller)
+	form := widgets.UseForm(ctx, "form", widgets.FormOptions[{{.Data}}]{
+		Initial:   c.Initial,
+		Validate:  c.Validate,
+		Submit:    c.OnSubmit,
+		OnSuccess: c.OnSuccess,
+	})
+{{- else}}
 	form := widgets.UseForm(ctx, "form", widgets.FormOptions[{{.Data}}]{
 		Initial:  p.Initial,
 		Validate: validate{{.Data}},
@@ -38,11 +48,12 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 		},
 		OnSuccess: p.OnSaved,
 	})
+{{- end}}
 {{- range .Fields}}
 	{{.Private}} := widgets.FormField(form, "{{.Key}}", func(v *{{$.Data}}) *{{.Type}} { return &v.{{.Name}} })
 {{- end}}
 
-	var problem ui.Node // of Save
+	var problem ui.Node // of {{if .Controller}}OnSubmit{{else}}Save{{end}}
 	if s := form.Problem(); s != "" {
 		problem = widgets.ErrorText(s)
 	}
@@ -58,15 +69,18 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 		OnClick:  form.Reset,
 	})
 
-	return ui.Column(ui.StackProps{CSSClasses: []string{"{{.Kebab}}"}, Gap: 14},
+	{{if .Style}}content := {{else}}return {{end}}ui.Column(ui.StackProps{ {{- if not .Style}}CSSClasses: []string{"{{.Kebab}}"}, Gap: 14{{end -}} },
 {{- range .Fields}}
 		{{.Show}},
 {{- end}}
 		problem,
 		ui.Row(ui.StackProps{Gap: 8}, saveButton, resetButton),
 	)
+{{- if .Style}}
+	return ui.Scoped(ui.ScopeProps{Name: "{{.Name}}", Styles: {{.Sheet}}}, content)
+{{- end}}
 }
-
+{{if not .Controller}}
 // validate{{.Data}} says what is wrong with the values. The keys are the names given to FormField.
 func validate{{.Data}}(v {{.Data}}) widgets.Problems {
 	p := widgets.Problems{}
@@ -77,3 +91,4 @@ func validate{{.Data}}(v {{.Data}}) widgets.Problems {
 {{- end}}{{end}}
 	return p
 }
+{{end -}}

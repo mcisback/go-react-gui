@@ -14,12 +14,16 @@ import (
 // login copies the example with controllers into a project.
 func login(t *testing.T, dir string) {
 	t.Helper()
-	for _, name := range []string{"app.go", "app_controller.go", "login_form.go", "login_form_controller.go", "server.go"} {
+	const form = "components/loginform"
+	if err := os.MkdirAll(filepath.Join(dir, filepath.FromSlash(form)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"app.go", "app_controller.go", form + "/login_form.go", form + "/login_form_controller.go", form + "/server.go"} {
 		data, err := os.ReadFile("../../examples/login/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
-		write(t, dir, name, string(data))
+		write(t, dir, name, strings.ReplaceAll(string(data), framework+"/examples/login/", "members/"))
 	}
 	if err := os.Remove(filepath.Join(dir, "app_test.go")); err != nil {
 		t.Fatal(err)
@@ -34,7 +38,7 @@ func TestEvents(t *testing.T) {
 	}
 	login(t, dir)
 	out, code := fast(t, dir, "", "events")
-	for _, want := range []string{"LoginController for LoginForm", "OnSubmit of widgets.Input", "OnClick of widgets.ActionButton", "→ LoggedIn", "caught by AppController.LoggedIn", "catches LoggedIn", "login_form_controller.go:"} {
+	for _, want := range []string{"LoginFormController for LoginForm", "OnSubmit of widgets.Input", "OnClick of widgets.ActionButton", "→ LoggedIn", "caught by AppController.OnLoggedIn", "catches LoggedIn", "login_form_controller.go:"} {
 		if code != 0 || !strings.Contains(out, want) {
 			t.Errorf("%q is missing:\n%s", want, out)
 		}
@@ -54,14 +58,14 @@ type Lost struct{}
 
 type LostController struct{ ui.Controller }
 
-func (c *LostController) Click()            { c.Emit(Lost{}) }
-func (c *LostController) Events() ui.Events { return ui.Events{ui.Catch(c.Found)} }
-func (c *LostController) Found(e Found)     {}
+func (c *LostController) OnClick()          { c.Emit(Lost{}) }
+func (c *LostController) Events() ui.Events { return ui.Events{ui.Catch(c.OnFound)} }
+func (c *LostController) OnFound(e Found)   {}
 
 type Found struct{}
 `)
 	out, code = fast(t, dir, "", "events", "-check")
-	for _, want := range []string{"LostController.Click sends Lost, but no controller catches it", "LostController catches Found, but nobody sends it", "LostController.Click is not used", "no component uses LostController", "lost_controller.go:9:"} {
+	for _, want := range []string{"LostController.OnClick sends Lost, but no controller catches it", "LostController catches Found, but nobody sends it", "LostController.OnClick is not used", "no component uses LostController", "lost_controller.go:9:"} {
 		if code != 1 || !strings.Contains(out, want) {
 			t.Errorf("exit code %d, %q is missing:\n%s", code, want, out)
 		}
@@ -82,7 +86,7 @@ func TestDrive(t *testing.T) {
 	os.Remove(filepath.Join(dir, "dev.go")) // it works without
 	login(t, dir)
 	out, code := fast(t, dir, "", "drive", `fill "Email" "ada@example.com"`, `fill Password nope`, `click "Log in"`, `wait "The password is wrong"`, `fill Password secret`, `key Enter`, `wait Hello`)
-	for _, want := range []string{"> fill \"Email\"", "click button \"Log in\"", "LoginController.Submit (OnClick)", "LoginController.Busy false → true", "login_form_controller.go:", "caught by AppController.LoggedIn", "window \"Members\"\n  \"Hello ada\"\n  button \"Log out\""} {
+	for _, want := range []string{"> fill \"Email\"", "click button \"Log in\"", "LoginFormController.OnSubmit (OnClick)", "LoginFormController.Busy false → true", "login_form_controller.go:", "caught by AppController.OnLoggedIn", "window \"Members\"\n  \"Hello ada\"\n  button \"Log out\""} {
 		if code != 0 || !strings.Contains(out, want) {
 			t.Errorf("exit code %d, %q is missing:\n%s", code, want, out)
 		}

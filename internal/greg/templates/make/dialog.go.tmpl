@@ -7,16 +7,25 @@ import (
 
 // {{.Name}}Props configures {{.Article}} {{.Name}}.
 type {{.Name}}Props struct {
+{{- if not .Controller}}
 	OnConfirm func()
-	OnClose   func() // the user wants to leave; stop rendering the dialog
+{{- end}}
+	OnClose func() // the user wants to leave; stop rendering the dialog
 }
 
 // {{.Name}} is open for as long as it is rendered.
 func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
+{{- if .Controller}}
+	c := ui.UseController(ctx, New{{.Name}}Controller)
+{{end}}
 	confirm := func() {
+{{- if .Controller}}
+		c.OnConfirm()
+{{- else}}
 		if p.OnConfirm != nil {
 			p.OnConfirm()
 		}
+{{- end}}
 		p.OnClose()
 	}
 
@@ -29,5 +38,11 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 		OnClose: p.OnClose,
 		Footer:  []ui.Node{cancelButton, okButton},
 	}
+{{- if .Style}}
+	return ui.Scoped(ui.ScopeProps{Name: "{{.Name}}", Styles: {{.Sheet}}},
+		widgets.Dialog(dialog, content),
+	)
+{{- else}}
 	return widgets.Dialog(dialog, content)
+{{- end}}
 }

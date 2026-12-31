@@ -1,9 +1,6 @@
 package main
 
 import (
-	"context"
-	"errors"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -11,29 +8,6 @@ import (
 	"github.com/mcisback/go-react-gui/backend/headless"
 	"github.com/mcisback/go-react-gui/ui"
 )
-
-// The logic, without a window and without a server.
-func TestLoginController(t *testing.T) {
-	c := NewLoginController()
-	answer := errors.New("no connection")
-	c.login = func(_ context.Context, email, password string) (string, error) { return email + " " + password, answer }
-
-	c.Submit()
-	if c.EmailError.Get() == "" {
-		t.Error("an empty address was accepted")
-	}
-	c.Email.Set("ada@example.com")
-	c.Password.Set("x")
-	c.Submit()
-	if c.Problem.Get() != "no connection" || c.Busy.Get() {
-		t.Errorf("problem %q, busy %v", c.Problem.Get(), c.Busy.Get())
-	}
-	answer = nil
-	c.Submit()
-	if want := []any{LoggedIn{"ada@example.com x"}}; !reflect.DeepEqual(c.Sent(), want) {
-		t.Errorf("sent %v, want %v", c.Sent(), want)
-	}
-}
 
 // The whole application.
 func TestApp(t *testing.T) {

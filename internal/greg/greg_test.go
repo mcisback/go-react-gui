@@ -159,7 +159,11 @@ import (
 	"github.com/mcisback/go-react-gui/backend/headless"
 	"github.com/mcisback/go-react-gui/ui"
 
-	"use/components"
+	"use/components/contactform"
+	"use/components/plain"
+	"use/components/preferenceswindow"
+	"use/components/pricetag"
+	"use/components/renamedialog"
 	"use/hooks"
 	"use/pages"
 	"use/stores"
@@ -186,11 +190,11 @@ func TestComponents(t *testing.T) {
 	bought := 0
 	show(t, func(ctx ui.Context) ui.Node {
 		return ui.Column(ui.StackProps{},
-			ui.ComponentWith(components.PriceTag, components.PriceTagProps{
+			ui.ComponentWith(pricetag.PriceTag, pricetag.PriceTagProps{
 				Amount: 1.5, Currency: "EUR", Count: 3, Since: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC),
 				OnBuy: func() { bought++ }, Extra: ui.Text("extra"),
 			}),
-			ui.Component(components.Plain), ui.Component(pages.Reports))
+			ui.Component(plain.Plain), ui.Component(pages.Reports))
 	}, func(w *headless.Window) {
 		for _, s := range []string{"1.5", "EUR", "3", "2026-01-02", "extra", "Plain", "Reports"} {
 			has(t, w, s, true)
@@ -208,13 +212,13 @@ func TestDialogAndWindow(t *testing.T) {
 		open := ui.UseState(ctx, "dialog", false)
 		var dialog ui.Node
 		if open.Get() {
-			dialog = ui.ComponentWith(components.RenameDialog, components.RenameDialogProps{
+			dialog = ui.ComponentWith(renamedialog.RenameDialog, renamedialog.RenameDialogProps{
 				OnConfirm: func() { renamed = true }, OnClose: func() { open.Set(false) }})
 		}
 		other := ui.UseState(ctx, "window", false)
 		var window ui.Node
 		if other.Get() {
-			window = ui.ComponentWith(components.PreferencesWindow, components.PreferencesWindowProps{OnClose: func() { other.Set(false) }})
+			window = ui.ComponentWith(preferenceswindow.PreferencesWindow, preferenceswindow.PreferencesWindowProps{OnClose: func() { other.Set(false) }})
 		}
 		return ui.Column(ui.StackProps{}, ui.Button("Open", func() { open.Set(true) }), ui.Button("More", func() { other.Set(true) }), dialog, window)
 	}, func(w *headless.Window) {
@@ -245,11 +249,11 @@ func TestDialogAndWindow(t *testing.T) {
 }
 
 func TestForm(t *testing.T) {
-	saved := make(chan components.Contact, 1)
+	saved := make(chan contactform.Contact, 1)
 	show(t, func(ctx ui.Context) ui.Node {
-		return ui.ScrollView(ui.ScrollProps{}, ui.ComponentWith(components.ContactForm, components.ContactFormProps{
-			Initial: components.Contact{Email: "ada@example.com", Secret: "x", Note: "y", Born: time.Now()},
-			Save:    func(c components.Contact) error { saved <- c; return nil },
+		return ui.ScrollView(ui.ScrollProps{}, ui.ComponentWith(contactform.ContactForm, contactform.ContactFormProps{
+			Initial: contactform.Contact{Email: "ada@example.com", Secret: "x", Note: "y", Born: time.Now()},
+			Save:    func(c contactform.Contact) error { saved <- c; return nil },
 		}))
 	}, func(w *headless.Window) {
 		w.Click("Save")
@@ -322,8 +326,8 @@ func TestGenerators(t *testing.T) {
 		}
 	}
 	// Fields that the test does not fill in must not be required there.
-	replace(t, dir, "components/contact_form.go", `strings.TrimSpace(v.Form) == ""`, `v.Form == "never"`)
-	replace(t, dir, "components/contact_form.go", `strings.TrimSpace(v.Type) == ""`, `v.Type == "never"`)
+	replace(t, dir, "components/contactform/contact_form.go", `strings.TrimSpace(v.Form) == ""`, `v.Form == "never"`)
+	replace(t, dir, "components/contactform/contact_form.go", `strings.TrimSpace(v.Type) == ""`, `v.Type == "never"`)
 	write(t, dir, "uses_test.go", uses)
 	healthy(t, dir)
 
@@ -333,7 +337,7 @@ func TestGenerators(t *testing.T) {
 			greg(t, 0, dir, "make:theme", "My-"+b.name, "-base", b.name)
 		}
 	}
-	greg(t, 0, dir, "make:component", "UnitTest", "-dir", "widgets/more")
+	greg(t, 0, dir, "make:component", "UnitTest", "-dir", "widgets/more", "-flat")
 	greg(t, 0, dir, "make:hook", "Test", "-dir", "widgets/more")
 	greg(t, 0, dir, "make:test", "Again", "-dir", "widgets/more", "-force")
 	if err := os.Remove(filepath.Join(dir, "widgets", "more", "again_test.go")); err != nil { // there is no App
@@ -348,7 +352,7 @@ func TestGenerators(t *testing.T) {
 
 	for want, args := range map[string]string{
 		"exists already; -force":     "make:component PriceTag",
-		"Contact exists already, in": "make:component Contact",
+		"Contact exists already, in": "make:component components/contactform/Contact -flat",
 		"outside of the project":     "make:component X -dir ../..",
 		"no theme \"none\"":          "make:theme X -base none",
 		"cannot be used as a base":   "make:theme X -base default",

@@ -101,7 +101,6 @@ It generates a type for the values, the form, and a function that checks the val
 
 var kinds = []*kind{
 	{name: "page", folder: "pages", about: "a page", example: "Reports",
-		details: "\n  -test          with a test",
 		steps: func(g *generated) steps {
 			s := g.steps("ui.Component("+g.place()+")", "README.md")
 			s.custom = true
@@ -110,6 +109,9 @@ var kinds = []*kind{
 		}},
 	{name: "dialog", folder: "components", about: "a dialog", suffix: "Dialog", example: "Rename",
 		steps: func(g *generated) steps {
+			if g.Controller {
+				return g.whileOpen("overlays.md#dialog")
+			}
 			return g.whileOpen("overlays.md#dialog", event{"Confirm", "func()", "when the user agrees with OK"})
 		}},
 	{name: "window", folder: "components", about: "a second window", suffix: "Window", example: "Preferences",
@@ -117,11 +119,14 @@ var kinds = []*kind{
 	{name: "form", folder: "components", about: "a form with validation", suffix: "Form", example: "Contact name:text email:email born:date", fields: true,
 		details: formHelp,
 		steps: func(g *generated) steps {
+			if g.Controller {
+				return g.steps("ui.Component("+g.place()+")", "forms.md")
+			}
 			s := g.steps("ui.ComponentWith("+g.place()+", "+g.place()+"Props{})", "forms.md")
 			data := strings.TrimSuffix(g.place(), g.Name) + g.Data
 			s.handled = fmt.Sprintf(`ui.ComponentWith(%s, %[1]sProps{
 	Initial: %s{}, // what is in the fields at the beginning
-	Save: func(v %[2]s) error { log.Print("save ", v); return nil },
+	Save: func(v %[2]s) error { log.Print("save"); return nil },
 	OnSaved: func(v %[2]s) { log.Print("saved") },
 })`, g.place(), data)
 			s.reports = []event{{"Saved", "", "after Save has returned without an error, for example to close a dialog"}}
@@ -169,15 +174,15 @@ func (g *generated) steps(node, page string) steps {
 
 // whileOpen returns the instructions for a dialog or window.
 func (g *generated) whileOpen(page string, events ...event) steps {
-	s := g.steps(g.Private, page)
+	s := g.steps(g.local(), page)
 	s.open = true
 	lines := ""
 	for _, e := range events {
 		lines += "On" + e.name + ": " + strings.Join(strings.Fields(e.handler(g.Name)), " ") + ", "
 	}
-	call := "ui.ComponentWith(" + g.place() + ", " + g.place() + "Props{" + lines + "OnClose: func() { open.Set(false) }})"
-	s.setup = whileOpen(g.Kebab, g.Private, "ui.ComponentWith("+g.place()+", "+g.place()+"Props{OnClose: func() { open.Set(false) }})")
-	s.handled = call
+	s.node = g.local()
+	s.setup = whileOpen(g.Kebab, g.local(), "ui.ComponentWith("+g.place()+", "+g.place()+"Props{OnClose: func() { open.Set(false) }})")
+	s.handled = "ui.ComponentWith(" + g.place() + ", " + g.place() + "Props{" + lines + "OnClose: func() { open.Set(false) }})"
 	s.reports = append(events, event{"Close", "func()", "when the user wants to close it; stop rendering it then"})
 	return s
 }
@@ -191,7 +196,12 @@ func makeCommands() []*command {
 			args = "[dir/]<Name> [name:type ...] [flags]"
 		}
 		details := fmt.Sprintf("  greg make:%s %s\n%s\n", k.name, k.example, k.details)
-		if !strings.Contains(k.details, "  -") {
+		if k.component() {
+			details += "\nIn a terminal, greg asks whether you want a controller and a stylesheet; -yes prevents questions.\n" + extrasHelp + "\n"
+			if k.folder == "components" {
+				details += strings.TrimPrefix(flatHelp, "\n") + "\n"
+			}
+		} else if !strings.Contains(k.details, "  -") {
 			details += "\n"
 		}
 		details += fmt.Sprintf("  -dir folder    where to put it; the default is %s\n  -force         replace existing files", k.folder)
@@ -204,12 +214,11 @@ func makeCommands() []*command {
 func (c *cli) make(k *kind, args []string) error {
 	f := c.flags()
 	dir, force := f.String("dir", "", ""), f.Bool("force", false, "")
-	var test bool
 	base := "shadcn"
-	switch k.name {
-	case "page":
-		f.BoolVar(&test, "test", false, "")
-	case "theme":
+	var with extras
+	if k.component() {
+		with.register(f)
+	} else if k.name == "theme" {
 		f.StringVar(&base, "base", base, "")
 	}
 	args, err := parse(f, args)
@@ -236,51 +245,80 @@ func (c *cli) make(k *kind, args []string) error {
 	if err != nil {
 		return err
 	}
-	folder := t.folder
-	if k.name == "form" && len(args) == 1 && interactive() {
-		answer, err := c.prompter().input("Which fields does it have?", "name:text email:email born:date")
-		if err != nil {
+	fields := args[1:]
+	if len(fields) == 0 && k.name == "form" {
+		if fields, err = c.askFields(t.name, with.yes); err != nil {
 			return err
 		}
-		args = append(args, strings.Fields(answer)...)
 	}
+	if k.component() {
+		if err := with.ask(c, f); err != nil {
+			return err
+		}
+	}
+	return c.generate(k, t, fields, with, base, *force)
+}
+
+// askFields asks for the fields of a form.
+func (c *cli) askFields(name string, yes bool) ([]string, error) {
+	usual := usualFields(name)
+	if yes {
+		return strings.Fields(usual), nil
+	}
+	if !interactive() {
+		return nil, nil
+	}
+	answer, err := c.prompter().input("Which fields does it have? Enter takes these. Types: text, email, password, longtext, number, bool, date", usual)
+	if answer == "" {
+		answer = usual
+	}
+	return strings.Fields(answer), err
+}
+
+// generate creates what the user has described.
+func (c *cli) generate(k *kind, t *place, fields []string, with extras, base string, force bool) error {
+	name, data := exported(t.name), exported(t.name)
+	if s := strings.TrimSuffix(name, k.suffix); k.suffix != "" && s != "" {
+		name, data = s+k.suffix, s
+	}
+	if s := strings.TrimPrefix(name, k.prefix); k.prefix != "" && s != "" {
+		name = k.prefix + s
+	}
+	if k.name == "form" && data == name {
+		return c.usagef("Name what is entered, such as Contact.")
+	}
+	if k.folder == "components" {
+		if err := t.settle(name, with.flat); err != nil {
+			return err
+		}
+	}
+	t.name = name
 	g, err := t.generated()
 	if err != nil {
 		return err
 	}
-	if s := strings.TrimSuffix(g.Name, k.suffix); k.suffix != "" && s != "" {
-		g.Data, g.Title, g.Name = s, title(s), s+k.suffix
+	g.Style, g.Controller = with.style, with.controller
+	if k.suffix != "" {
+		g.Data, g.Title, g.Article2 = data, title(data), article(data)
 	}
-	if s := strings.TrimPrefix(g.Name, k.prefix); k.prefix != "" && s != "" {
-		g.Name = k.prefix + s
-	}
-	if k.name == "form" && g.Data == g.Name {
-		return c.usagef("Name what is entered, such as Contact.")
-	}
-	g.Kebab, g.Private = kebab(g.Name), private(g.Name)
-	g.Article, g.Article2 = article(g.Name), article(g.Data)
 	if k.name == "style" {
-		g.Import = filepath.ToSlash(folder)
+		g.Import = filepath.ToSlash(t.folder)
 	}
-	if err := g.parseFields(k, args[1:]); err != nil {
+	if err := g.parseFields(k, fields); err != nil {
 		return c.usagef("%v", err)
-	}
-	g.Call = fmt.Sprintf("ui.Component(%s)", g.Name)
-	if k.fields && len(g.Fields) > 0 {
-		g.Call = fmt.Sprintf("ui.ComponentWith(%s, %sProps{})", g.Name, g.Name)
 	}
 
 	file := goFile(g.Name)
 	files := map[string][]byte{}
 	add := func(template, name string) {
 		if err == nil {
-			files[filepath.Join(folder, name)], err = render("make/"+template, g)
+			files[filepath.Join(t.folder, name)], err = render("make/"+template, g)
 		}
 	}
 	var sheet string
-	switch k.name {
-	case "style", "theme":
-		sheet = filepath.Join(folder, g.Kebab+".scss")
+	switch {
+	case k.name == "style" || k.name == "theme":
+		sheet = filepath.Join(t.folder, g.Kebab+".scss")
 		g.Sheet = stylecompiler.TargetOf(sheet).Variable
 		if k.name == "theme" {
 			if err := g.theme(base); err != nil {
@@ -288,11 +326,25 @@ func (c *cli) make(k *kind, args []string) error {
 			}
 		}
 		add(k.name+".scss", g.Kebab+".scss")
-	case "test":
+	case k.name == "test":
 		add("test.go", snake(g.Name)+"_test.go")
 	default:
+		if g.Style {
+			sheet = filepath.Join(t.folder, snake(g.Name)+".scss")
+			g.Sheet = stylecompiler.TargetOf(sheet).Variable
+			add("part.scss", snake(g.Name)+".scss")
+		}
+		if g.Controller && err == nil {
+			err = g.controllers(files, t.folder, file, k.name, with.test)
+			g.Imports = slices.DeleteFunc(g.Imports, func(p string) bool { return p == "strings" }) // to check the values
+		}
 		add(k.name+".go", file+".go")
-		if test {
+		if with.test {
+			call := g.Name + ")"
+			g.Call = "ui.Component(" + call
+			if props := g.properties(k.name); props != "" {
+				g.Call = "ui.ComponentWith(" + g.Name + ", " + props + ")"
+			}
 			g.Groups = [][]string{{"testing"}, {framework + "/backend/headless", framework + "/ui"}}
 			add("component_test.go", snake(g.Name)+"_test.go")
 		}
@@ -300,10 +352,10 @@ func (c *cli) make(k *kind, args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := collisions(folder, files); err != nil {
+	if err := collisions(t.folder, files); err != nil {
 		return err
 	}
-	if err := c.write(files, *force); err != nil {
+	if err := c.write(files, force); err != nil {
 		return err
 	}
 	if sheet != "" {
@@ -311,16 +363,33 @@ func (c *cli) make(k *kind, args []string) error {
 			return err
 		}
 	}
-	// From outside, names belong to the package.
-	g.Call = strings.ReplaceAll(g.Call, g.Name, g.Package+"."+g.Name)
 	if k.steps != nil {
 		s := k.steps(g)
-		s.file = filepath.ToSlash(filepath.Join(folder, file+".go"))
+		s.file = filepath.ToSlash(filepath.Join(t.folder, file+".go"))
+		if g.Controller {
+			s.controller, s.file = true, filepath.ToSlash(filepath.Join(t.folder, snake(g.Name)+"_controller.go"))
+			s.methods, s.reports, s.custom = methodsOf(k.name), nil, false
+			s.more += "\nAll about controllers: " + controllerGuide
+		}
 		c.explain(s)
 		return nil
 	}
 	fmt.Fprintf(c.out, "\nUse it:\n\n    %s\n", strings.ReplaceAll(k.use(g), "\n", "\n    "))
 	return nil
+}
+
+// component reports whether it can have a controller and a stylesheet.
+func (k *kind) component() bool { return k.steps != nil }
+
+// properties returns the properties for a test that only shows the component, or "" if it has none.
+func (g *generated) properties(kind string) string {
+	switch {
+	case kind == "dialog" || kind == "window":
+		return g.Name + "Props{OnClose: func() {}}"
+	case kind == "form" && !g.Controller:
+		return g.Name + "Props{}"
+	}
+	return ""
 }
 
 // declared returns the names that Go code declares for its package.

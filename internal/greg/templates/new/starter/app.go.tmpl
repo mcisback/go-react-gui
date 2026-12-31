@@ -4,7 +4,7 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 	"github.com/mcisback/go-react-gui/widgets"
 
-	"{{.Module}}/components"
+	"{{.Module}}/components/counter"
 )
 
 // App is the whole content of the window. Change something here while "greg dev" is running.
@@ -19,14 +19,14 @@ func App(ctx ui.Context) ui.Node {
 	title := widgets.Heading(1, greeting)
 	hint := widgets.Paragraph("This is app.go. Its colors and spaces are in styles/app.scss.")
 	nameField := widgets.Input(widgets.InputProps{Label: "Your name", Value: name.Bind(), AutoFocus: true})
-	counter := ui.ComponentWith(components.Counter, components.CounterProps{Label: "Clicks", Step: 1})
+	clicks := ui.ComponentWith(counter.Counter, counter.CounterProps{Label: "Clicks", Step: 1})
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{CSSClasses: []string{"welcome"}},
 			title,
 			hint,
 			nameField,
-			counter,
+			clicks,
 		),
 	)
 }
