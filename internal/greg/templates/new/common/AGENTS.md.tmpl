@@ -17,6 +17,8 @@ Do not start `greg dev` or `greg run` to check something: they open a window and
 
 ## Rules
 
+- Keep components easy to read: name functions (`add := func() { … }`) and elements (`addButton := ui.Button("Add", add)`), and let the `return`
+  only arrange them, one child per line.
 - States are replaced, never changed in place: copy slices and maps before you change them.
 - Hooks such as `ui.UseState` only work while a component is evaluated, not in handlers.
 - Everything that takes long runs in the background: on a goroutine that an effect starts, or with `ui.Async` in a controller.

@@ -20,6 +20,19 @@ var mixed = ui.Row(ui.StackProps{Gap: 8},
 			log.Print("click")
 		}}, ui.Text("two")),
 	ui.Text("three"))
+var behind = ui.Row(ui.StackProps{
+	Gap: 8,
+}, label, ui.Spacer(),
+	button)
+var list = []ui.Command{
+	{Label: "one"}, {Label: "two"},
+	{Label: "three"},
+}
+var points = [][2]float64{
+	{0, 1}, {2, 3},
+	{4, 5},
+}
+var single = ui.TextWith(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
 var numbers = []float64{100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000}
 `
 	const after = `package x
@@ -50,6 +63,23 @@ var mixed = ui.Row(ui.StackProps{Gap: 8},
 	}, ui.Text("two")),
 	ui.Text("three"),
 )
+var behind = ui.Row(ui.StackProps{
+	Gap: 8,
+},
+	label,
+	ui.Spacer(),
+	button,
+)
+var list = []ui.Command{
+	{Label: "one"},
+	{Label: "two"},
+	{Label: "three"},
+}
+var points = [][2]float64{
+	{0, 1}, {2, 3},
+	{4, 5},
+}
+var single = ui.TextWith(ui.TextProps{CSSClasses: []string{"a-long-name"}}, fmt.Sprint(glasses.Get()))
 var numbers = []float64{100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000}
 `
 	got, err := spread([]byte(before))

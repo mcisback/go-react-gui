@@ -48,13 +48,14 @@ func spreadOnce(code []byte) ([]byte, error) {
 	}
 	at := func(p token.Pos) int { return fset.Position(p).Offset }
 	line := func(p token.Pos) int { return fset.Position(p).Line }
-	long := map[int]bool{}
+	long, tooLong := map[int]bool{}, map[int]bool{}
 	for i, l := range bytes.Split(code, []byte("\n")) {
 		text := string(l)
 		if j := strings.Index(text, " // "); j >= 0 {
 			text = text[:j] // comments may be longer
 		}
-		long[i+1] = utf8.RuneCountInString(strings.ReplaceAll(text, "\t", "    ")) > lineLimit
+		width := utf8.RuneCountInString(strings.ReplaceAll(text, "\t", "    "))
+		long[i+1], tooLong[i+1] = width > lineLimit, width > lineLimit+15
 	}
 	var breaks []int // where new lines begin
 	comma := -1      // where one is missing at the end
@@ -70,28 +71,24 @@ func spreadOnce(code []byte) ([]byte, error) {
 			before := code[:at(p)]
 			return len(bytes.TrimSpace(before[bytes.LastIndexByte(before, '\n')+1:])) == 0
 		}
-		if c, ok := n.(*ast.CompositeLit); ok && line(c.Lbrace) != line(c.Rbrace) && len(c.Elts) > 1 {
-			// It has several lines already. Then each property gets its own.
-			if _, named := c.Elts[0].(*ast.KeyValueExpr); named {
-				for _, e := range c.Elts {
-					if !begins(e.Pos()) {
-						breaks = append(breaks, at(e.Pos()))
-					}
-				}
-				if last := c.Elts[len(c.Elts)-1]; line(last.End()) == line(c.Rbrace) {
-					breaks, comma = append(breaks, at(c.Rbrace)), at(c.Rbrace)
-				}
-				if breaks != nil {
-					return false
+		if parts, end := spreadParts(n); len(parts) > 0 && line(n.Pos()) != line(end) {
+			// It has several lines already. Then each part gets its own, and so does the bracket at the end. A single part
+			// may stay behind the properties: }, ui.Text("Hello"))
+			if len(parts) == 1 && !begins(parts[0].Pos()) {
+				return true
+			}
+			for _, p := range parts {
+				if !begins(p.Pos()) {
+					breaks = append(breaks, at(p.Pos()))
 				}
 			}
-		}
-		if c, ok := n.(*ast.CallExpr); ok && len(c.Args) > 1 && line(c.Lparen) != line(c.Rparen) && c.Ellipsis == token.NoPos && element(c) {
-			// The children are below each other, so the bracket at the end is, too.
-			if last := c.Args[len(c.Args)-1]; begins(last.Pos()) && line(last.End()) == line(c.Rparen) {
-				breaks, comma = []int{at(c.Rparen)}, at(c.Rparen)
-				return false
+			if !begins(end) {
+				breaks = append(breaks, at(end))
+				if last := bytes.TrimRight(code[:at(end)], " "); last[len(last)-1] != ',' {
+					comma = at(end)
+				}
 			}
+			return breaks == nil
 		}
 		var parts []ast.Expr
 		var end token.Pos
@@ -100,12 +97,15 @@ func spreadOnce(code []byte) ([]byte, error) {
 			if len(n.Elts) == 0 || !long[line(n.Lbrace)] || line(n.Lbrace) != line(n.Rbrace) || at(n.Rbrace)-at(n.Pos()) < 40 {
 				return true
 			}
-			if _, named := n.Elts[0].(*ast.KeyValueExpr); !named && !slices.ContainsFunc(n.Elts, big) {
+			if !named(n) && !slices.ContainsFunc(n.Elts, big) {
 				return true // a list of short values
+			}
+			if len(n.Elts) == 1 && !tooLong[line(n.Lbrace)] {
+				return true // a line for a single property does not make it easier to read
 			}
 			parts, end = n.Elts, n.Rbrace
 		case *ast.CallExpr:
-			if len(n.Args) < 2 || !long[line(n.Lparen)] || line(n.Lparen) != line(n.Rparen) || n.Ellipsis != token.NoPos || at(n.Rparen)-at(n.Pos()) < 40 || !element(n) {
+			if len(n.Args) < 2 || !long[line(n.Lparen)] || line(n.Lparen) != line(n.Rparen) || n.Ellipsis != token.NoPos || at(n.Rparen)-at(n.Pos()) < 40 || !container(n) {
 				return true
 			}
 			parts, end = n.Args, n.Rparen
@@ -141,7 +141,70 @@ func spreadOnce(code []byte) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-// element reports whether a call makes an element, such as ui.Row(…), whose arguments are its content.
+// spreadParts returns what gets lines of its own in something that has several lines, and the bracket at the end.
+func spreadParts(n ast.Node) ([]ast.Expr, token.Pos) {
+	switch n := n.(type) {
+	case *ast.CompositeLit:
+		if len(n.Elts) == 0 {
+			return nil, n.Rbrace
+		}
+		if named(n) || slices.ContainsFunc(n.Elts, func(e ast.Expr) bool {
+			switch e := e.(type) {
+			case *ast.CompositeLit:
+				return named(e)
+			case *ast.CallExpr:
+				return element(e)
+			}
+			return false // short values, such as numbers and points
+		}) {
+			return n.Elts, n.Rbrace
+		}
+		return nil, n.Rbrace
+	case *ast.CallExpr:
+		if n.Ellipsis != token.NoPos || !container(n) {
+			return nil, n.Rparen
+		}
+		if _, props := n.Args[0].(*ast.CompositeLit); props {
+			return n.Args[1:], n.Rparen
+		}
+		return n.Args, n.Rparen
+	}
+	return nil, token.NoPos
+}
+
+// container reports whether a call makes an element with others inside, such as ui.Row(ui.StackProps{…}, a, b).
+func container(n *ast.CallExpr) bool {
+	if !element(n) || len(n.Args) < 2 {
+		return false
+	}
+	name := n.Fun
+	if i, ok := name.(*ast.IndexExpr); ok {
+		name = i.X
+	}
+	switch name.(*ast.SelectorExpr).Sel.Name {
+	case "Fragment", "StatusBar":
+		return true
+	case "TextWith":
+		return false
+	}
+	props, ok := n.Args[0].(*ast.CompositeLit)
+	if !ok {
+		return false
+	}
+	s, ok := props.Type.(*ast.SelectorExpr)
+	return ok && strings.HasSuffix(s.Sel.Name, "Props")
+}
+
+// named reports whether a literal has names in front of its values.
+func named(n *ast.CompositeLit) bool {
+	if len(n.Elts) == 0 {
+		return false
+	}
+	_, ok := n.Elts[0].(*ast.KeyValueExpr)
+	return ok
+}
+
+// element reports whether a call makes an element, such as ui.Text("Hello").
 func element(n *ast.CallExpr) bool {
 	f := n.Fun
 	if i, ok := f.(*ast.IndexExpr); ok {
