@@ -1,0 +1,161 @@
+// An original theme in the style of macOS since version 26 (Tahoe), as refined in version 27: capsules, large round
+// corners, groups without lines, switches and sliders with a wide knob, and glass for what lies above the content. It
+// uses the colors that Apple publishes for the system, but does not copy the system.
+//
+// The side bar reaches the edges of the window, as in version 27. With the classes "sidebar floating" it is a pane
+// above the window, as in version 26.
+
+$accent: #0088ff !default;
+$accent-dark: #0091ff !default;
+$radius: 8px !default;
+$card-radius: 14px !default;
+$font-size: 13px !default;
+$line-height: 1.4 !default;
+$font-family: system-ui !default;
+$control-height: 28px !default;
+$spacing-unit: 4px !default;
+
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 500, $focus-width: 3px, $focus-offset: 0px, $transition: 140ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #ffffff, #1d1d1f, #f4f4f6, #dcdce0, #66666b, $accent, #ffffff, #e7e7ea, #1d1d1f,
+    $danger: #ff383c, $success: #34c759, $warning: #ff8d28, $info: $accent, $success-foreground: #06280f,
+    $ring: rgba($accent, 0.45), $card: #f5f5f7, $selection: rgba(0, 0, 0, 0.09)
+  );
+  --control-padding: 14px;
+  --card-padding: 16px;
+  --capsule: 99px;
+  --link: #0068da;
+  --field: #ffffff;
+  --track: #dedee2;
+  --off: #c9c9ce;
+  --box: #ededf0;
+  --box-line: #b9b9bf;
+  --chosen: #ffffff;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-solid: #fbfbfc;
+  --glass-line: rgba(0, 0, 0, 0.1);
+  --glass-shadow: rgba(0, 0, 0, 0.18);
+  --side: #f0f0f3;
+  --side-floating: #f8f8fa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #1e1e20, #f2f2f4, #2a2a2d, #434347, #a6a6ac, $accent-dark, #ffffff, #47474c, #f2f2f4,
+      $danger: #ff4245, $success: #30d158, $warning: #ff9230, $info: #3cd3fe, $info-foreground: #06283a, $success-foreground: #06280f,
+      $ring: rgba($accent-dark, 0.6), $card: #29292c, $dark: true, $selection: rgba(255, 255, 255, 0.12)
+    );
+    --link: #419cff;
+    --field: #38383c;
+    --track: #47474c;
+    --off: #5b5b61;
+    --box: #47474c;
+    --box-line: #6b6b72;
+    --chosen: #6c6c73;
+    --glass: rgba(58, 58, 62, 0.72);
+    --glass-solid: #313135;
+    --glass-line: rgba(255, 255, 255, 0.14);
+    --glass-shadow: rgba(0, 0, 0, 0.5);
+    --side: #28282b;
+    --side-floating: #2c2c30;
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+// Small controls are rounded rectangles, larger ones are capsules.
+:root.compact { --capsule: 6px; }
+
+@media (prefers-contrast: more) {
+  :root { --primary: #1e6ef4; }
+}
+
+button { border-radius: var(--capsule); }
+button.sm { min-height: 22px; border-radius: 6px; }
+button.secondary { border-width: 0; }
+button.outline { border-color: var(--glass-line); background-color: var(--glass); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07); &:hover { background-color: var(--surface-hover); } &:active { background-color: var(--surface-active); } }
+button.link { color: var(--link); &:hover { color: var(--primary); } }
+buttongroup { gap: 0; padding: 2px; border: 1px solid var(--glass-line); border-radius: var(--capsule); background-color: var(--glass); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07); }
+buttongroup > button { min-height: 24px; }
+buttongroup > button.outline, buttongroup > button.secondary { border-width: 0; background-color: transparent; box-shadow: none; &:hover { background-color: var(--surface-hover); } }
+
+input, textarea, taginput, pininput::part(digit) { background-color: var(--field); }
+input, textarea { &:focus { border-color: var(--primary); outline: 3px solid var(--ring); } &:invalid { border-color: var(--danger); } }
+input.search { border-radius: var(--capsule); }
+input.plain, textarea.plain { background-color: transparent; &:focus { outline-width: 0; } }
+select { padding: 0 10px 0 12px; border-color: transparent; border-radius: var(--capsule); background-color: var(--secondary); &:hover { border-color: transparent; background-color: var(--secondary-hover); } }
+select.multi { border-radius: 14px; }
+
+checkbox::part(indicator), radio::part(indicator) { border-color: var(--box-line); background-color: var(--box); }
+checkbox::part(indicator) { border-radius: 5px; }
+switch::part(indicator) { width: 42px; height: 20px; padding: 2px; border-width: 0; border-radius: 10px; background-color: var(--off); }
+switch::part(thumb) { width: 25px; height: 16px; border-radius: 8px; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); }
+switch:checked::part(thumb) { transform: translateX(13px); background-color: #ffffff; }
+slider::part(rest), slider::part(range) { height: 6px; border-radius: 3px; }
+slider::part(rest) { background-color: var(--track); }
+slider::part(thumb) { width: 24px; height: 16px; border-width: 0; border-radius: 8px; background-color: #ffffff; box-shadow: 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 5px rgba(0, 0, 0, 0.22); }
+progress, progress::part(bar) { height: 6px; border-radius: 3px; }
+progress { background-color: var(--track); }
+
+segmented { gap: 0; padding: 2px; border-radius: var(--capsule); background-color: var(--secondary); }
+segment { min-height: 24px; padding: 0 14px; border-radius: var(--capsule); color: var(--foreground); font-weight: 500; &:selected { background-color: var(--chosen); font-weight: 500; } }
+
+// Views are switched with a capsule in the middle.
+tabs::part(list) { gap: 0; align-self: center; padding: 2px; border-bottom-width: 0; border-radius: 16px; background-color: var(--secondary); }
+tabs::part(list).vertical { align-self: stretch; }
+tab { min-height: 26px; padding: 0 16px; border-bottom-width: 0; border-radius: 13px; color: var(--foreground); font-weight: 500;
+  &:selected { background-color: var(--chosen); font-weight: 500; box-shadow: 0 1px 3px var(--shadow-color); } }
+tabs.vertical tab { border-radius: 13px; &:selected { background-color: var(--chosen); } }
+
+.card, groupbox::part(body), accordion, filedrop { border-width: 0; border-radius: $card-radius; background-color: var(--card); }
+filedrop { border-width: 1px; border-color: transparent; }
+.card::part(title), dialog::part(title) { font-weight: 600; }
+.alert { border-width: 0; border-radius: $card-radius; }
+.badge { padding: 1px 9px; }
+code, kbd { background-color: var(--secondary); }
+.codeblock { border-width: 0; border-radius: 10px; background-color: var(--secondary); }
+chip { padding: 0 10px; border-color: transparent; background-color: var(--secondary); &:selected { border-color: transparent; background-color: var(--info-subtle); color: var(--link); } }
+
+.sidebar { padding: 10px; background-color: var(--side); border-right: 1px solid var(--glass-line); }
+.sidebar.floating { margin: 8px; border: 1px solid var(--glass-line); border-right-width: 0; border-radius: 18px; background-color: var(--side-floating); box-shadow: 0 2px 14px var(--shadow-color); }
+.sidebar > button { padding: 0 8px; border-radius: 8px; font-weight: 400; &:selected { font-weight: 600; } }
+navitem { min-height: 30px; padding: 0 8px; border-radius: 8px; &:hover { background-color: transparent; } &:selected { background-color: var(--selected); font-weight: 600; } }
+navitem > icon { color: var(--primary); }
+
+// Buttons in a tool bar are pieces of glass.
+.toolbar { background-color: transparent; }
+.toolbar > button { min-height: 32px; }
+.toolbar > button.ghost, .toolbar > button.secondary { border: 1px solid var(--glass-line); background-color: var(--glass); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07); &:hover { background-color: var(--surface-hover); } &:selected { background-color: var(--secondary-active); } }
+.icon-button { padding: 0; }
+
+list, tree, datagrid { border-radius: 12px; }
+list, tree { padding: 5px; }
+list::part(row), tree::part(row) { border-radius: 8px; &:hover { background-color: transparent; } &:selected { background-color: var(--selected); } }
+datagrid::part(header) { background-color: transparent; color: var(--muted-foreground); }
+datagrid::part(frozen).head { background-color: var(--background); }
+datagrid::part(row) { &:hover { background-color: transparent; } &:selected { background-color: var(--selected); } }
+
+calendar::part(day) { border-radius: 15px; }
+calendar::part(day).within { border-radius: 0; }
+
+popup.menu, popup.popover, popup.card { border-color: var(--glass-line); border-radius: 13px; background-color: var(--glass-solid); box-shadow: 0 8px 28px var(--glass-shadow); }
+popup.menu { gap: 0; padding: 5px; }
+popup.popover, popup.card { padding: 14px; border-radius: 16px; }
+menuitem, option { min-height: 25px; border-radius: 8px; }
+menuitem:selected { background-color: var(--primary); color: var(--primary-foreground); }
+menuitem:selected::part(icon), menuitem:selected::part(shortcut) { color: var(--primary-foreground); }
+menubar::part(item) { border-radius: 8px; }
+popup.menu button:hover { background-color: var(--primary); color: var(--primary-foreground); }
+popup.tooltip { border: 1px solid var(--glass-line); border-radius: 8px; background-color: var(--glass-solid); color: var(--foreground); }
+
+backdrop { background-color: rgba(0, 0, 0, 0.22); }
+dialog, drawer { background-color: var(--glass-solid); }
+dialog { padding: 20px; border-color: var(--glass-line); border-radius: 26px; box-shadow: 0 18px 60px var(--glass-shadow); }
+dialog.palette { padding: 10px; border-radius: 22px; }
+toast { padding: 12px 14px 12px 16px; border-color: var(--glass-line); border-radius: 20px; background-color: var(--glass); backdrop-filter: blur(24px); box-shadow: 0 8px 28px var(--glass-shadow); }
+.close { border-radius: 10px; }

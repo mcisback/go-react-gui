@@ -28,6 +28,10 @@ func Bulma() *style.Theme { return theme("bulma", BulmaStyles) }
 // MacOS returns a theme in the style of macOS. On other systems it looks the same.
 func MacOS() *style.Theme { return theme("macos", MacosStyles) }
 
+// MacOSTahoe returns a theme in the style of macOS since version 26: capsules, large round corners and glass. The side bar
+// reaches the edges of the window, as in macOS 27; with the classes "sidebar floating" it floats, as in macOS 26.
+func MacOSTahoe() *style.Theme { return theme("macos-tahoe", MacosTahoeStyles) }
+
 // Windows11 returns a theme in the style of Windows 11. On other systems it looks the same.
 func Windows11() *style.Theme { return theme("windows11", Windows11Styles) }
 
@@ -104,6 +108,7 @@ func All() []struct {
 		{"Shadcn Slate", func() *style.Theme { return ShadcnPalette(Slate) }},
 		{"Shadcn Stone", func() *style.Theme { return ShadcnPalette(Stone) }},
 		{"macOS", MacOS},
+		{"macOS Tahoe", MacOSTahoe},
 		{"Windows 11", Windows11},
 		{"Bulma", Bulma},
 		{"Material 3", Material3},
