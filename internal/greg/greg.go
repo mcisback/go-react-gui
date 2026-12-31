@@ -312,3 +312,18 @@ func publishedVersion(v string, local bool) string {
 	}
 	return v
 }
+
+// Reference returns the help of all commands as Markdown.
+func Reference() string {
+	var b strings.Builder
+	c := &cli{name: "greg"}
+	for _, g := range groups() {
+		fmt.Fprintf(&b, "## %s\n\n", g.title)
+		for _, cmd := range g.commands {
+			fmt.Fprintf(&b, "### greg %s\n\n```text\n", cmd.name)
+			c.describe(&b, cmd)
+			fmt.Fprintf(&b, "```\n\n")
+		}
+	}
+	return strings.TrimRight(b.String(), "\n") + "\n"
+}
