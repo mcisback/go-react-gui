@@ -122,7 +122,7 @@ func TestControllers(t *testing.T) {
 	if len(errs) != 1 {
 		t.Fatalf("errors: %q", errs)
 	}
-	for _, want := range []string{"nobody catches the event Renamed", "ItemController.Rename sent at controller_test.go:", "ListController, which catches ItemRemoved", "ui.Catch(c.Renamed)"} {
+	for _, want := range []string{"nobody catches the event Renamed", "ItemController.Rename sent at controller_test.go:", "ListController, which catches ItemRemoved", "ui.Catch(c.OnRenamed)"} {
 		if !strings.Contains(errs[0], want) {
 			t.Errorf("the error does not say %q:\n%s", want, errs[0])
 		}

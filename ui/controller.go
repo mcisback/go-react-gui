@@ -165,7 +165,7 @@ func UseController[C any](ctx Context, create func() *C) *C {
 // Events are what a controller catches:
 //
 //	func (c *BoardController) Events() ui.Events {
-//		return ui.Events{ui.Catch(c.CardMoved), ui.Catch(c.CardDeleted)}
+//		return ui.Events{ui.Catch(c.OnCardMoved), ui.Catch(c.OnCardDeleted)}
 //	}
 type Events []Catcher
 
@@ -249,7 +249,7 @@ func (c *Controller) Emit(event any) {
 	} else {
 		message += "\n  Around it, from the inside to the outside: " + strings.Join(around, "; ") + "."
 	}
-	message += hint + fmt.Sprintf("\n  To handle it, add ui.Catch(c.%s) to Events() of one of them.", what.Name())
+	message += hint + fmt.Sprintf("\n  To handle it, add ui.Catch(c.On%s) to Events() of one of them.", what.Name())
 	record.Note = "nobody catches it"
 	t.Add(record)
 	l.inst.Report(errors.New(message))

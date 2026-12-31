@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Kinds of records.
@@ -317,12 +319,20 @@ func Framework(function string) bool {
 	return false
 }
 
-// Short returns the name of a function without the path of its package, and without the package at all
-// if it is main: LoginController.Submit.
+// Short returns the name of a function without the path of its package, and without the package at all if it is
+// main, or if it only repeats the name because a component has a package of its own: LoginForm, not loginform.LoginForm.
 func Short(function string) string {
 	s := function[strings.LastIndexByte(function, '/')+1:]
 	s = strings.TrimSuffix(strings.TrimPrefix(s, "main."), "-fm") // -fm is a method used as a value
-	return strings.NewReplacer("(*", "", ")", "", "[...]", "").Replace(s)
+	s = strings.NewReplacer("(*", "", ")", "", "[...]", "").Replace(s)
+	if pkg, name, ok := strings.Cut(s, "."); ok {
+		if pkg = strings.TrimSuffix(pkg, "component"); pkg != "" && len(name) >= len(pkg) && strings.EqualFold(name[:len(pkg)], pkg) {
+			if next, _ := utf8.DecodeRuneInString(name[len(pkg):]); !unicode.IsLower(next) {
+				return name
+			}
+		}
+	}
+	return s
 }
 
 // Function returns the name of a function and where it is. The name is empty if it belongs to the
