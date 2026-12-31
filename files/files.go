@@ -196,11 +196,53 @@ type ExplorerProps struct {
 	// Menu returns the context menu for the selected entries. Actions that change files are
 	// yours; call refresh afterwards.
 	Menu func(selected []Entry, refresh func()) []widgets.MenuItem
+	// Drag lets the user drag entries to other places. What arrives there is an []Entry.
+	Drag bool
+	// OnDrop is called when the user drops files on a folder of the list, or elsewhere for the visible
+	// folder. They come from an Explorer with Drag, or from another application. Moving or copying
+	// them is yours, depending on e.Copy; call refresh afterwards. Files that are already in the
+	// folder, and folders on themselves, are not accepted.
+	OnDrop func(d Dropped, refresh func())
 	// Tools are shown next to the search field.
 	Tools []ui.Node
 	// Read replaces ReadFolder, for archives, servers and tests.
 	Read  Reader
 	Style ui.Style
+}
+
+// Dropped are files that the user dropped on a folder.
+type Dropped struct {
+	Paths  []string // of files and folders
+	Folder string   // into which they should go
+	// Copy tells to keep the originals. It is always set for files of other applications.
+	Copy bool
+}
+
+// dropInto accepts files for a folder.
+func dropInto(folder string, onDrop func(Dropped)) *ui.DropTarget {
+	if onDrop == nil {
+		return nil
+	}
+	return &ui.DropTarget{
+		Accept: func(e *ui.DropEvent) bool {
+			entries, ok := e.Data.([]Entry)
+			for _, x := range entries {
+				if filepath.Dir(x.Path) == folder || x.Folder && inside(folder, x.Path) {
+					return false
+				}
+			}
+			return ok || e.External
+		},
+		OnDrop: func(e *ui.DropEvent) {
+			paths := e.Files
+			if entries, ok := e.Data.([]Entry); ok {
+				for _, x := range entries {
+					paths = append(paths, x.Path)
+				}
+			}
+			onDrop(Dropped{Paths: paths, Folder: folder, Copy: e.Copy})
+		},
+	}
 }
 
 // Explorer shows the content of a folder, with the way to it, buttons for going back and up, and
@@ -314,7 +356,17 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 			return compare(a, b)
 		}
 	}
+	var dropped func(Dropped)
+	if p.OnDrop != nil {
+		dropped = func(d Dropped) { p.OnDrop(d, refresh) }
+	}
 	grid := widgets.DataGridProps[Entry, string]{
+		Drag: p.Drag, RowDrop: func(e Entry) *ui.DropTarget {
+			if !e.Folder {
+				return nil
+			}
+			return dropInto(e.Path, dropped)
+		},
 		Rows: entries, Handle: list, Key: func(e Entry) string { return e.Path }, Mode: p.Mode, RowHeight: 30, Loading: !r.done,
 		Selection: ui.Bind(selection.Get(), func(s widgets.Selection[string]) {
 			selection.Set(s)
@@ -383,7 +435,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	if !r.done {
 		status = "Reading\u2026"
 	}
-	return ui.Box(ui.BoxProps{Name: "explorer", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.Box(ui.BoxProps{Name: "explorer", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style, Drop: dropInto(now, dropped), OnKeyDown: func(e *ui.KeyEvent) {
 		switch {
 		case e.Key == ui.KeyBackspace && e.Mods == 0, e.Key == ui.KeyArrowUp && e.Mods.Has(ui.ModAlt):
 			up()
@@ -438,8 +490,10 @@ type FolderTreeProps struct {
 	Default    string
 	OnChange   func(string)
 	ShowHidden bool
-	Read       Reader
-	Style      ui.Style
+	// OnDrop is called when the user drops files on a folder; see ExplorerProps.
+	OnDrop func(d Dropped, refresh func())
+	Read   Reader
+	Style  ui.Style
 }
 
 // Roots returns the home folder and the roots of the file system.
@@ -503,6 +557,24 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 			})
 		}()
 	}
+	var accept func(*ui.DropEvent, widgets.TreePlace[string]) bool
+	var drop func(*ui.DropEvent, widgets.TreePlace[string])
+	if p.OnDrop != nil {
+		into := func(folder string) *ui.DropTarget {
+			return dropInto(folder, func(d Dropped) {
+				p.OnDrop(d, func() { // they may have been moved from any of them
+					load(folder)
+					for f := range known.Get() {
+						if f != folder {
+							load(f)
+						}
+					}
+				})
+			})
+		}
+		accept = func(e *ui.DropEvent, to widgets.TreePlace[string]) bool { return to.Into && into(to.Parent).Accept(e) }
+		drop = func(e *ui.DropEvent, to widgets.TreePlace[string]) { into(to.Parent).OnDrop(e) }
+	}
 	return widgets.Tree(widgets.TreeProps[string]{
 		ID: p.ID, Classes: p.Classes, Style: p.Style, Roots: roots, Open: open.Bind(), Mode: widgets.SelectOne,
 		Children: func(f string) []string { return known.Get()[f].folders },
@@ -513,6 +585,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 				load(f) // again, because it may have changed
 			}
 		},
+		Accept: accept, OnDrop: drop,
 		Row: func(f string, open bool) ui.Node {
 			i, note := icons.Folder, ui.Node(nil)
 			b := known.Get()[f]
