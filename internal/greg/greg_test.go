@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -518,6 +519,17 @@ func TestBuildAndPackage(t *testing.T) {
 	for goos, want := range map[string]string{"darwin": "My Notes.app", "windows": "My Notes.exe", "linux": "my-notes-linux-amd64"} {
 		if out := greg(t, 0, filepath.Join(dir, "styles"), "package", "-os", goos, "-arch", "amd64"); !strings.Contains(out, filepath.Join("dist", want)) {
 			t.Error(out)
+		}
+		if goos == runtime.GOOS {
+			continue
+		}
+		// A C compiler for this system is of no use for another one.
+		for _, what := range []string{"package", "build"} {
+			cmd := program(dir, tool, what, "-os", goos, "-arch", "amd64")
+			cmd.Env = append(cmd.Env, "CGO_ENABLED=1", "CC=")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Errorf("%s for %s with cgo: %v\n%s", what, goos, err, out)
+			}
 		}
 	}
 	info, err := os.ReadFile(filepath.Join(dir, "dist", "My Notes.app", "Contents", "Info.plist"))

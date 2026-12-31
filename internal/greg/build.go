@@ -104,7 +104,7 @@ func (c *cli) build(args []string) error {
 	if *goos == "windows" {
 		all += " -H windowsgui" // no console
 	}
-	if err := c.goBuild(p, file, *tags, strings.TrimSpace(all+" "+*ldflags), "GOOS="+*goos, "GOARCH="+*arch); err != nil {
+	if err := c.goBuild(p, file, *tags, strings.TrimSpace(all+" "+*ldflags), packager.Target(*goos, *arch)...); err != nil {
 		return err
 	}
 	info, err := os.Stat(file)

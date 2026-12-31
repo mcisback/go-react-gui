@@ -33,7 +33,6 @@ wait_for() {
 trap 'kill $pid 2>/dev/null || true' EXIT
 wait_for "started after"; sleep 3; shot greg-1.png
 # macOS and Windows have different versions of sed.
-change() { go run "$work/change.go" "$@"; }
 cat >"$work/change.go" <<'GO'
 package main
 
@@ -50,6 +49,8 @@ func main() {
 	os.WriteFile(os.Args[1], []byte(strings.Replace(string(b), os.Args[2], os.Args[3], 1)), 0o644)
 }
 GO
+go build -o "$work/change.exe" "$work/change.go"
+change() { "$work/change.exe" "$@"; }
 change styles/app.scss "background-color: var(--surface);" "background-color: #7c3aed;"
 wait_for "styles applied"; sleep 1; shot greg-2.png
 change app.go "Welcome to" "Changed:"

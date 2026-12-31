@@ -99,18 +99,21 @@ func (c *cli) new(args []string) error {
 	}
 
 	fmt.Fprintf(c.out, "Creating %s\n\n", c.paint(c.out, bold, title(name)))
+	_, missing := os.Stat(root)
 	if err := os.MkdirAll(root, 0o755); err != nil {
+		return err
+	}
+	// This also checks the path of the module, before there are any files.
+	if _, err := goOutput(root, "mod", "init", *module); err != nil {
+		if missing != nil {
+			os.Remove(root) // it is empty
+		}
 		return err
 	}
 	if err := os.Chdir(root); err != nil {
 		return err
 	}
 	c.root = root
-	// This also checks the path of the module, before there are any files.
-	if _, err := goOutput(root, "mod", "init", *module); err != nil {
-		os.Remove(root) // only if it is empty
-		return err
-	}
 	data := struct{ Title, Module, ID, Theme, Template string }{title(name), *module, packager.IDOf(*module), look, *kind}
 	files := map[string][]byte{"icon.png": appicon.Default}
 	for _, from := range []string{"common", *kind} {

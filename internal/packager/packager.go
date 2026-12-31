@@ -101,7 +101,7 @@ func prepare(o Options) (*app, error) {
 		return nil, fmt.Errorf("the version %q must consist of up to three numbers, such as 1.2.3", a.Version)
 	}
 	list := exec.Command("go", "list", "-f", "{{.Name}}\n{{.ImportPath}}\n{{.Dir}}", "-tags", a.Tags, "--", a.Package)
-	list.Env = append(os.Environ(), "GOOS="+a.OS, "GOARCH="+a.Arch)
+	list.Env = append(os.Environ(), Target(a.OS, a.Arch)...)
 	list.Stderr = os.Stderr
 	out, err := list.Output()
 	if err != nil {
@@ -204,6 +204,17 @@ func words(s string) string {
 	}), "-")
 }
 
+// Target returns the variables with which the go command compiles for a system. Applications need
+// no C compiler. For another system, the one of this computer would only fail, so it is not used
+// unless CC names a suitable one.
+func Target(goos, arch string) []string {
+	env := []string{"GOOS=" + goos, "GOARCH=" + arch}
+	if (goos != runtime.GOOS || arch != runtime.GOARCH) && os.Getenv("CC") == "" {
+		env = append(env, "CGO_ENABLED=0")
+	}
+	return env
+}
+
 func (a *app) compile(to string) error {
 	flags := "-s -w -X github.com/mcisback/go-react-gui/ui.packagedID=" + a.ID
 	if a.OS == "windows" {
@@ -213,7 +224,7 @@ func (a *app) compile(to string) error {
 		flags += " " + a.LDFlags
 	}
 	build := exec.Command("go", "build", "-trimpath", "-tags", a.Tags, "-ldflags", flags, "-o", to, "--", a.Package)
-	build.Env = append(os.Environ(), "GOOS="+a.OS, "GOARCH="+a.Arch)
+	build.Env = append(os.Environ(), Target(a.OS, a.Arch)...)
 	build.Stdout, build.Stderr = os.Stderr, os.Stderr
 	if err := build.Run(); err != nil {
 		return fmt.Errorf("go build %s: %w", a.Package, err)
