@@ -30,24 +30,27 @@ const (
 
 // Record is one thing that happened.
 type Record struct {
-	N     int       `json:"n"`               // counts the records
-	Cause int       `json:"cause,omitempty"` // the N of what led to it, or 0
-	Time  time.Time `json:"time"`
-	Kind  string    `json:"kind"` // input, call, state, emit, async, render, mounted, removed or error
+	N     int `json:"n"`               // counts the records
+	Cause int `json:"cause,omitempty"` // the N of what led to it, or 0
+	// Time is when it happened.
+	Time time.Time `json:"time"`
+	Kind string    `json:"kind"` // input, call, state, emit, async, render, mounted, removed or error
 	// Name is what the user did, such as "click" or "key Enter", or the name of the function, state,
 	// event or controller.
 	Name string `json:"name"`
-	// Target is the element concerned, such as button "Log in", and Path the components around it.
+	// Target is the element concerned, such as button "Log in".
 	Target string `json:"target,omitempty"`
-	Path   string `json:"path,omitempty"`
+	// Path are the components of the application around it: App > LoginForm.
+	Path string `json:"path,omitempty"`
 	// Prop is the property that led to a call, such as OnClick.
 	Prop string `json:"prop,omitempty"`
 	// From and To are the old and the new value of a state. Value is that of an event.
 	From  string `json:"from,omitempty"`
 	To    string `json:"to,omitempty"`
 	Value string `json:"value,omitempty"`
-	// By is the function of the application that did it, and At its file and line.
+	// By is the function of the application that did it.
 	By string `json:"by,omitempty"`
+	// At is the file and line where it did that.
 	At string `json:"at,omitempty"`
 	// Note says more in words, for example who caught an event.
 	Note string `json:"note,omitempty"`
@@ -370,12 +373,24 @@ func standard(function string) bool {
 	return slices.Contains([]string{"runtime", "reflect", "sync", "slices", "maps", "sort", "testing", "strings", "bytes", "context", "time", "iter"}, pkg) || strings.HasPrefix(pkg, "internal/")
 }
 
-var folder = sync.OnceValue(func() string { d, _ := filepath.Abs("."); return d })
+// folders are the current folder and, if its path contains links, where that really is.
+var folders = sync.OnceValue(func() (out []string) {
+	if d, err := filepath.Abs("."); err == nil {
+		out = append(out, d)
+		if r, err := filepath.EvalSymlinks(d); err == nil && r != d {
+			out = append(out, r)
+		}
+	}
+	return out
+})
 
 // Place returns a file and line, relative to the current folder if the file is in it.
 func Place(file string, line int) string {
-	if rel, err := filepath.Rel(folder(), file); err == nil && filepath.IsLocal(rel) {
-		file = rel
+	for _, f := range folders() {
+		if rel, err := filepath.Rel(f, file); err == nil && filepath.IsLocal(rel) {
+			file = rel
+			break
+		}
 	}
 	return filepath.ToSlash(file) + ":" + strconv.Itoa(line)
 }
