@@ -3,10 +3,13 @@ package main
 import (
 	"fmt"
 	"math"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/mcisback/go-react-gui/charts"
 	"github.com/mcisback/go-react-gui/examples/internal/kit"
+	"github.com/mcisback/go-react-gui/files"
 	"github.com/mcisback/go-react-gui/icons"
 	"github.com/mcisback/go-react-gui/ui"
 	"github.com/mcisback/go-react-gui/widgets"
@@ -33,8 +36,14 @@ var demos = []Demo{
 	{"Overlays", "Dialog, ConfirmDialog, Drawer, Popover, Tooltip, HoverCard", "Overlays", "Above everything else, with the keyboard inside.", Overlays},
 	{"Feedback", "Alert, Toaster", "Messages", "", Messages},
 	{"Feedback", "ProgressBar, CircularProgress, Spinner, Skeleton, Badge, Chip, EmptyState", "Progress", "", Progress},
-	{"Collections", "DataGrid", "Grid", "100,000 rows. Sort, resize, select, edit with F2, copy with Ctrl+C.", Grid},
+	{"Charts", "Chart: Line, Area", "LineCharts", "Point at the chart, or use the arrow keys. The legend hides series.", LineCharts},
+	{"Charts", "Chart: Bars", "BarCharts", "Side by side, stacked, or from left to right.", BarCharts},
+	{"Charts", "Chart: Zoom, Points, Candles", "BigCharts", "A million values: zoom with the wheel, drag to move, double click to see everything.", BigCharts},
+	{"Charts", "Pie, Heatmap, Gauge", "OtherCharts", "", OtherCharts},
+	{"Collections", "DataGrid, ColumnMenu", "Grid", "100,000 rows. Sort, filter, drag titles and the lines between them, edit with F2, copy with Ctrl+C.", Grid},
+	{"Collections", "DataGrid: groups and cells", "GroupedGrid", "Groups with subtotals. Select cells by dragging or with Shift, and copy them.", GroupedGrid},
 	{"Collections", "List, Tree", "ListAndTree", "Drag the rows of the list, or use Alt and the arrow keys.", ListAndTree},
+	{"Files", "Explorer, FolderTree, Preview", "Files", "Reads your disk in the background. Nothing can be changed here.", Files},
 	{"Drawing", "Canvas, Icon, Sparkline", "Drawing", "Free drawing with lines, curves, areas and text.", Drawing},
 }
 
@@ -367,20 +376,22 @@ func Grid(ctx ui.Context) ui.Node {
 		rows.Set(next)
 		return ""
 	}
-	return ui.Column(ui.StackProps{Style: ui.Style{Height: ui.Px(380)}}, widgets.DataGrid(widgets.DataGridProps[person, int]{
+	columns := []widgets.Column[person]{
+		{Title: "ID", Width: 80, Align: ui.AlignEnd, Frozen: true, Value: func(p person) string { return fmt.Sprint(p.ID) }, Compare: widgets.By(func(p person) int { return p.ID })},
+		{Title: "Name", Width: 180, Frozen: true, Value: func(p person) string { return p.Name }, Edit: rename},
+		{Title: "City", Width: 120, Value: func(p person) string { return p.City }, Cell: func(p person) ui.Node { return widgets.Badge(p.City, widgets.Neutral) }},
+		{Title: "Salary", Width: 130, Align: ui.AlignEnd, Value: func(p person) string { return fmt.Sprintf("%.0f €", p.Salary) }, Compare: widgets.By(func(p person) float64 { return p.Salary })},
+		{Title: "Since", Width: 120, Value: func(p person) string { return p.Employed.Format("2006-01-02") }},
+		{Title: "Share", Width: 260, NoFilter: true, Value: func(p person) string { return fmt.Sprint(p.Salary / 900) }, Cell: func(p person) ui.Node {
+			return ui.Column(ui.StackProps{Grow: 1}, widgets.ProgressBar(widgets.ProgressBarProps{Value: p.Salary / 90_000}))
+		}},
+	}
+	layout := ui.UseState(ctx, "layout", widgets.GridLayout{}) // could be saved
+	return ui.Column(ui.StackProps{Gap: 10, Style: ui.Style{Height: ui.Px(430)}}, line(widgets.ColumnMenu(columns, layout.Bind())), widgets.DataGrid(widgets.DataGridProps[person, int]{
+		Columns: columns, Layout: layout.Bind(), Filters: true,
 		Rows: rows.Get(), Key: func(p person) int { return p.ID }, Mode: widgets.SelectMany,
 		Menu: func(p person) []widgets.MenuItem {
 			return widgets.Items(widgets.Command{Label: "Write to " + p.Name, Icon: icons.Mail}, widgets.Command{Label: "Delete", Icon: icons.Trash})
-		},
-		Columns: []widgets.Column[person]{
-			{Title: "ID", Width: 80, Align: ui.AlignEnd, Value: func(p person) string { return fmt.Sprint(p.ID) }, Compare: widgets.By(func(p person) int { return p.ID })},
-			{Title: "Name", Width: 180, Value: func(p person) string { return p.Name }, Edit: rename},
-			{Title: "City", Width: 120, Value: func(p person) string { return p.City }, Cell: func(p person) ui.Node { return widgets.Badge(p.City, widgets.Neutral) }},
-			{Title: "Salary", Width: 130, Align: ui.AlignEnd, Value: func(p person) string { return fmt.Sprintf("%.0f €", p.Salary) }, Compare: widgets.By(func(p person) float64 { return p.Salary })},
-			{Title: "Since", Width: 120, Value: func(p person) string { return p.Employed.Format("2006-01-02") }},
-			{Title: "Share", Width: 220, Value: func(p person) string { return fmt.Sprint(p.Salary / 900) }, Cell: func(p person) ui.Node {
-				return ui.Column(ui.StackProps{Grow: 1}, widgets.ProgressBar(widgets.ProgressBarProps{Value: p.Salary / 90_000}))
-			}},
 		},
 	}))
 }
@@ -430,4 +441,154 @@ func Drawing(ctx ui.Context) ui.Node {
 		widgets.Slider(widgets.SliderProps{Value: phase.Bind()}),
 		line(ui.Icon(ui.IconProps{Icon: icons.Heart, Size: 24}), ui.Icon(ui.IconProps{Icon: icons.Globe, Size: 24}), ui.Icon(ui.IconProps{Icon: icons.Zap, Size: 24}),
 			ui.Icon(ui.IconProps{Icon: icons.Settings, Size: 24}), ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(160)}}, widgets.Sparkline([]float64{2, 4, 3, 6, 5, 8, 7, 9}, ui.Style{}))))
+}
+
+var months = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+func LineCharts(ctx ui.Context) ui.Node {
+	money := func(v float64) string { return fmt.Sprintf("$%.0fk", v) }
+	return ui.Grid(ui.GridProps{MinColumn: 320, Gap: 20},
+		charts.Chart(charts.ChartProps{
+			Title: "Revenue", Labels: months, Y: charts.Axis{Format: money}, Style: ui.Style{Height: ui.Px(260)},
+			Series: []charts.Series{
+				{Name: "2026", Y: []float64{42, 48, 45, 58, 63, 61, 72, 78, 74, 86, 91, 98}, Dots: true},
+				{Name: "2025", Y: []float64{35, 38, 41, 40, 46, 52, 51, 55, 60, 58, 66, 71}},
+			},
+			References: []charts.Reference{{Value: 80, Label: "Goal"}},
+		}),
+		charts.Chart(charts.ChartProps{
+			Title: "Visitors", Labels: months, Stacked: true, Style: ui.Style{Height: ui.Px(260)},
+			Series: []charts.Series{
+				{Name: "Search", Kind: charts.Area, Y: []float64{20, 24, 28, 27, 33, 38, 41, 40, 46, 52, 55, 61}},
+				{Name: "Direct", Kind: charts.Area, Y: []float64{14, 13, 16, 18, 17, 21, 20, 24, 23, 26, 29, 28}},
+				{Name: "Social", Kind: charts.Area, Y: []float64{6, 8, 7, 11, 14, 12, 17, 19, 22, 20, 25, 31}},
+			},
+		}))
+}
+
+func BarCharts(ctx ui.Context) ui.Node {
+	stacked := ui.UseState(ctx, "stacked", false)
+	quarters := []string{"Q1", "Q2", "Q3", "Q4"}
+	return ui.Column(ui.StackProps{Gap: 12},
+		ui.Switch(ui.CheckProps{Label: "Stacked", Checked: stacked.Get(), OnChange: stacked.Set}),
+		ui.Grid(ui.GridProps{MinColumn: 320, Gap: 20},
+			charts.Chart(charts.ChartProps{
+				Labels: quarters, Stacked: stacked.Get(), Style: ui.Style{Height: ui.Px(230)},
+				Series: []charts.Series{
+					{Name: "Europe", Kind: charts.Bars, Y: []float64{32, 41, 38, 52}},
+					{Name: "Asia", Kind: charts.Bars, Y: []float64{24, 28, 35, 39}},
+					{Name: "Average", Y: []float64{28, 34.5, 36.5, 45.5}, Dots: true},
+				},
+			}),
+			charts.Chart(charts.ChartProps{
+				Labels: []string{"Go", "Rust", "TypeScript", "Python"}, Horizontal: true, Stacked: stacked.Get(), Style: ui.Style{Height: ui.Px(230)},
+				Series: []charts.Series{{Name: "Used", Kind: charts.Bars, Y: []float64{64, 31, 78, 70}}, {Name: "Wanted", Kind: charts.Bars, Y: []float64{41, 58, 22, 18}}},
+			})))
+}
+
+func BigCharts(ctx ui.Context) ui.Node {
+	type big struct {
+		x, y    []float64
+		candles []charts.Candle
+		a, b    []float64
+	}
+	// Made once: a chart notices other data by other slices.
+	d := ui.UseMemo(ctx, "data", func() (d big) {
+		v, start := 100.0, charts.Seconds(time.Date(2026, 1, 1, 0, 0, 0, 0, time.Local))
+		for i := range 1_000_000 {
+			v += math.Sin(float64(i)*1.7) * math.Cos(float64(i)/9000) * 0.4
+			d.x, d.y = append(d.x, start+float64(i)*30), append(d.y, v+8*math.Sin(float64(i)/60000))
+		}
+		price := 50.0
+		for i := range 60 {
+			move := 3 * math.Sin(float64(i)*2.3)
+			d.candles = append(d.candles, charts.Candle{Open: price, Close: price + move, High: max(price, price+move) + 1.2, Low: min(price, price+move) - 1})
+			price += move + 0.2
+		}
+		for i := range 300 {
+			d.a, d.b = append(d.a, 50+30*math.Sin(float64(i)*12.9)), append(d.b, 40+25*math.Sin(float64(i)*12.9)*math.Cos(float64(i)*3.1)+float64(i%13))
+		}
+		return d
+	}, ui.Once())
+	return ui.Column(ui.StackProps{Gap: 16},
+		charts.Chart(charts.ChartProps{Title: "One year, every 30 seconds", Zoom: true, X: charts.Axis{Time: true}, Series: []charts.Series{{Name: "Sensor", X: d.x, Y: d.y, Width: 1.5}}, Style: ui.Style{Height: ui.Px(220)}}),
+		ui.Grid(ui.GridProps{MinColumn: 320, Gap: 20},
+			charts.Chart(charts.ChartProps{Title: "Price", Zoom: true, Series: []charts.Series{{Name: "ACME", Kind: charts.Candles, Candles: d.candles}}, Style: ui.Style{Height: ui.Px(220)}}),
+			charts.Chart(charts.ChartProps{Title: "Height and weight", Series: []charts.Series{{Name: "Sample", Kind: charts.Points, X: d.a, Y: d.b}}, Style: ui.Style{Height: ui.Px(220)}})))
+}
+
+func OtherCharts(ctx ui.Context) ui.Node {
+	days := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
+	var hours []string
+	for h := range 24 {
+		hours = append(hours, fmt.Sprint(h))
+	}
+	values := make([][]float64, len(days))
+	for i := range values {
+		for h := range hours {
+			values[i] = append(values[i], math.Round(max(0, 50*math.Sin(float64(h-6)/5.5))*(1.2-float64(i)/9)))
+		}
+	}
+	return ui.Column(ui.StackProps{Gap: 16},
+		line(charts.Pie(charts.PieProps{Hole: 0.62, Center: "$84k", Slices: []charts.Slice{{Label: "Rent", Value: 32}, {Label: "Food", Value: 21}, {Label: "Travel", Value: 17}, {Label: "Other", Value: 14}}}),
+			charts.Gauge(charts.GaugeProps{Value: 78, Warning: 70, Danger: 90, Label: "Memory", Format: func(v float64) string { return fmt.Sprintf("%.0f %%", v) }})),
+		charts.Heatmap(charts.HeatmapProps{Rows: days, Columns: hours, Values: values, Style: ui.Style{Height: ui.Px(200)}}))
+}
+
+type sale struct {
+	ID                    int
+	Region, Product       string
+	Units, Price, Returns float64
+}
+
+func GroupedGrid(ctx ui.Context) ui.Node {
+	rows := ui.UseMemo(ctx, "rows", func() (out []sale) {
+		regions, products := []string{"Europe", "Asia", "America"}, []string{"Desk", "Chair", "Lamp", "Shelf"}
+		for i := range 60 {
+			out = append(out, sale{i, regions[i*7%3], products[i*5%4], float64(3 + i*13%40), float64(40 + i*17%160), float64(i * 3 % 5)})
+		}
+		return out
+	}, ui.Once())
+	number := func(title, group string, value func(sale) float64) widgets.Column[sale] {
+		return widgets.Column[sale]{
+			Title: title, Group: group, Width: 120, Align: ui.AlignEnd, Compare: widgets.By(value),
+			Value: func(s sale) string { return fmt.Sprintf("%.0f", value(s)) },
+			Summary: func(rows []sale) string {
+				sum := 0.0
+				for _, r := range rows {
+					sum += value(r)
+				}
+				return fmt.Sprintf("%.0f", sum)
+			},
+		}
+	}
+	return ui.Column(ui.StackProps{Style: ui.Style{Height: ui.Px(360)}}, widgets.DataGrid(widgets.DataGridProps[sale, int]{
+		Rows: rows, Key: func(s sale) int { return s.ID }, GroupBy: "Region", Mode: widgets.SelectCells,
+		Columns: []widgets.Column[sale]{
+			{Title: "Region", Group: "Sale", Width: 130, Value: func(s sale) string { return s.Region }},
+			{Title: "Product", Group: "Sale", Width: 130, Value: func(s sale) string { return s.Product }},
+			number("Units", "Numbers", func(s sale) float64 { return s.Units }),
+			number("Revenue", "Numbers", func(s sale) float64 { return s.Units * s.Price }),
+			number("Returns", "Numbers", func(s sale) float64 { return s.Returns }),
+		},
+	}))
+}
+
+func Files(ctx ui.Context) ui.Node {
+	home, _ := os.UserHomeDir()
+	folder, selected := ui.UseState(ctx, "folder", home), ui.UseState(ctx, "selected", files.Entry{})
+	toasts := widgets.UseToasts(ctx)
+	return ui.Column(ui.StackProps{Style: ui.Style{Height: ui.Px(480)}},
+		widgets.SplitView(widgets.SplitViewProps{Default: 190}, files.FolderTree(files.FolderTreeProps{Value: folder.Bind()}),
+			widgets.SplitView(widgets.SplitViewProps{Default: 220, FromEnd: true},
+				files.Explorer(files.ExplorerProps{
+					Folder: folder.Bind(),
+					OnSelect: func(e []files.Entry) {
+						if len(e) == 1 {
+							selected.Set(e[0])
+						}
+					},
+					OnOpen: func(e files.Entry) { toasts.Show(widgets.Toast{Text: "Open " + e.Name}) },
+					Style:  ui.Style{Padding: ui.InsetsXY(10, 0)},
+				}), files.Preview(selected.Get()))))
 }

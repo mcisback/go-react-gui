@@ -49,7 +49,7 @@ func App(ctx ui.Context) ui.Node {
 	symbols := map[string]*icons.Icon{
 		"Text": icons.FileText, "Buttons": icons.Play, "Inputs": icons.Edit, "Choices": icons.CheckCircle, "Dates": icons.Calendar, "Forms": icons.Save,
 		"Navigation": icons.Menu, "Menus": icons.List, "Containers": icons.Layers, "Overlays": icons.Message, "Feedback": icons.Bell,
-		"Collections": icons.Table, "Drawing": icons.Image,
+		"Collections": icons.Table, "Charts": icons.Chart, "Files": icons.Folder, "Drawing": icons.Image,
 	}
 	var commands []widgets.Command
 	for _, d := range demos {
