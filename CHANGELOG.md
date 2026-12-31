@@ -3,7 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.7.0 (2026-12-31)
+
+Controllers, for those who want the logic of a component in a file of its own, and tools that show what happens in an
+application. Applications made with 0.6.0 compile without changes.
 
 ### Added
 
@@ -25,6 +28,7 @@ may change the API; changes that break applications are listed here.
 ### Changed
 
 - A panic in a handler is reported with the element and the components around it: `event handler OnClick of button "Save"`.
+- Printing a `ui.Key` shows its name, such as `Enter`, instead of a number.
 
 ## 0.6.0 (2026-12-31)
 
