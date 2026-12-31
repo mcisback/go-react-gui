@@ -13,7 +13,13 @@
 **`undefined: …` for things that exist in another file.** You started a single file, as in
 `go run examples/budget/main.go`. Run the folder: `go run ./examples/budget`.
 
-**`undefined: ThemeStyles`.** The stylesheet was not compiled yet. Run `goreactgui styles build`, as
+**`missing go.sum entry for module …`.** Run `go mod tidy`. This happens after
+`go get github.com/mcisback/go-react-gui` without `/ui` at the end.
+
+**`no such tool "goreactgui"`.** Add it to your module:
+`go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui`.
+
+**`undefined: ThemeStyles`.** The stylesheet was not compiled yet. Run `go tool goreactgui styles build`, as
 described in [Styling](styling.md#the-command-line-tool), and look for errors there.
 
 **A change in a `.scss` file has no effect.** The same reason. Let `styles watch` run while you work,

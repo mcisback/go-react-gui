@@ -22,8 +22,10 @@ You need Go 1.25 or newer, and no C compiler.
 ```sh
 mkdir shopping && cd shopping
 go mod init shopping
-go get github.com/mcisback/go-react-gui
+go get github.com/mcisback/go-react-gui/ui
 ```
+
+Mind the `/ui` at the end: that is the package you import, and Go also gets what it needs.
 
 Windows and macOS need nothing else. Linux needs the graphics libraries that every desktop
 installation has. On a minimal Debian or Ubuntu, install these:
@@ -245,10 +247,11 @@ Create `shopping.scss`:
 }
 ```
 
-and compile it:
+Stylesheets are compiled by a small tool. Add it to your module once, then run it:
 
 ```sh
-go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build .
+go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui
+go tool goreactgui styles build .
 ```
 
 This writes `shopping_styles.go` with the variable `ShoppingStyles`. Commit it, like any
@@ -277,7 +280,7 @@ return ui.Column(ui.StackProps{Classes: []string{"shopping"}, Grow: 1}, children
 Try another theme: replace `themes.Default()` with `themes.Windows11()` or `themes.Bulma()`. The
 stylesheet uses *tokens* such as `var(--surface)`, so it fits all of them, in light and dark mode.
 
-While you work on styles, let `styles watch .` run in a second terminal.
+While you work on styles, let `go tool goreactgui styles watch .` run in a second terminal.
 
 ## A test
 

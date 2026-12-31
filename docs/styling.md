@@ -72,7 +72,8 @@ button { font-weight: 600; }
 ```
 
 ```sh
-go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build
+go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui   # once per module
+go tool goreactgui styles build
 ```
 
 This writes `theme_styles.go` next to it, with the variable `ThemeStyles`:
@@ -299,7 +300,7 @@ Not supported yet: radial gradients, text shadows, clipping to rounded corners.
 ## The command line tool
 
 ```sh
-go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build [paths]
+go tool goreactgui styles build [paths]
 ```
 
 | Command | |
@@ -310,7 +311,7 @@ go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build [paths]
 | `styles watch` | builds after every change |
 
 `login-button.scss` becomes `LoginButtonStyles` in `login_button_styles.go`. A line like
-`//go:generate go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build .` makes
+`//go:generate go tool goreactgui styles build .` makes
 `go generate` do it.
 
 The tool contains [go-sass](https://github.com/shyim/go-sass), a Sass compiler written in Go. It

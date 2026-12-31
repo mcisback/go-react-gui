@@ -38,7 +38,7 @@ func pages(t *testing.T) []string {
 	if err != nil || len(files) == 0 {
 		t.Fatal(files, err)
 	}
-	return append(files, "../README.md", "../CONTRIBUTING.md")
+	return append(files, "../README.md", "../CONTRIBUTING.md", "../CHANGELOG.md")
 }
 
 func read(t *testing.T, file string) string {

@@ -38,6 +38,23 @@ jobs:
       - name: Generated stylesheets are up to date
         run: go run ./cmd/goreactgui styles build --check themes examples
 
+      # In an application, packages are found through its own go.mod. What works in this
+      # repository can fail there.
+      - name: The tutorial works in a new module
+        run: |
+          repo=$(pwd)
+          app=$(mktemp -d)
+          cp examples/shopping/main.go examples/shopping/main_test.go examples/shopping/shopping.scss "$app"
+          cd "$app"
+          go mod init shopping
+          go mod edit -replace "github.com/mcisback/go-react-gui=$(cygpath -m "$repo" 2>/dev/null || echo "$repo")"
+          go get github.com/mcisback/go-react-gui/ui
+          go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui
+          go tool goreactgui styles build .
+          go vet .
+          go test .
+          go build -o shopping.exe .
+
       - name: Race detector
         if: runner.os == 'Linux'
         env:

@@ -74,7 +74,9 @@ and only the text that differs is drawn anew. There is nothing to update by hand
 You need Go 1.25 or newer, and no C compiler.
 
 ```sh
-go get github.com/mcisback/go-react-gui
+go mod init example.com/myapp   # unless you have a module already
+go get github.com/mcisback/go-react-gui/ui
+go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui   # compiles stylesheets; optional
 ```
 
 Applications cross-compile with `GOOS` and `GOARCH` as usual. Windows and macOS need nothing
@@ -115,6 +117,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | [Testing](docs/testing.md) | Components and whole applications without a display |
 | [Recipes](docs/recipes.md) | Loading, saving, undo, forms, dropdowns, messages |
 | [Troubleshooting](docs/troubleshooting.md) | Messages and surprises, with their causes |
+| [Changelog](CHANGELOG.md) | What is new in each version |
 | [Architecture](docs/architecture.md), [backends](docs/backends.md), [contributing](CONTRIBUTING.md) | For work on the framework itself |
 
 `go doc github.com/mcisback/go-react-gui/ui` shows the reference. All examples in the documentation are
@@ -238,7 +241,7 @@ button { font-weight: 600; }
 ```
 
 ```sh
-go run github.com/mcisback/go-react-gui/cmd/goreactgui styles build
+go tool goreactgui styles build
 ```
 
 compiles it to Go code, so applications contain no Sass. What the framework does not support is an error
