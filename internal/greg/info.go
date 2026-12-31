@@ -175,7 +175,7 @@ func (c *cli) doctor(args []string) error {
 	default:
 		ok("the project %s uses GoReactGUI %s", p.module, p.uses())
 		if p.replaced || p.framework != published() {
-			warn("the project does not say which version of greg it needs: go get -tool %s", toolPath)
+			warn("the project does not say which version of greg it needs: greg upgrade")
 		}
 	}
 	if !p.replaced {

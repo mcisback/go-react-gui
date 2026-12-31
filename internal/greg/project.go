@@ -42,6 +42,7 @@ func (c *cli) open() (*project, error) {
 		return nil, err
 	}
 	c.root = p.root
+	leaveWorkspace(p.root)
 	return p, os.Chdir(p.root)
 }
 
@@ -60,7 +61,7 @@ func locate(dir string) (*project, error) {
 	p := &project{root: root}
 	data, err := os.ReadFile(filepath.Join(root, configName))
 	if err == nil {
-		d := json.NewDecoder(bytes.NewReader(data))
+		d := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(data, []byte("\ufeff")))) // some editors add it
 		d.DisallowUnknownFields()
 		if err := d.Decode(&p.config); err != nil {
 			return nil, fmt.Errorf("%s: %w", filepath.Join(root, configName), err)
@@ -109,6 +110,40 @@ func locate(dir string) (*project, error) {
 		p.tool = p.tool || t.Path == toolPath
 	}
 	return p, nil
+}
+
+// workspace returns the go.work file around a folder if it does not include the module there. The go
+// command then refuses to work in the module.
+func workspace(root string) string {
+	file, err := goOutput(root, "env", "GOWORK")
+	if err != nil || file == "" || file == "off" {
+		return ""
+	}
+	out, err := goOutput(root, "work", "edit", "-json", file)
+	if err != nil {
+		return ""
+	}
+	var work struct{ Use []struct{ DiskPath string } }
+	if json.Unmarshal([]byte(out), &work) != nil {
+		return ""
+	}
+	for _, u := range work.Use {
+		dir := filepath.FromSlash(u.DiskPath)
+		if !filepath.IsAbs(dir) {
+			dir = filepath.Join(filepath.Dir(file), dir)
+		}
+		if real(dir) == real(root) {
+			return ""
+		}
+	}
+	return file
+}
+
+// leaveWorkspace lets the go commands of this process ignore a workspace without the project.
+func leaveWorkspace(root string) {
+	if workspace(root) != "" {
+		os.Setenv("GOWORK", "off")
+	}
 }
 
 // program is the name of the file of the application.
@@ -193,6 +228,7 @@ func (c *cli) pinned(cmd *command, args []string) error {
 	if err != nil || !p.tool || p.module == framework || !p.replaced && p.framework == published() {
 		return nil // the command reports errors
 	}
+	leaveWorkspace(p.root)
 	tool := exec.Command("go", append([]string{"tool", toolPath}, args...)...)
 	tool.Env = append(os.Environ(), delegated+"=1")
 	if err := c.foreground(tool); err != nil {

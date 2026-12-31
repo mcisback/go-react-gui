@@ -347,10 +347,11 @@ func TestGenerators(t *testing.T) {
 	}
 
 	for want, args := range map[string]string{
-		"exists already":           "make:component PriceTag",
-		"outside of the project":   "make:component X -dir ../..",
-		"no theme \"none\"":        "make:theme X -base none",
-		"cannot be used as a base": "make:theme X -base default",
+		"exists already; -force":     "make:component PriceTag",
+		"Contact exists already, in": "make:component Contact",
+		"outside of the project":     "make:component X -dir ../..",
+		"no theme \"none\"":          "make:theme X -base none",
+		"cannot be used as a base":   "make:theme X -base default",
 	} {
 		if out := greg(t, 1, dir, strings.Fields(args)...); !strings.Contains(out, want) {
 			t.Errorf("greg %s: want %q, got %s", args, want, out)
@@ -361,6 +362,7 @@ func TestGenerators(t *testing.T) {
 		"unknown type":             "make:component Y name:complex",
 		"given twice":              "make:component Y name:int Name:int",
 		"needs fields":             "make:form Y",
+		"Name what is entered":     "make:form Form a:text",
 		"cannot be a name":         "make:component 3D",
 		"The name is missing":      "make:page",
 		"Unknown argument":         "make:page A b:int",
@@ -568,11 +570,13 @@ func TestMistakes(t *testing.T) {
 		{2, "make:compnent X", `Did you mean "make:component"?`},
 		{2, "component X", `Did you mean "make:component"?`},
 		{2, "help x-y-z", "no command"},
+		{2, "serve", `Did you mean "dev"?`},
+		{0, "list", "Generating code"},
 		{2, "new", "Give the application a name"},
 		{2, "new A B", "Give the application a name"},
 		{2, "new A -template none", "no template"},
 		{2, "new A -nonsense", "nonsense"},
-		{2, "new Ä", "-module"},
+		{2, "new 你好", "-module"},
 		{1, "new A -theme none", "no theme"},
 		{1, "new A -module /x/", "malformed"},
 		{1, "new .", "is not empty"},
@@ -593,6 +597,63 @@ func TestMistakes(t *testing.T) {
 	}
 	if left, _ := os.ReadDir(dir); len(left) != 1 {
 		t.Errorf("files are left: %v", left)
+	}
+}
+
+func TestSurroundings(t *testing.T) {
+	if testing.Short() {
+		t.Skip("creates projects")
+	}
+	t.Parallel()
+	repo, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	// A workspace that does not contain the project.
+	os.Mkdir(filepath.Join(dir, "other"), 0o755)
+	write(t, dir, "other/go.mod", "module other\n\ngo 1.25\n")
+	write(t, dir, "go.work", "go 1.25\n\nuse ./other\n")
+	out := greg(t, 0, dir, "new", "My Café", "-framework", repo, "-no-git")
+	if !strings.Contains(out, `cd "My Café"`) || !strings.Contains(out, `go work use "My Café"`) {
+		t.Error(out)
+	}
+	project := filepath.Join(dir, "My Café")
+	greg(t, 0, project, "make:page", "Reports")
+	cmd := program(project, tool, "test")
+	cmd.Env = append(cmd.Env, "GO111MODULE=off")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Errorf("%v\n%s", err, out)
+	}
+	// Once it does, everything works the same.
+	if out, err := program(dir, "go", "work", "use", "./My Café").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	greg(t, 0, project, "test")
+
+	// Some editors write a mark at the beginning of files.
+	data, _ := os.ReadFile(filepath.Join(project, configName))
+	write(t, project, configName, "\ufeff"+string(data))
+	if out := greg(t, 0, project, "build"); !strings.Contains(out, "my-café") {
+		t.Error(out)
+	}
+
+	cmd = program(dir, tool, "new", "Offline", "-no-git", "-framework", "v0.3.0")
+	cmd.Env = append(cmd.Env, "GOPROXY=off", "GOMODCACHE="+t.TempDir())
+	offline, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(offline), "    cd Offline\n    go get github.com/mcisback/go-react-gui/ui@v0.3.0\n") {
+		t.Errorf("%v %s", err, offline)
+	}
+}
+
+func TestModuleNames(t *testing.T) {
+	for in, want := range map[string]string{
+		"DesktopTODOListApp": "desktop-todo-list-app", "Café": "cafe", "Größe": "grosse", "你好": "",
+		"fmt": "fmt-app", "main": "main-app", "Go": "go-app", "test app": "test-app", "log": "log-app",
+	} {
+		if got := moduleName(in); got != want {
+			t.Errorf("%s: %q", in, got)
+		}
 	}
 }
 

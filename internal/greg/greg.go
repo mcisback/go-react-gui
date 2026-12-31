@@ -79,7 +79,7 @@ func (c *cli) main(args []string) int {
 			name, rest = "make:"+rest[0], rest[1:]
 		}
 	}
-	if name == "help" {
+	if name == "help" || name == "list" {
 		return c.help(rest)
 	}
 	cmd := find(name)
@@ -93,6 +93,7 @@ func (c *cli) main(args []string) int {
 		return 0
 	}
 	c.from, _ = os.Getwd()
+	os.Unsetenv("GO111MODULE") // projects are modules, whatever was usual once
 	err := c.pinned(cmd, args)
 	if err == nil {
 		err = cmd.run(c, rest)
@@ -160,8 +161,18 @@ func (c *cli) describe(w io.Writer, cmd *command) {
 
 func sentence(s string) string { return strings.ToUpper(s[:1]) + s[1:] + "." }
 
+// synonyms are names of commands in other tools.
+var synonyms = map[string]string{
+	"start": "dev", "serve": "dev", "watch": "dev", "init": "new", "create": "new", "create-app": "new", "compile": "build",
+	"bundle": "package", "dist": "package", "update": "upgrade", "generate": "make:component", "scaffold": "make:component",
+	"check": "doctor", "make": "make:component",
+}
+
 // suggest returns a hint if name looks like a mistyped command.
 func suggest(name string) string {
+	if s := synonyms[name]; s != "" {
+		return fmt.Sprintf(" Did you mean %q?", s)
+	}
 	best, distance := "", 3
 	for _, g := range groups() {
 		for _, cmd := range g.commands {

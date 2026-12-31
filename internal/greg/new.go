@@ -7,7 +7,11 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
+	"unicode"
+
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/mcisback/go-react-gui/internal/appicon"
 	"github.com/mcisback/go-react-gui/internal/packager"
@@ -67,8 +71,7 @@ func (c *cli) new(args []string) error {
 		return c.usagef("%q cannot be the name of an application.", args[0])
 	}
 	if *module == "" {
-		*module = kebab(name)
-		if strings.ContainsFunc(*module, func(r rune) bool { return r > 127 }) {
+		if *module = moduleName(name); *module == "" {
 			return c.usagef("Go modules need a name with plain letters. Add one: -module my-app")
 		}
 	}
@@ -114,6 +117,8 @@ func (c *cli) new(args []string) error {
 		return err
 	}
 	c.root = root
+	outside := workspace(root)
+	leaveWorkspace(root)
 	data := struct{ Title, Module, ID, Theme, Template string }{title(name), *module, packager.IDOf(*module), look, *kind}
 	files := map[string][]byte{"icon.png": appicon.Default}
 	for _, from := range []string{"common", *kind} {
@@ -140,9 +145,13 @@ func (c *cli) new(args []string) error {
 	if replace != "" {
 		steps = [][]string{{"mod", "edit", "-replace", framework + "=" + replace}, {"get", framework + "/ui"}, {"get", "-tool", toolPath}, {"mod", "tidy"}}
 	}
-	for _, s := range steps {
-		if out, err := goOutput(root, s...); err != nil {
-			return fmt.Errorf("go %s: %w\n%s\nThe files are complete, but this step is missing. Run it again in the new folder, and \"go mod tidy\" after it.", strings.Join(s, " "), err, out)
+	for i, s := range steps {
+		if _, err := goOutput(root, s...); err != nil {
+			var missing strings.Builder
+			for _, s := range steps[i:] {
+				fmt.Fprintf(&missing, "    go %s\n", strings.Join(s, " "))
+			}
+			return fmt.Errorf("go %s: %w\n\nThe files of the project are complete, but GoReactGUI could not be added. This needs the internet, unless\nGo has downloaded it before. When the problem is solved, finish with:\n\n    cd %s\n%s", strings.Join(s, " "), err, quoted(args[0]), missing.String())
 		}
 	}
 	if !*noGit {
@@ -151,10 +160,52 @@ func (c *cli) new(args []string) error {
 
 	fmt.Fprintf(c.out, "\n%s\n\n", c.paint(c.out, green, "Ready. Next:"))
 	if args[0] != "." {
-		fmt.Fprintf(c.out, "    cd %s\n", args[0])
+		fmt.Fprintf(c.out, "    cd %s\n", quoted(args[0]))
 	}
 	fmt.Fprintf(c.out, "    greg dev\n\nThen change something in app.go or styles/app.scss.\n")
+	if outside != "" {
+		c.note("\nThe workspace %s does not contain the project, which only greg ignores.\nFor the go command and your editor, add it: go work use %s", outside, quoted(args[0]))
+	}
 	return nil
+}
+
+// quoted returns a path as it has to be typed in a shell.
+func quoted(path string) string {
+	if strings.ContainsAny(path, " &()$;'\"") {
+		return `"` + path + `"`
+	}
+	return path
+}
+
+// moduleName makes the path of a module from the name of an application: café is cafe. It returns
+// "" if there are no letters that Go accepts.
+func moduleName(name string) string {
+	plain := strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Mn, r) {
+			return -1 // an accent
+		}
+		return r
+	}, norm.NFD.String(strings.ReplaceAll(kebab(name), "ß", "ss")))
+	if strings.ContainsFunc(plain, func(r rune) bool { return r > 127 }) {
+		return ""
+	}
+	if reserved(plain) {
+		return plain + "-app"
+	}
+	return plain
+}
+
+// reserved reports whether a name has another meaning for Go, such as fmt or main.
+func reserved(name string) bool {
+	switch name {
+	case "main", "go", "all", "std", "cmd", "tool", "work", "toolchain", "internal", "vendor", "testdata":
+		return true
+	}
+	out, err := goOutput(".", "list", "std")
+	return err == nil && slices.ContainsFunc(strings.Fields(out), func(p string) bool {
+		first, _, _ := strings.Cut(p, "/")
+		return first == name
+	})
 }
 
 // git creates a repository, unless the folder is in one already or Git is not installed.

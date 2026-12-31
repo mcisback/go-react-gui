@@ -5,7 +5,10 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"os"
 	"path"
@@ -210,6 +213,9 @@ func (c *cli) make(k *kind, args []string) error {
 	if s := strings.TrimPrefix(g.Name, k.prefix); k.prefix != "" && s != "" {
 		g.Name = k.prefix + s
 	}
+	if k.name == "form" && g.Data == g.Name {
+		return c.usagef("Name what is entered, such as Contact.")
+	}
 	g.Kebab, g.Private = kebab(g.Name), private(g.Name)
 	g.Article, g.Article2 = article(g.Name), article(g.Data)
 	if g.Package, err = packageOf(folder); err != nil {
@@ -268,6 +274,9 @@ func (c *cli) make(k *kind, args []string) error {
 	if err != nil {
 		return err
 	}
+	if err := collisions(folder, files); err != nil {
+		return err
+	}
 	if err := c.write(files, *force); err != nil {
 		return err
 	}
@@ -279,6 +288,62 @@ func (c *cli) make(k *kind, args []string) error {
 	// From outside, names belong to the package.
 	g.Call = strings.ReplaceAll(g.Call, g.Name, g.Package+"."+g.Name)
 	fmt.Fprintf(c.out, "\nUse it:\n\n    %s\n", strings.ReplaceAll(k.use(g), "\n", "\n    "))
+	return nil
+}
+
+// declared returns the names that Go code declares for its package.
+func declared(file string, code []byte) []string {
+	f, err := parser.ParseFile(token.NewFileSet(), file, code, parser.SkipObjectResolution)
+	if err != nil {
+		return nil // the compiler will tell
+	}
+	var names []string
+	for _, d := range f.Decls {
+		switch d := d.(type) {
+		case *ast.FuncDecl:
+			if d.Recv == nil {
+				names = append(names, d.Name.Name)
+			}
+		case *ast.GenDecl:
+			for _, s := range d.Specs {
+				switch s := s.(type) {
+				case *ast.TypeSpec:
+					names = append(names, s.Name.Name)
+				case *ast.ValueSpec:
+					for _, n := range s.Names {
+						names = append(names, n.Name)
+					}
+				}
+			}
+		}
+	}
+	return names
+}
+
+// collisions reports names in new code that the package in the folder has already, in other files.
+func collisions(folder string, files map[string][]byte) error {
+	have := map[string]string{}
+	old, _ := filepath.Glob(filepath.Join(folder, "*.go"))
+	for _, f := range old {
+		if _, replaced := files[f]; replaced {
+			continue
+		}
+		if code, err := os.ReadFile(f); err == nil {
+			for _, n := range declared(f, code) {
+				have[n] = f
+			}
+		}
+	}
+	for f, code := range files {
+		if !strings.HasSuffix(f, ".go") {
+			continue
+		}
+		for _, n := range declared(f, code) {
+			if where := have[n]; where != "" && n != "_" && n != "init" {
+				return fmt.Errorf("%s exists already, in %s; choose another name or, with -dir, another folder", n, where)
+			}
+		}
+	}
 	return nil
 }
 
