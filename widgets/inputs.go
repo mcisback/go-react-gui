@@ -18,6 +18,7 @@ type FieldProps struct {
 	Required bool   // marks the label
 	Help     string // below the control
 	Error    string // instead of Help
+	Style    ui.Style
 }
 
 // Field adds a label and an explanation or problem to a control. Its name in stylesheets is
@@ -32,7 +33,7 @@ func Field(p FieldProps, control ui.Node) ui.Node {
 	} else if p.Help != "" {
 		note = part("help", p.Help)
 	}
-	return ui.Box(ui.BoxProps{Name: "field", ID: p.ID, Classes: p.Classes, Composite: true}, label, control, note)
+	return ui.Box(ui.BoxProps{Name: "field", ID: p.ID, Classes: p.Classes, Composite: true, Style: p.Style}, label, control, note)
 }
 
 // InputProps configures an Input.
@@ -61,7 +62,8 @@ type InputProps struct {
 	ReadOnly, Disabled, AutoFocus bool
 	Handle                        *ui.FocusHandle
 	OnBlur                        func()
-	Style                         ui.Style // of the field
+	// Style is that of the field. Its width, margin and Grow apply to the whole input.
+	Style ui.Style
 }
 
 // Input is a text field with everything around it: label, help, icons and problems. For a bare
@@ -91,10 +93,11 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 			Variant: ui.Ghost, Classes: []string{"icon-button", "close"}, OnClick: func() { revealed.Set(!revealed.Get()) },
 		}, icon(eye, 14)))
 	}
+	place, look := placement(p.Style)
 	f := ui.TextFieldProps{
 		Value: v.Get(), OnChange: v.Set, OnSubmit: p.OnSubmit, Placeholder: p.Placeholder, MaxLength: p.MaxLength,
 		Password: p.Password && !revealed.Get(), ReadOnly: p.ReadOnly, Disabled: p.Disabled, AutoFocus: p.AutoFocus,
-		Invalid: p.Error != "", Handle: focus, OnBlur: p.OnBlur, Style: p.Style,
+		Invalid: p.Error != "", Handle: focus, OnBlur: p.OnBlur, Style: look,
 		Prefix: ui.Fragment(icon(p.Icon, 16), when(p.Prefix != "", text("muted", p.Prefix))), Suffix: ui.Fragment(end...),
 	}
 	control := ui.TextField(f)
@@ -104,7 +107,19 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 	if p.Counter && p.MaxLength > 0 && p.Help == "" {
 		p.Help = strconv.Itoa(len([]rune(v.Get()))) + " / " + strconv.Itoa(p.MaxLength)
 	}
-	return Field(FieldProps{ID: p.ID, Classes: p.Classes, Label: p.Label, Required: p.Required, Help: p.Help, Error: p.Error}, control)
+	return Field(FieldProps{ID: p.ID, Classes: p.Classes, Label: p.Label, Required: p.Required, Help: p.Help, Error: p.Error, Style: place}, control)
+}
+
+// placement splits a style into what concerns the place among other elements, and the rest.
+func placement(s ui.Style) (place, look ui.Style) {
+	place = ui.Style{
+		Width: s.Width, MinWidth: s.MinWidth, MaxWidth: s.MaxWidth, Margin: s.Margin, AlignSelf: s.AlignSelf,
+		Basis: s.Basis, Grow: s.Grow, Shrink: s.Shrink, Span: s.Span,
+	}
+	var none ui.Dimension
+	s.Width, s.MinWidth, s.MaxWidth, s.Margin, s.AlignSelf = none, none, none, ui.Edges{}, ui.AlignAuto
+	s.Basis, s.Grow, s.Shrink, s.Span = none, 0, 0, 0
+	return place, s
 }
 
 // SearchInput is an Input with a magnifying glass and a button that empties it.

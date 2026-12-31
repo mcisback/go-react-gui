@@ -1022,6 +1022,25 @@ func TestExplicitHeight(t *testing.T) {
 	}
 }
 
+// What concerns the place of an input in its surroundings applies to all of it.
+func TestInputStyle(t *testing.T) {
+	run(t, func(ctx ui.Context) ui.Node {
+		return ui.Column(ui.StackProps{},
+			ui.Row(ui.StackProps{}, Input(InputProps{Label: "One", Style: ui.Style{Grow: 1}}), ui.Text("end")),
+			ui.Row(ui.StackProps{}, Input(InputProps{Style: ui.Style{Width: ui.Px(300), Margin: ui.InsetsXY(10, 0)}}), ui.Text("after")),
+			ui.Row(ui.StackProps{}, Field(FieldProps{Label: "Two", Style: ui.Style{Grow: 1}}, Slider(SliderProps{})), ui.Text("last")))
+	}, func(w window) {
+		for _, s := range []string{"end", "last"} {
+			if r := w.Find(s); r.X+r.W < 795 {
+				t.Errorf("%s is at %v", s, r)
+			}
+		}
+		if r := w.Find("after"); r.X < 319 || r.X > 321 {
+			t.Errorf("after the input: %v", r)
+		}
+	})
+}
+
 func TestSmallThings(t *testing.T) {
 	run(t, func(ctx ui.Context) ui.Node {
 		return page(ErrorText(""), CopyButton(CopyButtonProps{Text: "x", Label: "Copy the link"}))

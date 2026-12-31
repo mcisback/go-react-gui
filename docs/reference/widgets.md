@@ -463,6 +463,7 @@ Field adds a label and an explanation or problem to a control. Its name in style
 | `Required` | `bool` | Marks the label |
 | `Help` | `string` | Below the control |
 | `Error` | `string` | Instead of Help |
+| `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 
 ### GroupBox
 
@@ -550,7 +551,7 @@ Input is a text field with everything around it: label, help, icons and problems
 | `AutoFocus` | `bool` | Gets the keyboard focus when it appears. |
 | `Handle` | [`*ui.FocusHandle`](ui.md#focushandle) | Controls the element from code. It comes from a hook. |
 | `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
-| `Style` | [`ui.Style`](ui.md#style) | Of the field |
+| `Style` | [`ui.Style`](ui.md#style) | Style is that of the field. Its width, margin and Grow apply to the whole input. |
 
 ### Kbd
 
