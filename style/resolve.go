@@ -270,6 +270,7 @@ func (t *Theme) Root(w Window) *Computed {
 	for name, v := range explicit {
 		values[name] = v
 	}
+	c.deriveShades(explicit)
 	for _, f := range list {
 		for _, d := range f.rule.Decls {
 			if d.Token == "" {
@@ -423,6 +424,40 @@ func (t *Theme) FrameStyle(base *Computed, f *Frame) (*Computed, []Prop) {
 		}
 	}
 	return &c, props
+}
+
+// deriveShades makes the colors for hovered and pressed controls fit to a color that was set with SetColor. They move
+// away from the color of the text above them, as in the built-in themes.
+func (c *Computed) deriveShades(explicit map[string]Value) {
+	for name, v := range explicit {
+		if v.Kind != KindColor {
+			continue
+		}
+		for _, shade := range [...]struct {
+			suffix string
+			amount float64
+		}{{"-hover", 0.12}, {"-active", 0.22}} {
+			if _, set := explicit[name+shade.suffix]; set {
+				continue
+			}
+			if _, used := c.tokens.values[name+shade.suffix]; !used {
+				continue
+			}
+			text := name + "-foreground"
+			if _, ok := c.tokens.values[text]; !ok {
+				text = "--foreground"
+			}
+			t := c.color(Value{Kind: KindToken, Str: text}, func(string) {})
+			to := Color{A: 255}
+			if 299*int(t.R)+587*int(t.G)+114*int(t.B) < 128*1000 {
+				to = Color{R: 255, G: 255, B: 255, A: 255}
+			}
+			from := colorOf(v.RGBA)
+			to.A = from.A
+			m := mixColor(from, to, shade.amount)
+			c.tokens.values[name+shade.suffix] = Value{Kind: KindColor, RGBA: uint32(m.R)<<24 | uint32(m.G)<<16 | uint32(m.B)<<8 | uint32(m.A)}
+		}
+	}
 }
 
 // Token returns the value of a color or length token of :root.

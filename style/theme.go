@@ -168,7 +168,8 @@ func (t *Theme) setToken(name string, v Value) {
 	t.tokens["--"+strings.TrimPrefix(name, "--")] = v
 }
 
-// SetColor changes a color token such as "primary", in light and dark mode.
+// SetColor changes a color token such as "primary", in light and dark mode. Its shades for hovered and pressed controls,
+// such as "primary-hover" and "primary-active", follow it unless they are set, too.
 func (t *Theme) SetColor(token string, c Color) *Theme {
 	return t.change(func() {
 		t.setToken(token, Value{Kind: KindColor, RGBA: uint32(c.R)<<24 | uint32(c.G)<<16 | uint32(c.B)<<8 | uint32(c.A)})

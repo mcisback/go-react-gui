@@ -61,13 +61,13 @@ func apply(t *ui.Theme, s Settings) {
 	t.SetDensity(s.Density)
 	t.SetReducedMotion(s.Still)
 	if s.Accent == "" {
-		for _, n := range []string{"primary", "primary-hover", "primary-active", "primary-foreground"} {
+		for _, n := range []string{"primary", "primary-foreground"} {
 			t.ResetToken(n)
 		}
 		return
 	}
 	c := ui.Hex(s.Accent)
-	t.SetColor("primary", c).SetColor("primary-hover", c.Darken(0.1)).SetColor("primary-active", c.Darken(0.2)).
+	t.SetColor("primary", c).
 		SetColor("primary-foreground", ui.Hex("#ffffff"))
 }
 

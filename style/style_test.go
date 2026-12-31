@@ -234,6 +234,32 @@ func TestTokens(t *testing.T) {
 	}
 }
 
+// A color that is changed while the application runs brings its shades along.
+func TestShadesFollowTheirColor(t *testing.T) {
+	theme := style.NewTheme("t", sheet(t, `:root {
+		--foreground: #000000;
+		--primary: #0000ff; --primary-hover: #0000cc; --primary-active: #0000aa; --primary-foreground: #ffffff;
+		--surface: #eeeeee; --surface-hover: #dddddd;
+	}`))
+	check := func(token, want string) {
+		t.Helper()
+		c, _, ok := theme.Token(token)
+		if got := hex(c); !ok && want != "" || ok && got != want {
+			t.Errorf("--%s is %s, want %s", token, got, want)
+		}
+	}
+	theme.SetColor("primary", style.Color{R: 200, A: 255}).SetColor("surface", style.Color{G: 100, A: 255})
+	// White text needs darker shades, black text lighter ones.
+	check("primary-hover", "b00000ff")
+	check("primary-active", "9c0000ff")
+	check("surface-hover", "1f771fff")
+	check("surface-active", "") // the theme does not have it
+	theme.SetColor("primary-hover", style.Color{B: 9, A: 255})
+	check("primary-hover", "000009ff")
+	theme.ResetToken("primary-hover").ResetToken("primary")
+	check("primary-hover", "0000ccff")
+}
+
 func TestMedia(t *testing.T) {
 	theme := style.NewTheme("t", sheet(t, `
 		box { gap: 1px }
