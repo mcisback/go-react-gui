@@ -1,4 +1,9 @@
-# GoReactGUI
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-big-dark.png">
+    <img src="assets/logo-big.png" width="560" alt="GoReactGUI">
+  </picture>
+</h1>
 
 A framework for desktop applications in Go, inspired by React. You describe the interface with ordinary Go functions, and it
 updates itself when something changes. It draws on the graphics card, without a web view, without JavaScript and **without CGO**:

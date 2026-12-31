@@ -61,7 +61,7 @@ func read(t *testing.T, file string) string {
 
 var (
 	blocks   = regexp.MustCompile("(?ms)^(?:```(\\w*)\\n(.*?)^```|<!-- given:(.*?)-->)")
-	links    = regexp.MustCompile(`(?:\]\(([^)\s]+)\)|<img src="([^"]+)")`)
+	links    = regexp.MustCompile(`(?:\]\(([^)\s]+)\)|<img src="([^"]+)"|srcset="([^"]+)")`)
 	indented = regexp.MustCompile("(?m)^[ \\t]+```")
 	heading  = regexp.MustCompile(`(?m)^#+ (.*)$`)
 	noise    = regexp.MustCompile(`[^\p{L}\p{N} _-]`)
@@ -79,7 +79,7 @@ func TestLinks(t *testing.T) {
 	for _, file := range pages(t) {
 		page := blocks.ReplaceAllString(read(t, file), "")
 		for _, m := range links.FindAllStringSubmatch(page, -1) {
-			m[1] += m[2]
+			m[1] += m[2] + m[3]
 			if strings.Contains(m[1], "://") {
 				continue
 			}
