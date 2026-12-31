@@ -412,7 +412,11 @@ func TestButtonWithoutFunction(t *testing.T) {
 		plain, both, own := ui.Button("plain"), ui.Button("both", add("1"), nil, add("2")), ui.Button("own", add("own"))
 		disabled := ui.ButtonWith(ui.ButtonProps{Text: "off", Disabled: true})
 		return ui.Box(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log = append(log, "card") }},
-			ui.Listen(ui.Listeners{OnClick: add("listen")}, plain, own, disabled), both, ui.Button("alone"), ui.Button("nil", nil))
+			ui.Listen(ui.Listeners{OnClick: add("listen")}, plain, own, disabled), both, ui.Button("alone"), ui.Button("nil", nil),
+			ui.Listen(ui.Listeners{OnClick: add("listen")},
+				ui.Checkbox(ui.CheckProps{Label: "box"}), ui.Switch(ui.CheckProps{Label: "switch"}), ui.Radio(ui.RadioProps{Label: "radio"}),
+				ui.Checkbox(ui.CheckProps{Label: "own box", OnChange: func(bool) { log = append(log, "own") }}),
+				ui.Radio(ui.RadioProps{Label: "own radio", Checked: true, OnSelect: add("own")})))
 	}, func(w *headless.Window) {
 		w.Click("plain")
 		step("a button without a function", "listen")
@@ -427,6 +431,14 @@ func TestButtonWithoutFunction(t *testing.T) {
 		w.Click("alone")
 		w.Click("nil")
 		step("in a card that can be clicked", "card", "card")
+		for _, name := range []string{"box", "switch", "radio"} {
+			w.Click(name)
+			step("a "+name+" without a function", "listen")
+		}
+		w.Click("own box")
+		step("a checkbox with a function", "own")
+		w.Click("own radio")
+		step("a radio that is chosen already")
 	})
 	if !strings.Contains(text, "(OnClick)") {
 		t.Error(text)

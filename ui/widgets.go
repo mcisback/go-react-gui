@@ -359,6 +359,14 @@ func (p *CheckProps) state() (s StyleState) {
 	return s
 }
 
+// toggle returns what a click does, or nil if nobody wants to know.
+func (p *CheckProps) toggle() func() {
+	if p.OnChange == nil {
+		return nil
+	}
+	return func() { trace.Called("OnChange", p.OnChange)(!p.Checked) }
+}
+
 // control builds a labeled control with an indicator.
 func control(name, id string, classes []string, label string, st StyleState, disabled bool, onClick func(), mark ...Node) Node {
 	children := []Node{box(&BoxProps{Part: "indicator", State: st}, false, mark), nil}
@@ -373,21 +381,13 @@ func control(name, id string, classes []string, label string, st StyleState, dis
 // Checkbox shows a box that can be checked, with a label. Its name in stylesheets is
 // "checkbox"; its parts are indicator, check-short, check-long, dash and label.
 func Checkbox(p CheckProps) Node {
-	return control("checkbox", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, func() {
-		if p.OnChange != nil {
-			trace.Called("OnChange", p.OnChange)(!p.Checked)
-		}
-	}, Box(BoxProps{Part: "check-short"}), Box(BoxProps{Part: "check-long"}), Box(BoxProps{Part: "dash"}))
+	return control("checkbox", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), Box(BoxProps{Part: "check-short"}), Box(BoxProps{Part: "check-long"}), Box(BoxProps{Part: "dash"}))
 }
 
 // Switch shows an on/off switch with a label. Its name in stylesheets is "switch"; its
 // parts are indicator, thumb and label.
 func Switch(p CheckProps) Node {
-	return control("switch", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, func() {
-		if p.OnChange != nil {
-			trace.Called("OnChange", p.OnChange)(!p.Checked)
-		}
-	}, Box(BoxProps{Part: "thumb"}))
+	return control("switch", p.ID, p.CSSClasses, p.Label, p.state(), p.Disabled, p.toggle(), Box(BoxProps{Part: "thumb"}))
 }
 
 // RadioProps configures a Radio.
@@ -407,11 +407,15 @@ func Radio(p RadioProps) Node {
 	if p.Checked {
 		st = StateChecked
 	}
-	return control("radio", p.ID, p.CSSClasses, p.Label, st, p.Disabled, func() {
-		if !p.Checked && p.OnSelect != nil {
-			trace.Called("OnSelect", p.OnSelect)()
+	var choose func()
+	if p.OnSelect != nil {
+		choose = func() {
+			if !p.Checked {
+				trace.Called("OnSelect", p.OnSelect)()
+			}
 		}
-	}, Box(BoxProps{Part: "dot"}))
+	}
+	return control("radio", p.ID, p.CSSClasses, p.Label, st, p.Disabled, choose, Box(BoxProps{Part: "dot"}))
 }
 
 // set assigns v unless the field already has a value.
