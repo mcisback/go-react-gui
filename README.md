@@ -25,7 +25,7 @@ greg dev
 > may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
 
 **Contents:** [Why?](#why) · [A complete application](#a-complete-application) · [Installation](#installation) ·
-[Tutorials](#tutorials) · [Documentation](#documentation) · [greg](#greg-the-command-line-tool) · [Examples](#examples) · [A tour](#a-tour) ·
+[Tutorials](#tutorials) · [Documentation](#documentation) · [greg](#greg-the-command-line-tool) · [Examples](#examples) · [A tour](#a-tour) · [Controllers](#controllers) ·
 [Backends](#backends) · [Limitations](#limitations) · [Performance](#performance) · [How it works](#how-it-works) ·
 [Development](#development) · [Roadmap](#roadmap) · [License](#license)
 
@@ -83,6 +83,9 @@ func main() {
 and only the text that differs is drawn anew. There is nothing to update by hand. Functions and elements have
 names here, so that the end shows the arrangement at a glance; writing everything in one expression
 [works just as well](docs/components.md#names-for-functions-and-elements). [The tutorial](docs/tutorials/02-first-application.md) explains every line.
+
+**The rule for names:** `ui.Column(a, b)` takes only content. `ui.ColumnWithProps(ui.StackProps{Gap: 8}, a, b)` takes properties first. It is the same for `Row`, `Box`, `Text`, `Button`, `Card` and
+[others](docs/components.md#components-and-props), and for your own components: `ui.Component(Clock)` and `ui.ComponentWithProps(Greeting, GreetingProps{Name: "Ada"})`.
 
 ## Installation
 
@@ -177,7 +180,8 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/tasks` | **A complete task manager:** lists, search, editing, undo, keyboard, saving, all themes |
 | `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
 | `go run ./examples/board` | **A board with cards:** drag and drop, also of files |
-| `go run ./examples/login` | **Controllers:** the logic in files of its own, events, a slow server |
+| `go run ./examples/controllers` | **Controllers:** a simple one, a login, and a search with undo; events between them |
+| `go run ./examples/login` | The result of the [tutorial about controllers](docs/tutorials/14-controllers.md) |
 | `go run ./examples/gallery` | **All components,** live, with search and the source of each example |
 | `go run ./examples/showcase` | Themes and effects |
 | `go run ./examples/shopping` | The result of [Getting started without greg](docs/getting-started.md) |
@@ -264,6 +268,356 @@ ui.UseEffect(ctx, "load", func() func() {
 ```
 
 More: [Components, state and effects](docs/components.md).
+
+### Controllers
+
+In a small component, a function next to the button is enough, as in the counter above. When a component does more, a **controller** takes the logic into a file of its own: the state, and a method for each event. The component is then
+only the view. That is optional, for each component. greg creates both files and connects them:
+
+```sh
+greg make:component LikeButton -controller
+```
+
+<img src="docs/images/controllers.png" width="520" alt="A greeting, a button that counts, a search field with a list of contacts, and a message with an Undo button">
+
+These three are from [`examples/controllers`](examples/controllers). Start it with `go run ./examples/controllers`; the password is `secret`.
+
+**1. A simple one.** `like_button_controller.go` says what happens:
+
+<!-- from: examples/controllers/components/likebutton/like_button_controller.go -->
+```go
+// LikeButtonController is the logic of LikeButton: its state, and a method for each event.
+type LikeButtonController struct {
+	ui.Controller
+	Likes ui.State[int]
+	Liked ui.State[bool]
+}
+
+// NewLikeButtonController creates it. States that should not begin empty are set here.
+func NewLikeButtonController() *LikeButtonController {
+	return ui.NewController(&LikeButtonController{Likes: ui.StateOf(41)})
+}
+
+// OnClick runs on a click on the button.
+func (c *LikeButtonController) OnClick() {
+	if c.Liked.Get() {
+		c.Likes.Set(c.Likes.Get() - 1)
+	} else {
+		c.Likes.Set(c.Likes.Get() + 1)
+	}
+	c.Liked.Set(!c.Liked.Get())
+}
+```
+
+`like_button.go` says what is on screen, and which method handles the click:
+
+<!-- from: examples/controllers/components/likebutton/like_button.go -->
+```go
+// LikeButton is the view: what is on screen, and which method handles which event.
+func LikeButton(ctx ui.Context) ui.Node {
+	c := ui.UseController(ctx, NewLikeButtonController)
+
+	text := fmt.Sprintf("Like (%d)", c.Likes.Get())
+	if c.Liked.Get() {
+		text = fmt.Sprintf("You like this (%d)", c.Likes.Get())
+	}
+	return ui.Button(text, c.OnClick)
+}
+```
+
+**2. A login.** The form calls these methods. An error of `OnSubmit` is shown below the fields, and leads to `OnFailure`:
+
+<!-- from: examples/controllers/components/loginform/login_form_controller.go -->
+```go
+// Login contains what is entered.
+type Login struct{ Username, Password string }
+
+// LoggedIn is the event that the form sends when somebody has logged in.
+type LoggedIn struct{ User string }
+
+// LoginFormController is the logic of LoginForm.
+type LoginFormController struct {
+	ui.Controller
+	Toasts widgets.Toasts // for messages in the corner
+}
+
+// NewLoginFormController creates it.
+func NewLoginFormController() *LoginFormController {
+	return ui.NewController(&LoginFormController{})
+}
+
+// Validate says what is wrong with the fields. Then nothing is submitted.
+func (c *LoginFormController) Validate(v Login) widgets.Problems {
+	p := widgets.Problems{}
+	if v.Username == "" {
+		p["username"] = "Enter your name"
+	}
+	if v.Password == "" {
+		p["password"] = "Enter your password"
+	}
+	return p
+}
+
+// OnSubmit asks the server. It runs in the background, so the window does not freeze.
+func (c *LoginFormController) OnSubmit(v Login) (widgets.Problems, error) {
+	time.Sleep(300 * time.Millisecond) // stands for the server
+	if v.Password != "secret" {
+		return nil, errors.New("The user name or the password is wrong")
+	}
+	return nil, nil
+}
+
+// OnSuccess runs after OnSubmit has returned without an error.
+func (c *LoginFormController) OnSuccess(v Login) {
+	c.Toasts.Show(widgets.Toast{Tone: widgets.Success, Title: "Login success"})
+	c.Emit(LoggedIn{v.Username}) // tells the application
+}
+
+// OnFailure runs after OnSubmit has returned an error. The form shows its text already.
+func (c *LoginFormController) OnFailure(v Login, err error) {
+	c.Toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "Login failed"})
+}
+```
+
+<details>
+<summary>The view: <code>login_form.go</code></summary>
+
+<!-- from: examples/controllers/components/loginform/login_form.go -->
+```go
+// LoginForm is the view.
+func LoginForm(ctx ui.Context) ui.Node {
+	c := ui.UseController(ctx, NewLoginFormController)
+	c.Toasts = widgets.UseToasts(ctx)
+
+	form := widgets.UseForm(ctx, "form", widgets.FormOptions[Login]{
+		Validate:  c.Validate,
+		Submit:    c.OnSubmit,
+		OnSuccess: c.OnSuccess,
+		OnFailure: c.OnFailure,
+	})
+	username := widgets.FormField(form, "username", func(v *Login) *string { return &v.Username })
+	password := widgets.FormField(form, "password", func(v *Login) *string { return &v.Password })
+
+	usernameField := widgets.Input(widgets.InputProps{
+		Label:  "Username",
+		Value:  username.Value,
+		Error:  username.Error,
+		OnBlur: username.Touch,
+	})
+	passwordField := widgets.Input(widgets.InputProps{
+		Label:    "Password",
+		Password: true,
+		Value:    password.Value,
+		Error:    password.Error,
+		OnBlur:   password.Touch,
+		OnSubmit: form.Submit,
+	})
+	loginButton := widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "Log in",
+		Loading: form.Sending(),
+		OnClick: form.Submit,
+	})
+
+	return ui.ColumnWithProps(ui.StackProps{Gap: 14},
+		usernameField,
+		passwordField,
+		widgets.ErrorText(form.Problem()), // the error of OnSubmit
+		loginButton,
+	)
+}
+```
+
+</details>
+
+`greg make:form Login username:text password:password -controller` writes both files. [The tutorial about a login](docs/tutorials/15-login-form.md) explains every line.
+
+**3. A more complex one.** It searches in the background while the user types, ends older searches, can be repeated after an error, and brings back what was deleted:
+
+<!-- from: examples/controllers/components/contactsearch/contact_search_controller.go -->
+```go
+// Contact is somebody who can be found.
+type Contact struct {
+	ID         int
+	Name, City string
+}
+
+// ContactOpened is the event for a click on a contact.
+type ContactOpened struct{ Contact Contact }
+
+// ContactSearchController is the logic of ContactSearch.
+type ContactSearchController struct {
+	ui.Controller
+	Query   ui.State[string]
+	Found   ui.State[[]Contact]
+	Deleted ui.State[[]int] // by their ID
+	Busy    ui.State[bool]
+	Problem ui.State[string]
+
+	Toasts widgets.Toasts
+	search func(ctx context.Context, query string) ([]Contact, error) // a test replaces it
+	cancel func()                                                     // ends the search that is running
+}
+
+// NewContactSearchController creates it.
+func NewContactSearchController() *ContactSearchController {
+	return ui.NewController(&ContactSearchController{search: searchServer})
+}
+
+// Mounted runs when the component appears.
+func (c *ContactSearchController) Mounted() { c.OnSearch("") }
+
+// OnSearch runs after every letter. It ends the search before, so that an old answer never replaces a newer one.
+func (c *ContactSearchController) OnSearch(query string) {
+	if c.cancel != nil {
+		c.cancel()
+	}
+	c.Busy.Set(true)
+	c.cancel = ui.Async(c, func(ctx context.Context) ([]Contact, error) {
+		return c.search(ctx, query)
+	}, c.answered)
+}
+
+// answered runs when the server has answered.
+func (c *ContactSearchController) answered(found []Contact, err error) {
+	c.Busy.Set(false)
+	if err != nil {
+		c.Problem.Set(err.Error())
+		return
+	}
+	c.Problem.Set("")
+	c.Found.Set(found)
+}
+
+// OnRetry runs on a click on "Try again".
+func (c *ContactSearchController) OnRetry() { c.OnSearch(c.Query.Get()) }
+
+// OnOpen runs on a click on a name. What happens then is up to the application.
+func (c *ContactSearchController) OnOpen(contact Contact) { c.Emit(ContactOpened{contact}) }
+
+// OnDelete hides the contact, and offers to bring it back.
+func (c *ContactSearchController) OnDelete(contact Contact) {
+	c.Deleted.Set(append(slices.Clone(c.Deleted.Get()), contact.ID))
+	c.Toasts.Show(widgets.Toast{
+		Text:     contact.Name + " was deleted",
+		Action:   "Undo",
+		OnAction: ui.With(c.OnUndo, contact.ID),
+	})
+}
+
+// OnUndo brings a contact back.
+func (c *ContactSearchController) OnUndo(id int) {
+	c.Deleted.Set(slices.DeleteFunc(slices.Clone(c.Deleted.Get()), func(d int) bool { return d == id }))
+}
+
+// Visible returns what was found and is not deleted. It is calculated, so it is never out of date.
+func (c *ContactSearchController) Visible() []Contact {
+	return slices.DeleteFunc(slices.Clone(c.Found.Get()), func(x Contact) bool {
+		return slices.Contains(c.Deleted.Get(), x.ID)
+	})
+}
+```
+
+<details>
+<summary>The view: <code>contact_search.go</code></summary>
+
+<!-- from: examples/controllers/components/contactsearch/contact_search.go -->
+```go
+// ContactSearch is the view.
+func ContactSearch(ctx ui.Context) ui.Node {
+	c := ui.UseController(ctx, NewContactSearchController)
+	c.Toasts = widgets.UseToasts(ctx)
+
+	searchField := widgets.SearchInput(widgets.InputProps{
+		Label:    "Search contacts",
+		Value:    c.Query.Bind(),
+		OnChange: c.OnSearch,
+	})
+
+	var rows []ui.Node
+	for _, contact := range c.Visible() {
+		rows = append(rows, ui.Keyed(contact.ID, contactRow(c, contact)))
+	}
+
+	var state ui.Node
+	switch {
+	case c.Problem.Get() != "":
+		state = widgets.Alert(widgets.AlertProps{
+			Tone:   widgets.Danger,
+			Title:  "The search does not work",
+			Text:   c.Problem.Get(),
+			Action: ui.Button("Try again", c.OnRetry),
+		})
+	case c.Busy.Get():
+		state = widgets.Caption("Searching…")
+	case len(rows) == 0:
+		state = widgets.Caption("Nobody found")
+	}
+
+	return ui.ColumnWithProps(ui.StackProps{Gap: 10},
+		searchField,
+		state,
+		ui.Column(rows...),
+	)
+}
+
+func contactRow(c *ContactSearchController, contact Contact) ui.Node {
+	name := ui.ButtonWithProps(ui.ButtonProps{
+		Text:    contact.Name,
+		Variant: ui.Link,
+		OnClick: ui.With(c.OnOpen, contact),
+	})
+	deleteButton := widgets.IconButton(widgets.IconButtonProps{
+		Icon:    icons.Trash,
+		Label:   "Delete " + contact.Name,
+		Variant: ui.Ghost,
+		OnClick: ui.With(c.OnDelete, contact),
+	})
+
+	return ui.RowWithProps(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
+		name,
+		widgets.Caption(contact.City),
+		ui.Spacer(),
+		deleteButton,
+	)
+}
+```
+
+</details>
+
+**They talk to the application with events.** `c.Emit(LoggedIn{…})` sends a value of your own type outwards. The nearest controller that catches this type gets it, here the one of the application:
+
+<!-- from: examples/controllers/app_controller.go -->
+```go
+// Events lists what it catches from the components inside.
+func (c *AppController) Events() ui.Events {
+	return ui.Events{ui.Catch(c.OnLoggedIn), ui.Catch(c.OnContactOpened)}
+}
+
+// OnLoggedIn is called when the form has sent this event.
+func (c *AppController) OnLoggedIn(e loginform.LoggedIn) { c.User.Set(e.User) }
+
+// OnContactOpened is called when the search has sent this event.
+func (c *AppController) OnContactOpened(e contactsearch.ContactOpened) { c.Open.Set(e.Contact) }
+```
+
+**Everything can be tested without a window,** because a method is only a method:
+
+<!-- from: examples/controllers/components/likebutton/like_button_controller_test.go -->
+```go
+func TestLikeButtonController(t *testing.T) {
+	c := NewLikeButtonController()
+	c.OnClick()
+	if c.Likes.Get() != 42 || !c.Liked.Get() {
+		t.Errorf("%d likes, liked: %v", c.Likes.Get(), c.Liked.Get())
+	}
+	c.OnClick()
+	if c.Likes.Get() != 41 || c.Liked.Get() {
+		t.Errorf("%d likes, liked: %v", c.Likes.Get(), c.Liked.Get())
+	}
+}
+```
+
+`greg events` shows which controller handles, sends and catches what, and `greg dev -trace` what happens while you use the application. More: [Controllers](docs/controllers.md), [Finding mistakes](docs/debugging.md).
 
 ### Ready-made components
 

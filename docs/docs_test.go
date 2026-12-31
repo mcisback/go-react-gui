@@ -163,6 +163,23 @@ const (
 // imports drops import declarations, because all packages are available anyway.
 var imports = regexp.MustCompile(`(?m)^import (\(\n(?s:.*?)^\)|"[^"]*")\n`)
 
+// TestCopies checks that code which was taken from a file in the repository is still the same there.
+func TestCopies(t *testing.T) {
+	copies := regexp.MustCompile("(?ms)^<!-- from: (\\S+) -->\\n```\\w+\\n(.*?)^```")
+	count := 0
+	for _, file := range pages(t) {
+		for _, m := range copies.FindAllStringSubmatch(read(t, file), -1) {
+			count++
+			if !strings.Contains(read(t, filepath.Join("..", filepath.FromSlash(m[1]))), m[2]) {
+				t.Errorf("%s: this is not in %s anymore:\n%s", file, m[1], m[2])
+			}
+		}
+	}
+	if count == 0 {
+		t.Error("there are no copies")
+	}
+}
+
 func TestGoCode(t *testing.T) {
 	fset := token.NewFileSet()
 	config := &types.Config{Importer: newImporter(t, fset)}
@@ -179,7 +196,8 @@ func TestGoCode(t *testing.T) {
 	}
 	checked := 0
 	// Package tutorial checks complete files by following the tutorials.
-	files := regexp.MustCompile("(?ms)^<!-- file: .*?^```\\w+\\n.*?^```")
+	// Blocks that come from a file in the repository are compiled there.
+	files := regexp.MustCompile("(?ms)^<!-- (?:file|from): .*?^```\\w+\\n.*?^```")
 	for _, file := range pages(t) {
 		if generated(file) {
 			continue
