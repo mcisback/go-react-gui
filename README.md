@@ -22,7 +22,9 @@ single file for Windows, macOS or Linux.
 - **Components and hooks:** typed props, local state, effects, context and keyed lists. Hooks may be
   called in conditions, and there are no stale closures.
 - **More than 60 components:** inputs, selections, sliders, dates, forms, tabs, menus, a command palette,
-  dialogs, notifications, tables with 100,000 rows, trees and more. All of them work with the keyboard.
+  dialogs, notifications, tables with 100,000 rows, trees, a file explorer and more. All of them work with
+  the keyboard.
+- **Charts:** lines, areas, bars, points, candles, pies and heat maps, with a million values if necessary.
 - **Icons and free drawing** with lines, curves and areas.
 - **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
   and your own. Stylesheets are compiled to Go, and components can have private ones.
@@ -352,7 +354,7 @@ simulate native input, so mouse and keyboard were tried only on Linux, with simu
 
 Not implemented yet:
 
-- Charts, docking, code and rich text editors, and more; see what is
+- Docking, code and rich text editors, and more; see what is
   [planned](docs/components-catalog.md#planned).
 - Accessibility: neither backend offers anything. It needs UI Automation on Windows,
   NSAccessibility on macOS and AT-SPI on Linux.
@@ -420,7 +422,7 @@ text and turns the interface into a list of simple drawing commands; a backend s
 | Folder | Content |
 | --- | --- |
 | [`ui`](ui) | The public API: components, hooks and basic elements |
-| [`widgets`](widgets), [`icons`](icons) | Ready-made components, and icons |
+| [`widgets`](widgets), [`charts`](charts), [`files`](files), [`icons`](icons) | Ready-made components, charts, file explorer and icons |
 | [`themes`](themes), [`style`](style) | Built-in themes, and compiled stylesheets at run time |
 | [`cmd/goreactgui`](cmd/goreactgui), [`devstyles`](devstyles) | The style compiler, and reloading during development |
 | [`backend`](backend) | The contract for backends, three backends, and tools for writing and testing them |
@@ -447,7 +449,8 @@ style property or a theme.
 - [x] Text field, form controls, scrolling, complete example applications
 - [ ] More use on real Windows, macOS and Linux desktops
 - [x] Component library: forms, menus, dialogs, dates, data grid, tree
-- [ ] Charts, drag and drop, docking, code editor
+- [x] Charts, file explorer
+- [ ] Drag and drop, docking, code editor
 - [ ] Input methods with a preview in the text
 - [ ] Accessibility
 

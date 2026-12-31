@@ -1,7 +1,7 @@
 # Component catalog
 
-Package [`widgets`](../widgets) contains ready-made components. They are built with the public
-functions of `ui` only. See them live, with the source of each example:
+Package [`widgets`](../widgets) contains ready-made components, [`charts`](../charts) draws data, and
+[`files`](../files) shows folders. All are built with the public functions of `ui` only. See them live, with the source of each example:
 
 ```sh
 go run ./examples/gallery
@@ -13,6 +13,8 @@ go run ./examples/gallery
 - [What the status means](#what-the-status-means)
 - [Components](#components)
 - [Data grids, lists and trees](#data-grids-lists-and-trees)
+- [Charts](#charts)
+- [Files](#files)
 - [Forms](#forms)
 - [Commands and menus](#commands-and-menus)
 - [Dialogs and notifications](#dialogs-and-notifications)
@@ -146,7 +148,25 @@ return widgets.DataGrid(widgets.DataGridProps[User, int]{
 - Give them a definite height, like a [`ScrollView`](layout.md#scrolling).
 - Replace the slice when data changes. The grid keeps its sorted order as long as it gets the same one.
 - For data from a server, set `Unsorted`, sort there in `OnSort`, and show `Loading` meanwhile.
-- `WriteCSV` exports, and Ctrl+C copies the selected rows for a spreadsheet.
+- `WriteCSV` exports, and Ctrl+C copies the selection for a spreadsheet.
+- `Frozen` columns stay in place while the others scroll, and columns with the same `Group` get a common
+  title. Users move columns by dragging the titles.
+- `Filters` adds a field below each title. `GroupBy` puts rows with the same value together, with subtotals
+  from `Summary`.
+- `Mode: widgets.SelectCells` selects a rectangle of cells instead of rows.
+- To remember what the user changed, save the `Layout`:
+
+<!-- given: var columns []widgets.Column[User] -->
+
+```go
+layout := ui.UseState(ctx, "layout", widgets.GridLayout{}) // can be written as JSON
+return ui.Fragment(
+	widgets.ColumnMenu(columns, layout.Bind()), // shows and hides columns
+	widgets.DataGrid(widgets.DataGridProps[User, int]{
+		Rows: users.Get(), Key: func(u User) int { return u.ID }, Columns: columns, Layout: layout.Bind(),
+		GroupBy: "Age", Filters: true, Mode: widgets.SelectCells,
+	}))
+```
 
 A `Tree` knows its nodes only by keys, such as paths. `Children` is called for open nodes only:
 
@@ -173,6 +193,64 @@ return widgets.Tree(widgets.TreeProps[string]{
 | Enter, or double click | open, or edit a cell |
 | ← → | in a tree, close and open; in a grid, change the column |
 | Alt with ↑ ↓ | move the row of a list that has `OnMove` |
+
+## Charts
+
+```go
+import "github.com/mcisback/go-react-gui/charts"
+
+return charts.Chart(charts.ChartProps{
+	Title: "Sales", Labels: []string{"Jan", "Feb", "Mar"},
+	Series: []charts.Series{
+		{Name: "Shoes", Kind: charts.Bars, Y: []float64{10, 14, 12}},
+		{Name: "Goal", Y: []float64{9, 11, 13}},
+	},
+	Style: ui.Style{Height: ui.Px(260)},
+})
+```
+
+| | Status | |
+| --- | --- | --- |
+| `charts.Chart` | Ready | `Line`, `Area`, `Bars`, `Points` and `Candles`, also mixed; `Stacked`, `Horizontal`, reference lines, time axis, `Zoom` |
+| `charts.Pie` | Ready | with `Hole` for a ring |
+| `charts.Heatmap` | Ready | |
+| `charts.Gauge` | Ready | |
+| `charts.Histogram`, `charts.WriteCSV` | Ready | counts values for `Bars`; exports the data |
+
+- Series without `X` are next to each other, above the `Labels`. With `X`, positions are numbers, or times
+  made with `charts.Seconds` and an axis with `Time`.
+- `math.NaN()` leaves a gap.
+- Long series are reduced to what the current width can show, without losing peaks. A million values are
+  fine. Pass a new slice when data changes, or append to the old one.
+- Colors are the tokens `--chart-1` to `--chart-8` of the theme. In stylesheets, the names are `chart`, `pie`,
+  `heatmap` and `gauge`.
+- The arrow keys go through the values.
+- `Points` are all drawn, so use at most some ten thousand.
+- With `Zoom`, the wheel changes the chart instead of scrolling the page.
+
+## Files
+
+```go
+import "github.com/mcisback/go-react-gui/files"
+
+return files.Explorer(files.ExplorerProps{
+	OnOpen: func(e files.Entry) { log.Print("open ", e.Path) },
+	Menu: func(selected []files.Entry, refresh func()) []widgets.MenuItem {
+		return widgets.Items(widgets.Command{Label: "Copy path", Icon: icons.Copy})
+	},
+})
+```
+
+| | Status | |
+| --- | --- | --- |
+| `files.Explorer` | Ready; only as a table, without thumbnails | list with sorting, search, history and context menu |
+| `files.FolderTree`, `files.PathBreadcrumb` | Ready | |
+| `files.Preview` | Ready | text, PNG, JPEG and GIF |
+
+They read in the background, and **never change files**. Deleting or renaming is up to you, in `Menu`;
+call `refresh` afterwards. `Root` keeps users inside of a folder in the interface; it is not a security
+boundary, because links can lead out of it. Changes on the disk are noticed when the folder is read again,
+for example with F5. With `Read`, the content can come from an archive or a server.
 
 ## Forms
 
@@ -296,8 +374,10 @@ Measured on Linux/arm64 with Go 1.26.12, up to the finished drawing commands:
 
 | | |
 | --- | --- |
-| `DataGrid` with 100,000 rows: scroll by ten rows, twice | 0.22 ms |
+| `DataGrid` with 100,000 rows: scroll by ten rows, twice | 0.20 ms |
 | the same: sort by a text column | 14 ms |
+| Chart with a million values: move the pointer | 0.09 ms |
+| the same: zoom by one step | 1.2 ms |
 | 100 `Input`s: type a letter and delete it | 0.25 ms |
 
 An idle window uses no CPU with any of them, except for `Spinner`, `Skeleton` and an indeterminate
@@ -312,7 +392,7 @@ None of this exists yet. The order is that of the plan, not a promise.
 
 | | |
 | --- | --- |
-| **Next** | charts (line, bar, area, pie); drag and drop between components; date ranges in a `DatePicker`; frozen, movable and grouped columns; file explorer; property grid |
+| **Next** | drag and drop between components; property grid; date ranges in a `DatePicker`; tree with columns; thumbnails; more charts (radar, tree map, funnel) |
 | **Then** | docking and saved workspaces; code editor with highlighting; log, diff and JSON viewers; Markdown; image viewer |
 | **Later** | rich text; node editor and diagrams; Gantt charts and boards; terminal; audio and video in separate modules |
 | **Platform** | accessibility; native menu bar; custom title bars; files dropped by the system |

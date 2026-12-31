@@ -10,11 +10,14 @@ may change the API; changes that break applications are listed here.
 - Package `widgets` with more than 60 components: inputs, selections, sliders, dates, typed forms, tabs, menus,
   command palette, dialogs, drawers, notifications, cards, split views, lists, trees and a data grid. See the
   [catalog](docs/components-catalog.md), and `examples/gallery`.
+- Package `charts`: lines, areas, bars, points, candles, pies, heat maps and gauges.
+- Package `files`: a file explorer, a tree of folders and a preview.
 - Package `icons`, and `ui.Icon`.
 - `ui.TextArea`, and passwords, read-only text, prefixes and suffixes for `ui.TextField`.
 - `ui.VirtualList`, horizontal scrolling, and handles for scrolling from code.
 - `ui.Stack`, `ui.Wrap`, `ui.Grid`, absolute positions and aspect ratios.
 - `ui.Canvas` for free drawing with lines, curves, areas and text.
+- `ui.ThemeColor`, and the tokens `--chart-1` to `--chart-8`.
 - Popups that refer to the window, for dialogs and notifications.
 - In stylesheets: `position`, `flex-wrap`, `aspect-ratio`, `line-clamp`, `width: fit-content`, borders of single
   sides, and classes of parts.

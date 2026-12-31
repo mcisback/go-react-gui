@@ -28,6 +28,7 @@ ui                              public API: components, hooks, styles, widgets, 
     └── backend/mesh            commands to triangles, for use by backends
 style                           stylesheets as Go data, matching and computing styles
 widgets                         ready-made components, made with the public functions of ui
+charts, files                   charts, and components for looking at folders
 icons                           icons as paths
 themes                          the built-in themes; sources in themes/scss
 cmd/goreactgui                  compiles SCSS with internal/stylecompiler

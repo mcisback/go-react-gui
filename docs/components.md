@@ -82,11 +82,11 @@ In lists, places change. Use a key that belongs to the item, never the index:
 
 <!-- given: type File struct{ Path string } -->
 <!-- given: func FileRow(ctx ui.Context, f File) ui.Node { return nil } -->
-<!-- given: var files []File -->
+<!-- given: var documents []File -->
 
 ```go
 var rows []ui.Node
-for _, f := range files {
+for _, f := range documents {
 	rows = append(rows, ui.Keyed(f.Path, ui.ComponentWith(FileRow, f)))
 }
 return ui.Column(ui.StackProps{Gap: 4}, rows...)
@@ -195,7 +195,7 @@ survive evaluations but is not visible:
 <!-- given: var version int -->
 
 ```go
-sorted := ui.UseMemo(ctx, "sorted", func() []File { return sortedBySize(files) }, ui.On(version))
+sorted := ui.UseMemo(ctx, "sorted", func() []File { return sortedBySize(documents) }, ui.On(version))
 lastSaved := ui.UseRef(ctx, "last saved", time.Time{})
 lastSaved.Current = time.Now() // no evaluation
 ```
