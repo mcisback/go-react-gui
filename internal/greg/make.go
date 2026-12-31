@@ -649,6 +649,7 @@ var builtinThemes = []builtin{
 	{"bulma", "Bulma()", "in the spirit of Bulma", "$primary", "$radius"},
 	{"macos", "MacOS()", "in the style of macOS", "$accent", "$radius"},
 	{"macos-tahoe", "MacOSTahoe()", "in the style of macOS 26 and 27, with glass and capsules", "$accent", "$radius"},
+	{"liquid-glass", "LiquidGlass()", "panes of glass that bend light, above a colorful background", "$accent", "$radius"},
 	{"windows11", "Windows11()", "in the style of Windows 11", "$accent", "$radius"},
 	{"material3", "Material3()", "in the style of Material Design 3", "$primary", "$radius"},
 	{"material3-expressive", "Material3Expressive()", "in the style of Material Design 3 Expressive: larger, rounder, livelier", "$primary", "$radius"},

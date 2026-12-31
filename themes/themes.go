@@ -32,6 +32,9 @@ func MacOS() *style.Theme { return theme("macos", MacosStyles) }
 // reaches the edges of the window, as in macOS 27; with the classes "sidebar floating" it floats, as in macOS 26.
 func MacOSTahoe() *style.Theme { return theme("macos-tahoe", MacosTahoeStyles) }
 
+// LiquidGlass returns a theme made of glass: panes above a colorful background, which bend the light at their edges.
+func LiquidGlass() *style.Theme { return theme("liquid-glass", LiquidGlassStyles) }
+
 // Windows11 returns a theme in the style of Windows 11. On other systems it looks the same.
 func Windows11() *style.Theme { return theme("windows11", Windows11Styles) }
 
@@ -109,6 +112,7 @@ func All() []struct {
 		{"Shadcn Stone", func() *style.Theme { return ShadcnPalette(Stone) }},
 		{"macOS", MacOS},
 		{"macOS Tahoe", MacOSTahoe},
+		{"Liquid Glass", LiquidGlass},
 		{"Windows 11", Windows11},
 		{"Bulma", Bulma},
 		{"Material 3", Material3},

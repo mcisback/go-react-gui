@@ -1,0 +1,187 @@
+// An original theme made of liquid glass: panes above a colorful background, which bend the light at their edges and
+// shine in the corners. Controls are drops that grow a little while they are pressed. It does not copy any system.
+//
+// The background is a gradient. A picture behind the content works, too, since every pane blurs what is behind it.
+
+$accent: #3d5afe !default;
+$accent-dark: #6c83ff !default;
+$wallpaper: linear-gradient(130deg, #a9ccff, #cfc0ff 38%, #ffc4dc 70%, #ffe0bd) !default;
+$wallpaper-dark: linear-gradient(130deg, #0d1f5c, #35166e 40%, #6b1552 74%, #5a2a16) !default;
+$blur: 14px !default;
+$refraction: 18px !default; // the width of the rim that bends light
+$radius: 14px !default;
+$card-radius: 26px !default;
+$font-size: 14px !default;
+$line-height: 1.45 !default;
+$font-family: system-ui !default;
+$control-height: 34px !default;
+$spacing-unit: 4px !default;
+
+@use "sass:color";
+@use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
+@use "../core/controls" as * with ($font-weight: 600, $focus-width: 3px, $focus-offset: 1px, $transition: 180ms);
+
+:root {
+  @include metrics($radius, $control-height, $spacing-unit, $font-size);
+  @include scheme(
+    #e6e0fa, #17152b, rgba(255, 255, 255, 0.4), rgba(23, 21, 43, 0.14), #4b4768, $accent, #ffffff, rgba(255, 255, 255, 0.5), #17152b,
+    $danger: #e0294a, $success: #14804a, $warning: #f7a325, $info: #1c6fd6, $ring: rgba($accent, 0.5), $card: rgba(255, 255, 255, 0.4),
+    $selection: rgba(255, 255, 255, 0.62)
+  );
+  --surface-hover: rgba(255, 255, 255, 0.58);
+  --surface-active: rgba(255, 255, 255, 0.72);
+  --secondary-hover: rgba(255, 255, 255, 0.68);
+  --secondary-active: rgba(255, 255, 255, 0.82);
+  --control-padding: 18px;
+  --glass: rgba(255, 255, 255, 0.36);
+  --glass-thick: rgba(255, 255, 255, 0.62); // for text above other text
+  --glass-solid: #f3effd; // where nothing can be blurred, as in menus with a window of their own
+  --field: rgba(255, 255, 255, 0.5);
+  --groove: rgba(23, 21, 43, 0.13);
+  --drop: rgba(255, 255, 255, 0.9);
+  --shine: rgba(255, 255, 255, 0.95);
+  --gleam: rgba(255, 255, 255, 0.35);
+  --depth: rgba(40, 24, 90, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include scheme(
+      #1d1338, #f6f4ff, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.17), #c4bedd, $accent-dark, #0b0a1e, rgba(255, 255, 255, 0.14), #f6f4ff,
+      $danger: #ff6b81, $success: #4ade80, $warning: #fbbf24, $info: #7cc4ff, $danger-foreground: #2b0410, $success-foreground: #04240f, $info-foreground: #04182b,
+      $ring: rgba($accent-dark, 0.65), $card: rgba(255, 255, 255, 0.09), $dark: true, $selection: rgba(255, 255, 255, 0.2)
+    );
+    --surface-hover: rgba(255, 255, 255, 0.16);
+    --surface-active: rgba(255, 255, 255, 0.24);
+    --secondary-hover: rgba(255, 255, 255, 0.22);
+    --secondary-active: rgba(255, 255, 255, 0.3);
+    --glass: rgba(255, 255, 255, 0.09);
+    --glass-thick: rgba(44, 32, 82, 0.66);
+    --glass-solid: #2e2352;
+    --field: rgba(10, 6, 30, 0.28);
+    --groove: rgba(255, 255, 255, 0.17);
+    --drop: rgba(255, 255, 255, 0.92);
+    --shine: rgba(255, 255, 255, 0.62);
+    --gleam: rgba(255, 255, 255, 0.1);
+    --depth: rgba(0, 0, 0, 0.38);
+  }
+}
+
+@include densities($control-height, $spacing-unit, $font-size);
+
+// More contrast means less transparency.
+@media (prefers-contrast: more) {
+  :root { --glass: var(--glass-solid); --glass-thick: var(--glass-solid); }
+}
+
+// An edge that shines where the light comes from, and at the opposite corner, where it leaves the glass.
+@mixin rim {
+  border: 1px solid var(--gleam);
+  border-image: linear-gradient(135deg, var(--shine), var(--gleam) 32%, var(--gleam) 68%, var(--shine));
+}
+
+@mixin pane($radius, $fill: var(--glass), $blur: $blur, $refraction: $refraction) {
+  @include rim;
+  border-radius: $radius;
+  background-color: $fill;
+  backdrop-filter: blur($blur) refract($refraction);
+}
+
+@mixin grows {
+  transition: background-color 180ms ease, transform 320ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  &:active { transform: scale(1.05); }
+}
+
+window, .window-background { background-image: $wallpaper; }
+@media (prefers-color-scheme: dark) { window, .window-background { background-image: $wallpaper-dark; } }
+
+button { border-radius: 99px; @include grows; }
+button.primary, button.danger, button.success, button.warning { @include rim; box-shadow: 0 4px 14px var(--depth); }
+button.secondary, button.outline { @include rim; box-shadow: 0 2px 8px var(--depth); }
+button.outline { background-color: transparent; box-shadow: none; &:hover { background-color: var(--surface); } }
+button.ghost, button.link { &:active { transform: scale(1); } }
+buttongroup { gap: 0; @include rim; border-radius: 99px; background-color: var(--secondary); }
+buttongroup > button.outline, buttongroup > button.secondary { border-width: 0; background-color: transparent; box-shadow: none; &:hover { background-color: var(--surface-hover); } }
+
+input, textarea, select, taginput, pininput::part(digit) { border-color: var(--border); background-color: var(--field); }
+input, select { padding: 0 14px; border-radius: 99px; }
+input, textarea { &:focus { border-color: var(--primary); outline: 3px solid var(--ring); } }
+input:invalid, textarea:invalid, select:invalid { border-color: var(--danger); }
+input.plain, textarea.plain { padding: 0; border-radius: 0; background-color: transparent; &:focus { outline-width: 0; } }
+select.multi, taginput { border-radius: 18px; }
+numberinput input { padding: 0 6px 0 14px; }
+input.gridfilter { padding: 0 8px; }
+
+checkbox::part(indicator), radio::part(indicator) { width: 18px; height: 18px; border-color: var(--border); background-color: var(--field); }
+checkbox::part(indicator) { border-radius: 6px; }
+radio::part(indicator) { border-radius: 9px; }
+switch::part(indicator) { width: 48px; height: 26px; padding: 3px; border-width: 0; border-radius: 13px; background-color: var(--groove); }
+switch::part(thumb) { width: 28px; height: 20px; border-radius: 10px; background-color: var(--drop); box-shadow: 0 1px 5px var(--depth); transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+switch:checked::part(thumb) { transform: translateX(14px); background-color: var(--drop); }
+
+// The knob is a drop of glass, through which the groove is visible.
+slider::part(rest), slider::part(range) { height: 8px; border-radius: 4px; }
+slider::part(rest) { background-color: var(--groove); }
+slider::part(thumb) { width: 32px; height: 22px; @include pane(11px, rgba(255, 255, 255, 0.3), 0.5px, 9px); box-shadow: 0 2px 8px var(--depth); }
+progress { height: 8px; border-radius: 4px; background-color: var(--groove); }
+progress::part(bar) { height: 8px; border-radius: 4px; }
+skeleton { background-color: var(--groove); }
+
+segmented { gap: 0; padding: 3px; border-radius: 99px; background-color: var(--groove); }
+segment { min-height: 28px; padding: 0 16px; border: 1px solid transparent; border-radius: 99px; color: var(--foreground); font-weight: 600;
+  &:selected { @include rim; background-color: var(--surface-active); font-weight: 600; box-shadow: 0 2px 8px var(--depth); } }
+tabs::part(list) { gap: 0; align-self: center; padding: 3px; border-bottom-width: 0; border-radius: 20px; background-color: var(--groove); }
+tabs::part(list).vertical { align-self: stretch; }
+tab { min-height: 32px; padding: 0 18px; border: 1px solid transparent; border-bottom-width: 0; border-radius: 16px; color: var(--foreground); font-weight: 600;
+  &:selected { @include rim; border-bottom-width: 0; background-color: var(--surface-active); box-shadow: 0 2px 8px var(--depth); } }
+tabs.vertical tab { border-radius: 16px; &:selected { background-color: var(--surface-active); } }
+
+.card { @include pane($card-radius); box-shadow: 0 6px 20px var(--depth); }
+groupbox::part(body), accordion { @include rim; border-radius: 20px; background-color: var(--surface); }
+filedrop { @include rim; border-radius: 20px; }
+filedrop:hover, filedrop:drop-ready, filedrop:drop-over { border-image: none; border-color: var(--primary); }
+.alert { border-radius: 18px; background-color: var(--surface); }
+@each $name in danger, success, warning, info {
+  .alert.#{$name} { border-color: var(--#{$name}-subtle); background-color: var(--glass-thick); }
+}
+.badge { padding: 1px 10px; }
+.badge.primary, .badge.danger, .badge.success, .badge.warning, .badge.info { border-width: 0; }
+chip { padding: 0 11px; min-height: 26px; border-radius: 13px; @include rim; &:selected { border-image: none; background-color: var(--surface-active); } }
+code, kbd, .codeblock { border-width: 0; background-color: var(--groove); }
+.codeblock { border-radius: 16px; }
+.stat { border-radius: $card-radius; }
+
+.sidebar { margin: 10px; padding: 12px; @include pane($card-radius); box-shadow: 0 10px 30px var(--depth); }
+.sidebar > button { padding: 0 14px; border: 1px solid transparent; &:selected { @include rim; background-color: var(--selected); } }
+navlist { gap: 3px; }
+navitem { min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 99px; &:hover { background-color: var(--surface); } &:selected { @include rim; background-color: var(--selected); box-shadow: 0 2px 8px var(--depth); } }
+.toolbar { margin: 10px; padding: 7px; @include pane(99px); box-shadow: 0 6px 20px var(--depth); }
+menubar { background-color: transparent; }
+menubar::part(item) { border-radius: 99px; }
+statusbar { background-color: var(--surface); }
+splitview::part(handle) { background-color: transparent; }
+
+list, tree, datagrid { @include rim; border-radius: 20px; background-color: var(--surface); &:focus-visible { border-image: none; } }
+list, tree { padding: 6px; }
+list::part(row), tree::part(row) { border-radius: 14px; }
+datagrid::part(header), datagrid::part(summary), datagrid::part(filters), datagrid::part(group), datagrid::part(grouptitle) { background-color: transparent; }
+datagrid::part(frozen), datagrid::part(frozen).head, datagrid::part(cell).editing { background-color: var(--glass-solid); }
+
+calendar::part(day) { border-radius: 15px; }
+calendar::part(day).within { border-radius: 0; background-color: var(--surface-hover); }
+
+popup.menu, popup.popover, popup.card { @include rim; border-radius: 20px; background-color: var(--glass-solid); box-shadow: 0 12px 36px var(--depth); }
+popup.menu { padding: 6px; }
+popup.popover, popup.card { padding: 16px; }
+menuitem, option { min-height: 30px; padding: 0 12px; border-radius: 14px; }
+menuitem:selected, option:selected { background-color: var(--groove); }
+popup.tooltip { padding: 5px 12px; @include rim; border-radius: 99px; background-color: var(--glass-solid); color: var(--foreground); }
+chart::part(tip), pie::part(tip), heatmap::part(tip) { border-radius: 14px; background-color: var(--glass-solid); }
+dragpreview { border-radius: 14px; background-color: var(--glass-solid); }
+
+backdrop { background-color: rgba(20, 12, 50, 0.22); }
+dialog { padding: 24px; @include pane(32px, var(--glass-thick), 22px, 24px); box-shadow: 0 24px 70px var(--depth); }
+dialog.palette { padding: 12px; }
+drawer { background-color: var(--glass-thick); backdrop-filter: blur(22px); }
+toast { padding: 12px 14px 12px 18px; @include pane(24px, var(--glass-thick), 12px, 18px); box-shadow: 0 10px 30px var(--depth); }
+.close { border-radius: 10px; }
