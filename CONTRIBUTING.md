@@ -38,7 +38,16 @@ GOREACTGUI_GUI=conformance go test -v -run Conformance ./backend/ebitengine
 GOREACTGUI_GUI=conformance go test -v -run Conformance ./backend/sdl
 ```
 
-They also write to the clipboard. On a server, use `xvfb-run -s "-screen 0 1280x900x24" …`.
+Whether windows open in front of other applications can only be tested with another application. It is
+part of CI on Windows and macOS:
+
+```sh
+go build -o fronttest.exe ./internal/fronttest
+bash internal/fronttest/front.sh ./fronttest.exe front
+bash internal/fronttest/front.sh ./fronttest.exe behind -background
+```
+
+The conformance suite also writes to the clipboard. On a server, use `xvfb-run -s "-screen 0 1280x900x24" …`.
 
 | Variable | |
 | --- | --- |

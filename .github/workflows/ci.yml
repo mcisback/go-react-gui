@@ -86,3 +86,14 @@ jobs:
         env:
           GOREACTGUI_GUI: conformance
         run: go test -v -run Conformance ./backend/sdl
+
+      # Starts another application first, and then looks at which window is in front.
+      - name: Windows open in front of other applications (Windows, macOS)
+        if: runner.os != 'Linux'
+        timeout-minutes: 5
+        run: |
+          go build -o fronttest.exe ./internal/fronttest
+          for backend in sdl ebitengine; do
+            bash internal/fronttest/front.sh ./fronttest.exe front -backend $backend
+            bash internal/fronttest/front.sh ./fronttest.exe behind -backend $backend -background
+          done
