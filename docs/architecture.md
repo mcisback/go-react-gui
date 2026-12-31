@@ -21,8 +21,8 @@ ui                              public API: components, hooks, styles, widgets, 
 │       ├── internal/text       fonts, shaping, line breaking
 │       └── internal/glyph      texture with drawn glyphs
 └── backend                     public contract: commands, events, host interfaces
-    ├── backend/ebitengine      default backend, the only package that imports Ebitengine
-    ├── backend/sdl             several windows, native popups and dialogs, Wayland
+    ├── backend/ebitengine      a single window, written in Go; the only package that imports Ebitengine
+    ├── backend/sdl             default backend: several windows, native popups and dialogs, Wayland
     ├── backend/headless        records output and simulates input, for tests
     ├── backend/backendtest     conformance suite for all backends
     └── backend/mesh            commands to triangles, for use by backends
@@ -34,9 +34,9 @@ geom                            points, sizes and rectangles
 
 Dependencies point downwards only. `runtime` knows nothing about boxes: it drives
 a `Host` interface that `scene` implements. `layout` knows nothing about components.
-The core uses the contract in `backend` but no implementation: `ui` mentions Ebitengine
-in a single file that the build tag `nodefaultbackend` removes, and CI checks that nothing
-else depends on it. All tests in `ui` run on the headless backend.
+The core uses the contract in `backend` but no implementation: `ui` mentions
+SDL, or Ebitengine where SDL is not included, only in `default_backend*.go`. The build tag
+`nodefaultbackend` removes that, and CI checks that nothing else depends on a backend. All tests in `ui` run on the headless backend.
 
 The original outline had separate packages for reconciler, scheduler and events.
 The first two operate on the same private data as the runtime, and event dispatch

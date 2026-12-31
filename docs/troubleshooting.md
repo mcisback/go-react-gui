@@ -20,7 +20,7 @@ described in [Styling](styling.md#the-command-line-tool), and look for errors th
 and `styles build --check` in CI.
 
 **No window on Linux.** Check that `DISPLAY` or `WAYLAND_DISPLAY` is set, and that the
-[libraries](getting-started.md#installation) are there. Ebitengine needs X11 or XWayland.
+[libraries](getting-started.md#installation) are there. The Ebitengine backend needs X11 or XWayland.
 
 **A console window opens on Windows.** Build with `-ldflags -H=windowsgui`.
 
@@ -117,8 +117,8 @@ or put it into a `Row`.
 
 **Black corners around menus.** On X11 without a compositor, windows cannot be transparent.
 
-**A `SubWindow` does not open.** The default backend has only one window. Use
-[SDL](windows.md#choosing-a-backend).
+**A `SubWindow` does not open.** The Ebitengine backend has only one window. Use the
+[default](windows.md#choosing-a-backend), SDL.
 
 **The clipboard is empty after the application ended.** On Linux, its content disappears with the
 application, unless the desktop has a clipboard manager.

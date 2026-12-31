@@ -45,7 +45,7 @@ position of windows.
 ## More windows
 
 A `SubWindow` is open for as long as it is rendered. This needs a backend with the capability
-`MultiWindow`, such as SDL.
+`MultiWindow`, as the default has.
 
 ```go
 var settings ui.Node
@@ -151,18 +151,18 @@ application ends, unless the desktop has a clipboard manager.
 ## Choosing a backend
 
 ```go
-import "github.com/mcisback/go-react-gui/backend/sdl"
+import "github.com/mcisback/go-react-gui/backend/ebitengine"
 
-err := ui.Run(ui.WindowOptions{Title: "App", Backend: sdl.New()}, App)
+err := ui.Run(ui.WindowOptions{Title: "App", Backend: ebitengine.New()}, App)
 ```
 
 | Use | if |
 | --- | --- |
-| Ebitengine (nothing to set) | one window is enough. Everything is written in Go. |
-| SDL | you need several windows, native dialogs, menus beyond the window, or Wayland without XWayland. |
+| SDL (nothing to set) | you have no reason against it. It has several windows, native dialogs, menus beyond the window, and Wayland. |
+| Ebitengine | one window is enough and you want everything written in Go, without a library that is unpacked at the first start. |
 
 Components do not have to change. The [README](../README.md#backends) compares them in detail. To
-leave Ebitengine out of an application that uses SDL, build with `-tags nodefaultbackend`.
+leave SDL out of an application that uses Ebitengine, build with `-tags nodefaultbackend`.
 
 ## What if something is not supported?
 

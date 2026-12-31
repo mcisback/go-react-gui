@@ -207,7 +207,7 @@ func ConfirmButton(ctx ui.Context, p ConfirmProps) ui.Node {
 }
 ```
 
-With SDL, [`ShowMessage`](windows.md#native-dialogs) opens a dialog of the system instead.
+[`ShowMessage`](windows.md#native-dialogs) opens a dialog of the system instead, with the default backend.
 
 ## A message that disappears
 

@@ -79,7 +79,7 @@ go get github.com/mcisback/go-react-gui
 
 Applications cross-compile with `GOOS` and `GOARCH` as usual. Windows and macOS need nothing
 else. Linux needs the graphics libraries that desktop installations normally have: OpenGL
-and the X11 client libraries, or Wayland with the SDL backend.
+and the client libraries of X11 or Wayland.
 [Getting started](docs/getting-started.md) goes through everything step by step.
 
 ## Examples
@@ -96,9 +96,9 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/counter` | State, reusable components, themes |
 | `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
 | `go run ./examples/input` | Keyboard, wheel, clipboard, window functions |
-| `go run ./examples/windows` | Menus, several windows, dialogs (uses SDL) |
+| `go run ./examples/windows` | Menus, several windows, dialogs |
 
-`tasks`, `budget`, `showcase` and `input` accept `-backend sdl`. The first three also accept
+`tasks`, `budget`, `showcase` and `input` accept `-backend ebitengine`. The first three also accept
 `-theme "Windows 11"` and `-mode dark`.
 
 ## Documentation
@@ -299,29 +299,29 @@ More: [Testing](docs/testing.md).
 ## Backends
 
 Drawing and windowing sit behind the public package `backend`, and
-`WindowOptions.Backend` selects the implementation:
+`WindowOptions.Backend` selects the implementation. The default is SDL 3. To use the other one:
 
 ```go
-import "github.com/mcisback/go-react-gui/backend/sdl"
+import "github.com/mcisback/go-react-gui/backend/ebitengine"
 
-ui.Run(ui.WindowOptions{Title: "App", Backend: sdl.New()}, App)
+ui.Run(ui.WindowOptions{Title: "App", Backend: ebitengine.New()}, App)
 ```
 
-| | `backend/ebitengine` (default) | `backend/sdl` |
+| | `backend/sdl` (default) | `backend/ebitengine` |
 | --- | --- | --- |
-| Several windows | no: `SubWindow` reports `ui.ErrUnsupported` | yes |
-| Popups | inside the window | native, can extend beyond the window |
-| Message and file dialogs | no: `ui.ErrUnsupported` | yes |
-| Linux | X11 or XWayland | X11 and Wayland |
-| Clipboard (text) | yes; at most 256 kB on Linux | yes |
-| Input methods | no | commits text; the text being composed is shown by the system |
-| Implementation | Go | C library, included precompiled and called without CGO |
+| Several windows | yes | no: `SubWindow` reports `ui.ErrUnsupported` |
+| Popups | native, can extend beyond the window | inside the window |
+| Message and file dialogs | yes | no: `ui.ErrUnsupported` |
+| Linux | X11 and Wayland | X11 or XWayland |
+| Clipboard (text) | yes | yes; at most 256 kB on Linux |
+| Input methods | commits text; the text being composed is shown by the system | no |
+| Implementation | C library, included precompiled and called without CGO | Go |
 
-SDL is meant to become the default once it has been tried on real Windows and macOS
-systems. At its first start, an application with the SDL backend unpacks the library
-(1 to 3 MB) to the user's cache folder. macOS applications with a hardened runtime need
-the entitlement that allows libraries signed by others. File dialogs on Linux need a
-desktop portal or `zenity`.
+SDL is included for Windows, macOS and Linux on amd64 and arm64. Elsewhere, Ebitengine is the
+default. At its first start, an application with SDL unpacks the library (1 to 3 MB) to the
+user's cache folder; the environment variable `GOREACTGUI_SDL` selects another file. macOS
+applications with a hardened runtime need the entitlement that allows libraries signed by
+others. File dialogs on Linux need a desktop portal or `zenity`.
 
 Components stay the same with every backend. [Windows, popups and dialogs](docs/windows.md) shows how
 to use these features and how to find out what is available. To write your own backend, see
@@ -432,10 +432,10 @@ style property or a theme.
 
 - [x] Components, state, effects, context, layout, GPU rendering
 - [x] Exchangeable backends, headless testing
-- [x] Several windows, popups, dialogs, clipboard, SDL backend
+- [x] Several windows, popups, dialogs, clipboard, SDL as the default backend
 - [x] Themes, SCSS stylesheets, responsive layout, animations, blur
 - [x] Text field, form controls, scrolling, complete example applications
-- [ ] Test on real Windows, macOS and Linux desktops, then make SDL the default
+- [ ] More use on real Windows, macOS and Linux desktops
 - [ ] Text areas, and input methods with a preview in the text
 - [ ] Virtualized lists, absolute positioning, more controls
 - [ ] Accessibility

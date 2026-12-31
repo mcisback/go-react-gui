@@ -29,7 +29,8 @@ Windows and macOS need nothing else. Linux needs the graphics libraries that eve
 installation has. On a minimal Debian or Ubuntu, install these:
 
 ```sh
-sudo apt-get install libgl1 libegl1 libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1
+sudo apt-get install libgl1 libegl1 libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1 \
+  libwayland-client0 libwayland-cursor0 libwayland-egl1 libxkbcommon0 libdecor-0-0
 ```
 
 ## A first window

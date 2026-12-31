@@ -12,7 +12,7 @@ ui.Run(ui.WindowOptions{Title: "App", Backend: custom.New()}, App)
 ```
 
 Components, layout, styling and application code do not change. Without the
-`Backend` field, the framework uses Ebitengine. To leave Ebitengine out of the binary
+`Backend` field, the framework uses SDL. To leave SDL out of the binary
 altogether, build with `-tags nodefaultbackend`.
 
 Three implementations serve as examples: [`backend/sdl`](../backend/sdl) owns its event loop

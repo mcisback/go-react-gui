@@ -107,6 +107,7 @@ var packages = []string{
 	"github.com/mcisback/go-react-gui/backend",
 	"github.com/mcisback/go-react-gui/backend/backendtest",
 	"github.com/mcisback/go-react-gui/backend/headless",
+	"github.com/mcisback/go-react-gui/backend/ebitengine",
 	"github.com/mcisback/go-react-gui/backend/sdl",
 	"github.com/mcisback/go-react-gui/devstyles",
 	"github.com/mcisback/go-react-gui/themes",
