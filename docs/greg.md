@@ -225,7 +225,7 @@ greg make:component LoginButton -controller
   created  components/login_button_controller.go    what happens: a method for each event
 ```
 
-In a terminal, greg asks whether you want that. The view then only says which method handles which event, such as `OnClick: c.Click`. For a component that you already have, `greg make:controller LoginForm` creates the second file, and shows how to connect
+That is optional, and only worth it for components with a lot of logic. In a terminal, greg asks whether you want it; Enter means no. The view then only says which method handles which event, such as `OnClick: c.Click`. For a component that you already have, `greg make:controller LoginForm` creates the second file, and shows how to connect
 it. [Controllers](controllers.md) explains everything.
 
 ## Generating other code

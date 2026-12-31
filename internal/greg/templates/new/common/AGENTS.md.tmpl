@@ -8,7 +8,7 @@ nodes, similar to React. If `greg` is not installed, use `go tool greg` instead.
 | | |
 | --- | --- |
 | `greg test` | compiles the stylesheets and runs all tests. Do this after every change |
-| `greg make:component Name -controller` | a component with its logic in a file of its own; `greg list:widgets` shows what it can start from, such as `--button` |
+| `greg make:component Name` | a component; `greg list:widgets` shows what it can start from, such as `--button`. With `-controller`, its logic is in a file of its own. That is optional: use it only for components with a lot of logic |
 | `greg events -check` | finds events that nobody catches, and methods that nothing uses |
 | `greg drive 'click "Save"' 'wait "Saved"'` | uses the application without a window. It shows which function handled each step, what that changed, at which line, and what is on screen then. Your user's data is not touched |
 | `greg help drive` | all commands for that |
@@ -19,7 +19,7 @@ Do not start `greg dev` or `greg run` to check something: they open a window and
 
 - States are replaced, never changed in place: copy slices and maps before you change them.
 - Hooks such as `ui.UseState` only work while a component is evaluated, not in handlers.
-- Everything that takes long runs in the background, with `ui.Async` in a controller.
+- Everything that takes long runs in the background: on a goroutine that an effect starts, or with `ui.Async` in a controller.
 - Files with names like `*_styles.go` are made from `.scss` files by `greg styles build`. Do not change them.
 
 ## Where to read

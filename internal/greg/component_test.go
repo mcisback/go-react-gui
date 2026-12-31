@@ -360,7 +360,7 @@ func TestQuestions(t *testing.T) {
 		file, has   string // the result
 	}{
 		// Yes, and the first of several.
-		{"y\n\nn\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
+		{"y\n\n\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
 		{"\n2\nn\n", "make:component SaveButton", 0, "ActionButton", "components/save_button.go", "icons.Save"},
 		// Custom is the last one of the group, and the first one of all.
 		{"y\n9\nn\n", "make:component OwnButton", 0, "9  Custom component", "components/own_button.go", `ui.Text("Own Button")`},
@@ -370,7 +370,7 @@ func TestQuestions(t *testing.T) {
 		{"y\nn\n", "make:component NoteTextArea", 0, "a text area", "components/note_text_area.go", "ui.TextArea("},
 		// A name that says nothing.
 		{"1\nn\n", "make:component Thing", 0, "What is Thing?", "components/thing.go", `ui.Text("Thing")`},
-		{"y\n1\ny\n", "make:component PlayButton", 0, "a file of its own, a controller?", "components/play_button_controller.go", "func (c *PlayButtonController) Click() {"},
+		{"y\n1\ny\n", "make:component PlayButton", 0, "a controller? Small components do not need it. (y/N)", "components/play_button_controller.go", "func (c *PlayButtonController) Click() {"},
 		// Without a name.
 		{"HelpLink\ny\nn\n", "make:component", 0, "What is the name of the component?", "components/help_link.go", "widgets.Link("},
 		{"Team\n", "make:page", 0, "What is the name of the page?", "pages/team.go", "func Team("},
@@ -389,6 +389,10 @@ func TestQuestions(t *testing.T) {
 		if got := read(c.file); c.has == "" && got != "" || !strings.Contains(got, c.has) {
 			t.Errorf("%s: %s should contain %q:\n%s", c.args, c.file, c.has, got)
 		}
+	}
+
+	if read("components/login_button_controller.go") != "" {
+		t.Error("Enter creates a controller")
 	}
 
 	// Without anybody to ask, nothing is guessed, but there is a hint. -yes accepts the guess.
@@ -543,11 +547,11 @@ func TestGum(t *testing.T) {
 
 	answers("0", "1", "130")
 	for _, want := range []bool{true, false} {
-		if got, err := p.confirm("Sure?"); err != nil || got != want {
+		if got, err := p.confirm("Sure?", true); err != nil || got != want {
 			t.Errorf("confirm: %v %v", got, err)
 		}
 	}
-	if _, err := p.confirm("Sure?"); !errors.Is(err, errCanceled) {
+	if _, err := p.confirm("Sure?", true); !errors.Is(err, errCanceled) {
 		t.Errorf("interrupted: %v", err)
 	}
 	many := make([]string, 30)
@@ -571,7 +575,12 @@ func TestGum(t *testing.T) {
 		t.Errorf("several: %v %v", s, err)
 	}
 	log, _ := os.ReadFile(filepath.Join(dir, "log"))
-	for _, want := range []string{`["confirm" "Sure?"]`, `["choose" "--header" "Which?"`, `["filter" "--header" "Which?"`, `["input" "--header" "What?"`, `"--no-limit"`} {
+	answers("1")
+	if got, err := p.confirm("Really?", false); err != nil || got {
+		t.Errorf("confirm: %v %v", got, err)
+	}
+	log, _ = os.ReadFile(filepath.Join(dir, "log"))
+	for _, want := range []string{`["confirm" "--default=false" "Really?"]`, `["confirm" "Sure?"]`, `["choose" "--header" "Which?"`, `["filter" "--header" "Which?"`, `["input" "--header" "What?"`, `"--no-limit"`} {
 		if !strings.Contains(string(log), want) {
 			t.Errorf("gum was not called with %s:\n%s", want, log)
 		}

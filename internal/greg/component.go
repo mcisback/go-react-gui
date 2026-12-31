@@ -123,7 +123,7 @@ func (c *cli) ask(name string) (*widget, error) {
 	p := c.prompter()
 	what, found := guess(name)
 	if len(found) > 0 {
-		yes, err := p.confirm(question(name, what, found))
+		yes, err := p.confirm(question(name, what, found), true)
 		if err != nil {
 			return nil, err
 		}
@@ -226,7 +226,7 @@ func (c *cli) makeComponent(args []string) error {
 				return err
 			}
 			if !*controller && !*outside && (chosen == nil || chosen.make == "" && !chosen.inline && (len(chosen.events) > 0 || chosen.value != "")) {
-				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller?"); err != nil {
+				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller? Small components do not need it.", false); err != nil {
 					return err
 				}
 			}

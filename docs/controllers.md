@@ -1,13 +1,15 @@
 # Controllers
 
-In small components, a function right at the button is fine: `ui.Button("Add", func() { … })`. When more happens, the component becomes a wall of code. A **controller** takes the logic out of it, into a file of its own:
+Controllers are **optional**. In a small component, a function right at the button is the best way: `ui.Button("Add", func() { … })`. If you know Laravel: a route can have a function, or a controller. Here it is the same, and you decide it for each component.
+
+When a component does a lot, it becomes a wall of code. A **controller** takes the logic out of it, into a file of its own:
 
 | File | |
 | --- | --- |
 | `login_form.go` | the **view**: what is on screen, and which method handles which event |
 | `login_form_controller.go` | the **controller**: the state, and a method for each event |
 
-Nothing changes for components that you already have. Controllers are only another way to write them, and both ways can be mixed.
+Nothing changes for components that you already have, and both ways can be mixed, even in the same component.
 
 - [Create one](#create-one)
 - [The two files](#the-two-files)
@@ -31,7 +33,7 @@ greg make:component LoginButton -controller     # a new component, with both fil
 greg make:controller LoginForm                  # the logic for a component that exists
 ```
 
-With `-test`, there is also a test. Without flags, `greg make:component` asks whether you want a controller. Without greg, write two files like these:
+With `-test`, there is also a test. Without flags, `greg make:component` asks whether you want a controller; Enter means no. Without greg, write two files like these:
 
 ## The two files
 

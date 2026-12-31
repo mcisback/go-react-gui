@@ -124,20 +124,30 @@ func (p *prompter) line() (string, error) {
 	return strings.TrimSpace(s), nil
 }
 
-// confirm asks a question that is answered with yes or no.
-func (p *prompter) confirm(question string) (bool, error) {
+// confirm asks a question that is answered with yes or no. usual is the answer if the user only presses Enter.
+func (p *prompter) confirm(question string, usual bool) (bool, error) {
 	if p.gum != "" {
-		_, code, err := p.run("confirm", question)
+		args := []string{"confirm", question}
+		if !usual {
+			args = []string{"confirm", "--default=false", question}
+		}
+		_, code, err := p.run(args...)
 		return code == 0, err
 	}
+	choice := "Y/n"
+	if !usual {
+		choice = "y/N"
+	}
 	for {
-		fmt.Fprintf(p.c.errs, "%s (Y/n) ", question)
+		fmt.Fprintf(p.c.errs, "%s (%s) ", question, choice)
 		s, err := p.line()
 		if err != nil {
 			return false, err
 		}
 		switch strings.ToLower(s) {
-		case "", "y", "yes":
+		case "":
+			return usual, nil
+		case "y", "yes":
 			return true, nil
 		case "n", "no":
 			return false, nil
