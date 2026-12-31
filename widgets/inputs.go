@@ -126,6 +126,7 @@ func placement(s ui.Style) (place, look ui.Style) {
 // SearchInput is an Input with a magnifying glass and a button that empties it.
 func SearchInput(p InputProps) ui.Node {
 	p.Icon, p.Clearable = icons.Search, true
+	p.CSSClasses = append(slices.Clone(p.CSSClasses), "search")
 	if p.Placeholder == "" {
 		p.Placeholder = "Search"
 	}
