@@ -978,3 +978,16 @@ func BenchmarkFormWith100Inputs(b *testing.B) {
 		return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
 	})
 }
+
+func TestLongBreadcrumbShowsItsEnd(t *testing.T) {
+	run(t, func(ctx ui.Context) ui.Node {
+		return page(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(120)}}, Breadcrumb(0, Crumb{Label: "a long beginning"}, Crumb{Label: "and more"}, Crumb{Label: "the end"})), Breadcrumb(0, Crumb{Label: "short"}))
+	}, func(w window) {
+		if r := w.Find("the end"); r.X < 20 || r.X+r.W > 141 {
+			t.Errorf("the end is at %v", r)
+		}
+		if r := w.Find("short"); r.X > 25 {
+			t.Errorf("a short one is at %v", r)
+		}
+	})
+}

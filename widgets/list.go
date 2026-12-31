@@ -15,6 +15,9 @@ const (
 	SelectOne
 	// SelectMany selects several rows with Ctrl or ⌘ and Shift, as in a file manager.
 	SelectMany
+	// SelectCells selects a rectangle of cells with Shift or by dragging. It is only for
+	// DataGrid.
+	SelectCells
 )
 
 // Selection is a set of selected rows, by their keys.

@@ -67,6 +67,7 @@ type BoxProps struct {
 
 	scroller *scene.Scroller
 	follow   *scene.Scroller
+	stick    *scene.Scroller
 	slot     bool
 }
 
@@ -111,6 +112,7 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		Handle:         p.Handle,
 		Scroller:       p.scroller,
 		Follow:         p.follow,
+		Stick:          p.stick,
 		Draw:           p.Draw,
 	}, children)
 }

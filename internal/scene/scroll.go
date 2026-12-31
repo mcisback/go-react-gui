@@ -17,6 +17,7 @@ type Scroller struct {
 	node      *Node
 	x, y      axis
 	followers []*Node // whose content moves sideways along with this one
+	stuck     []*Node // that stay in place while the content moves sideways
 	told      [4]float64
 	wanted    *[2]float64 // heights to be shown after the next layout
 }
@@ -127,6 +128,9 @@ func (s *Scroller) place() {
 			f.children[0].Layout.Rect.X = f.Layout.Style.Border + f.Layout.Style.Sides.Left + f.Layout.Style.Padding.Left - s.x.at
 		}
 	}
+	for _, f := range s.stuck {
+		f.Layout.Rect.X = s.x.at
+	}
 	if now := [4]float64{s.x.at, s.y.at, viewW, viewH}; now != s.told {
 		s.told = now
 		if s.Changed != nil {
@@ -184,6 +188,9 @@ func (h *Host) bindBox(n *Node) {
 	}
 	if s := n.box.Follow; s != nil && !slices.Contains(s.followers, n) {
 		s.followers = append(s.followers, n)
+	}
+	if s := n.box.Stick; s != nil && !slices.Contains(s.stuck, n) {
+		s.stuck = append(s.stuck, n)
 	}
 	if f := n.box.Handle; f != nil {
 		f.node, f.host = n, h

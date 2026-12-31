@@ -104,7 +104,7 @@ the gallery was looked at on Linux. Nobody has used them on Windows or macOS yet
 | `Sparkline` | Ready | `sparkline` |
 | **Collections** | | |
 | `List`, `Tree` | Ready | `list`, `tree` |
-| `DataGrid` | Experimental: columns cannot be frozen, moved or grouped, rows cannot be grouped, and cells are not selected as a range | `datagrid` |
+| `DataGrid`, `ColumnMenu` | Ready; rows have the same height, and cannot be unfolded | `datagrid` |
 
 The package `ui` has the elements below them: `Box`, `Row`, `Column`, `Stack`, `Wrap`, `Grid`, `ScrollView`,
 `VirtualList`, `Text`, `Button`, `Checkbox`, `Radio`, `Switch`, `TextField`, `TextArea`, `Image`, `Icon`, `Canvas`,

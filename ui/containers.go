@@ -179,3 +179,12 @@ func (p BoxProps) Follows(h *ScrollHandle) BoxProps {
 	p.follow = &h.s
 	return p
 }
+
+// Sticks keeps an absolute box at the left edge of the visible area while the content of a
+// horizontal ScrollView, of which it is a part, moves. A frozen column of a table is made of
+// such boxes.
+func (p BoxProps) Sticks(h *ScrollHandle) BoxProps {
+	p.stick = &h.s
+	p.Style.Absolute = true
+	return p
+}

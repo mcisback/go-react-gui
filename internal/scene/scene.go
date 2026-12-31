@@ -115,6 +115,7 @@ type BoxProps struct {
 	OnShortcut func(*KeyEvent)
 	Scroller   *Scroller // makes the box scroll
 	Follow     *Scroller // the first child moves sideways with this one
+	Stick      *Scroller // stays at the left edge of the visible area
 	Draw       func(*Painter)
 	Handle     *FocusHandle // lets the owner focus the box
 }
@@ -509,6 +510,10 @@ func (h *Host) Remove(hn runtime.HostNode) {
 	if n.box != nil && n.box.Follow != nil {
 		s := n.box.Follow
 		s.followers = slices.DeleteFunc(s.followers, func(o *Node) bool { return o == n })
+	}
+	if n.box != nil && n.box.Stick != nil {
+		s := n.box.Stick
+		s.stuck = slices.DeleteFunc(s.stuck, func(o *Node) bool { return o == n })
 	}
 	if n.image != nil {
 		h.images.release(n.image.Bitmap)

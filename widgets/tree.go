@@ -202,6 +202,8 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 			now := min(r.at.Get(), len(rows)-1)
 			switch {
 			case now < 0:
+			case e.Mods.Has(ui.ModAlt):
+				return
 			case e.Key == ui.KeyArrowRight:
 				if t := rows[now]; t.branch && !t.open {
 					toggle(now, true)

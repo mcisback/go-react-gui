@@ -324,7 +324,8 @@ tab {
   &:disabled { opacity: 0.45; }
 }
 tabs.vertical tab { border-radius: 4px; border-bottom: none; &:selected { background-color: var(--selected, var(--surface)); } }
-breadcrumb { @include row(5px); }
+// If there is too little room, the end is visible, which says where the user is.
+breadcrumb { @include row(5px); justify-content: flex-end; width: fit-content; overflow: hidden; }
 breadcrumb button { min-height: 22px; }
 breadcrumb .current { color: var(--muted-foreground); }
 pagination { @include row(2px); }
@@ -391,8 +392,14 @@ tree::part(row) { gap: 5px; }
 tree::part(arrow) { width: 16px; align-items: center; cursor: pointer; color: var(--muted-foreground); }
 tree checkbox { min-height: 20px; }
 list:focus-visible::part(row).current, tree:focus-visible::part(row).current { outline: 1px solid var(--ring, currentColor); outline-offset: -1px; }
-datagrid::part(header), datagrid::part(summary) { background-color: var(--surface); font-weight: 600; overflow: hidden; min-height: 32px; justify-content: center; }
+datagrid::part(header), datagrid::part(summary), datagrid::part(filters) { background-color: var(--surface); overflow: hidden; }
+datagrid::part(header), datagrid::part(summary) { font-weight: 600; }
+datagrid::part(summary) { border-top: 1px solid var(--border); min-height: 32px; justify-content: center; }
+datagrid::part(filters) { border-top: 1px solid var(--border); }
+datagrid::part(heads) { align-items: center; justify-content: center; min-height: 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.9em; }
 datagrid::part(column) { @include row(5px); min-height: 32px; padding: 0 10px; cursor: pointer; }
+datagrid::part(filter) { padding: 3px; }
+input.gridfilter { min-width: 20px; min-height: 26px; padding: 0 6px; }
 datagrid::part(resizer) { border-right: 1px solid var(--border); &:hover { background-color: var(--primary); } }
 datagrid::part(row) {
   flex-direction: row;
@@ -402,7 +409,12 @@ datagrid::part(row) {
   &:hover { background-color: var(--surface); }
   &:selected { background-color: var(--selected, var(--surface-hover)); }
 }
-datagrid::part(cell) { flex-direction: row; align-items: center; padding: 0 10px; &.editing { background-color: var(--background); } }
+datagrid::part(group) { flex-direction: row; flex-grow: 1; align-items: stretch; background-color: var(--surface); border-bottom: 1px solid var(--border); font-weight: 600; cursor: pointer; }
+datagrid::part(grouptitle) { @include row(6px); padding: 0 10px; background-color: var(--surface); }
+datagrid::part(frozen) { flex-direction: row; background-color: var(--background); border-right: 1px solid var(--muted-foreground); border-bottom: 1px solid var(--border); }
+datagrid::part(frozen).head { background-color: var(--surface); border-bottom: none; }
+datagrid::part(frozenrow) { flex-direction: row; align-items: stretch; &:selected { background-color: var(--selected, var(--surface-hover)); } }
+datagrid::part(cell) { flex-direction: row; align-items: center; padding: 0 10px; &:selected { background-color: var(--selected, var(--surface-hover)); } &.editing { background-color: var(--background); } }
 datagrid:focus-within::part(cell).current { outline: 1px solid var(--ring, currentColor); outline-offset: -1px; }
 datagrid::part(problem) { padding: 6px 10px; color: var(--danger-text, var(--danger)); }
 .panel { background-color: var(--card, var(--background)); }
@@ -427,5 +439,15 @@ chart::part(tip), pie::part(tip), heatmap::part(tip) {
 chart::part(tiprow) { @include row(7px); }
 pie { flex-direction: row; align-items: center; gap: 20px; }
 pie::part(plot) { width: 200px; height: 200px; font-size: 1.5em; font-weight: 700; }
-pie::part(legend) { flex-direction: column; gap: 5px; }
+pie::part(legend) { flex-direction: column; flex-wrap: nowrap; gap: 5px; }
 heatmap::part(plot) { flex: 1 1 0; min-height: 100px; font-size: 0.85em; }
+
+// Files
+explorer { flex: 1 1 0; gap: 8px; }
+explorer::part(bar) { @include row(4px); }
+explorer::part(status) { color: var(--muted-foreground); font-size: 0.88em; }
+icon.folder { color: var(--primary); }
+icon.file { color: var(--muted-foreground); }
+.preview::part(content) { padding: 14px; }
+.preview descriptions::part(label) { width: 74px; }
+breadcrumb text { line-clamp: 1; flex-shrink: 0; }

@@ -3,7 +3,9 @@ package widgets
 import (
 	"cmp"
 	"encoding/csv"
+	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 
@@ -15,21 +17,25 @@ import (
 type Column[T any] struct {
 	ID    string // by default the title
 	Title string
+	Group string  // columns next to each other with the same group get a common title
 	Width float64 // 0 means 160
 	Min   float64 // 0 means 48
 	Align ui.Align
-	// Value returns the text of a cell. It is used for showing, copying and exporting, and
-	// for sorting if there is no Compare.
+	// Frozen columns stay at the left while the others scroll sideways.
+	Frozen bool
+	// Value returns the text of a cell. It is used for showing, filtering, copying and
+	// exporting, and for sorting if there is no Compare.
 	Value func(T) string
 	// Cell shows something else than the text.
 	Cell func(T) ui.Node
 	// Compare orders two rows, for numbers and dates.
-	Compare func(a, b T) int
-	NoSort  bool
+	Compare  func(a, b T) int
+	NoSort   bool
+	NoFilter bool
 	// Edit makes the cells editable with Enter, F2 or a double click. It receives what the
 	// user typed and returns what is wrong with it, or "". The application saves the value.
 	Edit func(row T, text string) (problem string)
-	// Summary is shown below the column.
+	// Summary is shown below the column, and for each group of rows.
 	Summary func(rows []T) string
 }
 
@@ -51,6 +57,14 @@ type Sorting struct {
 	Descending bool
 }
 
+// GridLayout is what the user can change about the columns of a DataGrid. It can be saved as
+// JSON. The columns are given by their IDs.
+type GridLayout struct {
+	Order  []string           `json:"order,omitempty"` // columns that are missing come last
+	Hidden []string           `json:"hidden,omitempty"`
+	Widths map[string]float64 `json:"widths,omitempty"`
+}
+
 // DataGridProps configures a DataGrid.
 type DataGridProps[T any, K comparable] struct {
 	ID      string
@@ -60,12 +74,22 @@ type DataGridProps[T any, K comparable] struct {
 	Rows    []T
 	Key     func(T) K
 	Columns []Column[T]
-	Hidden  []string // IDs of columns that are not shown
+
+	// Layout is the order, width and visibility of the columns. The user can move columns by
+	// dragging their titles, unless FixedColumns is set. ColumnMenu shows and hides them.
+	Layout       ui.Binding[GridLayout]
+	OnLayout     func(GridLayout)
+	FixedColumns bool
 
 	Sort   ui.Binding[Sorting]
 	OnSort func(Sorting)
 	// Unsorted leaves the sorting to the application, for example to a database.
 	Unsorted bool
+	// Filters shows a field below each title, for finding rows that contain a text.
+	Filters bool
+	// GroupBy puts rows with the same text in a column below a common title, which can be
+	// closed. It is the ID of the column.
+	GroupBy string
 
 	Mode      SelectionMode
 	Selection ui.Binding[Selection[K]]
@@ -73,22 +97,45 @@ type DataGridProps[T any, K comparable] struct {
 	OnOpen    func(T) // Enter and double click on cells that cannot be edited
 	Menu      func(T) []MenuItem
 
-	RowHeight float64 // 0 means 34
+	Handle    *ui.FocusHandle // see ui.UseFocus
+	RowHeight float64         // 0 means 34
 	Loading   bool
-	Empty     ui.Node
+	Empty     ui.Node // shown if there are no rows, or none match the filters
 	Style     ui.Style
 }
 
 // DataGrid shows a table of any length. Only the visible rows are evaluated.
 //
-// Clicking on a title sorts, and dragging the line next to it changes the width of the column.
-// The arrow keys move between cells, with Shift they select several rows. Ctrl+C, or ⌘C on
-// macOS, copies the selected rows for use in a spreadsheet.
+// Clicking on a title sorts, dragging it moves the column, and dragging the line next to it
+// changes the width. The arrow keys move between cells, and with Shift they select several rows
+// or, with SelectCells, cells. Ctrl+C, or ⌘C on macOS, copies the selection for use in a
+// spreadsheet.
 //
-// Its name in stylesheets is "datagrid"; its parts are header, column, row, cell, summary and
-// resizer. The current cell has the class "current".
+// Its name in stylesheets is "datagrid"; its parts are header, heads, column, filters, filter, row,
+// group, frozen, cell, summary and resizer. The current cell has the class "current".
 func DataGrid[T any, K comparable](p DataGridProps[T, K]) ui.Node {
 	return ui.ComponentWith(dataGrid[T, K], p)
+}
+
+// ColumnMenu is a button with a menu for showing and hiding columns.
+func ColumnMenu[T any](columns []Column[T], layout ui.Binding[GridLayout]) ui.Node {
+	var items []MenuItem
+	l := layout.Get()
+	for i := range columns {
+		id := columns[i].id()
+		hidden := slices.Contains(l.Hidden, id)
+		items = append(items, MenuItem{Command: Command{
+			Label: columns[i].Title, Checked: !hidden, Disabled: !hidden && len(l.Hidden) == len(columns)-1, Run: func() {
+				l.Hidden = slices.DeleteFunc(slices.Clone(l.Hidden), func(s string) bool { return s == id })
+				if !hidden {
+					l.Hidden = append(l.Hidden, id)
+				}
+				layout.Set(l)
+			},
+		}})
+	}
+	items = append(items, Separator, MenuItem{Command: Command{Label: "Reset", Run: func() { layout.Set(GridLayout{}) }}})
+	return MenuButton(MenuButtonProps{Text: "Columns", Icon: icons.Columns, Variant: ui.Outlined, Items: items})
 }
 
 type gridEdit struct {
@@ -97,25 +144,64 @@ type gridEdit struct {
 	problem     string
 }
 
+// gridLine is what a line of a grid shows: a row, or the title of a group.
+type gridLine struct {
+	row   int // index in the data, or -1
+	group string
+	from  int // in the order, for a group
+	count int
+}
+
+type gridOrder struct {
+	rows  []int
+	lines []gridLine
+}
+
 func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Node {
 	if p.RowHeight == 0 {
 		p.RowHeight = 34
 	}
 	window := ui.UseWindow(ctx)
 	sort := ui.UseBinding(ctx, "sort", p.Sort, Sorting{}, p.OnSort)
-	widths := ui.UseState(ctx, "widths", map[string]float64{})
-	column := ui.UseState(ctx, "column", 0)
+	layout := ui.UseBinding(ctx, "layout", p.Layout, GridLayout{}, p.OnLayout)
+	filters := ui.UseState(ctx, "filters", map[string]string{})
+	closed := ui.UseState(ctx, "closed", map[string]bool{})
+	column, corner := ui.UseState(ctx, "column", 0), ui.UseState(ctx, "corner", [2]int{-1, -1})
 	editing := ui.UseState(ctx, "editing", gridEdit{row: -1})
 	grid := ui.UseFocus(ctx, "grid")
+	if p.Handle != nil {
+		grid = p.Handle
+	}
 	drag := ui.UseRef(ctx, "drag", struct {
-		id          string
-		start, from float64
+		width, column string // IDs of columns whose width or place is being changed
+		moved, cells  bool
+		start, from   float64
 	}{})
 
+	l := layout.Get()
+	place := func(c *Column[T]) int {
+		if i := slices.Index(l.Order, c.id()); i >= 0 {
+			return i
+		}
+		return len(l.Order)
+	}
 	columns := make([]*Column[T], 0, len(p.Columns))
-	total := 0.0
+	for i := range p.Columns {
+		if c := &p.Columns[i]; !slices.Contains(l.Hidden, c.id()) {
+			columns = append(columns, c)
+		}
+	}
+	slices.SortStableFunc(columns, func(a, b *Column[T]) int {
+		if a.Frozen != b.Frozen {
+			if a.Frozen {
+				return -1
+			}
+			return 1
+		}
+		return place(a) - place(b)
+	})
 	width := func(c *Column[T]) float64 {
-		if w := widths.Get()[c.id()]; w > 0 {
+		if w := l.Widths[c.id()]; w > 0 {
 			return w
 		}
 		if c.Width > 0 {
@@ -123,48 +209,35 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		}
 		return 160
 	}
-	for i := range p.Columns {
-		if c := &p.Columns[i]; !slices.Contains(p.Hidden, c.id()) {
-			columns = append(columns, c)
-			total += width(c)
+	total, frozen, frozenWidth := 0.0, 0, 0.0
+	for _, c := range columns {
+		total += width(c)
+		if c.Frozen {
+			frozen++
+			frozenWidth = total
 		}
 	}
 
-	// The order is computed again only for other data or another sorting.
+	// The order is computed again only for other data, filters or another sorting.
 	var first *T
 	if len(p.Rows) > 0 {
 		first = &p.Rows[0]
 	}
-	order := ui.UseMemo(ctx, "order", func() []int {
-		out := make([]int, len(p.Rows))
-		for i := range out {
-			out[i] = i
+	var state strings.Builder
+	for i := range p.Columns {
+		if f := filters.Get()[p.Columns[i].id()]; f != "" && p.Filters {
+			state.WriteString(p.Columns[i].id() + "\x00" + f + "\x00")
 		}
-		s := sort.Get()
-		i := slices.IndexFunc(p.Columns, func(c Column[T]) bool { return c.id() == s.Column })
-		if p.Unsorted || s.Column == "" || i < 0 {
-			return out
-		}
-		c := p.Columns[i]
-		compare := func(a, b int) int { return 0 }
-		if c.Compare != nil {
-			compare = func(a, b int) int { return c.Compare(p.Rows[a], p.Rows[b]) }
-		} else {
-			texts := make([]string, len(p.Rows))
-			for j, row := range p.Rows {
-				texts[j] = strings.ToLower(c.Value(row))
-			}
-			compare = func(a, b int) int { return strings.Compare(texts[a], texts[b]) }
-		}
-		slices.SortStableFunc(out, func(a, b int) int {
-			if s.Descending {
-				return compare(b, a)
-			}
-			return compare(a, b)
-		})
-		return out
-	}, ui.On(first, len(p.Rows), sort.Get(), p.Unsorted))
-	row := func(i int) T { return p.Rows[order[i]] }
+	}
+	filterState := state.String()
+	for _, g := range slices.Sorted(maps.Keys(closed.Get())) {
+		state.WriteString("\x01" + g)
+	}
+	order := ui.UseMemo(ctx, "order", func() gridOrder {
+		return orderRows(p.Rows, p.Columns, filters.Get(), filterState != "", sort.Get(), p.Unsorted, p.GroupBy, closed.Get())
+	}, ui.On(first, len(p.Rows), sort.Get(), p.Unsorted, p.GroupBy, state.String()))
+	lines := order.lines
+	row := func(i int) T { return p.Rows[lines[i].row] }
 
 	at := max(0, min(column.Get(), len(columns)-1))
 	startEdit := func(i, c int) bool {
@@ -175,20 +248,32 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		return true
 	}
 	r := useRows(ctx, rowSelector[K]{
-		mode: p.Mode, count: len(p.Rows), height: p.RowHeight, key: func(i int) K { return p.Key(row(i)) },
+		mode: p.Mode, count: len(lines), height: p.RowHeight, key: func(i int) K { return p.Key(row(i)) },
 		value: ui.UseBinding(ctx, "selection", p.Selection, Selection[K]{}, p.OnSelect),
+		skip:  func(i int) bool { return lines[i].row < 0 },
 	})
+	if p.Mode == SelectCells {
+		r.mode = SelectNone
+	}
 	r.confirm = func(i int) {
 		if !startEdit(i, column.Get()) && p.OnOpen != nil {
 			p.OnOpen(row(i))
 		}
+	}
+	// inRange reports whether a cell is in the selected rectangle.
+	inRange := func(i, j int) bool {
+		a := corner.Get()
+		if p.Mode != SelectCells || a[0] < 0 {
+			return false
+		}
+		return i >= min(a[0], r.at.Get()) && i <= max(a[0], r.at.Get()) && j >= min(a[1], at) && j <= max(a[1], at)
 	}
 	finish := func(save bool) {
 		e := editing.Get()
 		if e.row < 0 {
 			return
 		}
-		if save && e.row < len(p.Rows) && e.column < len(columns) {
+		if save && e.row < len(lines) && lines[e.row].row >= 0 && e.column < len(columns) {
 			if problem := columns[e.column].Edit(row(e.row), e.text); problem != "" {
 				e.problem = problem
 				editing.Set(e)
@@ -198,17 +283,24 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		editing.Set(gridEdit{row: -1})
 		grid.Focus()
 	}
-	copyRows := func() {
+	copySelection := func() {
 		var b strings.Builder
 		w := csv.NewWriter(&b)
 		w.Comma = '\t'
 		n := 0
-		for i := range p.Rows {
-			if s := r.value.Get(); s.Has(p.Key(row(i))) || s.Len() == 0 && i == r.at.Get() {
-				var cells []string
-				for _, c := range columns {
+		for i := range lines {
+			if lines[i].row < 0 {
+				continue
+			}
+			var cells []string
+			s := r.value.Get()
+			all := p.Mode != SelectCells && (s.Has(p.Key(row(i))) || s.Len() == 0 && i == r.at.Get())
+			for j, c := range columns {
+				if all || inRange(i, j) {
 					cells = append(cells, c.Value(row(i)))
 				}
+			}
+			if len(cells) > 0 {
 				w.Write(cells)
 				n++
 			}
@@ -228,24 +320,89 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		}
 		return s
 	}
+	// split puts the frozen cells into a box that stays in place, above the others.
+	split := func(cells []ui.Node, head bool, state ui.StyleState) ui.Node {
+		if frozen == 0 {
+			return ui.Fragment(cells...)
+		}
+		b := ui.BoxProps{Part: "frozen", Style: ui.Style{Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}
+		if head {
+			b.Classes = []string{"head"}
+			b.Style.Left = ui.Px(0)
+			b.Style.Absolute = true
+		} else {
+			b = b.Sticks(r.handle)
+		}
+		return ui.Fragment(ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}}), ui.Fragment(cells[frozen:]...),
+			ui.Keyed("frozen", ui.Box(b, ui.Box(ui.BoxProps{Part: "frozenrow", State: state, Style: ui.Style{Width: ui.Px(frozenWidth)}}, cells[:frozen]...))))
+	}
+	// across is a line above or below the rows, which moves sideways with them.
+	across := func(part string, cells []ui.Node) ui.Node {
+		moving, still := cells, ui.Node(nil)
+		if frozen > 0 {
+			moving = append([]ui.Node{ui.Box(ui.BoxProps{Style: ui.Style{Width: ui.Px(frozenWidth)}})}, cells[frozen:]...)
+			still = ui.Box(ui.BoxProps{Part: "frozen", Classes: []string{"head"}, Style: ui.Style{Absolute: true, Left: ui.Px(0), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(frozenWidth)}}, cells[:frozen]...)
+		}
+		return ui.Box(ui.BoxProps{Part: part}.Follows(r.handle), ui.Row(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, moving...), still)
+	}
+
+	move := func(i, dir int) bool {
+		j := i + dir
+		if j < 0 || j >= len(columns) || columns[i].Frozen != columns[j].Frozen {
+			return false
+		}
+		ids := make([]string, 0, len(p.Columns))
+		for _, c := range columns {
+			ids = append(ids, c.id())
+		}
+		ids[i], ids[j] = ids[j], ids[i]
+		for _, id := range l.Order { // hidden ones keep their place at the end
+			if !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
+		next := l
+		next.Order = ids
+		layout.Set(next)
+		return true
+	}
 	var titles []ui.Node
 	for i, c := range columns {
+		id := c.id()
 		var mark ui.Node
-		if s := sort.Get(); s.Column == c.id() {
+		if s := sort.Get(); s.Column == id {
 			glyph := icons.ArrowUp
 			if s.Descending {
 				glyph = icons.ArrowDown
 			}
 			mark = icon(glyph, 12)
 		}
-		titles = append(titles, ui.Keyed(c.id(), ui.Box(ui.BoxProps{
-			Part: "column", Style: cellStyle(c), OnClick: func(*ui.PointerEvent) {
-				if c.NoSort {
+		titles = append(titles, ui.Keyed(id, ui.Box(ui.BoxProps{
+			Part: "column", Style: cellStyle(c),
+			OnPointerDown: func(e *ui.PointerEvent) {
+				if e.Button == ui.ButtonPrimary && !p.FixedColumns {
+					drag.Current.column, drag.Current.moved = id, false
+				}
+			},
+			OnPointerMove: func(e *ui.PointerEvent) {
+				if drag.Current.column != id {
+					return
+				}
+				// Beyond half of the neighbor, the columns change places.
+				if i > 0 && e.X < -width(columns[i-1])/2 && move(i, -1) ||
+					i < len(columns)-1 && e.X > e.Width+width(columns[i+1])/2 && move(i, 1) {
+					drag.Current.moved = true
+				}
+			},
+			OnPointerUp: func(*ui.PointerEvent) { drag.Current.column = "" },
+			OnClick: func(*ui.PointerEvent) {
+				if c.NoSort || drag.Current.moved {
+					drag.Current.moved = false
 					return
 				}
 				// Ascending, descending, and back to the order of the data.
-				next := Sorting{Column: c.id()}
-				if s := sort.Get(); s.Column == c.id() {
+				next := Sorting{Column: id}
+				if s := sort.Get(); s.Column == id {
 					if next.Descending = !s.Descending; s.Descending {
 						next = Sorting{}
 					}
@@ -257,33 +414,124 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				Part: "resizer", Cursor: ui.CursorResizeHorizontal, Style: ui.Style{Absolute: true, Top: ui.Px(0), Bottom: ui.Px(0), Right: ui.Px(0), Width: ui.Px(7)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },
 				OnPointerDown: func(e *ui.PointerEvent) {
-					drag.Current.id, drag.Current.start, drag.Current.from = c.id(), e.WindowX, width(columns[i])
+					drag.Current.width, drag.Current.start, drag.Current.from = id, e.WindowX, width(c)
+					e.StopPropagation()
 				},
 				OnPointerMove: func(e *ui.PointerEvent) {
-					if drag.Current.id != c.id() {
+					if drag.Current.width != id {
 						return
 					}
 					least := c.Min
 					if least == 0 {
 						least = 48
 					}
-					next := map[string]float64{}
-					for k, w := range widths.Get() {
-						next[k] = w
+					next := l
+					next.Widths = maps.Clone(l.Widths)
+					if next.Widths == nil {
+						next.Widths = map[string]float64{}
 					}
-					next[c.id()] = max(least, drag.Current.from+e.WindowX-drag.Current.start)
-					widths.Set(next)
+					next.Widths[id] = max(least, drag.Current.from+e.WindowX-drag.Current.start)
+					layout.Set(next)
 				},
-				OnPointerUp: func(*ui.PointerEvent) { drag.Current.id = "" },
+				OnPointerUp: func(*ui.PointerEvent) { drag.Current.width = "" },
 			}))))
+	}
+	var heads ui.Node
+	if slices.ContainsFunc(columns, func(c *Column[T]) bool { return c.Group != "" }) {
+		// One box per column keeps the split into frozen and other ones simple: the first of a
+		// group is as wide as all of them, and the others have no width.
+		cells := make([]ui.Node, len(columns))
+		for i := 0; i < len(columns); {
+			j, w := i, 0.0
+			for ; j < len(columns) && columns[j].Group == columns[i].Group && columns[j].Frozen == columns[i].Frozen; j++ {
+				w += width(columns[j])
+			}
+			cells[i] = ui.Box(ui.BoxProps{Part: "heads", Style: ui.Style{Width: ui.Px(w)}}, ui.TextWith(ui.TextProps{MaxLines: 1}, columns[i].Group))
+			i = j
+		}
+		heads = across("header", cells)
+	}
+	var search ui.Node
+	if p.Filters {
+		cells := make([]ui.Node, len(columns))
+		for i, c := range columns {
+			id := c.id()
+			var field ui.Node
+			if !c.NoFilter {
+				field = ui.TextField(ui.TextFieldProps{Value: filters.Get()[id], Placeholder: "Filter", Classes: []string{"gridfilter"}, OnChange: func(s string) {
+					next := maps.Clone(filters.Get())
+					next[id] = s
+					filters.Set(next)
+				}})
+			}
+			cells[i] = ui.Keyed(id, ui.Box(ui.BoxProps{Part: "filter", Style: ui.Style{Width: ui.Px(width(c))}}, field))
+		}
+		search = across("filters", cells)
+	}
+
+	groupLine := func(g gridLine) ui.Node {
+		glyph := icons.ChevronDown
+		if closed.Get()[g.group] {
+			glyph = icons.ChevronRight
+		}
+		cells := []ui.Node{}
+		if slices.ContainsFunc(columns, func(c *Column[T]) bool { return c.Summary != nil }) {
+			rows := make([]T, g.count)
+			for i := range rows {
+				rows[i] = p.Rows[order.rows[g.from+i]]
+			}
+			for _, c := range columns {
+				s := ""
+				if c.Summary != nil {
+					s = c.Summary(rows)
+				}
+				cells = append(cells, ui.Box(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWith(ui.TextProps{MaxLines: 1}, s)))
+			}
+		}
+		toggle := func() {
+			next := maps.Clone(closed.Get())
+			if next[g.group] {
+				delete(next, g.group)
+			} else {
+				next[g.group] = true
+			}
+			closed.Set(next)
+		}
+		name := g.group
+		if name == "" {
+			name = "–"
+		}
+		return ui.Box(ui.BoxProps{Part: "group", OnClick: func(*ui.PointerEvent) { toggle() }}, append(cells,
+			ui.Box(ui.BoxProps{Part: "grouptitle", Style: ui.Style{Top: ui.Px(0), Bottom: ui.Px(1)}}.Sticks(r.handle),
+				icon(glyph, 14), ui.Text(name), text("muted", fmt.Sprint(g.count))))...)
 	}
 
 	edit := editing.Get()
 	line := func(i int) ui.Node {
+		if lines[i].row < 0 {
+			return groupLine(lines[i])
+		}
 		t := row(i)
 		cells := make([]ui.Node, len(columns))
 		for j, c := range columns {
-			b := ui.BoxProps{Part: "cell", Style: cellStyle(c), OnPointerDown: func(*ui.PointerEvent) { column.Set(j) }}
+			b := ui.BoxProps{Part: "cell", Style: cellStyle(c), State: selected(inRange(i, j)), OnPointerDown: func(e *ui.PointerEvent) {
+				column.Set(j)
+				if p.Mode == SelectCells && e.Button == ui.ButtonPrimary {
+					if !e.Mods.Has(ui.ModShift) {
+						corner.Set([2]int{i, j})
+					}
+					drag.Current.cells = true
+				}
+			}}
+			if p.Mode == SelectCells {
+				b.OnPointerEnter = func(*ui.PointerEvent) {
+					if drag.Current.cells {
+						column.Set(j)
+						r.at.Set(i)
+					}
+				}
+				b.OnPointerUp = func(*ui.PointerEvent) { drag.Current.cells = false }
+			}
 			if i == r.at.Get() && j == at {
 				b.Classes = []string{"current"}
 			}
@@ -301,13 +549,14 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			default:
 				content = ui.TextWith(ui.TextProps{MaxLines: 1}, c.Value(t))
 			}
-			cells[j] = ui.Box(b, content)
+			cells[j] = ui.Keyed(c.id(), ui.Box(b, content))
 		}
 		class := ""
 		if i%2 == 1 {
 			class = "odd"
 		}
-		n := ui.Box(ui.BoxProps{Part: "row", Classes: classes(class, nil), State: selected(r.value.Get().Has(p.Key(t))), OnPointerDown: func(e *ui.PointerEvent) {
+		on := selected(r.value.Get().Has(p.Key(t)))
+		n := ui.Box(ui.BoxProps{Part: "row", Classes: classes(class, nil), State: on, OnPointerDown: func(e *ui.PointerEvent) {
 			if e.Button == ui.ButtonPrimary {
 				if edit.row != i {
 					r.pointer(i, e)
@@ -316,7 +565,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				r.at.Set(i)
 				r.choose(i, false, false)
 			}
-		}}, cells...)
+		}}, split(cells, false, on))
 		if p.Menu != nil {
 			return ContextMenu(p.Menu(t), n)
 		}
@@ -327,12 +576,17 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 	switch {
 	case p.Loading:
 		content = ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(6))
-	case len(p.Rows) == 0 && p.Empty != nil:
+	case len(lines) == 0 && p.Empty != nil:
 		content = p.Empty
 	default:
 		content = ui.VirtualList(ui.VirtualListProps{
-			Count: len(p.Rows), RowHeight: p.RowHeight, Handle: r.handle, Horizontal: true, ContentWidth: total,
-			Key: func(i int) any { return p.Key(row(i)) }, Row: line,
+			Count: len(lines), RowHeight: p.RowHeight, Handle: r.handle, Horizontal: true, ContentWidth: total,
+			Key: func(i int) any {
+				if lines[i].row < 0 {
+					return "group " + lines[i].group
+				}
+				return p.Key(row(i))
+			}, Row: line,
 		})
 	}
 	var problem, summary ui.Node
@@ -340,37 +594,57 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		problem = part("problem", edit.problem)
 	}
 	if slices.ContainsFunc(columns, func(c *Column[T]) bool { return c.Summary != nil }) {
-		var cells []ui.Node
-		for _, c := range columns {
+		rows := p.Rows
+		if filterState != "" {
+			rows = make([]T, len(order.rows))
+			for i, k := range order.rows {
+				rows[i] = p.Rows[k]
+			}
+		}
+		cells := make([]ui.Node, len(columns))
+		for i, c := range columns {
 			s := ""
 			if c.Summary != nil {
-				s = c.Summary(p.Rows)
+				s = c.Summary(rows)
 			}
-			cells = append(cells, ui.Box(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWith(ui.TextProps{MaxLines: 1}, s)))
+			cells[i] = ui.Box(ui.BoxProps{Part: "cell", Style: cellStyle(c)}, ui.TextWith(ui.TextProps{MaxLines: 1}, s))
 		}
-		summary = ui.Box(ui.BoxProps{Part: "summary"}.Follows(r.handle), ui.Row(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, cells...))
+		summary = across("summary", cells)
 	}
 	return ui.Box(ui.BoxProps{
 		Name: "datagrid", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Handle: grid, Style: p.Style,
 		OnFocus: func() {
-			if r.at.Get() < 0 && len(p.Rows) > 0 {
-				r.at.Set(0)
+			if r.at.Get() >= 0 {
+				return
+			}
+			for i := range lines {
+				if lines[i].row >= 0 {
+					r.at.Set(i)
+					corner.Set([2]int{i, at})
+					return
+				}
 			}
 		},
 		OnKeyDown: func(e *ui.KeyEvent) {
 			now := r.at.Get()
 			show := func(c int) {
 				column.Set(c)
+				if columns[c].Frozen {
+					return
+				}
 				from := 0.0
 				for _, o := range columns[:c] {
 					from += width(o)
 				}
 				x, y := r.handle.Position()
-				if view, _ := r.handle.View(); from < x {
-					r.handle.ScrollTo(from, y)
+				if view, _ := r.handle.View(); from-frozenWidth < x {
+					r.handle.ScrollTo(from-frozenWidth, y)
 				} else if to := from + width(columns[c]); to > x+view {
 					r.handle.ScrollTo(to-view, y)
 				}
+			}
+			if edit.row < 0 && e.Mods.Has(ui.ModAlt) {
+				return // such combinations belong to the application
 			}
 			switch {
 			case edit.row >= 0:
@@ -383,18 +657,116 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 				show(at - 1)
 			case e.Key == ui.KeyArrowRight && at < len(columns)-1:
 				show(at + 1)
-			case e.Key == ui.KeyF2 && now >= 0 && now < len(p.Rows):
+			case e.Key == ui.KeyF2 && now >= 0 && now < len(lines):
 				startEdit(now, at)
 			case e.Key == ui.KeyC && e.Mods.Primary():
-				copyRows()
+				copySelection()
+				e.StopPropagation()
+				return
+			case p.Mode == SelectCells && e.Key == ui.KeyA && e.Mods.Primary():
+				corner.Set([2]int{0, 0})
+				column.Set(len(columns) - 1)
+				r.at.Set(len(lines) - 1)
+				e.StopPropagation()
+				return
 			case !r.keyDown(e):
 				return // for somebody else
 			}
+			if !e.Mods.Has(ui.ModShift) {
+				corner.Set([2]int{r.at.Get(), min(column.Get(), len(columns)-1)})
+			}
 			e.StopPropagation()
 		},
-	},
-		ui.Box(ui.BoxProps{Part: "header"}.Follows(r.handle), ui.Row(ui.StackProps{Style: ui.Style{Width: ui.Px(total)}}, titles...)),
-		content, summary, problem)
+	}, heads, across("header", titles), search, content, summary, problem)
+}
+
+// orderRows filters, sorts and groups the rows of a grid.
+func orderRows[T any](data []T, columns []Column[T], filters map[string]string, filtered bool, s Sorting, unsorted bool, groupBy string, closed map[string]bool) (out gridOrder) {
+	out.rows = make([]int, 0, len(data))
+	type filter struct {
+		value func(T) string
+		text  string
+	}
+	var active []filter
+	if filtered {
+		for i := range columns {
+			if f := strings.ToLower(strings.TrimSpace(filters[columns[i].id()])); f != "" {
+				active = append(active, filter{columns[i].Value, f})
+			}
+		}
+	}
+next:
+	for i := range data {
+		for _, f := range active {
+			if !strings.Contains(strings.ToLower(f.value(data[i])), f.text) {
+				continue next
+			}
+		}
+		out.rows = append(out.rows, i)
+	}
+	column := func(id string) *Column[T] {
+		if i := slices.IndexFunc(columns, func(c Column[T]) bool { return c.id() == id }); i >= 0 && id != "" {
+			return &columns[i]
+		}
+		return nil
+	}
+	if c := column(s.Column); c != nil && !unsorted {
+		var compare func(a, b int) int
+		if c.Compare != nil {
+			compare = func(a, b int) int { return c.Compare(data[a], data[b]) }
+		} else {
+			texts := make([]string, len(data))
+			for _, i := range out.rows {
+				texts[i] = strings.ToLower(c.Value(data[i]))
+			}
+			compare = func(a, b int) int { return strings.Compare(texts[a], texts[b]) }
+		}
+		slices.SortStableFunc(out.rows, func(a, b int) int {
+			if s.Descending {
+				return compare(b, a)
+			}
+			return compare(a, b)
+		})
+	}
+
+	g := column(groupBy)
+	if g == nil {
+		out.lines = make([]gridLine, len(out.rows))
+		for i, k := range out.rows {
+			out.lines[i].row = k
+		}
+		return out
+	}
+	names := make([]string, len(data))
+	for _, i := range out.rows {
+		names[i] = g.Value(data[i])
+	}
+	slices.SortStableFunc(out.rows, func(a, b int) int {
+		// If the grid is sorted by the same column, the groups follow that.
+		if s.Column == groupBy && s.Descending {
+			a, b = b, a
+		}
+		if g.Compare != nil {
+			if c := g.Compare(data[a], data[b]); c != 0 {
+				return c
+			}
+		}
+		return strings.Compare(names[a], names[b])
+	})
+	for i := 0; i < len(out.rows); {
+		name := names[out.rows[i]]
+		j := i
+		for ; j < len(out.rows) && names[out.rows[j]] == name; j++ {
+		}
+		out.lines = append(out.lines, gridLine{row: -1, group: name, from: i, count: j - i})
+		if !closed[name] {
+			for _, k := range out.rows[i:j] {
+				out.lines = append(out.lines, gridLine{row: k})
+			}
+		}
+		i = j
+	}
+	return out
 }
 
 // WriteCSV exports rows with the texts of their columns, and the titles in the first line.

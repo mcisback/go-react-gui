@@ -952,6 +952,9 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
 		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 5}},
+		{Prop: style.JustifyContent, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
+		{Prop: style.Width, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.Overflow, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
 	}},
 	{Selectors: []style.Selector{{{Name: "breadcrumb"}, {Name: "button"}}}, Decls: []style.Decl{
 		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 22}},
@@ -1175,12 +1178,32 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
 		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: -1}},
 	}},
-	{Selectors: []style.Selector{{{Name: "datagrid", Part: "header"}}, {{Name: "datagrid", Part: "summary"}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "header"}}, {{Name: "datagrid", Part: "summary"}}, {{Name: "datagrid", Part: "filters"}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
-		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
 		{Prop: style.Overflow, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "header"}}, {{Name: "datagrid", Part: "summary"}}}, Decls: []style.Decl{
+		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "summary"}}}, Decls: []style.Decl{
+		{Prop: style.BorderTopWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderTopColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
 		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 32}},
 		{Prop: style.JustifyContent, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "filters"}}}, Decls: []style.Decl{
+		{Prop: style.BorderTopWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderTopColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "heads"}}}, Decls: []style.Decl{
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.JustifyContent, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 24}},
+		{Prop: style.BorderRightWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderRightColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderBottomColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.9}},
 	}},
 	{Selectors: []style.Selector{{{Name: "datagrid", Part: "column"}}}, Decls: []style.Decl{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
@@ -1192,6 +1215,20 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "filter"}}}, Decls: []style.Decl{
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"gridfilter"}}}}, Decls: []style.Decl{
+		{Prop: style.MinWidth, Value: style.Value{Kind: style.KindPx, Num: 20}},
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 26}},
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 6}},
 	}},
 	{Selectors: []style.Selector{{{Name: "datagrid", Part: "resizer"}}}, Decls: []style.Decl{
 		{Prop: style.BorderRightWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
@@ -1213,6 +1250,45 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Name: "datagrid", Part: "row", PartStates: style.Selected}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface-hover"}}}},
 	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "group"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderBottomColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "grouptitle"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "frozen"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
+		{Prop: style.BorderRightWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderRightColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderBottomColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "frozen", PartClasses: []string{"head"}}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindPx}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "frozenrow"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "frozenrow", PartStates: style.Selected}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface-hover"}}}},
+	}},
 	{Selectors: []style.Selector{{{Name: "datagrid", Part: "cell"}}}, Decls: []style.Decl{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
 		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
@@ -1220,6 +1296,9 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
+	}},
+	{Selectors: []style.Selector{{{Name: "datagrid", Part: "cell", PartStates: style.Selected}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface-hover"}}}},
 	}},
 	{Selectors: []style.Selector{{{Name: "datagrid", Part: "cell", PartClasses: []string{"editing"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
@@ -1313,6 +1392,7 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	}},
 	{Selectors: []style.Selector{{{Name: "pie", Part: "legend"}}}, Decls: []style.Decl{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword}},
+		{Prop: style.FlexWrap, Value: style.Value{Kind: style.KindKeyword}},
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 5}},
 	}},
 	{Selectors: []style.Selector{{{Name: "heatmap", Part: "plot"}}}, Decls: []style.Decl{
@@ -1321,6 +1401,40 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 100}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.85}},
+	}},
+	{Selectors: []style.Selector{{{Name: "explorer"}}}, Decls: []style.Decl{
+		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexShrink, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 8}},
+	}},
+	{Selectors: []style.Selector{{{Name: "explorer", Part: "bar"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 4}},
+	}},
+	{Selectors: []style.Selector{{{Name: "explorer", Part: "status"}}}, Decls: []style.Decl{
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.88}},
+	}},
+	{Selectors: []style.Selector{{{Name: "icon", Classes: []string{"folder"}}}}, Decls: []style.Decl{
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "icon", Classes: []string{"file"}}}}, Decls: []style.Decl{
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
+	{Selectors: []style.Selector{{{Classes: []string{"preview"}, Part: "content"}}}, Decls: []style.Decl{
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 14}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 14}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 14}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 14}},
+	}},
+	{Selectors: []style.Selector{{{Classes: []string{"preview"}}, {Name: "descriptions", Part: "label"}}}, Decls: []style.Decl{
+		{Prop: style.Width, Value: style.Value{Kind: style.KindPx, Num: 74}},
+	}},
+	{Selectors: []style.Selector{{{Name: "breadcrumb"}, {Name: "text"}}}, Decls: []style.Decl{
+		{Prop: style.LineClamp, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexShrink, Value: style.Value{Kind: style.KindNumber}},
 	}},
 	{Selectors: []style.Selector{{{Root: true}}}, Decls: []style.Decl{
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
