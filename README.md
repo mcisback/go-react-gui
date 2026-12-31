@@ -5,6 +5,13 @@ interface with ordinary Go functions, and it updates itself when state changes. 
 happens on the GPU. There is no web view, no JavaScript and no CGO: `go build` creates a
 single file for Windows, macOS or Linux.
 
+```sh
+go install github.com/mcisback/go-react-gui/greg@latest
+greg new DesktopTODOListApp
+cd DesktopTODOListApp
+greg dev
+```
+
 ![Two example applications in four themes](docs/images/apps.png)
 
 > **Status: early.** The foundation works and is tested automatically on
@@ -27,6 +34,7 @@ single file for Windows, macOS or Linux.
 - **Charts:** lines, areas, bars, points, candles, pies and heat maps, with a million values if necessary.
 - **Icons and free drawing** with lines, curves and areas.
 - **Packages with an icon** for macOS, Windows and Linux, made with one command on any system.
+- **A command line tool** that creates projects, generates code, and applies changes while you work.
 - **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
   and your own. Stylesheets are compiled to Go, and components can have private ones.
 - **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur.
@@ -78,9 +86,17 @@ and only the text that differs is drawn anew. There is nothing to update by hand
 You need Go 1.25 or newer, and no C compiler.
 
 ```sh
-go mod init example.com/myapp   # unless you have a module already
+go install github.com/mcisback/go-react-gui/greg@latest
+greg new MyApp
+```
+
+[greg](docs/greg.md) is the command line tool of GoReactGUI. It creates projects, generates code, runs the application
+while you change it, and makes packages. You can also
+[download](https://github.com/mcisback/go-react-gui/releases/latest) it. To use the framework in a module that exists already:
+
+```sh
 go get github.com/mcisback/go-react-gui/ui
-go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui   # compiles stylesheets; optional
+go get -tool github.com/mcisback/go-react-gui/greg   # compiles stylesheets; optional
 ```
 
 Applications cross-compile with `GOOS` and `GOARCH` as usual. Windows and macOS need nothing
@@ -113,6 +129,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | | |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | A tutorial from an empty folder to a tested application |
+| [greg](docs/greg.md) | The command line tool: projects, generated code, live changes, packages |
 | [Components, state and effects](docs/components.md) | How the framework thinks; also for people who know React |
 | [Widgets](docs/widgets.md) | The basic elements, and how to build your own |
 | [Component catalog](docs/components-catalog.md) | Menus, dialogs, tables, dates, forms and more; also what is planned |
@@ -250,7 +267,7 @@ button { font-weight: 600; }
 ```
 
 ```sh
-go tool goreactgui styles build
+greg styles build
 ```
 
 compiles it to Go code, so applications contain no Sass. What the framework does not support is an error
@@ -426,7 +443,7 @@ text and turns the interface into a list of simple drawing commands; a backend s
 | [`ui`](ui) | The public API: components, hooks and basic elements |
 | [`widgets`](widgets), [`charts`](charts), [`files`](files), [`icons`](icons) | Ready-made components, charts, file explorer and icons |
 | [`themes`](themes), [`style`](style) | Built-in themes, and compiled stylesheets at run time |
-| [`cmd/goreactgui`](cmd/goreactgui), [`devstyles`](devstyles) | The style compiler, and reloading during development |
+| [`greg`](greg), [`devstyles`](devstyles) | The command line tool, and reloading of styles during development |
 | [`backend`](backend) | The contract for backends, three backends, and tools for writing and testing them |
 | [`internal`](internal) | Component runtime, layout, text, scene, engine, Sass processing |
 | [`examples`](examples), [`docs`](docs) | Applications and documentation |
@@ -453,6 +470,7 @@ style property or a theme.
 - [x] Component library: forms, menus, dialogs, dates, data grid, tree
 - [x] Charts, file explorer
 - [x] Application icons, packages for macOS, Windows and Linux
+- [x] Command line tool with templates, generators and live changes
 - [ ] Drag and drop, docking, code editor
 - [ ] Input methods with a preview in the text
 - [ ] Accessibility

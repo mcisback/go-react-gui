@@ -3,6 +3,19 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- [greg](docs/greg.md), the command line tool. `greg new` creates projects from templates, `greg dev` runs them and applies
+  changes while you work, `greg make:…` generates components, pages, forms, dialogs, windows, stores, hooks,
+  styles, themes and tests. It can do everything that `goreactgui` can, which stays for existing projects.
+- `icons.All` lists the built-in icons.
+
+### Changed
+
+- Generated Go files name greg in their first line. Existing ones are still up to date for `styles build --check`.
+
 ## 0.3.0 (2026-12-31)
 
 Icons and packages for applications, and windows that open in front. Applications made with 0.2.0 compile without

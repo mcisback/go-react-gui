@@ -12,7 +12,7 @@ everything that is supported.
 - [Priorities](#priorities)
 - [Selectors](#selectors), [properties](#properties), [media queries](#media-queries)
 - [Animations](#animations), [effects](#effects)
-- [The command line tool](#the-command-line-tool)
+- [Compiling stylesheets](#compiling-stylesheets)
 - [How it works](#how-it-works)
 
 ## Using a theme
@@ -72,8 +72,7 @@ button { font-weight: 600; }
 ```
 
 ```sh
-go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui   # once per module
-go tool goreactgui styles build
+greg styles build
 ```
 
 This writes `theme_styles.go` next to it, with the variable `ThemeStyles`:
@@ -303,22 +302,25 @@ legible either way.
 
 Not supported yet: radial gradients, text shadows, clipping to rounded corners.
 
-## The command line tool
+## Compiling stylesheets
+
+The tool [greg](greg.md) compiles stylesheets. `greg dev`, `run`, `test`, `build` and `package` do it by themselves.
+Otherwise:
 
 ```sh
-go tool goreactgui styles build [paths]
+greg styles build [paths]
 ```
 
 | Command | |
 | --- | --- |
 | `styles build` | compiles all `.scss` and `.css` files in a folder; files starting with `_` can only be imported |
-| `styles build --check` | fails if a generated file is out of date, for CI |
+| `styles build -check` | fails if a generated file is out of date, for CI |
 | `styles validate` | only reports problems |
 | `styles watch` | builds after every change |
 
 `login-button.scss` becomes `LoginButtonStyles` in `login_button_styles.go`. A line like
-`//go:generate go tool goreactgui styles build .` makes
-`go generate` do it.
+`//go:generate go tool greg styles build` makes `go generate` do it, if the module
+[notes the version of greg](greg.md#in-a-project-without-greg).
 
 The tool contains [go-sass](https://github.com/shyim/go-sass), a Sass compiler written in Go. It
 is a young project, so the results for the built-in themes have been compared with Dart Sass
@@ -326,7 +328,7 @@ is a young project, so the results for the built-in themes have been compared wi
 
 ### Seeing changes immediately
 
-Package [`devstyles`](../devstyles) reloads stylesheets in a running application, which keeps its
+Projects made with `greg new` do this with `greg dev`. Package [`devstyles`](../devstyles) reloads stylesheets in a running application, which keeps its
 state. It contains the Sass compiler, so keep it out of releases with a build tag. In a file of its
 own, for example `dev.go`:
 
@@ -345,9 +347,9 @@ func init() {
 }
 ```
 
-Start the application with `go run -tags dev .` in the folder of the stylesheet. Mistakes are logged,
-and the last working version stays in use. The generated Go file is not updated, so run
-`styles build` in the end.
+Start the application with `greg dev`, or with `go run -tags dev .` in the folder of the stylesheet. Mistakes are
+logged, and the last working version stays in use. Without greg, the generated Go file is not updated, so run
+`greg styles build` in the end.
 
 ## How it works
 

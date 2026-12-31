@@ -31,7 +31,10 @@ widgets                         ready-made components, made with the public func
 charts, files                   charts, and components for looking at folders
 icons                           icons as paths
 themes                          the built-in themes; sources in themes/scss
-cmd/goreactgui                  compiles SCSS with internal/stylecompiler; packages with internal/packager
+greg                            the command line tool, in internal/greg: templates, generators, "greg dev"
+├── internal/stylecompiler      SCSS to Go
+└── internal/packager           applications to install
+cmd/goreactgui                  the former name of greg
 geom                            points, sizes and rectangles
 ```
 

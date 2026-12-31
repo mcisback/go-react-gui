@@ -4,7 +4,8 @@
 
 1. [Getting started](getting-started.md): install the framework and build a small application,
    with styles and a test.
-2. [Components, state and effects](components.md): how the framework thinks. Read this before
+2. [greg](greg.md): the command line tool, which creates projects, runs them while you change them, and more.
+3. [Components, state and effects](components.md): how the framework thinks. Read this before
    writing anything larger.
 
 **Guides**

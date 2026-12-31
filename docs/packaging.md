@@ -42,21 +42,20 @@ gets that shape automatically. One with transparent corners stays as it is.
 ## An application to install
 
 The Finder, the Explorer and the menus of Linux take the icon from files, before the application runs. The
-tool `goreactgui` makes these files. Add it once to your module, and call it in the folder of your
-program:
+tool [greg](greg.md) makes these files:
 
 ```sh
-go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui
-go tool goreactgui package -name "Notes" -id com.example.notes -version 1.0.0
+greg package
 ```
 
-It uses `icon.png` in this folder, or another image with `-icon`. The result is in the folder `dist`. All
-packages can be made on any system:
+It takes the name, the identifier and the version from `greg.json`, and the icon from `icon.png` next to `main.go`. In a
+project without `greg.json`, give them as flags: `greg package -name "Notes" -id com.example.notes -version 1.0.0`.
+The result is in the folder `dist`. All packages can be made on any system:
 
 ```sh
-go tool goreactgui package -name "Notes" -os darwin  -arch arm64   # dist/Notes.app
-go tool goreactgui package -name "Notes" -os windows -arch amd64   # dist/Notes.exe
-go tool goreactgui package -name "Notes" -os linux   -arch amd64   # dist/notes-linux-amd64
+greg package -os darwin  -arch arm64   # dist/Notes.app
+greg package -os windows -arch amd64   # dist/Notes.exe
+greg package -os linux   -arch amd64   # dist/notes-linux-amd64
 ```
 
 A packaged application shows the icon of its package. `WindowOptions.Icon` is then only necessary for `go run`
@@ -116,4 +115,4 @@ file without its ending. Otherwise the desktop does not know which entry a windo
 | `-o` | the folder for the result; by default `dist` |
 | `-tags`, `-ldflags` | for `go build` |
 
-The program can be given as the last argument: `goreactgui package -name "Notes" ./cmd/notes`.
+The program can be given as the last argument: `greg package -name "Notes" ./cmd/notes`.

@@ -16,14 +16,16 @@
 **`missing go.sum entry for module …`.** Run `go mod tidy`. This happens after
 `go get github.com/mcisback/go-react-gui` without `/ui` at the end.
 
-**`no such tool "goreactgui"`.** Add it to your module:
-`go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui`.
+**`greg: command not found`.** After `go install`, programs are in the folder `bin` below `go env GOPATH`. Add it to
+your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 
-**`undefined: ThemeStyles`.** The stylesheet was not compiled yet. Run `go tool goreactgui styles build`, as
-described in [Styling](styling.md#the-command-line-tool), and look for errors there.
+**`no such tool "greg"`.** Add it to your module: `go get -tool github.com/mcisback/go-react-gui/greg`.
 
-**A change in a `.scss` file has no effect.** The same reason. Let `styles watch` run while you work,
-and `styles build --check` in CI.
+**`undefined: ThemeStyles`.** The stylesheet was not compiled yet. Run `greg styles build`, as
+described in [Styling](styling.md#compiling-stylesheets), and look for errors there.
+
+**A change in a `.scss` file has no effect.** The same reason. Use `greg dev` while you work,
+and `go tool greg styles build -check` in CI.
 
 **No window on Linux.** Check that `DISPLAY` or `WAYLAND_DISPLAY` is set, and that the
 [libraries](getting-started.md#installation) are there. The Ebitengine backend needs X11 or XWayland.

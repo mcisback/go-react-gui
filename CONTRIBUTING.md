@@ -28,7 +28,7 @@ Read [Architecture](docs/architecture.md) before larger changes.
 ```sh
 go vet ./... && go test ./...
 go test -race ./...
-go run ./cmd/goreactgui styles build --check themes examples
+go run ./greg styles build -check themes examples
 ```
 
 These need no display. The following open real windows:
@@ -54,6 +54,13 @@ The conformance suite also writes to the clipboard. On a server, use `xvfb-run -
 | `GOREACTGUI_GUI=conformance` | run the conformance suite in windows |
 | `GOREACTGUI_GUI=loop` | run the benchmarks that need the GPU |
 | `GOREACTGUI_SASS=/path/to/sass` | compare the built-in Sass compiler with Dart Sass |
+
+The tests of [greg](docs/greg.md) in `internal/greg` create real projects from the templates and use all generated code. They
+take about ten seconds; `go test -short` leaves them out. To try a changed greg by hand:
+
+```sh
+go run ./greg new /tmp/Try -framework .
+```
 
 Behavior of components and widgets is tested in `ui`, through the headless backend: such tests
 survive changes inside. Test packages below `internal` directly only for what is hard to reach from
@@ -115,7 +122,7 @@ The numbers in the README are measured. Update them with your measurement, or le
    rules beyond that.
 2. Add an entry file such as `themes/mytheme.scss`, a function in `themes/themes.go` and a line in
    `All`.
-3. Run `go generate ./themes`, not an installed `goreactgui`, because the tool contains the sources
+3. Run `go generate ./themes`, not an installed `greg`, because the tool contains the sources
    of the themes.
 4. `go test ./internal/stylecompiler ./ui ./examples/...` checks that all tokens are there, that
    text has enough contrast, and that nothing overflows.

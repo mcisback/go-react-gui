@@ -17,6 +17,9 @@ The result is in [`examples/shopping`](../examples/shopping).
 
 ## Installation
 
+**In a hurry?** `greg new Shopping` creates an application that runs. See [greg](greg.md). This tutorial builds one
+by hand instead, to show how everything fits together.
+
 You need Go 1.25 or newer, and no C compiler.
 
 ```sh
@@ -247,11 +250,11 @@ Create `shopping.scss`:
 }
 ```
 
-Stylesheets are compiled by a small tool. Add it to your module once, then run it:
+Stylesheets are compiled by the tool [greg](greg.md). Add it to your module once, then run it:
 
 ```sh
-go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui
-go tool goreactgui styles build .
+go get -tool github.com/mcisback/go-react-gui/greg
+go tool greg styles build
 ```
 
 This writes `shopping_styles.go` with the variable `ShoppingStyles`. Commit it, like any
@@ -280,7 +283,8 @@ return ui.Column(ui.StackProps{Classes: []string{"shopping"}, Grow: 1}, children
 Try another theme: replace `themes.Default()` with `themes.Windows11()` or `themes.Bulma()`. The
 stylesheet uses *tokens* such as `var(--surface)`, so it fits all of them, in light and dark mode.
 
-While you work on styles, let `go tool goreactgui styles watch .` run in a second terminal.
+While you work, start the application with `go tool greg dev`. It compiles the stylesheet after every change,
+and starts the application again.
 
 ## A test
 
@@ -327,7 +331,7 @@ GOOS=darwin GOARCH=arm64 go build -o shopping-mac .
 For an application with an icon that can be installed, such as `Shopping.app`, there is a tool:
 
 ```sh
-go tool goreactgui package -name "Shopping"
+go tool greg package -name "Shopping"
 ```
 
 See [Icon and packaging](packaging.md).
