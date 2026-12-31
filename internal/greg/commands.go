@@ -12,6 +12,10 @@ func groups() []group {
 			{name: "package", args: "[flags] [package]", about: "make an application to install, with an icon", details: packageHelp, run: (*cli).pack},
 		}},
 		{"Generating code", makeCommands()},
+		{"Finding mistakes", []*command{
+			{name: "events", args: "[words] [flags]", about: "show which controller handles which event, and what is wrong there", details: eventsHelp, run: (*cli).events},
+			{name: "drive", args: "[commands] [flags]", about: "use the application without a window, for agents and scripts", details: driveHelp, run: (*cli).drive},
+		}},
 		{"What there is", []*command{
 			{name: "list:components", args: "[words]", about: "list the components of the project, and the ready-made ones", details: listComponentsHelp, run: (*cli).listComponents},
 			{name: "list:widgets", args: "[words]", about: "list all ready-made components, with what they are for", details: listWidgetsHelp, run: (*cli).listWidgets},

@@ -262,14 +262,20 @@ const (
 
 // paint colors a text if w is a terminal.
 func (c *cli) paint(w io.Writer, color, s string) string {
-	f, ok := w.(*os.File)
-	if !ok || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" || !plainTerminal() {
-		return s
-	}
-	if i, err := f.Stat(); err != nil || i.Mode()&os.ModeCharDevice == 0 {
+	if !c.colored(w) {
 		return s
 	}
 	return "\x1b[" + color + "m" + s + "\x1b[0m"
+}
+
+// colored reports whether w is a terminal that shows colors.
+func (c *cli) colored(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" || !plainTerminal() {
+		return false
+	}
+	i, err := f.Stat()
+	return err == nil && i.Mode()&os.ModeCharDevice != 0
 }
 
 // done reports a file or folder that was made.

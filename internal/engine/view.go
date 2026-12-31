@@ -543,3 +543,19 @@ func (v *View) Outline() string {
 	}
 	return b.String()
 }
+
+// Locate returns the middle of the element that people would call by a text.
+func (v *View) Locate(text string) (x, y float64, ok bool) {
+	for quality := range scene.LocateQualities {
+		for _, o := range slices.Backward(v.overlays()) {
+			if x, y, ok := o.scene.Locate(text, quality); ok {
+				_, dx, dy := o.surface()
+				return x + dx, y + dy, true
+			}
+		}
+		if x, y, ok := v.scene.Locate(text, quality); ok {
+			return x, y, true
+		}
+	}
+	return 0, 0, false
+}

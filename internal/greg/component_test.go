@@ -220,12 +220,20 @@ func TestEveryWidget(t *testing.T) {
 		if w.inline || w.make != "" {
 			continue
 		}
-		for _, outside := range []bool{false, true} {
+		for _, variant := range []string{"inside", "outside", "split"} {
+			outside, controller := variant == "outside", variant == "split"
 			name, folder := "My"+w.name, "inside"
 			args := []string{"make:component", "inside/" + name, "--" + kebab(w.name), "-test"}
 			if outside {
 				name, folder = "Other"+w.name, "outside"
 				args = []string{"make:component", "-props", "-style", "-test", "--" + key(w.name), "outside/" + name, "extra:int"}
+			}
+			if controller {
+				if len(w.events) == 0 && w.value == "" {
+					continue
+				}
+				name, folder = "Split"+w.name, "split"
+				args = []string{"make:component", "split/" + name, "--" + kebab(w.name), "-controller", "-test"}
 			}
 			out, exit := fast(t, dir, "", args...)
 			if exit != 0 || !strings.Contains(out, "All about "+w.name) || !strings.Contains(out, "import \"every/components/"+folder+"\"") {
@@ -235,7 +243,7 @@ func TestEveryWidget(t *testing.T) {
 			if outside {
 				g.Fields = []field{{Name: "Extra", Type: "int"}}
 			}
-			b := &blueprint{generated: g, widget: w, outside: outside}
+			b := &blueprint{generated: g, widget: w, outside: outside, controller: controller}
 			if err := b.complete(); err != nil {
 				t.Fatal(err)
 			}
@@ -286,7 +294,7 @@ func TestEveryWidget(t *testing.T) {
 		fmt.Fprintf(&code, "use%d, ", i+1)
 	}
 	code.WriteString("}\n")
-	write(t, dir, "use.go", "package main\n\nimport (\n"+importLines(importsOf(code.String(), "ui"))+"\n\"every/components/inside\"\n\"every/components/outside\"\n)\n\n"+code.String())
+	write(t, dir, "use.go", "package main\n\nimport (\n"+importLines(importsOf(code.String(), "ui"))+"\n\"every/components/inside\"\n\"every/components/outside\"\n\"every/components/split\"\n)\n\n"+code.String())
 	write(t, dir, "use_test.go", `package main
 
 import (
@@ -308,6 +316,12 @@ func TestUse(t *testing.T) {
 	}
 }
 `)
+	// An empty component with a controller, and a controller for one that exists.
+	for _, args := range []string{"make:component split/Plain -custom -controller -test title:string", "make:controller inside/Extra -test"} {
+		if out, exit := fast(t, dir, "", strings.Fields(args)...); exit != 0 || !strings.Contains(out, "_controller.go") {
+			t.Errorf("%s: %s", args, out)
+		}
+	}
 	if out, err := program(dir, "gofmt", "-l", "components").CombinedOutput(); err != nil || len(out) > 0 {
 		t.Errorf("not formatted: %v %s", err, out)
 	}
@@ -317,7 +331,7 @@ func TestUse(t *testing.T) {
 	if out, exit := fast(t, dir, "", "test"); exit != 0 {
 		t.Error(out)
 	}
-	if count < 150 {
+	if count < 220 {
 		t.Errorf("only %d components", count)
 	}
 }
@@ -346,18 +360,19 @@ func TestQuestions(t *testing.T) {
 		file, has   string // the result
 	}{
 		// Yes, and the first of several.
-		{"y\n\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
-		{"\n2\n", "make:component SaveButton", 0, "ActionButton", "components/save_button.go", "icons.Save"},
+		{"y\n\nn\n", "make:component LoginButton", 0, "LoginButton sounds like a button. Do you want to create a button?", "components/login_button.go", `ui.ButtonWith(ui.ButtonProps{Text: "Login"`},
+		{"\n2\nn\n", "make:component SaveButton", 0, "ActionButton", "components/save_button.go", "icons.Save"},
 		// Custom is the last one of the group, and the first one of all.
-		{"y\n9\n", "make:component OwnButton", 0, "9  Custom component", "components/own_button.go", `ui.Text("Own Button")`},
-		{"n\n1\n", "make:component NoButton", 0, "What is NoButton?", "components/no_button.go", `ui.Text("No Button")`},
-		{"n\n3\n", "make:component Wrong/OtherButton", 0, "ActionButton", "components/Wrong/other_button.go", "widgets.ActionButton("},
+		{"y\n9\nn\n", "make:component OwnButton", 0, "9  Custom component", "components/own_button.go", `ui.Text("Own Button")`},
+		{"n\n1\nn\n", "make:component NoButton", 0, "What is NoButton?", "components/no_button.go", `ui.Text("No Button")`},
+		{"n\n3\nn\n", "make:component Wrong/OtherButton", 0, "ActionButton", "components/Wrong/other_button.go", "widgets.ActionButton("},
 		// Only one possibility.
-		{"y\n", "make:component NoteTextArea", 0, "a text area", "components/note_text_area.go", "ui.TextArea("},
+		{"y\nn\n", "make:component NoteTextArea", 0, "a text area", "components/note_text_area.go", "ui.TextArea("},
 		// A name that says nothing.
-		{"1\n", "make:component Thing", 0, "What is Thing?", "components/thing.go", `ui.Text("Thing")`},
+		{"1\nn\n", "make:component Thing", 0, "What is Thing?", "components/thing.go", `ui.Text("Thing")`},
+		{"y\n1\ny\n", "make:component PlayButton", 0, "a file of its own, a controller?", "components/play_button_controller.go", "func (c *PlayButtonController) Click() {"},
 		// Without a name.
-		{"HelpLink\ny\n", "make:component", 0, "What is the name of the component?", "components/help_link.go", "widgets.Link("},
+		{"HelpLink\ny\nn\n", "make:component", 0, "What is the name of the component?", "components/help_link.go", "widgets.Link("},
 		{"Team\n", "make:page", 0, "What is the name of the page?", "pages/team.go", "func Team("},
 		// Other generators.
 		{"y\nname:text email:email\n", "make:component ContactForm", 0, "Which fields", "components/contact_form.go", "widgets.UseForm("},
@@ -397,7 +412,7 @@ func TestQuestions(t *testing.T) {
 		t.Error(out)
 	}
 	for args, want := range map[string]string{
-		"make:component --button --slider X": "Choose only one kind", "make:component --button X value:nothing": "unknown type", "make:component --buton X": "buton",
+		"make:component --button --slider X": "Choose only one kind", "make:component --button -props -controller X": "Choose either", "make:component --button X value:nothing": "unknown type", "make:component --buton X": "buton",
 	} {
 		if out, code := fast(t, dir, "", strings.Fields(args)...); code != 2 || !strings.Contains(out, want) {
 			t.Errorf("%s: exit code %d: %s", args, code, out)

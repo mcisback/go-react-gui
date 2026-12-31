@@ -72,6 +72,7 @@ type generated struct {
 	Groups                      [][]string // imports of the test
 	Fields                      []field
 	Style                       bool
+	Controller                  bool
 	Sheet                       string // the variable with the styles
 	Call                        string // code that renders it
 	Base, Accent, Radius        string // of themes
@@ -182,7 +183,8 @@ func (g *generated) whileOpen(page string, events ...event) steps {
 }
 
 func makeCommands() []*command {
-	out := []*command{{name: "make:component", args: "[dir/]<Name> [name:type ...] [flags]", about: "create a component, from any ready-made one or empty", details: componentHelp, run: (*cli).makeComponent}}
+	out := []*command{{name: "make:component", args: "[dir/]<Name> [name:type ...] [flags]", about: "create a component, from any ready-made one or empty", details: componentHelp, run: (*cli).makeComponent},
+		{name: "make:controller", args: "[dir/]<Component> [flags]", about: "generate the logic for a component, in a file of its own", details: makeControllerHelp, run: (*cli).makeController}}
 	for _, k := range kinds {
 		args := "[dir/]<Name> [flags]"
 		if k.fields {

@@ -154,6 +154,8 @@ var catalog = []*widget{
 	// Containers
 	{name: "Column", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements below each other", words: "column,stack,section,panel,footer,view", code: `ui.Column(ui.StackProps{Gap: 12}, ui.Text({{label}}), ui.Text("Below"))`},
 	{name: "Row", pkg: "ui", group: "Containers", page: "containers.md#column-and-row", about: "elements next to each other", words: "row,line,bar,header,footer,item", code: `ui.Row(ui.StackProps{Gap: 12, Align: ui.AlignCenter}, ui.Text({{label}}), ui.Spacer(), ui.Text("At the end"))`},
+	{name: "Listen", pkg: "ui", group: "Containers", page: "containers.md#listen", about: "hover and focus events for any elements", words: "listen,listener", inline: true,
+		code: "ui.Listen(ui.Listeners{OnHover: func(over bool) { log.Print(\"hover \", over) }}, ui.Button(\"Save\", save))"},
 	{name: "Spacer", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "the free space in a row or column", words: "spacer", inline: true, code: `ui.Spacer()`},
 	{name: "Divider", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "a line in a column", words: "divider", inline: true, code: `ui.Divider()`},
 	{name: "VerticalDivider", pkg: "ui", group: "Containers", page: "containers.md#spacer-and-divider", about: "a line in a row", words: "vertical divider", inline: true, code: `ui.VerticalDivider()`},

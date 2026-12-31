@@ -12,6 +12,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/engine"
 	"github.com/mcisback/go-react-gui/internal/fonts"
 	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/override"
 	"github.com/mcisback/go-react-gui/internal/scene"
 	"github.com/mcisback/go-react-gui/internal/text"
 	"github.com/mcisback/go-react-gui/themes"
@@ -291,9 +292,15 @@ func Run(o WindowOptions, app func(Context) Node) error {
 			return errors.New("ui: WindowOptions.Backend is not set and this build has no default backend")
 		}
 	}
+	if override.Backend != nil {
+		b = override.Backend // see "greg drive"
+	}
 	loaded, err := text.LoadFonts(append(slices.Clone(o.Fonts), fonts.Builtin()...))
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)
+	}
+	if override.Trace != nil {
+		o.Trace = override.Trace
 	}
 	if o.Trace == nil {
 		if o.Trace, err = traceFromEnvironment(); err != nil {

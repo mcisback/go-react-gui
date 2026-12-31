@@ -31,6 +31,8 @@ begin with "//go:build dev" are only part of the application here. Arguments aft
 the application.
 
 flags:
+  -trace       show what happens while you use it: clicks, the functions that handle them, and
+               what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   more tags for go build`
 
 // restarted tells the application that "greg dev" started it again; see ui.Run.
@@ -166,10 +168,10 @@ type process struct {
 	result error
 }
 
-func (c *cli) start(file string, again bool, args []string) (*process, error) {
+func (c *cli) start(file string, again bool, args, env []string) (*process, error) {
 	p := &process{cmd: exec.Command(file, args...), file: file, ended: make(chan struct{})}
 	p.cmd.Stdin, p.cmd.Stdout, p.cmd.Stderr = os.Stdin, c.out, c.errs
-	p.cmd.Env = os.Environ()
+	p.cmd.Env = append(os.Environ(), env...)
 	if again {
 		p.cmd.Env = append(p.cmd.Env, restarted+"=1")
 	}
@@ -202,6 +204,8 @@ func (p *process) stop() {
 func (c *cli) dev(args []string) error {
 	f := c.flags()
 	tags := f.String("tags", "", "")
+	var trace traceFlag
+	f.Var(&trace, "trace", "")
 	own, program, _ := cut(args)
 	if rest, err := parse(f, own); err != nil {
 		return err
@@ -236,7 +240,7 @@ func (c *cli) dev(args []string) error {
 			return
 		}
 		app.stop()
-		if app, err = c.start(file, !first, program); err != nil {
+		if app, err = c.start(file, !first, program, trace.env(c)); err != nil {
 			c.say(red, "%v", err)
 			app = nil
 			return

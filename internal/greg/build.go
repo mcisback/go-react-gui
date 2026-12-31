@@ -32,11 +32,15 @@ Compiles the stylesheets and starts the application once. Arguments after -- are
 application: greg run -- -verbose
 
 flags:
+  -trace       show what happens while you use it: clicks, the functions that handle them, and
+               what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   for go build`
 
 func (c *cli) run(args []string) error {
 	f := c.flags()
 	tags := f.String("tags", "", "")
+	var trace traceFlag
+	f.Var(&trace, "trace", "")
 	own, program, _ := cut(args)
 	if rest, err := parse(f, own); err != nil {
 		return err
@@ -59,7 +63,9 @@ func (c *cli) run(args []string) error {
 	if err := c.goBuild(p, file, *tags, ""); err != nil {
 		return err
 	}
-	return c.foreground(exec.Command(file, program...))
+	cmd := exec.Command(file, program...)
+	cmd.Env = append(os.Environ(), trace.env(c)...)
+	return c.foreground(cmd)
 }
 
 func suffix(goos string) string {

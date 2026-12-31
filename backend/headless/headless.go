@@ -313,6 +313,17 @@ func (w *Window) Find(s string) geom.Rect {
 	panic(fmt.Sprintf("headless: %q is not on screen; there is %q", s, w.Text()))
 }
 
+// Locate returns the middle of the element that people would call by a text: a button with this caption, a field with
+// this label, or else the text itself. It prefers what matches exactly, but also finds a part of a caption.
+func (w *Window) Locate(text string) (x, y float64, ok bool) {
+	if a, can := w.app.(interface {
+		Locate(string) (float64, float64, bool)
+	}); can {
+		return a.Locate(text)
+	}
+	return 0, 0, false
+}
+
 // Outline describes what is on screen as an indented list: controls with their captions, values and states, and all
 // texts. In contrast to Text, it shows what belongs together, what is selected or disabled, and where the
 // keyboard is. It is for finding out why a test fails, and for programs that use an application.

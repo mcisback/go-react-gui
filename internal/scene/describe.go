@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mcisback/go-react-gui/geom"
 	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/style"
 )
@@ -227,4 +228,46 @@ func secret(n *Node) bool {
 		}
 	}
 	return false
+}
+
+// LocateQualities is the number of ways in which Locate compares, the best first.
+const LocateQualities = 4
+
+// Locate returns the middle of the visible part of an element with a text. quality 0 looks for the exact caption of a
+// control, 1 for an exact text, 2 for a part of a caption and 3 for a part of a text.
+func (s *Scene) Locate(text string, quality int) (x, y float64, ok bool) {
+	same := func(have string) bool {
+		if quality < 2 {
+			return have == text
+		}
+		return strings.Contains(strings.ToLower(have), strings.ToLower(text))
+	}
+	var visit func(n *Node, clip geom.Rect) bool
+	visit = func(n *Node, clip geom.Rect) bool {
+		if n.shown == nil || n.shown.Hidden {
+			return false
+		}
+		r := n.Bounds()
+		if n.shown.Clip {
+			clip = clip.Intersect(r)
+		}
+		control := n.box != nil && !n.transparent() && (n.box.Focusable || n.box.OnClick != nil)
+		if quality%2 == 0 && control && same(caption(n)) || quality%2 == 1 && n.text != nil && same(n.text.Text) {
+			if v := r.Intersect(clip); !v.Empty() {
+				x, y, ok = v.X+v.W/2, v.Y+v.H/2, true
+				if n.text != nil { // texts are often wider than what they show
+					x = v.X + min(v.W/2, 8)
+				}
+				return true
+			}
+		}
+		for _, c := range n.children {
+			if visit(c, clip) {
+				return true
+			}
+		}
+		return false
+	}
+	visit(s.Root, geom.Rect{W: s.w, H: s.h})
+	return x, y, ok
 }

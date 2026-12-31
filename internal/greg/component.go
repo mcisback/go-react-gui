@@ -30,6 +30,7 @@ flags:
                  "greg list:widgets" work, with or without hyphens
   -widget name   the same, for scripts
   -custom        an empty component, without questions
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
   -props         text and events become properties, so that the page decides about them
   -style         with a stylesheet of its own
   -test          with a test
@@ -161,7 +162,7 @@ func (c *cli) makeComponent(args []string) error {
 	dir, force := f.String("dir", "", ""), f.Bool("force", false, "")
 	style, test := f.Bool("style", false, ""), f.Bool("test", false, "")
 	outside, custom := f.Bool("props", false, ""), f.Bool("custom", false, "")
-	named := f.String("widget", "", "")
+	named, controller := f.String("widget", "", ""), f.Bool("controller", false, "")
 	var yes bool
 	f.BoolVar(&yes, "yes", false, "")
 	f.BoolVar(&yes, "y", false, "")
@@ -224,6 +225,11 @@ func (c *cli) makeComponent(args []string) error {
 			if chosen, err = c.ask(t.name); err != nil {
 				return err
 			}
+			if !*controller && !*outside && (chosen == nil || chosen.make == "" && !chosen.inline && (len(chosen.events) > 0 || chosen.value != "")) {
+				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller?"); err != nil {
+					return err
+				}
+			}
 		case len(found) > 0:
 			hint = fmt.Sprintf("The name contains %q. To start from the ready-made component: greg make:component --%s %s", what, kebab(found[0].name), args[0])
 		}
@@ -260,7 +266,11 @@ func (c *cli) makeComponent(args []string) error {
 	if err := g.parseFields(&kind{name: "component"}, fields); err != nil {
 		return c.usagef("%v", err)
 	}
-	b := &blueprint{generated: g, widget: chosen, outside: *outside}
+	if *controller && *outside {
+		return c.usagef("Choose either -controller or -props: the events are handled in the controller, or by the page.")
+	}
+	b := &blueprint{generated: g, widget: chosen, outside: *outside, controller: *controller}
+	g.Controller = *controller
 	if err := b.complete(); err != nil {
 		return c.usagef("%v", err)
 	}
@@ -286,6 +296,16 @@ func (c *cli) makeComponent(args []string) error {
 	}
 	if err != nil {
 		return err
+	}
+	if *controller {
+		if files[filepath.Join(t.folder, snake(g.Name)+"_controller.go")], err = b.controllerSource(); err != nil {
+			return err
+		}
+		if *test {
+			if files[filepath.Join(t.folder, snake(g.Name)+"_controller_test.go")], err = b.controllerTest(); err != nil {
+				return err
+			}
+		}
 	}
 	if *test {
 		g.Call = b.call("", false)
@@ -317,6 +337,9 @@ func (c *cli) makeComponent(args []string) error {
 	}
 	s := b.steps()
 	s.file = filepath.ToSlash(filepath.Join(t.folder, file+".go"))
+	if *controller {
+		s.file = filepath.ToSlash(filepath.Join(t.folder, snake(g.Name)+"_controller.go"))
+	}
 	c.explain(s)
 	if hint != "" {
 		c.note("\n%s", hint)
@@ -399,12 +422,14 @@ var systems = []string{
 // blueprint is a component that is made from a widget, or a custom one if widget is nil.
 type blueprint struct {
 	*generated
-	widget  *widget
-	outside bool   // -props
-	label   string // the text from the name
-	props   []prop
-	inside  []event // are handled in the component itself
-	reports []event // are properties
+	widget     *widget
+	outside    bool // -props
+	controller bool
+	label      string // the text from the name
+	props      []prop
+	inside     []event // are handled in the component itself
+	reports    []event // are properties
+	handled    []event // are methods of the controller
 }
 
 // complete finds out the properties and the events.
@@ -436,12 +461,19 @@ func (b *blueprint) complete() error {
 	if b.outside && strings.Contains(w.code+w.setup, "{{label}}") {
 		b.props = append(b.props, prop{"Text", "string", "the text"})
 	}
-	if w.value != "" {
+	if b.controller {
+		if w.value != "" {
+			b.handled = append(b.handled, event{"Change", "func(" + w.value + ")", "after every change"})
+		}
+		b.handled = append(b.handled, w.events...)
+	} else if w.value != "" {
 		b.props = append(b.props, prop{"Value", "ui.Binding[" + w.value + "]", "connects it with a state: name.Bind(). Without it, the component keeps the value itself"})
 		b.reports = append(b.reports, event{"Change", "func(" + w.value + ")", "after every change; receives the new value"})
 	}
 	b.props = append(b.props, w.props...)
-	if b.outside || w.value != "" || w.open || len(w.props) > 0 {
+	if b.controller {
+		// They are methods.
+	} else if b.outside || w.value != "" || w.open || len(w.props) > 0 {
 		b.reports = append(b.reports, w.events...)
 	} else {
 		b.inside = w.events
@@ -463,6 +495,12 @@ func (b *blueprint) complete() error {
 		b.props = append(b.props, prop{f.Name, f.Type, "yours; use it as p." + f.Name})
 	}
 	return nil
+}
+
+// method reports whether an event is handled by the controller. What closes a dialog is up to the page that
+// has opened it.
+func (b *blueprint) method(event string) bool {
+	return b.controller && (event != "Close" || !b.widget.open)
 }
 
 func (b *blueprint) hasProps() bool { return len(b.props)+len(b.reports) > 0 }
@@ -521,12 +559,18 @@ func (b *blueprint) source() ([]byte, error) {
 		},
 		"title": func() string { return fmt.Sprintf("%q", b.label) },
 		"on": func(name string) string {
+			if b.method(name) {
+				return "c." + name
+			}
 			if slices.ContainsFunc(b.inside, func(e event) bool { return e.name == name }) {
 				return "on" + name
 			}
 			return "p.On" + name
 		},
 		"call": func(name string, args ...string) string {
+			if b.method(name) {
+				return "c." + name + "(" + strings.Join(args, ", ") + ")"
+			}
 			if slices.ContainsFunc(b.inside, func(e event) bool { return e.name == name }) {
 				return "on" + name + "(" + strings.Join(args, ", ") + ")"
 			}
@@ -544,6 +588,15 @@ func (b *blueprint) source() ([]byte, error) {
 		"open": func() string { return "{{" }, "close": func() string { return "}}" },
 	}
 	fill := func(text string) (string, error) {
+		if b.controller {
+			text = regexp.MustCompile(`\bp\.Value\b`).ReplaceAllString(text, "c.Value.Bind()")
+			text = regexp.MustCompile(`\bp\.On([A-Z]\w*)`).ReplaceAllStringFunc(text, func(s string) string {
+				if name := strings.TrimPrefix(s, "p.On"); b.method(name) {
+					return "c." + name
+				}
+				return s
+			})
+		}
 		t, err := template.New(w.name).Funcs(funcs).Parse(text)
 		if err != nil {
 			return "", err
@@ -573,6 +626,9 @@ func (b *blueprint) source() ([]byte, error) {
 		fmt.Fprintf(&body, ", p %sProps", b.Name)
 	}
 	body.WriteString(") ui.Node {\n")
+	if b.controller {
+		fmt.Fprintf(&body, "c := ui.UseController(ctx, New%sController)\n\n", b.Name)
+	}
 	for _, e := range b.inside {
 		fmt.Fprintf(&body, "// on%s runs %s.\non%[1]s := %[3]s\n", e.name, e.about, e.handler(b.Name))
 	}
@@ -721,12 +777,14 @@ type steps struct {
 	hover   string // reacts to the pointer
 	value   string // the name of the state with its value
 
-	open    bool    // it is visible as long as a state says so
-	custom  bool    // it is still empty
-	inside  []event // are handled in the file
-	reports []event // are properties
-	extra   string  // something special
-	more    string  // where to read on
+	controller bool    // it has one
+	open       bool    // it is visible as long as a state says so
+	custom     bool    // it is still empty
+	inside     []event // are handled in the file
+	methods    []event // are methods in the file
+	reports    []event // are properties
+	extra      string  // something special
+	more       string  // where to read on
 }
 
 // whileOpen returns code that renders something as long as a state is true.
@@ -736,7 +794,13 @@ func whileOpen(state, variable, call string) string {
 
 func (b *blueprint) steps() steps {
 	in := b.Package
-	s := steps{name: b.Name, imports: fmt.Sprintf("import %q", b.Import), inside: b.inside, reports: b.reports, custom: b.widget == nil, more: more(b.widget)}
+	s := steps{name: b.Name, imports: fmt.Sprintf("import %q", b.Import), inside: b.inside, reports: b.reports, custom: b.widget == nil, more: more(b.widget), controller: b.controller, methods: b.handled}
+	if b.controller && b.widget == nil {
+		s.methods = []event{{"Click", "func()", "on a click on the button, which is only an example"}}
+	}
+	if b.controller {
+		s.more += "\nAll about controllers: " + controllerGuide
+	}
 	if in == "main" {
 		in, s.imports = "", ""
 	}
@@ -757,12 +821,12 @@ func (b *blueprint) steps() steps {
 		s.open = true
 		s.setup = whileOpen(b.Kebab, b.Private, s.node)
 		s.node = b.Private
-	case b.widget != nil && b.widget.value != "":
+	case b.widget != nil && b.widget.value != "" && !b.controller:
 		s.value = b.variable()
 		s.setup = fmt.Sprintf("%s := ui.UseState(ctx, %q, %s)", s.value, kebab(s.value), starts[b.widget.value])
 	}
 	if b.widget == nil || !b.widget.open && !slices.ContainsFunc(b.widget.events, func(e event) bool { return e.name == "Hover" }) {
-		s.hover = "ui.Box(ui.BoxProps{\n\tOnPointerEnter: func(*ui.PointerEvent) { log.Print(\"the pointer is here\") },\n\tOnPointerLeave: func(*ui.PointerEvent) { log.Print(\"the pointer has gone\") },\n}, " + s.node + ")"
+		s.hover = "ui.Listen(ui.Listeners{\n\tOnHover: func(over bool) { log.Print(\"the pointer is here: \", over) },\n}, " + s.node + ")"
 	}
 	return s
 }
@@ -817,6 +881,11 @@ func (c *cli) explain(s steps) {
 	}
 
 	switch {
+	case s.controller:
+		next("Decide what happens. Each event has a method in %s:", s.file)
+		list("", " runs", s.methods)
+		fmt.Fprintf(c.out, "\n    To tell a component around it, send an event of your own, such as: c.Emit(Saved{})\n")
+		fmt.Fprintf(c.out, "    To see what happens while you use it: greg dev -trace\n")
 	case len(s.inside) > 0:
 		next("Decide what happens. In %s, replace the call of log.Print:", s.file)
 		list("on", " runs", s.inside)
@@ -834,7 +903,7 @@ func (c *cli) explain(s steps) {
 		fmt.Fprintf(c.out, "\n    log.Print writes into the terminal in which greg dev runs. It needs the import \"log\".\n")
 	}
 	if s.hover != "" {
-		next("To react to the pointer, put a box around it. (For another look only, use &:hover in a stylesheet.)")
+		next("To react to the pointer, listen to it. (For another look only, use &:hover in a stylesheet.)")
 		code(s.hover)
 	}
 	c.note("\n%s", s.more)
