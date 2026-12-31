@@ -18,6 +18,9 @@ import (
 // at rest, under the pointer, after a click, and in the menus and dialogs that this opens. The contrast must be at least
 // 3, which the accessibility guidelines demand of large text and controls. Disabled text is left out.
 func TestTextIsReadable(t *testing.T) {
+	if testing.Short() {
+		t.Skip("takes minutes with the race detector")
+	}
 	for _, theme := range themes.All() {
 		for _, mode := range []string{"light", "dark"} {
 			t.Run(theme.Name+"/"+mode, func(t *testing.T) {
