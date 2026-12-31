@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 
 	"github.com/mcisback/go-react-gui/backend"
@@ -328,7 +329,7 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 			OnClick: func() { change(func(s *Settings) { s.Theme = i }) },
 		}))
 	}
-	nav = append(nav, ui.Spacer(),
+	options := []ui.Node{
 		ui.Checkbox(ui.CheckProps{
 			Label:    "Override",
 			Checked:  s.Override,
@@ -339,7 +340,8 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 			Checked:  s.Still,
 			OnChange: func(v bool) { change(func(s *Settings) { s.Still = v }) },
 		}),
-		small("Backend: "+p.Backend))
+		small("Backend: " + p.Backend),
+	}
 
 	page := map[string]func(ui.Context) ui.Node{
 		"Elements":   Elements,
@@ -348,7 +350,10 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		"Components": Components,
 	}[p.Page.Get()]
 	return ui.BoxWithProps(ui.BoxProps{CSSClasses: class("page")},
-		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("sidebar")}, nav...),
+		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("sidebar")},
+			ui.ScrollView(nav...),
+			ui.Fragment(options...),
+		),
 		ui.ColumnWithProps(ui.StackProps{CSSClasses: class("content")},
 			ui.RowWithProps(ui.StackProps{CSSClasses: class("toolbar")},
 				ui.ComponentWithProps(Choice, ChoiceProps{pages, p.Page.Get(), p.Page.Set}),
@@ -380,6 +385,11 @@ func main() {
 		if strings.EqualFold(t.Name, *themeName) {
 			start.Theme = i
 		}
+	}
+	if i := slices.IndexFunc(pages, func(p string) bool { return strings.EqualFold(p, *page) }); i >= 0 {
+		*page = pages[i]
+	} else {
+		log.Fatalf("there is no page %q, only %s", *page, strings.Join(pages, ", "))
 	}
 	var b backend.Backend = sdl.New()
 	if *name == "ebitengine" {
