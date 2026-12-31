@@ -3,9 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.10.0 (2026-12-31)
 
-Names that say what they do: the plain name takes only content, and `…WithProps` takes properties first. `greg upgrade` changes your code.
+Names that say what they do: the plain name takes only content, and `…WithProps` takes properties first. This breaks existing code, and
+`greg upgrade` changes it for you.
 
 ### Changed
 
@@ -14,6 +15,14 @@ Names that say what they do: the plain name takes only content, and `…WithProp
   compile because of that, `greg build` says what to do.
 - **`ui.ComponentWith`, `ui.ButtonWith` and `ui.TextWith` are called `ui.ComponentWithProps`, `ui.ButtonWithProps` and `ui.TextWithProps`.** The former names still work, but editors mark them as deprecated. `greg upgrade` changes them, too.
 - Components without properties that greg generates have no empty `ui.StackProps{}` anymore.
+
+### Added
+
+- A larger example, `examples/controllers`: a button that counts, a login, and a search with undo, with a controller each. The README shows it.
+
+### Fixed
+
+- The shadows of messages, menus and dialogs that are drawn inside of the window are not cut off anymore, which left gray corners, and a gray strip between two messages.
 
 ## 0.9.0 (2026-12-31)
 

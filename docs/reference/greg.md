@@ -529,7 +529,7 @@ usage: greg upgrade [version]
 Use a newer version of GoReactGUI.
 
   greg upgrade           to the latest version
-  greg upgrade v0.9.0    to this one
+  greg upgrade v0.10.0   to this one
 
 Changes go.mod, and compiles the stylesheets with the new version. If something has a new name
 there, it changes that in your code, too. The changelog tells what is new:
