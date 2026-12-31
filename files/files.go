@@ -249,7 +249,7 @@ func dropInto(folder string, onDrop func(Dropped)) *ui.DropTarget {
 // Explorer shows the content of a folder, with the way to it, buttons for going back and up, and
 // a search in this folder. Backspace goes up, and F5 reads the folder again. Its name in
 // stylesheets is "explorer"; its parts are bar and status. The list is a "datagrid".
-func Explorer(p ExplorerProps) ui.Node { return ui.ComponentWith(explorer, p) }
+func Explorer(p ExplorerProps) ui.Node { return ui.ComponentWithProps(explorer, p) }
 
 func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	if p.Default == "" {
@@ -517,7 +517,7 @@ func exists(path string) bool { _, err := os.Stat(path); return err == nil }
 
 // FolderTree shows folders as a tree. Each is read when it is opened, in the background. In
 // stylesheets it is a "tree".
-func FolderTree(p FolderTreeProps) ui.Node { return ui.ComponentWith(folderTree, p) }
+func FolderTree(p FolderTreeProps) ui.Node { return ui.ComponentWithProps(folderTree, p) }
 
 type branch struct {
 	folders []string

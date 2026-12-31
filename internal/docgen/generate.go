@@ -167,6 +167,9 @@ func (g *generator) page(p page) string {
 	var funcs, components []*doc.Func
 	add := func(all []*doc.Func) {
 		for _, f := range all {
+			if strings.Contains(f.Doc, "\nDeprecated: ") {
+				continue // former names, which nobody should look up
+			}
 			if isNode(f) {
 				components = append(components, f)
 			} else {

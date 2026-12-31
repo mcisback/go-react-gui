@@ -225,7 +225,7 @@ func (d Document[T]) Say(text string, undo func()) {
 }
 
 // Notice returns the place for messages.
-func (d Document[T]) Notice() ui.Node { return ui.ComponentWith(notice, d.notice) }
+func (d Document[T]) Notice() ui.Node { return ui.ComponentWithProps(notice, d.notice) }
 
 func notice(ctx ui.Context, s ui.State[Notice]) ui.Node {
 	n := s.Get()
@@ -284,7 +284,7 @@ type SelectProps struct {
 
 // Select shows the current choice, and all of them in a menu after a click. The arrow keys
 // and Enter work, too.
-func Select(p SelectProps) ui.Node { return ui.ComponentWith(selectBox, p) }
+func Select(p SelectProps) ui.Node { return ui.ComponentWithProps(selectBox, p) }
 
 func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 	open := ui.UseState(ctx, "open", false)

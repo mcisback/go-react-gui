@@ -55,11 +55,11 @@ func App(ctx ui.Context) ui.Node {
 	}
 	nav := NavProps{doc, view.Get(), settings.Get(), navigate, func() { settings.Set(true) }}
 
-	page := ui.ComponentWith(TaskPage, TaskPageProps{nav, search, addField, searchField})
+	page := ui.ComponentWithProps(TaskPage, TaskPageProps{nav, search, addField, searchField})
 	if settings.Get() {
 		page = ui.Column(ui.StackProps{CSSClasses: class("main")},
 			ui.Row(ui.StackProps{CSSClasses: class("topbar narrow-only")},
-				ui.ComponentWith(NavMenu, nav),
+				ui.ComponentWithProps(NavMenu, nav),
 			),
 			ui.Component(kit.Appearance),
 		)
@@ -135,7 +135,7 @@ func navigation(p NavProps) []ui.Node {
 	if p.Settings {
 		st = ui.StateSelected
 	}
-	return append(out, ui.ComponentWith(NewList, p), ui.Spacer(),
+	return append(out, ui.ComponentWithProps(NewList, p), ui.Spacer(),
 		ui.ButtonWith(ui.ButtonProps{
 			Variant: ui.Ghost,
 			Text:    "Appearance",
@@ -226,9 +226,9 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 
 	row := func(t Task) ui.Node {
 		if t.ID == editing.Get() {
-			return ui.Keyed(t.ID, ui.ComponentWith(TaskEditor, TaskEditorProps{doc, t, today, func() { editing.Set(0) }}))
+			return ui.Keyed(t.ID, ui.ComponentWithProps(TaskEditor, TaskEditorProps{doc, t, today, func() { editing.Set(0) }}))
 		}
-		return ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }}))
+		return ui.Keyed(t.ID, ui.ComponentWithProps(TaskRow, TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }}))
 	}
 	var rows []ui.Node
 	for _, t := range open {
@@ -299,7 +299,7 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 		ui.Column(ui.StackProps{CSSClasses: class("header")},
 			ui.Row(ui.StackProps{CSSClasses: class("wrap topbar")},
 				ui.Box(ui.BoxProps{CSSClasses: class("narrow-only")},
-					ui.ComponentWith(NavMenu, p.Nav),
+					ui.ComponentWithProps(NavMenu, p.Nav),
 				),
 				label("title", view.title()),
 				ui.Spacer(),
@@ -325,7 +325,7 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 					}),
 				),
 			),
-			ui.ComponentWith(AddTask, AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }}),
+			ui.ComponentWithProps(AddTask, AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }}),
 		),
 		ui.Keyed(view, ui.ScrollView(ui.ScrollProps{
 			CSSClasses: class("tasks"),

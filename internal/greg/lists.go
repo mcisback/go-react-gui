@@ -128,7 +128,7 @@ func (c *cli) listComponents(args []string) error {
 		}
 		use := "ui.Component(" + name + ")"
 		if f.props {
-			use = "ui.ComponentWith(" + name + ", …)"
+			use = "ui.ComponentWithProps(" + name + ", …)"
 		}
 		fmt.Fprintf(c.out, "  %s %s  %s\n", c.paint(c.out, green, fmt.Sprintf("%-22s", f.name)), fmt.Sprintf("%-48s", use), c.paint(c.out, gray, fmt.Sprintf("%s:%d", f.file, f.line)))
 	}

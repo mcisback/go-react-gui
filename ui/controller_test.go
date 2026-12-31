@@ -93,7 +93,7 @@ func TestControllers(t *testing.T) {
 		c := ui.UseController(ctx, NewListController)
 		children := []ui.Node{ui.Text(c.private.Get()), ui.Button(fmt.Sprint("page ", c.Page.Get()), c.Next)}
 		for _, id := range c.Items.Get() {
-			children = append(children, ui.Keyed(id, ui.ComponentWith(item, id)))
+			children = append(children, ui.Keyed(id, ui.ComponentWithProps(item, id)))
 		}
 		return ui.Column(ui.StackProps{}, children...)
 	}

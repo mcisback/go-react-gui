@@ -222,7 +222,9 @@ type ListProps[T any, K comparable] struct {
 // Space selects one. Its name in stylesheets is "list"; its parts are row, which can be :selected,
 // and has the class "current" where the keyboard is, and dropline, which shows where something
 // would be inserted.
-func List[T any, K comparable](p ListProps[T, K]) ui.Node { return ui.ComponentWith(list[T, K], p) }
+func List[T any, K comparable](p ListProps[T, K]) ui.Node {
+	return ui.ComponentWithProps(list[T, K], p)
+}
 
 func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 	if p.RowHeight == 0 {

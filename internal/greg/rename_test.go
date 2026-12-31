@@ -67,7 +67,7 @@ func TestRenamedProperties(t *testing.T) {
 	if string(got) != want {
 		t.Errorf("the code is now:\n%s", got)
 	}
-	for _, s := range []string{"app.go: new names of properties in 8 places", "parts/part.go: new names of properties in 1 place", "parts/part_test.go", "release.go: new names", "look at  ", "rare.go"} {
+	for _, s := range []string{"app.go: new names in 8 places", "parts/part.go: new names in 1 place", "parts/part_test.go", "release.go: new names", "look at  ", "rare.go"} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("%q is missing in:\n%s", s, out.String())
 		}
@@ -131,5 +131,57 @@ func TestVariants(t *testing.T) {
 	}
 	if len(systems) != 3 || !systems["windows"] || !systems["darwin"] || !systems["linux"] || !slices.ContainsFunc(list, func(v variant) bool { return v.tags == "" }) || len(list) > 6 {
 		t.Errorf("variants %v", list)
+	}
+}
+
+func TestRenamedFunctions(t *testing.T) {
+	t.Parallel()
+	dir := create(t, "Functions", "-template", "blank")
+	const old = `package main
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	gui "github.com/mcisback/go-react-gui/ui"
+)
+
+type Props struct{ Text string }
+
+func Part(ctx ui.Context, p Props) ui.Node { return ui.Text(p.Text) }
+
+type mine struct{}
+
+func (mine) ComponentWith(any, any) ui.Node { return nil }
+
+// ui.ComponentWith stays in comments.
+func All(ctx ui.Context) ui.Node {
+	place := ui.ComponentWith[Props]
+	return ui.Column(ui.StackProps{}, ui.ComponentWith(Part, Props{"ui.ComponentWith"}), gui.ComponentWith(Part, Props{}), place(Part, Props{}), other())
+}
+
+func other() ui.Node {
+	ui := mine{}
+	return ui.ComponentWith(nil, nil)
+}
+`
+	write(t, dir, "all.go", old)
+	write(t, dir, "menu_windows.go", "package main\n\nimport \"github.com/mcisback/go-react-gui/ui\"\n\nvar _ = ui.ComponentWith(Part, Props{})\n")
+	var out bytes.Buffer
+	c := &cli{out: &out, errs: &out}
+	if err := c.updateCode(dir); err != nil {
+		t.Fatal(err)
+	}
+	want := strings.NewReplacer("place := ui.ComponentWith[", "place := ui.ComponentWithProps[", "ui.ComponentWith(Part", "ui.ComponentWithProps(Part").Replace(old)
+	if got, _ := os.ReadFile(filepath.Join(dir, "all.go")); string(got) != want {
+		t.Errorf("the code is now:\n%s", got)
+	}
+	if s := out.String(); !strings.Contains(s, "all.go: new names in 3 places") || !strings.Contains(s, "menu_windows.go: new names in 1 place") {
+		t.Error(s)
+	}
+	if out, err := program(dir, "go", "vet", "./...").CombinedOutput(); err != nil {
+		t.Errorf("%v\n%s", err, out)
+	}
+	out.Reset()
+	if err := c.updateCode(dir); err != nil || out.Len() > 0 {
+		t.Errorf("%v %s", err, out.String())
 	}
 }

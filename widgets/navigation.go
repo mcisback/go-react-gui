@@ -49,7 +49,7 @@ type TabsProps struct {
 
 // Tabs shows one of several pages. The arrow keys, Home and End change between them. Its name
 // in stylesheets is "tabs"; its parts are list and panel, and each tab is a "tab".
-func Tabs(p TabsProps) ui.Node { return ui.ComponentWith(tabs, p) }
+func Tabs(p TabsProps) ui.Node { return ui.ComponentWithProps(tabs, p) }
 
 func tabs(ctx ui.Context, p TabsProps) ui.Node {
 	if p.Default == "" && len(p.Items) > 0 {
@@ -192,7 +192,7 @@ type PaginationProps struct {
 }
 
 // Pagination chooses one of several pages of a list. Its name in stylesheets is "pagination".
-func Pagination(p PaginationProps) ui.Node { return ui.ComponentWith(pagination, p) }
+func Pagination(p PaginationProps) ui.Node { return ui.ComponentWithProps(pagination, p) }
 
 func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, 0, p.OnChange)
@@ -248,7 +248,7 @@ type NavListProps struct {
 
 // NavList is the navigation at the side of a window. Its name in stylesheets is "navlist"; each
 // entry is a "navitem".
-func NavList(p NavListProps) ui.Node { return ui.ComponentWith(navList, p) }
+func NavList(p NavListProps) ui.Node { return ui.ComponentWithProps(navList, p) }
 
 func navList(ctx ui.Context, p NavListProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)

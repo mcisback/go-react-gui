@@ -37,11 +37,11 @@ func App(ctx ui.Context) ui.Node {
 	var content ui.Node
 	switch page.Get() {
 	case "Overview":
-		content = ui.ComponentWith(Overview, props)
+		content = ui.ComponentWithProps(Overview, props)
 	case "Expenses":
-		content = ui.ComponentWith(Expenses, props)
+		content = ui.ComponentWithProps(Expenses, props)
 	case "Budgets":
-		content = ui.ComponentWith(Budgets, props)
+		content = ui.ComponentWithProps(Budgets, props)
 	default:
 		content = ui.Component(kit.Appearance)
 	}
@@ -73,7 +73,7 @@ func App(ctx ui.Context) ui.Node {
 			}),
 		)
 		if adding.Get() {
-			form = ui.ComponentWith(ExpenseForm, ExpenseFormProps{doc, func() { adding.Set(false) }, func(e Expense) {
+			form = ui.ComponentWithProps(ExpenseForm, ExpenseFormProps{doc, func() { adding.Set(false) }, func(e Expense) {
 				doc.Change(func(b Book) Book { return b.add(e) })
 				doc.Say(e.Text+" added.", doc.Undo)
 				month.Set(monthOf(e.Date))
@@ -173,7 +173,7 @@ func Overview(ctx ui.Context, p PageProps) ui.Node {
 		),
 		ui.Row(ui.StackProps{CSSClasses: class("columns")},
 			card("By category", categoryBars(b, p.Month)...),
-			card("Last six months", ui.ComponentWith(MonthChart, p)),
+			card("Last six months", ui.ComponentWithProps(MonthChart, p)),
 		),
 		card("Latest", latest...),
 	)
@@ -328,7 +328,7 @@ func Expenses(ctx ui.Context, p PageProps) ui.Node {
 func Budgets(ctx ui.Context, p PageProps) ui.Node {
 	rows := []ui.Node{label("muted", "How much may each category cost per month?")}
 	for _, c := range p.Doc.Get().Categories {
-		rows = append(rows, ui.Keyed(c.Name, ui.ComponentWith(BudgetRow, BudgetRowProps{p.Doc, c})))
+		rows = append(rows, ui.Keyed(c.Name, ui.ComponentWithProps(BudgetRow, BudgetRowProps{p.Doc, c})))
 	}
 	return ui.ScrollView(ui.ScrollProps{CSSClasses: class("page"), Gap: 16},
 		ui.Column(ui.StackProps{CSSClasses: class("card")}, append(rows, ui.Divider(),

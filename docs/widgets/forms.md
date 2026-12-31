@@ -193,7 +193,10 @@ case form.Failed():
 		Text:  form.Problem(),
 	})
 case form.Succeeded():
-	message = widgets.Alert(widgets.AlertProps{Tone: widgets.Success, Title: "Welcome!"})
+	message = widgets.Alert(widgets.AlertProps{
+		Tone:  widgets.Success,
+		Title: "Welcome!",
+	})
 }
 
 return ui.Column(ui.StackProps{Gap: 12},
@@ -210,7 +213,11 @@ func LoginForm(ctx ui.Context) ui.Node {
 	toasts := widgets.UseToasts(ctx)
 
 	failed := func(v Login, err error) {
-		toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "Login failed", Text: err.Error()})
+		toasts.Show(widgets.Toast{
+			Tone:  widgets.Danger,
+			Title: "Login failed",
+			Text:  err.Error(),
+		})
 	}
 
 	form := widgets.UseForm(ctx, "login", widgets.FormOptions[Login]{

@@ -43,7 +43,9 @@ type TextFieldProps struct {
 
 // TextField is a line of text that the user can edit, with selection, clipboard and undo.
 // Its name in stylesheets is "input"; its parts are viewport, value and placeholder.
-func TextField(p TextFieldProps) Node { return ComponentWith(textField, fieldProps{TextFieldProps: p}) }
+func TextField(p TextFieldProps) Node {
+	return ComponentWithProps(textField, fieldProps{TextFieldProps: p})
+}
 
 // TextAreaProps configures a TextArea.
 type TextAreaProps struct {
@@ -61,7 +63,7 @@ type TextAreaProps struct {
 // "textarea"; its parts are the same as those of a TextField.
 func TextArea(p TextAreaProps) Node {
 	set(&p.Rows, 4)
-	return ComponentWith(textField, fieldProps{p.TextFieldProps, true, &p})
+	return ComponentWithProps(textField, fieldProps{p.TextFieldProps, true, &p})
 }
 
 type fieldProps struct {

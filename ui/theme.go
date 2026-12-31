@@ -125,7 +125,7 @@ type themeProviderProps struct {
 
 // ThemeProvider applies a theme to its children. It draws nothing itself.
 func ThemeProvider(t *Theme, children ...Node) Node {
-	return ComponentWith(themeProvider, themeProviderProps{t, children})
+	return ComponentWithProps(themeProvider, themeProviderProps{t, children})
 }
 
 func themeProvider(ctx Context, p themeProviderProps) Node {

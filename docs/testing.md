@@ -37,7 +37,7 @@ func Counter(ctx ui.Context) ui.Node { return nil } // the component to test
 ```
 
 The script runs after the first frame, and the window closes when it returns. To test a single
-component with props, wrap it: `func(ctx ui.Context) ui.Node { return ui.ComponentWith(Row, props) }`.
+component with props, wrap it: `func(ctx ui.Context) ui.Node { return ui.ComponentWithProps(Row, props) }`.
 
 Tests that run in parallel must not share a `Theme` that they change.
 

@@ -255,7 +255,7 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, t := range tasks.Get() {
-		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{
+		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWithProps(TaskRow, TaskRowProps{
 			Task:     t,
 			OnToggle: func(done bool) { tasks.Set(withDone(tasks.Get(), t.ID, done)) },
 			OnDelete: func() { tasks.Set(without(tasks.Get(), t.ID)) },
@@ -384,7 +384,7 @@ func App(ctx ui.Context) ui.Node {
 		if filter.Get() == "Open" && t.Done || filter.Get() == "Done" && !t.Done {
 			continue
 		}
-		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{
+		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWithProps(TaskRow, TaskRowProps{
 			Task:     t,
 			OnToggle: func(done bool) { tasks.Set(withDone(tasks.Get(), t.ID, done)) },
 			OnDelete: func() { tasks.Set(without(tasks.Get(), t.ID)) },
@@ -570,7 +570,7 @@ func List(ctx ui.Context) ui.Node {
 		if filter.Get() == "Open" && t.Done || filter.Get() == "Done" && !t.Done {
 			continue
 		}
-		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{
+		rows = append(rows, ui.Keyed(t.ID, ui.ComponentWithProps(TaskRow, TaskRowProps{
 			Task:     t,
 			OnToggle: func(done bool) { change(withDone(tasks.Get(), t.ID, done)) },
 			OnDelete: func() { remove(t) },

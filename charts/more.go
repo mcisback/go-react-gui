@@ -34,7 +34,7 @@ type PieProps struct {
 // Pie shows how something is divided. Few parts are easier to read than many; compare exact
 // values with bars. The arrow keys go through the parts. Its name in stylesheets is "pie"; its
 // parts are plot, legend, entry and mark.
-func Pie(p PieProps) ui.Node { return ui.ComponentWith(pie, p) }
+func Pie(p PieProps) ui.Node { return ui.ComponentWithProps(pie, p) }
 
 func pie(ctx ui.Context, p PieProps) ui.Node {
 	at := ui.UseState(ctx, "at", -1)
@@ -185,7 +185,7 @@ type HeatmapProps struct {
 
 // Heatmap shows a table of values as colors. Its name in stylesheets is "heatmap"; its parts are
 // plot and tip.
-func Heatmap(p HeatmapProps) ui.Node { return ui.ComponentWith(heatmap, p) }
+func Heatmap(p HeatmapProps) ui.Node { return ui.ComponentWithProps(heatmap, p) }
 
 func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 	at := ui.UseState(ctx, "at", [2]int{-1, -1})
@@ -346,7 +346,7 @@ type GaugeProps struct {
 }
 
 // Gauge shows a value on a half circle. Its name in stylesheets is "gauge".
-func Gauge(p GaugeProps) ui.Node { return ui.ComponentWith(gauge, p) }
+func Gauge(p GaugeProps) ui.Node { return ui.ComponentWithProps(gauge, p) }
 
 func gauge(ctx ui.Context, p GaugeProps) ui.Node {
 	if p.Min == p.Max {

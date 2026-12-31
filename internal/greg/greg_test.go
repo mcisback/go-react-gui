@@ -190,7 +190,7 @@ func TestComponents(t *testing.T) {
 	bought := 0
 	show(t, func(ctx ui.Context) ui.Node {
 		return ui.Column(ui.StackProps{},
-			ui.ComponentWith(pricetag.PriceTag, pricetag.PriceTagProps{
+			ui.ComponentWithProps(pricetag.PriceTag, pricetag.PriceTagProps{
 				Amount: 1.5, Currency: "EUR", Count: 3, Since: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC),
 				OnBuy: func() { bought++ }, Extra: ui.Text("extra"),
 			}),
@@ -212,13 +212,13 @@ func TestDialogAndWindow(t *testing.T) {
 		open := ui.UseState(ctx, "dialog", false)
 		var dialog ui.Node
 		if open.Get() {
-			dialog = ui.ComponentWith(renamedialog.RenameDialog, renamedialog.RenameDialogProps{
+			dialog = ui.ComponentWithProps(renamedialog.RenameDialog, renamedialog.RenameDialogProps{
 				OnConfirm: func() { renamed = true }, OnClose: func() { open.Set(false) }})
 		}
 		other := ui.UseState(ctx, "window", false)
 		var window ui.Node
 		if other.Get() {
-			window = ui.ComponentWith(preferenceswindow.PreferencesWindow, preferenceswindow.PreferencesWindowProps{OnClose: func() { other.Set(false) }})
+			window = ui.ComponentWithProps(preferenceswindow.PreferencesWindow, preferenceswindow.PreferencesWindowProps{OnClose: func() { other.Set(false) }})
 		}
 		return ui.Column(ui.StackProps{}, ui.Button("Open", func() { open.Set(true) }), ui.Button("More", func() { other.Set(true) }), dialog, window)
 	}, func(w *headless.Window) {
@@ -251,7 +251,7 @@ func TestDialogAndWindow(t *testing.T) {
 func TestForm(t *testing.T) {
 	saved := make(chan contactform.Contact, 1)
 	show(t, func(ctx ui.Context) ui.Node {
-		return ui.ScrollView(ui.ScrollProps{}, ui.ComponentWith(contactform.ContactForm, contactform.ContactFormProps{
+		return ui.ScrollView(ui.ScrollProps{}, ui.ComponentWithProps(contactform.ContactForm, contactform.ContactFormProps{
 			Initial: contactform.Contact{Email: "ada@example.com", Secret: "x", Note: "y", Born: time.Now()},
 			Save:    func(c contactform.Contact) error { saved <- c; return nil },
 		}))

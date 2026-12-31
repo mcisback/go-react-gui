@@ -21,7 +21,7 @@ func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
 		Height:  320,
 		OnClose: p.OnClose,
 	}
-	return ui.SubWindow(window, ui.ComponentWith({{.Private}}Content, p))
+	return ui.SubWindow(window, ui.ComponentWithProps({{.Private}}Content, p))
 }
 
 func {{.Private}}Content(ctx ui.Context, p {{.Name}}Props) ui.Node {

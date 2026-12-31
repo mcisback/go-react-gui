@@ -111,7 +111,7 @@ func Dots(ctx ui.Context, p DotsProps) ui.Node {
 
 func Example(ctx ui.Context) ui.Node {
 	value := ui.UseState(ctx, "value", 3)
-	return ui.ComponentWith(Dots, DotsProps{Value: value.Get(), OnChange: value.Set})
+	return ui.ComponentWithProps(Dots, DotsProps{Value: value.Get(), OnChange: value.Set})
 }
 ```
 

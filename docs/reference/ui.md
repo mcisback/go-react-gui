@@ -8,7 +8,7 @@ The core: basic elements, hooks, windows, styles in Go and events.
 import "github.com/mcisback/go-react-gui/ui"
 ```
 
-**Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWith`](#componentwith) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Listen`](#listen) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
+**Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWithProps`](#componentwithprops) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Listen`](#listen) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
 
 **Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseController`](#usecontroller) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
@@ -158,13 +158,13 @@ Component places an instance of a component without props.
 
 An instance is recognized across evaluations by its function and by its key or position among its siblings, and keeps its state for as long as those match.
 
-### ComponentWith
+### ComponentWithProps
 
 ```go
-func ComponentWith[P any](fn func(Context, P) Node, props P) Node
+func ComponentWithProps[P any](fn func(Context, P) Node, props P) Node
 ```
 
-ComponentWith places an instance of a component with props.
+ComponentWithProps places an instance of a component with props.
 
 ```go
 type GreetingProps struct{ Name string }
@@ -173,7 +173,7 @@ func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
 	return ui.Text("Hello, " + p.Name)
 }
 
-ui.ComponentWith(Greeting, GreetingProps{Name: "Ada"})
+ui.ComponentWithProps(Greeting, GreetingProps{Name: "Ada"})
 ```
 
 Children and slots are ordinary props of type \[]Node and Node.
@@ -281,7 +281,7 @@ return ui.Listen(ui.Listeners{OnClick: c.Add}, addButton)
 func Memo[P comparable](fn func(Context, P) Node, props P) Node
 ```
 
-Memo is like ComponentWith, but does not evaluate the component again when its parent is evaluated with equal props. State and context changes still reach it. The component must depend on nothing but props, state and context.
+Memo is like ComponentWithProps, but does not evaluate the component again when its parent is evaluated with equal props. State and context changes still reach it. The component must depend on nothing but props, state and context.
 
 ### Popup
 

@@ -39,7 +39,7 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 		var rows []ui.Node
 		for _, item := range p.Items {
 			if item.Items != nil {
-				rows = append(rows, ui.ComponentWith(Menu, MenuProps{
+				rows = append(rows, ui.ComponentWithProps(Menu, MenuProps{
 					Label:     item.Label + " ›",
 					Items:     item.Items,
 					Placement: ui.PlaceRight,
@@ -112,7 +112,7 @@ func App(ctx ui.Context) ui.Node {
 			Width:   300,
 			Height:  180,
 			OnClose: func() { inspector.Set(false) },
-		}, ui.ComponentWith(Inspector, InspectorProps{Count: count}))))
+		}, ui.ComponentWithProps(Inspector, InspectorProps{Count: count}))))
 	}
 	if confirm.Get() {
 		answer := func(s string) func() { return func() { confirm.Set(false); status.Set(s) } }
@@ -138,7 +138,7 @@ func App(ctx ui.Context) ui.Node {
 	}
 
 	return ui.Column(ui.StackProps{Gap: 16, Padding: 16, Align: ui.AlignStart},
-		ui.ComponentWith(Menu, MenuProps{
+		ui.ComponentWithProps(Menu, MenuProps{
 			Label: "File",
 			Items: []MenuItem{
 				{

@@ -112,7 +112,7 @@ type MenuProps struct {
 // open; MenuButton, ContextMenu and MenuBar do that for you. The arrow keys, Enter and the
 // first letter of an item work. In stylesheets it is a "popup" with the class "menu"; its
 // rows are called "menuitem", with the parts icon, label and shortcut.
-func Menu(p MenuProps) ui.Node { return ui.ComponentWith(menu, p) }
+func Menu(p MenuProps) ui.Node { return ui.ComponentWithProps(menu, p) }
 
 func menu(ctx ui.Context, p MenuProps) ui.Node {
 	at, sub := ui.UseState(ctx, "at", -1), ui.UseState(ctx, "sub", -1)
@@ -231,7 +231,7 @@ func menu(ctx ui.Context, p MenuProps) ui.Node {
 // ContextMenu opens a menu where its children are clicked with the secondary button. Its name
 // in stylesheets is "contextmenu".
 func ContextMenu(items []MenuItem, children ...ui.Node) ui.Node {
-	return ui.ComponentWith(contextMenu, contextMenuProps{items, children})
+	return ui.ComponentWithProps(contextMenu, contextMenuProps{items, children})
 }
 
 type contextMenuProps struct {
@@ -260,7 +260,7 @@ func contextMenu(ctx ui.Context, p contextMenuProps) ui.Node {
 // MenuBar shows menus side by side, usually at the top of the window. Each item needs Items.
 // The left and right arrow keys change between open menus. Its name in stylesheets is
 // "menubar"; its part is item.
-func MenuBar(items []MenuItem) ui.Node { return ui.ComponentWith(menuBar, items) }
+func MenuBar(items []MenuItem) ui.Node { return ui.ComponentWithProps(menuBar, items) }
 
 func menuBar(ctx ui.Context, items []MenuItem) ui.Node {
 	open := ui.UseState(ctx, "open", -1)
@@ -339,7 +339,7 @@ type CommandPaletteProps struct {
 
 // CommandPalette finds and runs commands with the keyboard. Render it while it should be
 // open. In stylesheets it is a "dialog" with the class "palette".
-func CommandPalette(p CommandPaletteProps) ui.Node { return ui.ComponentWith(commandPalette, p) }
+func CommandPalette(p CommandPaletteProps) ui.Node { return ui.ComponentWithProps(commandPalette, p) }
 
 func commandPalette(ctx ui.Context, p CommandPaletteProps) ui.Node {
 	query, at := ui.UseState(ctx, "query", ""), ui.UseState(ctx, "at", 0)

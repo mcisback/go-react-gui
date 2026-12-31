@@ -19,7 +19,7 @@ func App(ctx ui.Context) ui.Node {
 	title := widgets.Heading(1, greeting)
 	hint := widgets.Paragraph("This is app.go. Its colors and spaces are in styles/app.scss.")
 	nameField := widgets.Input(widgets.InputProps{Label: "Your name", Value: name.Bind(), AutoFocus: true})
-	clicks := ui.ComponentWith(counter.Counter, counter.CounterProps{Label: "Clicks", Step: 1})
+	clicks := ui.ComponentWithProps(counter.Counter, counter.CounterProps{Label: "Clicks", Step: 1})
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Card(widgets.CardProps{CSSClasses: []string{"welcome"}},

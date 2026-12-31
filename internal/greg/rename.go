@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"go/ast"
 	"go/build"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"maps"
 	"os"
@@ -65,22 +68,11 @@ func variants(dir string) (list []variant, left []string, err error) {
 			}
 		}
 	}
-	err = filepath.WalkDir(dir, func(name string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		base := d.Name()
-		if d.IsDir() && name != dir {
-			if _, err := os.Stat(filepath.Join(name, "go.mod")); err == nil || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") || base == "vendor" || base == "testdata" || base == "node_modules" {
-				return filepath.SkipDir
-			}
-		}
-		if d.IsDir() || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_styles.go") {
-			return nil
-		}
+	err = goFiles(dir, func(name string) error {
 		if data, err := os.ReadFile(name); err != nil || !old.Match(data) {
 			return err
 		}
+		base := filepath.Base(name)
 		compiles := func(v variant) bool {
 			c := v.context()
 			ok, err := c.MatchFile(filepath.Dir(name), base)
@@ -91,12 +83,111 @@ func variants(dir string) (list []variant, left []string, err error) {
 		}
 		if i := slices.IndexFunc(all, compiles); i >= 0 {
 			list = append(list, all[i])
-		} else if !strings.HasPrefix(base, ".") && !strings.HasPrefix(base, "_") {
+		} else {
 			left = append(left, name)
 		}
 		return nil
 	})
 	return list, left, err
+}
+
+// goFiles visits the Go files of the module in a folder that people have written.
+func goFiles(dir string, visit func(name string) error) error {
+	return filepath.WalkDir(dir, func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		base := d.Name()
+		hidden := strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_")
+		if d.IsDir() {
+			if name == dir {
+				return nil
+			}
+			if _, err := os.Stat(filepath.Join(name, "go.mod")); err == nil || hidden || base == "vendor" || base == "testdata" || base == "node_modules" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if hidden || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_styles.go") {
+			return nil
+		}
+		return visit(name)
+	})
+}
+
+// renamedFunctions are the functions that got another name. The former ones still exist, so the compiler does not
+// complain, and nobody has to change anything at once.
+var renamedFunctions = []struct{ pkg, from, to string }{
+	{"ui", "ComponentWith", "ComponentWithProps"},
+}
+
+// renameFunctions changes the names of functions in the project in a folder, if the version of the framework that it
+// uses has the new ones. It returns the number of changes in each file.
+func renameFunctions(dir string) (changed map[string]int, err error) {
+	changed = map[string]int{}
+	source, err := goOutput(dir, "list", "-m", "-f", "{{.Dir}}", framework)
+	if err != nil {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, r := range renamedFunctions {
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(source), r.pkg, "*.go"))
+		for _, f := range files {
+			if code, err := os.ReadFile(f); err == nil && bytes.Contains(code, []byte(r.to)) && slices.Contains(declared(f, code), r.to) {
+				known[r.pkg+"."+r.to] = true
+			}
+		}
+	}
+	return changed, goFiles(dir, func(name string) error {
+		code, err := os.ReadFile(name)
+		if err != nil || !slices.ContainsFunc(renamedFunctions, func(r struct{ pkg, from, to string }) bool { return bytes.Contains(code, []byte(r.from)) }) {
+			return err
+		}
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, name, code, 0)
+		if err != nil {
+			return nil // it is being written; the compiler will tell
+		}
+		packages := map[string]string{} // by their names in this file
+		for _, i := range f.Imports {
+			if p, ok := strings.CutPrefix(strings.Trim(i.Path.Value, "`\""), framework+"/"); ok {
+				as := p[strings.LastIndex(p, "/")+1:]
+				if i.Name != nil {
+					as = i.Name.Name
+				}
+				packages[as] = p
+			}
+		}
+		type change struct {
+			at       int
+			from, to string
+		}
+		var changes []change
+		ast.Inspect(f, func(n ast.Node) bool {
+			s, ok := n.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			// A variable that is called like the package has an Obj.
+			if x, ok := s.X.(*ast.Ident); ok && x.Obj == nil {
+				for _, r := range renamedFunctions {
+					if packages[x.Name] == r.pkg && s.Sel.Name == r.from && known[r.pkg+"."+r.to] {
+						changes = append(changes, change{fset.Position(s.Sel.Pos()).Offset, r.from, r.to})
+					}
+				}
+			}
+			return true
+		})
+		if len(changes) == 0 {
+			return nil
+		}
+		slices.SortFunc(changes, func(a, b change) int { return b.at - a.at }) // from the end, so that the places stay right
+		for _, c := range changes {
+			code = slices.Concat(code[:c.at], []byte(c.to), code[c.at+len(c.from):])
+		}
+		changed[name] = len(changes)
+		return os.WriteFile(name, code, 0o644)
+	})
 }
 
 // renameProperties changes old names of properties in the project in a folder. The errors of the compiler say where
@@ -183,13 +274,16 @@ func renameHint(output string, p *project) string {
 	return ""
 }
 
-// updateCode changes the names of properties that the project still uses in the old way, and says where.
+// updateCode changes the names of properties and functions that the project still uses in the old way, and says where.
 func (c *cli) updateCode(dir string) error {
 	list, left, err := variants(dir)
 	if err != nil {
 		return err
 	}
-	changed := map[string]int{}
+	changed, err := renameFunctions(dir)
+	if err != nil {
+		return err
+	}
 	for _, v := range list {
 		more, err := renameProperties(dir, v, ownType)
 		if err != nil {
@@ -214,7 +308,7 @@ func (c *cli) updateCode(dir string) error {
 		if n := changed[file]; n > 1 {
 			places = fmt.Sprint(n, " places")
 		}
-		c.done("changed", fmt.Sprintf("%s: new names of properties in %s", filepath.ToSlash(file), places))
+		c.done("changed", fmt.Sprintf("%s: new names in %s", filepath.ToSlash(file), places))
 	}
 	for _, file := range left {
 		fmt.Fprintf(c.out, "  %s %s: it is only compiled in special cases, and may contain old names\n", c.paint(c.out, bold, fmt.Sprintf("%-8s", "look at")), filepath.ToSlash(file))

@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Changed
+
+- **`ui.ComponentWith` is called `ui.ComponentWithProps` now**, so that it says what it does. The former name still works, but editors mark it as deprecated. `greg upgrade` changes it in your code.
+
 ## 0.9.0 (2026-12-31)
 
 Forms that can fail: "Login failed" is now as easy as "Login success". The rest are corrections from a review of the last two versions.

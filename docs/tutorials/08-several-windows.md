@@ -99,7 +99,7 @@ func NoteWindow(ctx ui.Context, p NoteWindowProps) ui.Node {
 		Height:  260,
 		OnClose: p.OnClose,
 	},
-		ui.ComponentWith(noteContent, p),
+		ui.ComponentWithProps(noteContent, p),
 	)
 }
 
@@ -161,7 +161,7 @@ func App(ctx ui.Context) ui.Node {
 	var windows []ui.Node
 	for _, n := range notes.Get() {
 		if n.Open {
-			windows = append(windows, ui.Keyed(n.ID, ui.ComponentWith(notewindow.NoteWindow, notewindow.NoteWindowProps{
+			windows = append(windows, ui.Keyed(n.ID, ui.ComponentWithProps(notewindow.NoteWindow, notewindow.NoteWindowProps{
 				Title:    n.Title(),
 				Text:     n.Text,
 				OnChange: func(s string) { update(n.ID, func(n *Note) { n.Text = s }) },

@@ -89,7 +89,7 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, id := range clocks.Get() {
-		rows = append(rows, ui.Keyed(id, ui.ComponentWith(Clock, ClockProps{
+		rows = append(rows, ui.Keyed(id, ui.ComponentWithProps(Clock, ClockProps{
 			ID: id,
 			OnRemove: func() {
 				clocks.Update(func(ids []int) []int {

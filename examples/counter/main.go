@@ -46,8 +46,8 @@ func App(ctx ui.Context) ui.Node {
 		other, mode = "Light theme", ui.ThemeLight
 	}
 
-	ones := ui.ComponentWith(Counter, CounterProps{Label: "By one", Step: 1})
-	tens := ui.ComponentWith(Counter, CounterProps{Label: "By ten", Step: 10})
+	ones := ui.ComponentWithProps(Counter, CounterProps{Label: "By one", Step: 1})
+	tens := ui.ComponentWithProps(Counter, CounterProps{Label: "By ten", Step: 10})
 	themeButton := ui.ButtonWith(ui.ButtonProps{
 		Variant: ui.Ghost,
 		Text:    other,

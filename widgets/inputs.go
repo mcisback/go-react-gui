@@ -69,7 +69,7 @@ type InputProps struct {
 
 // Input is a text field with everything around it: label, help, icons and problems. For a bare
 // field, use ui.TextField.
-func Input(p InputProps) ui.Node { return ui.ComponentWith(input, p) }
+func Input(p InputProps) ui.Node { return ui.ComponentWithProps(input, p) }
 
 func input(ctx ui.Context, p InputProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -152,7 +152,7 @@ type NumberInputProps struct {
 // arrow keys do the same. What the user types counts when it is complete: on Enter, or when
 // the focus leaves the field. Anything that is not a number is then replaced by the last one.
 // Its name in stylesheets is "numberinput".
-func NumberInput(p NumberInputProps) ui.Node { return ui.ComponentWith(numberInput, p) }
+func NumberInput(p NumberInputProps) ui.Node { return ui.ComponentWithProps(numberInput, p) }
 
 func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -224,7 +224,7 @@ type TagInputProps struct {
 
 // TagInput collects words. Enter or a comma adds one, and Backspace in the empty field removes
 // the last. Its name in stylesheets is "taginput".
-func TagInput(p TagInputProps) ui.Node { return ui.ComponentWith(tagInput, p) }
+func TagInput(p TagInputProps) ui.Node { return ui.ComponentWithProps(tagInput, p) }
 
 func tagInput(ctx ui.Context, p TagInputProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -284,7 +284,7 @@ type PinInputProps struct {
 
 // PinInput is a field for a code with a fixed number of digits, each in a box of its own. Its
 // name in stylesheets is "pininput"; its part is digit.
-func PinInput(p PinInputProps) ui.Node { return ui.ComponentWith(pinInput, p) }
+func PinInput(p PinInputProps) ui.Node { return ui.ComponentWithProps(pinInput, p) }
 
 func pinInput(ctx ui.Context, p PinInputProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, "", p.OnChange)

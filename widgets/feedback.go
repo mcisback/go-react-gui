@@ -220,7 +220,7 @@ type ToasterProps struct {
 // Toaster shows the messages of the components inside. Place one around the application.
 // Each message is a "toast" in stylesheets, with the class of its tone.
 func Toaster(p ToasterProps, children ...ui.Node) ui.Node {
-	return ui.ComponentWith(toaster, toasterProps{p, children})
+	return ui.ComponentWithProps(toaster, toasterProps{p, children})
 }
 
 type toasterProps struct {

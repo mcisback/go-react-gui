@@ -77,7 +77,7 @@ type ToggleButtonProps struct {
 
 // ToggleButton is a button that stays pressed. In stylesheets it is a "button" that is
 // :selected.
-func ToggleButton(p ToggleButtonProps) ui.Node { return ui.ComponentWith(toggleButton, p) }
+func ToggleButton(p ToggleButtonProps) ui.Node { return ui.ComponentWithProps(toggleButton, p) }
 
 func toggleButton(ctx ui.Context, p ToggleButtonProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -94,7 +94,7 @@ type CopyButtonProps struct {
 }
 
 // CopyButton copies a text to the clipboard and confirms that for a moment.
-func CopyButton(p CopyButtonProps) ui.Node { return ui.ComponentWith(copyButton, p) }
+func CopyButton(p CopyButtonProps) ui.Node { return ui.ComponentWithProps(copyButton, p) }
 
 func copyButton(ctx ui.Context, p CopyButtonProps) ui.Node {
 	window := ui.UseWindow(ctx)
@@ -140,7 +140,7 @@ type MenuButtonProps struct {
 }
 
 // MenuButton opens a menu.
-func MenuButton(p MenuButtonProps) ui.Node { return ui.ComponentWith(menuButton, p) }
+func MenuButton(p MenuButtonProps) ui.Node { return ui.ComponentWithProps(menuButton, p) }
 
 func menuButton(ctx ui.Context, p MenuButtonProps) ui.Node {
 	open := ui.UseState(ctx, "open", false)

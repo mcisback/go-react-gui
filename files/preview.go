@@ -26,7 +26,7 @@ const (
 // Preview shows what is in a file: the beginning of a text, a picture (PNG, JPEG or GIF), or its
 // size and date. The file is read in the background. Its name in stylesheets is "preview".
 func Preview(e Entry) ui.Node {
-	return ui.Keyed(e.Path, ui.ComponentWith(preview, e))
+	return ui.Keyed(e.Path, ui.ComponentWithProps(preview, e))
 }
 
 type content struct {

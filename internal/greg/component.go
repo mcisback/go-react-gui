@@ -758,7 +758,7 @@ func (b *blueprint) call(in string, events bool) string {
 	if len(text) > 60 {
 		text = "\n\t" + strings.Join(lines, ",\n\t") + ",\n"
 	}
-	return "ui.ComponentWith(" + name + ", " + name + "Props{" + text + "})"
+	return "ui.ComponentWithProps(" + name + ", " + name + "Props{" + text + "})"
 }
 
 // steps are the instructions for using a component, as code.

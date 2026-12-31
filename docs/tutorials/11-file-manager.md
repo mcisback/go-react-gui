@@ -233,7 +233,7 @@ func Manager(ctx ui.Context) ui.Node {
 
 	var dialog ui.Node
 	if t := renaming.Get(); len(t.entries) == 1 {
-		dialog = ui.ComponentWith(RenameDialog, RenameDialogProps{
+		dialog = ui.ComponentWithProps(RenameDialog, RenameDialogProps{
 			Entry:   t.entries[0],
 			OnClose: func() { renaming.Set(task{}) },
 			OnDone:  func() { renaming.Set(task{}); t.refresh() },
@@ -379,7 +379,7 @@ func TestRename(t *testing.T) {
 		Backend: b,
 		Theme:   styles.Theme,
 	}, func(ctx ui.Context) ui.Node {
-		return ui.ComponentWith(RenameDialog, RenameDialogProps{
+		return ui.ComponentWithProps(RenameDialog, RenameDialogProps{
 			Entry:   entry,
 			OnDone:  func() { done = true },
 			OnClose: func() {},

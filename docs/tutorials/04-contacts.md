@@ -382,7 +382,7 @@ func Contacts(ctx ui.Context) ui.Node {
 
 	var dialog ui.Node
 	if c := editing.Get(); c != nil {
-		dialog = ui.ComponentWith(ContactDialog, ContactDialogProps{
+		dialog = ui.ComponentWithProps(ContactDialog, ContactDialogProps{
 			Contact: *c,
 			OnClose: func() { editing.Set(nil) },
 			OnSave: func(c Contact) {
@@ -583,7 +583,7 @@ In `app.go`, it becomes one more part, next to `newButton`:
 <!-- given: var title, search, count, newButton, table, dialog ui.Node -->
 
 ```go
-exportButton := ui.ComponentWith(ExportButton, ExportButtonProps{Contacts: found})
+exportButton := ui.ComponentWithProps(ExportButton, ExportButtonProps{Contacts: found})
 ```
 
 And it gets its place in the row above the table:

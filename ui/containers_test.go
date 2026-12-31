@@ -250,8 +250,8 @@ func TestBinding(t *testing.T) {
 	}
 	w := open(t, func(ctx Context) Node {
 		s := UseState(ctx, "s", 10)
-		return column(ComponentWith(control, props{Default: 3}), ComponentWith(control, props{Value: s.Bind()}),
-			ComponentWith(control, props{Value: Bind(0, nil), Default: 7}))
+		return column(ComponentWithProps(control, props{Default: 3}), ComponentWithProps(control, props{Value: s.Bind()}),
+			ComponentWithProps(control, props{Value: Bind(0, nil), Default: 7}))
 	})
 	w.expect("v3|v10|v0")
 	w.Click("v3")

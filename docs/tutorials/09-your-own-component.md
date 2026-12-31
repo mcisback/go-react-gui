@@ -130,17 +130,17 @@ func App(ctx ui.Context) ui.Node {
 	bass := ui.UseState(ctx, "bass", 35.0)
 	treble := ui.UseState(ctx, "treble", 50.0)
 
-	volumeDial := ui.ComponentWith(dial.Dial, dial.DialProps{
+	volumeDial := ui.ComponentWithProps(dial.Dial, dial.DialProps{
 		Label:    "Volume",
 		Value:    volume.Get(),
 		OnChange: volume.Set,
 	})
-	bassDial := ui.ComponentWith(dial.Dial, dial.DialProps{
+	bassDial := ui.ComponentWithProps(dial.Dial, dial.DialProps{
 		Label:    "Bass",
 		Value:    bass.Get(),
 		OnChange: bass.Set,
 	})
-	trebleDial := ui.ComponentWith(dial.Dial, dial.DialProps{
+	trebleDial := ui.ComponentWithProps(dial.Dial, dial.DialProps{
 		Label:    "Treble",
 		Value:    treble.Get(),
 		OnChange: treble.Set,

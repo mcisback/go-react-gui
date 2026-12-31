@@ -107,7 +107,7 @@ Write for people who have never seen the framework: short sentences, code that c
    [recipes](docs/recipes.md) instead. The framework itself should contain what needs access to its
    inside, or what nearly everyone needs.
 2. Write it in `ui`, as a function that returns a `Node`. With hooks, it is a component behind
-   `ComponentWith`, like `TextField`.
+   `ComponentWithProps`, like `TextField`.
 3. Give it a name for stylesheets, and parts for what is inside. Mark the outer box as composite, so
    that `::part()` works. If it cannot work without certain layout properties, set them in
    `Computed.setDefaults` in `style/computed.go`.

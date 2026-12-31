@@ -28,7 +28,7 @@ func Component(fn func(Context) Node) Node {
 	return runtime.Component(fn, (*struct{})(nil), fn, nil, nil)
 }
 
-// ComponentWith places an instance of a component with props.
+// ComponentWithProps places an instance of a component with props.
 //
 //	type GreetingProps struct{ Name string }
 //
@@ -36,14 +36,21 @@ func Component(fn func(Context) Node) Node {
 //		return ui.Text("Hello, " + p.Name)
 //	}
 //
-//	ui.ComponentWith(Greeting, GreetingProps{Name: "Ada"})
+//	ui.ComponentWithProps(Greeting, GreetingProps{Name: "Ada"})
 //
 // Children and slots are ordinary props of type []Node and Node.
-func ComponentWith[P any](fn func(Context, P) Node, props P) Node {
+func ComponentWithProps[P any](fn func(Context, P) Node, props P) Node {
 	return runtime.Component(fn, (*P)(nil), func(ctx Context) Node { return fn(ctx, props) }, props, nil)
 }
 
-// Memo is like ComponentWith, but does not evaluate the component again when
+// ComponentWith is the former name of ComponentWithProps, and does the same.
+//
+// Deprecated: Use ComponentWithProps. "greg upgrade" changes it in your code.
+func ComponentWith[P any](fn func(Context, P) Node, props P) Node {
+	return ComponentWithProps(fn, props)
+}
+
+// Memo is like ComponentWithProps, but does not evaluate the component again when
 // its parent is evaluated with equal props. State and context changes still
 // reach it. The component must depend on nothing but props, state and context.
 func Memo[P comparable](fn func(Context, P) Node, props P) Node {

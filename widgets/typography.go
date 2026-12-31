@@ -38,7 +38,7 @@ func Code(s string) ui.Node { return ui.Box(ui.BoxProps{Name: "code"}, ui.Text(s
 
 // CodeBlock shows lines of code that can be selected and copied. Its name in stylesheets is
 // "codeblock". Long lines wrap.
-func CodeBlock(s string) ui.Node { return ui.ComponentWith(codeBlock, s) }
+func CodeBlock(s string) ui.Node { return ui.ComponentWithProps(codeBlock, s) }
 
 func codeBlock(ctx ui.Context, s string) ui.Node {
 	return ui.Stack(ui.StackProps{CSSClasses: []string{"codeblock"}},

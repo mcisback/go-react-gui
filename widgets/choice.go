@@ -58,7 +58,7 @@ type SelectProps[T comparable] struct {
 // Select shows the current choice, and all of them after a click. The arrow keys, Enter and
 // the first letters of an option work, too. Lists of any length are fine. Its name in
 // stylesheets is "select"; its parts are value and icon.
-func Select[T comparable](p SelectProps[T]) ui.Node { return ui.ComponentWith(selectOne[T], p) }
+func Select[T comparable](p SelectProps[T]) ui.Node { return ui.ComponentWithProps(selectOne[T], p) }
 
 func selectOne[T comparable](ctx ui.Context, p SelectProps[T]) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -71,7 +71,7 @@ func selectOne[T comparable](ctx ui.Context, p SelectProps[T]) ui.Node {
 	}
 	var popup ui.Node
 	if open.Get() {
-		popup = ui.ComponentWith(optionList[T], optionListProps[T]{
+		popup = ui.ComponentWithProps(optionList[T], optionListProps[T]{
 			options: p.Options, searchable: p.Searchable, empty: p.Empty, loading: p.Loading,
 			selected: func(x T) bool { return i >= 0 && x == v.Get() },
 			pick:     func(x T) { open.Set(false); v.Set(x) },
@@ -262,7 +262,7 @@ type MultiSelectProps[T comparable] struct {
 // MultiSelect is a Select for several values, which are shown as chips. Its name in
 // stylesheets is "select", with the class "multi".
 func MultiSelect[T comparable](p MultiSelectProps[T]) ui.Node {
-	return ui.ComponentWith(selectMany[T], p)
+	return ui.ComponentWithProps(selectMany[T], p)
 }
 
 func selectMany[T comparable](ctx ui.Context, p MultiSelectProps[T]) ui.Node {
@@ -290,7 +290,7 @@ func selectMany[T comparable](ctx ui.Context, p MultiSelectProps[T]) ui.Node {
 	}
 	var popup ui.Node
 	if open.Get() {
-		popup = ui.ComponentWith(optionList[T], optionListProps[T]{
+		popup = ui.ComponentWithProps(optionList[T], optionListProps[T]{
 			options: p.Options, searchable: p.Searchable, multi: true, pick: toggle,
 			selected: func(x T) bool { return slices.Contains(v.Get(), x) },
 			close:    func() { open.Set(false) },
@@ -313,7 +313,9 @@ type GroupProps[T comparable] struct {
 
 // RadioGroup shows all choices at once. The arrow keys move between them. Its name in
 // stylesheets is "radiogroup".
-func RadioGroup[T comparable](p GroupProps[T]) ui.Node { return ui.ComponentWith(radioGroup[T], p) }
+func RadioGroup[T comparable](p GroupProps[T]) ui.Node {
+	return ui.ComponentWithProps(radioGroup[T], p)
+}
 
 func radioGroup[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -368,7 +370,7 @@ type CheckboxGroupProps[T comparable] struct {
 // CheckboxGroup shows options of which any number can be chosen. Its name in stylesheets is
 // "checkboxgroup".
 func CheckboxGroup[T comparable](p CheckboxGroupProps[T]) ui.Node {
-	return ui.ComponentWith(checkboxGroup[T], p)
+	return ui.ComponentWithProps(checkboxGroup[T], p)
 }
 
 func checkboxGroup[T comparable](ctx ui.Context, p CheckboxGroupProps[T]) ui.Node {
@@ -410,7 +412,7 @@ func checkboxGroup[T comparable](ctx ui.Context, p CheckboxGroupProps[T]) ui.Nod
 
 // Segmented shows a few choices side by side, as one control. Its name in stylesheets is
 // "segmented"; each choice is a "segment".
-func Segmented[T comparable](p GroupProps[T]) ui.Node { return ui.ComponentWith(segmented[T], p) }
+func Segmented[T comparable](p GroupProps[T]) ui.Node { return ui.ComponentWithProps(segmented[T], p) }
 
 func segmented[T comparable](ctx ui.Context, p GroupProps[T]) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -459,7 +461,7 @@ func (p *SliderProps) round(v float64) float64 {
 
 // Slider chooses a number by dragging, or with the arrow keys, Page Up, Page Down, Home and
 // End. Its name in stylesheets is "slider"; its parts are track, range, thumb and value.
-func Slider(p SliderProps) ui.Node { return ui.ComponentWith(slider, p) }
+func Slider(p SliderProps) ui.Node { return ui.ComponentWithProps(slider, p) }
 
 func slider(ctx ui.Context, p SliderProps) ui.Node {
 	p.limits()
@@ -493,7 +495,7 @@ type RangeSliderProps struct {
 
 // RangeSlider chooses two numbers. It looks and works like a Slider with two thumbs; the
 // keyboard moves the one that was used last.
-func RangeSlider(p RangeSliderProps) ui.Node { return ui.ComponentWith(rangeSlider, p) }
+func RangeSlider(p RangeSliderProps) ui.Node { return ui.ComponentWithProps(rangeSlider, p) }
 
 func rangeSlider(ctx ui.Context, p RangeSliderProps) ui.Node {
 	s := SliderProps{ID: p.ID, CSSClasses: p.CSSClasses, Min: p.Min, Max: p.Max, Step: p.Step, Disabled: p.Disabled, Format: p.Format}
@@ -621,7 +623,7 @@ type RatingProps struct {
 
 // Rating chooses a number of stars. Clicking the current one again removes the rating. Its
 // name in stylesheets is "rating"; its part is star.
-func Rating(p RatingProps) ui.Node { return ui.ComponentWith(rating, p) }
+func Rating(p RatingProps) ui.Node { return ui.ComponentWithProps(rating, p) }
 
 func rating(ctx ui.Context, p RatingProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -667,7 +669,7 @@ type SwatchesProps struct {
 
 // ColorSwatches chooses one of some colors. Its name in stylesheets is "swatches"; each color
 // is a part, swatch.
-func ColorSwatches(p SwatchesProps) ui.Node { return ui.ComponentWith(swatches, p) }
+func ColorSwatches(p SwatchesProps) ui.Node { return ui.ComponentWithProps(swatches, p) }
 
 func swatches(ctx ui.Context, p SwatchesProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)

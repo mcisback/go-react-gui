@@ -81,7 +81,7 @@ type TreePlace[K comparable] struct {
 // work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its
 // name in stylesheets is "tree"; its parts are row and dropline. While something would be dropped into a
 // row, it has the class "into".
-func Tree[K comparable](p TreeProps[K]) ui.Node { return ui.ComponentWith(tree[K], p) }
+func Tree[K comparable](p TreeProps[K]) ui.Node { return ui.ComponentWithProps(tree[K], p) }
 
 type treeRow[K comparable] struct {
 	key    K

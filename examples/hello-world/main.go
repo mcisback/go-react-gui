@@ -18,7 +18,7 @@ func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
 func App(ctx ui.Context) ui.Node {
 	return ui.Column(
 		ui.StackProps{Grow: 1, Gap: 8, Align: ui.AlignCenter, Justify: ui.JustifyCenter},
-		ui.ComponentWith(Greeting, GreetingProps{Name: "world"}),
+		ui.ComponentWithProps(Greeting, GreetingProps{Name: "world"}),
 		ui.Text("Rendered on the GPU, written in Go."),
 	)
 }

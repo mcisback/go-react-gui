@@ -279,7 +279,7 @@ func Components(ctx ui.Context) ui.Node {
 	return card("A component with its own stylesheet",
 		ui.Text("LoginButton brings its own look. The switch \"Override\" on the left replaces parts of it with styles of this application."),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-			ui.ComponentWith(components.LoginButton, components.LoginButtonProps{
+			ui.ComponentWithProps(components.LoginButton, components.LoginButtonProps{
 				Label:   "Login",
 				OnClick: func() { clicks.Set(clicks.Get() + 1) },
 			}),
@@ -339,14 +339,14 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		ui.Column(ui.StackProps{CSSClasses: class("sidebar")}, nav...),
 		ui.Column(ui.StackProps{CSSClasses: class("content")},
 			ui.Row(ui.StackProps{CSSClasses: class("toolbar")},
-				ui.ComponentWith(Choice, ChoiceProps{pages, p.Page.Get(), p.Page.Set}),
+				ui.ComponentWithProps(Choice, ChoiceProps{pages, p.Page.Get(), p.Page.Set}),
 				ui.Spacer(),
-				ui.ComponentWith(Choice, ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }}),
+				ui.ComponentWithProps(Choice, ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }}),
 			),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-				ui.ComponentWith(Choice, ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }}),
+				ui.ComponentWithProps(Choice, ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }}),
 				ui.Spacer(),
-				ui.ComponentWith(Choice, ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }}),
+				ui.ComponentWithProps(Choice, ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }}),
 			),
 			ui.Keyed(p.Page.Get(), ui.Component(page)),
 		),
@@ -389,7 +389,7 @@ func main() {
 		ui.UseEffect(ctx, "apply", func() func() { apply(t, s); return nil }, ui.On(s))
 		return ui.ThemeProvider(
 			t,
-			ui.ComponentWith(Shell, ShellProps{settings, current, b.Name()}),
+			ui.ComponentWithProps(Shell, ShellProps{settings, current, b.Name()}),
 		)
 	}
 	err := ui.Run(ui.WindowOptions{

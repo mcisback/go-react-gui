@@ -33,7 +33,7 @@ window and changing the theme all happen below them.
 
 ## Components and props
 
-Without props, use `Component`. With props, use `ComponentWith` and a struct:
+Without props, use `Component`. With props, use `ComponentWithProps` and a struct:
 
 ```go
 func Clock(ctx ui.Context) ui.Node { return ui.Text(time.Now().Format("15:04")) }
@@ -51,7 +51,7 @@ func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
 
 ```go
 ui.Component(Clock)
-ui.ComponentWith(Greeting, GreetingProps{
+ui.ComponentWithProps(Greeting, GreetingProps{
 	Name:     "Ada",
 	Children: []ui.Node{ui.Text("Welcome back.")},
 })
@@ -164,7 +164,7 @@ In lists, places change. Use a key that belongs to the item, never the index:
 ```go
 var rows []ui.Node
 for _, f := range documents {
-	rows = append(rows, ui.Keyed(f.Path, ui.ComponentWith(FileRow, f)))
+	rows = append(rows, ui.Keyed(f.Path, ui.ComponentWithProps(FileRow, f)))
 }
 return ui.Column(ui.StackProps{Gap: 4}, rows...)
 ```
@@ -443,7 +443,7 @@ Create themes, stylesheets and bitmaps once, not in every evaluation.
 
 | React | GoReactGUI |
 | --- | --- |
-| `<Row id={1} />` | `ui.ComponentWith(Row, RowProps{ID: 1})` |
+| `<Row id={1} />` | `ui.ComponentWithProps(Row, RowProps{ID: 1})` |
 | `key={id}` | `ui.Keyed(id, node)` |
 | `useState(0)` | `ui.UseState(ctx, "count", 0)` |
 | `useEffect(fn, [])`, `[a]`, no list | `ui.Once()`, `ui.On(a)`, `ui.Always()` |

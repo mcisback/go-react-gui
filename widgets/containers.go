@@ -90,7 +90,7 @@ type CollapsibleProps struct {
 // Collapsible shows its content only while it is open. Its name in stylesheets is
 // "collapsible"; its parts are header, title and body.
 func Collapsible(p CollapsibleProps, children ...ui.Node) ui.Node {
-	return ui.ComponentWith(collapsible, collapsibleProps{p, children})
+	return ui.ComponentWithProps(collapsible, collapsibleProps{p, children})
 }
 
 type collapsibleProps struct {
@@ -140,7 +140,7 @@ type AccordionProps struct {
 
 // Accordion shows sections of which normally only one is open. Its name in stylesheets is
 // "accordion"; each section is a "collapsible".
-func Accordion(p AccordionProps) ui.Node { return ui.ComponentWith(accordion, p) }
+func Accordion(p AccordionProps) ui.Node { return ui.ComponentWithProps(accordion, p) }
 
 func accordion(ctx ui.Context, p AccordionProps) ui.Node {
 	open := ui.UseBinding(ctx, "open", p.Open, p.Default, p.OnChange)
@@ -182,7 +182,7 @@ type SplitViewProps struct {
 // moved with the arrow keys. The other pane takes the rest. Its name in stylesheets is
 // "splitview"; its parts are pane and handle.
 func SplitView(p SplitViewProps, first, second ui.Node) ui.Node {
-	return ui.ComponentWith(splitView, splitViewProps{p, first, second})
+	return ui.ComponentWithProps(splitView, splitViewProps{p, first, second})
 }
 
 type splitViewProps struct {

@@ -312,7 +312,7 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 }
 ```
 
-And `app.go` becomes short. `ui.ComponentWith` places a component with props:
+And `app.go` becomes short. `ui.ComponentWithProps` places a component with props:
 
 <!-- file: app.go -->
 ```go
@@ -326,11 +326,11 @@ import (
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	water := ui.ComponentWith(counter.Counter, counter.CounterProps{
+	water := ui.ComponentWithProps(counter.Counter, counter.CounterProps{
 		Title: "Water",
 		Goal:  8,
 	})
-	coffee := ui.ComponentWith(counter.Counter, counter.CounterProps{
+	coffee := ui.ComponentWithProps(counter.Counter, counter.CounterProps{
 		Title: "Coffee",
 		Goal:  3,
 	})
@@ -426,7 +426,7 @@ You can also make it for other systems than your own: `greg package -target wind
 
 | | |
 | --- | --- |
-| **Component** | a function that returns a part of the interface. `ui.ComponentWith` places it |
+| **Component** | a function that returns a part of the interface. `ui.ComponentWithProps` places it |
 | **Props** | what is different each time, as a type of your own |
 | **State** | what changes: `ui.UseState`, `Get`, `Set`. A change calls the component again |
 | **Layout** | `ui.Row` and `ui.Column`, inside of each other |

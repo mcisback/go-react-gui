@@ -24,6 +24,8 @@ your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 **`unknown field Classes in struct literal of type ui.StackProps`.** Since version 0.8.0, this property is called `CSSClasses`. greg changes it in your code. Install the new greg, and then upgrade the project:
 `go install github.com/mcisback/go-react-gui/greg@latest`, `greg upgrade`. If greg is older than the project, `go tool greg upgrade` followed by the version in `go.mod` does the same; the message shows the complete command. By hand, replace `Classes:` with `CSSClasses:` in your views. Stylesheets stay as they are.
 
+**The editor crosses out `ui.ComponentWith`.** It is called `ui.ComponentWithProps` now. The former name still works. `greg upgrade` changes it in your code.
+
 **`greg has no command …`, or the list of `greg` lacks a command from the documentation.** The installed greg is older than the project. Up to version 0.7.0, greg does not tell you. Compare the two lines of `greg version`, and update the installed one:
 `go install github.com/mcisback/go-react-gui/greg@latest`. If `greg version` still shows the old number afterwards, there are two of them, and the terminal finds the wrong one: `which -a greg` lists them (`where greg` on Windows). Delete the old one. Until then, `go tool greg …` always
 uses the version of the project.
@@ -51,7 +53,7 @@ and `go tool greg styles build -check` in CI.
 
 **`the id is already used by …`.** Two hooks of a component have the same id. This also happens if a
 component is called like a function, `Row(ctx, p)`, instead of placed with
-`ui.ComponentWith(Row, p)`.
+`ui.ComponentWithProps(Row, p)`.
 
 **`called outside the evaluation of component …`.** A hook was called in a handler, an effect or a
 goroutine. Call it in the component and use its result there.

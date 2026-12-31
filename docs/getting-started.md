@@ -149,7 +149,7 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 Controls such as `Checkbox` do not change by themselves. They tell what the user wants, and show
 what you pass as `Checked`. That way there is only one truth: your state.
 
-In `App`, place the component with `ComponentWith`, and give each row a key:
+In `App`, place the component with `ComponentWithProps`, and give each row a key:
 
 ```go
 func App(ctx ui.Context) ui.Node {
@@ -160,7 +160,7 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, item := range items.Get() {
-		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(ItemRow, ItemRowProps{
+		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWithProps(ItemRow, ItemRowProps{
 			Item: item,
 			OnToggle: func(done bool) {
 				items.Update(func(old []Item) []Item {

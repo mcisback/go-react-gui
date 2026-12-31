@@ -23,7 +23,7 @@
 // # Components
 //
 // A component is a function taking a Context and, optionally, props. Place one
-// inside another with Component or ComponentWith rather than calling it
+// inside another with Component or ComponentWithProps rather than calling it
 // directly: a direct call works, but shares the caller's identity and hooks.
 //
 // # Threads

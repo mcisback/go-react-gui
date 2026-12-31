@@ -124,9 +124,9 @@ var kinds = []*kind{
 			if g.Controller {
 				return g.steps("ui.Component("+g.place()+")", "forms.md")
 			}
-			s := g.steps("ui.ComponentWith("+g.place()+", "+g.place()+"Props{})", "forms.md")
+			s := g.steps("ui.ComponentWithProps("+g.place()+", "+g.place()+"Props{})", "forms.md")
 			data := strings.TrimSuffix(g.place(), g.Name) + g.Data
-			s.handled = fmt.Sprintf(`ui.ComponentWith(%s, %[1]sProps{
+			s.handled = fmt.Sprintf(`ui.ComponentWithProps(%s, %[1]sProps{
 	Initial: %s{}, // what is in the fields at the beginning
 	Save: func(v %[2]s) error { log.Print("save"); return nil },
 	OnSaved: func(v %[2]s) { log.Print("saved") },
@@ -184,8 +184,8 @@ func (g *generated) whileOpen(page string, events ...event) steps {
 		lines += "On" + e.name + ": " + strings.Join(strings.Fields(e.handler(g.Name)), " ") + ", "
 	}
 	s.node = g.local()
-	s.setup = whileOpen(g.Kebab, g.local(), "ui.ComponentWith("+g.place()+", "+g.place()+"Props{OnClose: func() { open.Set(false) }})")
-	s.handled = "ui.ComponentWith(" + g.place() + ", " + g.place() + "Props{" + lines + "OnClose: func() { open.Set(false) }})"
+	s.setup = whileOpen(g.Kebab, g.local(), "ui.ComponentWithProps("+g.place()+", "+g.place()+"Props{OnClose: func() { open.Set(false) }})")
+	s.handled = "ui.ComponentWithProps(" + g.place() + ", " + g.place() + "Props{" + lines + "OnClose: func() { open.Set(false) }})"
 	s.reports = append(events, event{"Close", "func()", "when the user wants to close it; stop rendering it then"})
 	return s
 }
@@ -349,7 +349,7 @@ func (c *cli) generate(k *kind, t *place, fields []string, with extras, base str
 			call := g.Name + ")"
 			g.Call = "ui.Component(" + call
 			if props := g.properties(k.name); props != "" {
-				g.Call = "ui.ComponentWith(" + g.Name + ", " + props + ")"
+				g.Call = "ui.ComponentWithProps(" + g.Name + ", " + props + ")"
 			}
 			g.Groups = [][]string{{"testing"}, {framework + "/backend/headless", framework + "/ui"}}
 			add("component_test.go", snake(g.Name)+"_test.go")

@@ -83,7 +83,7 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, item := range items.Get() {
-		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(ItemRow, ItemRowProps{
+		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWithProps(ItemRow, ItemRowProps{
 			Item: item,
 			OnToggle: func(done bool) {
 				items.Update(func(old []Item) []Item {

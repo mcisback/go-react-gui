@@ -127,7 +127,7 @@ func TestKeyedChildrenKeepTheirState(t *testing.T) {
 		names = UseState(ctx, "names", "a b c")
 		var items []Node
 		for name := range strings.FieldsSeq(names.Get()) {
-			items = append(items, Keyed(name, ComponentWith(item, itemProps{name})))
+			items = append(items, Keyed(name, ComponentWithProps(item, itemProps{name})))
 		}
 		return column(items...)
 	})
@@ -156,7 +156,7 @@ func TestUnkeyedChildrenAreMatchedByPosition(t *testing.T) {
 		if step.Get() == 2 {
 			name = "y"
 		}
-		return column(banner, ComponentWith(item, itemProps{name}))
+		return column(banner, ComponentWithProps(item, itemProps{name}))
 	})
 	w.expect("x:x")
 	step.Set(1)
@@ -193,9 +193,9 @@ func TestGenericInstantiationsAreDistinct(t *testing.T) {
 	w := open(t, func(ctx Context) Node {
 		second = UseState(ctx, "second", false)
 		if second.Get() {
-			return ComponentWith(generic[meters], 2)
+			return ComponentWithProps(generic[meters], 2)
 		}
-		return ComponentWith(generic[int], 1)
+		return ComponentWithProps(generic[int], 1)
 	})
 	second.Set(true)
 	w.expect("2/2")
@@ -341,7 +341,7 @@ func TestOnlyAffectedComponentsAreEvaluated(t *testing.T) {
 	}
 	w := open(t, func(ctx Context) Node {
 		counts["app"]++
-		return column(ComponentWith(leaf, "a"), ComponentWith(leaf, "b"))
+		return column(ComponentWithProps(leaf, "a"), ComponentWithProps(leaf, "b"))
 	})
 	states["b"].Set(7)
 	w.expect("a0|b7")
@@ -358,7 +358,7 @@ func TestReusedNodeIsSkipped(t *testing.T) {
 		open_ = UseState(ctx, "open", false)
 		return column(children...)
 	}
-	w := open(t, func(ctx Context) Node { return ComponentWith(frame, []Node{Component(child)}) })
+	w := open(t, func(ctx Context) Node { return ComponentWithProps(frame, []Node{Component(child)}) })
 	open_.Set(true)
 	w.expect("child")
 	if evals != 1 {
@@ -491,7 +491,7 @@ func benchList(b *testing.B, memo bool, update func(rows []row, i int)) {
 			if memo {
 				nodes[i] = Keyed(r.id, Memo(rowComponent, r))
 			} else {
-				nodes[i] = Keyed(r.id, ComponentWith(rowComponent, r))
+				nodes[i] = Keyed(r.id, ComponentWithProps(rowComponent, r))
 			}
 		}
 		return column(nodes...)

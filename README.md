@@ -231,7 +231,7 @@ func Row(ctx ui.Context, p RowProps) ui.Node {
 func List(ctx ui.Context, items []Item) ui.Node {
 	var rows []ui.Node
 	for _, item := range items {
-		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(Row, RowProps{Item: item})))
+		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWithProps(Row, RowProps{Item: item})))
 	}
 	return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
 }

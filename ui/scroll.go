@@ -59,7 +59,7 @@ func (h *ScrollHandle) Reveal(from, to float64) { h.s.Reveal(from, to) }
 // Its name in stylesheets is "scroll"; its parts are content and thumb. All children are
 // evaluated and laid out, visible or not. For long lists, use VirtualList.
 func ScrollView(p ScrollProps, children ...Node) Node {
-	return ComponentWith(scrollView, scrollProps{p, children})
+	return ComponentWithProps(scrollView, scrollProps{p, children})
 }
 
 type scrollProps struct {
@@ -188,7 +188,7 @@ type VirtualListProps struct {
 //
 // A row loses its state when it is scrolled out of sight. Keep in the application what
 // must survive that.
-func VirtualList(p VirtualListProps) Node { return ComponentWith(virtualList, p) }
+func VirtualList(p VirtualListProps) Node { return ComponentWithProps(virtualList, p) }
 
 const overscan = 4 // rows beyond the visible ones
 

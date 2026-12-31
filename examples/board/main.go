@@ -125,7 +125,7 @@ func App(ctx ui.Context) ui.Node {
 	if !settings.Get() {
 		var columns []ui.Node
 		for _, name := range doc.Get().Columns {
-			columns = append(columns, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{doc, name, remove})))
+			columns = append(columns, ui.Keyed(name, ui.ComponentWithProps(Column, ColumnProps{doc, name, remove})))
 		}
 		content = ui.Fragment(
 			ui.Row(ui.StackProps{CSSClasses: kit.Class("columns")}, columns...),
@@ -203,7 +203,7 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 		Key:   func(c Card) int { return c.ID },
 		Drag:  true,
 		Item: func(c Card) ui.Node {
-			return ui.ComponentWith(CardView, CardProps{p, c})
+			return ui.ComponentWithProps(CardView, CardProps{p, c})
 		},
 		OnMove: func(from, to int) { put(cards[from], to) },
 		OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]Card)[0], at) },

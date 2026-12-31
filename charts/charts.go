@@ -121,7 +121,7 @@ type ChartProps struct {
 //
 // Replace slices instead of changing them in place; appending is fine. The chart takes the
 // height that it is given, so set Style.Height, or let it grow.
-func Chart(p ChartProps) ui.Node { return ui.ComponentWith(chart, p) }
+func Chart(p ChartProps) ui.Node { return ui.ComponentWithProps(chart, p) }
 
 // spot is a value that the user points at.
 type spot struct {

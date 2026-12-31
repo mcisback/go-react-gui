@@ -220,7 +220,7 @@ type SortableProps[T any, K comparable] struct {
 //
 // Its name in stylesheets is "sortable"; its parts are item and dropline.
 func Sortable[T any, K comparable](p SortableProps[T, K]) ui.Node {
-	return ui.ComponentWith(sortable[T, K], p)
+	return ui.ComponentWithProps(sortable[T, K], p)
 }
 
 func sortable[T any, K comparable](ctx ui.Context, p SortableProps[T, K]) ui.Node {
@@ -332,7 +332,7 @@ type FileDropProps struct {
 //
 // Its name in stylesheets is "filedrop"; its parts are icon, text, hint and problem. While files are over
 // it, it is :drop-over, and as soon as they are over the window, :drop-ready.
-func FileDrop(p FileDropProps) ui.Node { return ui.ComponentWith(fileDrop, p) }
+func FileDrop(p FileDropProps) ui.Node { return ui.ComponentWithProps(fileDrop, p) }
 
 func fileDrop(ctx ui.Context, p FileDropProps) ui.Node {
 	window := ui.UseWindow(ctx)

@@ -41,7 +41,7 @@ go run github.com/mcisback/go-react-gui/examples/gallery@latest
 | [Files and folders](files.md) | `Explorer`, `FolderTree`, `PathBreadcrumb`, `Preview`, `FileDrop` |
 | [Drawing and your own controls](drawing.md) | `Canvas`, and how to make more |
 
-`Component`, `ComponentWith`, `Keyed`, `Fragment` and `Memo` put components into the tree; see [Components, state and effects](../components.md). `Scoped` and
+`Component`, `ComponentWithProps`, `Keyed`, `Fragment` and `Memo` put components into the tree; see [Components, state and effects](../components.md). `Scoped` and
 `ThemeProvider` are about [styling](../styling.md).
 
 All of them are tested with mouse and keyboard, in all themes, light and dark, and work with both [backends](../windows.md#choosing-a-backend). The API can still

@@ -18,7 +18,7 @@ import (
 
 // TestCatalogIsComplete compares the catalog with the source code and the guide.
 func TestCatalogIsComplete(t *testing.T) {
-	placed := []string{"Component", "ComponentWith", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider", "ButtonWith"}
+	placed := []string{"Component", "ComponentWithProps", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider", "ButtonWith"}
 	exists := map[string]bool{}
 	for _, pkg := range []string{"ui", "widgets", "charts", "files"} {
 		files, _ := filepath.Glob("../../" + pkg + "/*.go")
@@ -26,13 +26,13 @@ func TestCatalogIsComplete(t *testing.T) {
 			if strings.HasSuffix(name, "_test.go") {
 				continue
 			}
-			f, err := parser.ParseFile(token.NewFileSet(), name, nil, 0)
+			f, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.ParseComments)
 			if err != nil {
 				t.Fatal(err)
 			}
 			for _, d := range f.Decls {
 				d, ok := d.(*ast.FuncDecl)
-				if !ok || d.Recv != nil || !d.Name.IsExported() || slices.Contains(placed, d.Name.Name) {
+				if !ok || strings.Contains(d.Doc.Text(), "\nDeprecated: ") || d.Recv != nil || !d.Name.IsExported() || slices.Contains(placed, d.Name.Name) {
 					continue
 				}
 				node := isUI(results(d), "Node")
@@ -525,7 +525,7 @@ func TestQuestions(t *testing.T) {
 	healthy(t, dir)
 
 	out, code := fast(t, filepath.Join(dir, "pages"), "", "list:components")
-	for _, want := range []string{"App ", "ui.Component(loginbutton.LoginButton)", "components/loginbutton/login_button.go:", "ui.ComponentWith(notetextarea.NoteTextArea, …)", "admin.Users", "Lists, trees and tables", "DataGrid"} {
+	for _, want := range []string{"App ", "ui.Component(loginbutton.LoginButton)", "components/loginbutton/login_button.go:", "ui.ComponentWithProps(notetextarea.NoteTextArea, …)", "admin.Users", "Lists, trees and tables", "DataGrid"} {
 		if code != 0 || !strings.Contains(out, want) {
 			t.Errorf("list:components lacks %q:\n%s", want, out)
 		}

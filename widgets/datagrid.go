@@ -134,7 +134,7 @@ type DataGridProps[T any, K comparable] struct {
 // Its name in stylesheets is "datagrid"; its parts are header, heads, column, filters, filter, row,
 // group, frozen, cell, summary, resizer and dropline. The current cell has the class "current".
 func DataGrid[T any, K comparable](p DataGridProps[T, K]) ui.Node {
-	return ui.ComponentWith(dataGrid[T, K], p)
+	return ui.ComponentWithProps(dataGrid[T, K], p)
 }
 
 // ColumnMenu is a button with a menu for showing and hiding columns.

@@ -320,7 +320,7 @@ func TestTutorial(t *testing.T) {
 }
 
 // placed are functions of ui that only place other components in the tree.
-var placed = []string{"Component", "ComponentWith", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider"}
+var placed = []string{"Component", "ComponentWithProps", "Keyed", "Fragment", "Memo", "Scoped", "ThemeProvider"}
 
 // TestWidgetGuide makes sure that every component is listed, and shown with an example.
 func TestWidgetGuide(t *testing.T) {
@@ -345,13 +345,13 @@ func TestWidgetGuide(t *testing.T) {
 			if strings.HasSuffix(name, "_test.go") {
 				continue
 			}
-			f, err := parser.ParseFile(token.NewFileSet(), name, nil, 0)
+			f, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.ParseComments)
 			if err != nil {
 				t.Fatal(err)
 			}
 			for _, d := range f.Decls {
 				f, ok := d.(*ast.FuncDecl)
-				if !ok || f.Recv != nil || !f.Name.IsExported() || f.Type.Results == nil {
+				if !ok || f.Recv != nil || !f.Name.IsExported() || f.Type.Results == nil || strings.Contains(f.Doc.Text(), "\nDeprecated: ") {
 					continue
 				}
 				result := ""

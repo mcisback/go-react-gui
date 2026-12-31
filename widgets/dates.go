@@ -68,7 +68,7 @@ type CalendarProps struct {
 // Calendar chooses a date from a month. The arrow keys move by days and weeks, Page Up and Page
 // Down by months, Home and End within the month, and Enter chooses. Its name in stylesheets is
 // "calendar"; its parts are header, weekday and day.
-func Calendar(p CalendarProps) ui.Node { return ui.ComponentWith(calendar, p) }
+func Calendar(p CalendarProps) ui.Node { return ui.ComponentWithProps(calendar, p) }
 
 func calendar(ctx ui.Context, p CalendarProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -215,7 +215,7 @@ type DatePickerProps struct {
 
 // DatePicker shows a date, and a Calendar after a click. In stylesheets it is a "select" with
 // the class "date".
-func DatePicker(p DatePickerProps) ui.Node { return ui.ComponentWith(datePicker, p) }
+func DatePicker(p DatePickerProps) ui.Node { return ui.ComponentWithProps(datePicker, p) }
 
 func datePicker(ctx ui.Context, p DatePickerProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
@@ -254,7 +254,7 @@ type TimeInputProps struct {
 
 // TimeInput is a field for a time of day. It understands "9", "930", "9:30" and "9:30 pm", and
 // the arrow keys change it. Its name in stylesheets is "timeinput".
-func TimeInput(p TimeInputProps) ui.Node { return ui.ComponentWith(timeInput, p) }
+func TimeInput(p TimeInputProps) ui.Node { return ui.ComponentWithProps(timeInput, p) }
 
 func formatTime(d time.Duration, hours12 bool) string {
 	t := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC).Add(d)

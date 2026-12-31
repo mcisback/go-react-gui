@@ -102,7 +102,7 @@ next:
 				continue next
 			}
 		}
-		cards = append(cards, ui.Keyed(d.Name, ui.ComponentWith(DemoCard, d)))
+		cards = append(cards, ui.Keyed(d.Name, ui.ComponentWithProps(DemoCard, d)))
 	}
 	title := page.Get()
 	if len(words) > 0 {

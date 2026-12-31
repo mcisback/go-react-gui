@@ -453,7 +453,7 @@ func TestTabs(t *testing.T) {
 			names := ui.UseState(ctx, "names", []string{"A", "B", "C"})
 			var items []TabItem
 			for _, n := range names.Get() {
-				items = append(items, TabItem{Label: n, Closable: true, Disabled: n == "B", Content: ui.ComponentWith(counter, "page "+n)})
+				items = append(items, TabItem{Label: n, Closable: true, Disabled: n == "B", Content: ui.ComponentWithProps(counter, "page "+n)})
 			}
 			return Tabs(TabsProps{Items: items, Keep: keep, OnMove: func(from, to int) { names.Set(Move(names.Get(), from, to)) },
 				OnClose: func(id string) {

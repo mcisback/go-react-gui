@@ -44,7 +44,7 @@ type WindowProps struct {
 // ErrUnsupported is reported to WindowOptions.OnError and nothing is shown.
 func SubWindow(p WindowProps, children ...Node) Node {
 	p.children = children
-	return ComponentWith(subWindow, p)
+	return ComponentWithProps(subWindow, p)
 }
 
 func subWindow(ctx Context, p WindowProps) Node {

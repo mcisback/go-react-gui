@@ -24,7 +24,7 @@ type HoverCardProps struct {
 // HoverCard shows more about its child while the pointer is on it or, unless Passive is set, on
 // the card itself.
 func HoverCard(p HoverCardProps, content ...ui.Node) ui.Node {
-	return ui.ComponentWith(hoverCard, hoverCardProps{p, content})
+	return ui.ComponentWithProps(hoverCard, hoverCardProps{p, content})
 }
 
 type hoverCardProps struct {
@@ -76,7 +76,7 @@ type PopoverProps struct {
 
 // Popover shows a panel next to a button. In stylesheets it is a "popup" with the class
 // "popover".
-func Popover(p PopoverProps) ui.Node { return ui.ComponentWith(popover, p) }
+func Popover(p PopoverProps) ui.Node { return ui.ComponentWithProps(popover, p) }
 
 func popover(ctx ui.Context, p PopoverProps) ui.Node {
 	open := ui.UseBinding(ctx, "open", p.Open, false, nil)
@@ -153,7 +153,7 @@ type ConfirmDialogProps struct {
 
 // ConfirmDialog asks a question. The button for confirming has the focus, unless that would
 // be destructive.
-func ConfirmDialog(p ConfirmDialogProps) ui.Node { return ui.ComponentWith(confirmDialog, p) }
+func ConfirmDialog(p ConfirmDialogProps) ui.Node { return ui.ComponentWithProps(confirmDialog, p) }
 
 func confirmDialog(ctx ui.Context, p ConfirmDialogProps) ui.Node {
 	yes, no := ui.UseFocus(ctx, "yes"), ui.UseFocus(ctx, "no")

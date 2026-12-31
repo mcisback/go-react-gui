@@ -119,7 +119,7 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
+		all = append(all, ui.Keyed(name, ui.ComponentWithProps(Column, ColumnProps{Name: name, Board: board})))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
@@ -213,7 +213,7 @@ func Trash(ctx ui.Context, board ui.State[Board]) ui.Node {
 }
 ```
 
-Show it below the columns, with `ui.ComponentWith(Trash, board)`. The complete file comes in the next step. And the look, at the end of `styles/app.scss`:
+Show it below the columns, with `ui.ComponentWithProps(Trash, board)`. The complete file comes in the next step. And the look, at the end of `styles/app.scss`:
 
 <!-- file: styles/app.scss -->
 ```scss
@@ -282,11 +282,11 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
+		all = append(all, ui.Keyed(name, ui.ComponentWithProps(Column, ColumnProps{Name: name, Board: board})))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
-		ui.ComponentWith(Trash, board),
+		ui.ComponentWithProps(Trash, board),
 	)
 }
 
@@ -306,7 +306,7 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 		Items: cards,
 		Key:   func(c Card) int { return c.ID },
 		Item: func(c Card) ui.Node {
-			return ui.ComponentWith(CardView, CardProps{Card: c, Board: p.Board})
+			return ui.ComponentWithProps(CardView, CardProps{Card: c, Board: p.Board})
 		},
 		// Within this column.
 		OnMove: func(from, to int) { put(cards[from], to) },
