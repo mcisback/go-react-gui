@@ -1,0 +1,6 @@
+.gallery-head { align-items: center; gap: 10px; padding: 18px 24px 12px; }
+.gallery::part(content) { padding: 2px 24px 24px; }
+.demo { gap: 14px; padding: 4px 0; }
+.line { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tall { height: 260px; }
+.surface { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); }
