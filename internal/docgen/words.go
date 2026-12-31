@@ -260,6 +260,8 @@ var specific = map[string]string{
 	"PointerEvent.WindowY": "The position in the window, from the top.",
 	"ScrollEvent.WindowX":  "The position in the window, from the left.",
 	"ScrollEvent.WindowY":  "The position in the window, from the top.",
+	"DropEvent.WindowX":    "The position in the window, from the left.",
+	"DropEvent.WindowY":    "The position in the window, from the top.",
 
 	// headless
 	"Files.Mode":    "Which kind of dialog it is.",

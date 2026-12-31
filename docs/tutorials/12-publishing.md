@@ -149,5 +149,5 @@ All details about packages are in [Icon and packaging](../packaging.md).
 
 ---
 
-🎉 **You have made it through all tutorials.** From here, the [widget guide](../widgets/README.md) and the [recipes](../recipes.md) are the pages that you will need most. If you make something, we would love to see it: open an
+🎉 **Now others can use what you have made.** One more thing that many applications need is drag and drop: the last tutorial builds [a board with cards](13-board.md). After that, the [widget guide](../widgets/README.md) and the [recipes](../recipes.md) are the pages that you will need most. If you make something, we would love to see it: open an
 [issue](https://github.com/mcisback/go-react-gui/issues) with a picture.

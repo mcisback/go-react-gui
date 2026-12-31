@@ -36,9 +36,9 @@ go run github.com/mcisback/go-react-gui/examples/gallery@latest
 | [Menus and commands](menus.md) | `Shortcuts`, `MenuBar`, `Toolbar`, `StatusBar`, `ContextMenu`, `Menu`, `CommandPalette` |
 | [Dialogs, messages and popups](overlays.md) | `Dialog`, `ConfirmDialog`, `Drawer`, `Toaster`, `UseToasts`, `Tooltip`, `HoverCard`, `Popover`, `Popup`, `SubWindow` |
 | [Feedback](feedback.md) | `Alert`, `Badge`, `Chip`, `EmptyState`, `ProgressBar`, `CircularProgress`, `Spinner`, `Skeleton`, `SkeletonText`, `Sparkline` |
-| [Lists, trees and tables](collections.md) | `List`, `Tree`, `DataGrid`, `ColumnMenu` |
+| [Lists, trees and tables](collections.md) | `List`, `Tree`, `DataGrid`, `ColumnMenu`, `Sortable` |
 | [Charts](charts.md) | `Chart`, `Pie`, `Heatmap`, `Gauge` |
-| [Files and folders](files.md) | `Explorer`, `FolderTree`, `PathBreadcrumb`, `Preview` |
+| [Files and folders](files.md) | `Explorer`, `FolderTree`, `PathBreadcrumb`, `Preview`, `FileDrop` |
 | [Drawing and your own controls](drawing.md) | `Canvas`, and how to make more |
 
 `Component`, `ComponentWith`, `Keyed`, `Fragment` and `Memo` put components into the tree; see [Components, state and effects](../components.md). `Scoped` and
@@ -135,7 +135,8 @@ The names:
 | Containers | classes `card` and `stat`; `groupbox`, `descriptions`, `avatar`, `collapsible`, `accordion`, `splitview` |
 | Overlays | `backdrop`, `dialog`, `drawer`, `popup.popover`, `popup.tooltip`, `toast` |
 | Feedback | classes `alert` and `badge`; `chip`, `emptystate`, `progress`, `ring`, `spinner`, `skeleton`, `sparkline` |
-| Collections | `list`, `tree`, `datagrid` |
+| Collections | `list`, `tree`, `datagrid`, `sortable` |
+| Dragging | `dragpreview`, `filedrop`; the parts `dropline` of all collections |
 | Charts | `chart`, `pie`, `heatmap`, `gauge` |
 
 The [reference](../reference/widgets.md) names the parts of each component. The rules of the themes are in
@@ -174,7 +175,7 @@ None of this exists yet. The order is that of the plan, not a promise.
 
 | | |
 | --- | --- |
-| **Next** | drag and drop between components; property grid; date ranges in a `DatePicker`; tree with columns; thumbnails; more charts (radar, tree map, funnel) |
+| **Next** | property grid; date ranges in a `DatePicker`; tree with columns; thumbnails; more charts (radar, tree map, funnel) |
 | **Then** | docking and saved workspaces; code editor with highlighting; log, diff and JSON viewers; Markdown; image viewer |
 | **Later** | rich text; node editor and diagrams; Gantt charts and boards; terminal; audio and video in separate modules |
-| **Platform** | accessibility; native menu bar; custom title bars; files dropped by the system |
+| **Platform** | accessibility; native menu bar; custom title bars; dragging files out of the window |

@@ -46,8 +46,8 @@ components are evaluated if state changed, so a handler never acts on something 
 
 `e.X` and `e.Y` are relative to the box, `e.WindowX` and `e.WindowY` to the window.
 
-While a button is held, all events go to where it was pressed, even outside of the window.
-Dragging therefore needs no special support:
+While a button is held, all events go to where it was pressed, even outside of the window. So
+changing a size or a position with the mouse is simple:
 
 ```go
 func Splitter(ctx ui.Context, width ui.State[float64]) ui.Node {
@@ -70,6 +70,9 @@ func Splitter(ctx ui.Context, width ui.State[float64]) ui.Node {
 	})
 }
 ```
+
+To drag *something somewhere*, such as a card to another column or a file into the window, there is
+[Drag and drop](drag-and-drop.md).
 
 For a different look while hovered or pressed, use `:hover` and `:active` in a stylesheet, or
 `BoxProps.Hover` and `Active`. State set in `OnPointerEnter` works, but evaluates the component.

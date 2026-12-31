@@ -644,7 +644,7 @@ Your application is in the folder `dist`. Its name is in `greg.json`; change `na
 
 - Let the user change a text: show an `Input` in the row after a double click (`e.Clicks == 2` in `OnClick` of a `Box`).
 - Add a date with a [`DatePicker`](../widgets/dates.md), and sort by it with `slices.SortFunc`.
-- Let the user drag tasks: use a [`List`](../widgets/collections.md#list) with `OnMove` instead of the `ScrollView`.
+- Let the user drag tasks: use a [`Sortable`](../widgets/collections.md#sortable) with `OnMove` inside of the `ScrollView`.
 - Look at [`examples/tasks`](../../examples/tasks), a larger application of this kind.
 
 Next: [Contacts](04-contacts.md), with a table, forms and dialogs.

@@ -7,7 +7,7 @@
 
 | | |
 | --- | --- |
-| … learn it step by step | [Tutorials](tutorials/README.md): twelve complete applications, from a counter to a file manager |
+| … learn it step by step | [Tutorials](tutorials/README.md): thirteen complete applications, from a counter to a board with cards |
 | … find a component | [Widget guide](widgets/README.md): all of them with pictures and code |
 | … know every option of a component, function or type | [Reference](reference/README.md) |
 | … do something specific | [Recipes](recipes.md): loading, saving, undo, pages, sharing state, opening web pages |
@@ -21,6 +21,7 @@
 - [Layout](layout.md): sizes, space and scrolling
 - [Styling](styling.md): themes, SCSS, animations and effects
 - [Input and focus](input.md): pointer, keyboard, shortcuts and text
+- [Drag and drop](drag-and-drop.md): lists, boards, trees, and files from other applications
 - [Windows, popups and dialogs](windows.md): also the clipboard, closing, and what backends support
 - [Icon and packaging](packaging.md): an application for the Dock, the Explorer and menus
 - [Testing](testing.md): components and whole applications without a display

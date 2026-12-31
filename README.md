@@ -130,6 +130,7 @@ Also: [Install everything](docs/tutorials/01-install.md), [a file manager](docs/
 | [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
 | [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
+| [Drag and drop](docs/drag-and-drop.md) | Lists, boards, trees, files from other applications |
 | [Windows, popups and dialogs](docs/windows.md) | Also the clipboard, and what backends support |
 | [Icon and packaging](docs/packaging.md) | An application for the Dock, the Explorer and menus |
 | [Testing](docs/testing.md) | Components and whole applications without a display |
@@ -162,6 +163,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | --- | --- |
 | `go run ./examples/tasks` | **A complete task manager:** lists, search, editing, undo, keyboard, saving, all themes |
 | `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
+| `go run ./examples/board` | **A board with cards:** drag and drop, also of files |
 | `go run ./examples/gallery` | **All components,** live, with search and the source of each example |
 | `go run ./examples/showcase` | Themes and effects |
 | `go run ./examples/shopping` | The result of [Getting started without greg](docs/getting-started.md) |
@@ -510,7 +512,7 @@ style property or a theme.
 - [x] Charts, file explorer
 - [x] Application icons, packages for macOS, Windows and Linux
 - [x] Command line tool with templates, generators and live changes
-- [ ] Drag and drop, docking, code editor
+- [ ] Docking, code editor
 - [ ] Input methods with a preview in the text
 - [ ] Accessibility
 

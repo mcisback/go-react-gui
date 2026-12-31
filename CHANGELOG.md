@@ -3,6 +3,28 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- [Drag and drop](docs/drag-and-drop.md): `BoxProps.Drag` and `Drop`, with `ui.Drag`, `ui.Drop` and `ui.DropFiles`. What the user drags follows
+  the pointer, lists scroll near their edges, Escape cancels, and it works from one window to another.
+- Files from the Finder, the Explorer and other file managers can be dropped on the window, with both backends.
+- `widgets.Sortable` for boards and lists with items of any size, and `widgets.FileDrop`, an area for files.
+- `List` and `DataGrid`: `Drag`, `OnTaken`, `OnDrop`, `Accept` and `RowDrop` for dragging rows elsewhere and into them. `DataGrid.OnMove` changes the
+  order of the rows.
+- `Tree`: `OnMove` lets the user change the tree, also with Alt and the arrow keys, and `Drag`, `OnDrop` and so on as in lists.
+- `files.Explorer` and `FolderTree`: `Drag` and `OnDrop` for moving and copying files.
+- `:dragging`, `:drop-ready` and `:drop-over` in stylesheets, the cursor `move`, and `ScrollHandle.ContentAt`.
+- For tests: `DragTo`, `Drag` and `DropFiles` of the headless backend.
+- For backends: the events for dropped files, `Capabilities.FileDrop` and `WindowFinder`.
+- An example, `examples/board`, and a [tutorial](docs/tutorials/13-board.md) that builds a board.
+
+### Changed
+
+- `List.OnMove` is called once when the user lets go, and not for each row on the way. A line shows the new place. Several selected rows move
+  together.
+
 ## 0.5.0 (2026-12-31)
 
 greg creates components from everything that is ready-made, and explains how to use them. Applications made with 0.4.0

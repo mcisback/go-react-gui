@@ -21,6 +21,7 @@ step, and shows the whole code, so you can copy it. A program follows all of the
 | 10 | [Your own look](10-your-own-look.md) | themes, dark mode, letting the user choose |
 | 11 | [A file manager](11-file-manager.md) | folders, previews, renaming and deleting |
 | 12 | [Publishing](12-publishing.md) | an icon, packages for macOS, Windows and Linux, automatic builds |
+| 13 | [A board with cards](13-board.md) | drag and drop: cards, a trash can, files from the computer |
 
 There is one more, [without greg](../getting-started.md): a shopping list made with nothing but Go, which shows what greg does for you.
 

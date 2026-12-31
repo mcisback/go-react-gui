@@ -358,6 +358,7 @@ func TestManager(t *testing.T) {
 ## Ideas to continue
 
 - Open files with the program of the system; there is a [recipe](../recipes.md#opening-a-web-page).
+- Move files with the mouse, also from the desktop: [`Drag` and `OnDrop`](../widgets/files.md#explorer).
 - Only show pictures: `Filter: func(e files.Entry) bool { return e.Folder || strings.HasSuffix(e.Name, ".png") }`.
 - Show the content of an archive or a server instead of the disk with [`Read`](../widgets/files.md#something-else-than-the-disk).
 

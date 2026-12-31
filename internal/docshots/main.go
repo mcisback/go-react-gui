@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/mcisback/go-react-gui/internal/tutorial"
@@ -31,6 +32,14 @@ type shot = tutorial.Shot
 
 // only are the names of the wanted pictures; none means all.
 var only []string
+
+// problem reports an error without ending the program at once, because other pictures are being taken.
+func problem(format string, args ...any) {
+	log.Printf(format, args...)
+	failed.Store(true)
+}
+
+var failed atomic.Bool
 
 func wanted(name string) bool { return len(only) == 0 || slices.Contains(only, name) }
 
@@ -48,11 +57,13 @@ func main() {
 	if err != nil || len(pages) == 0 {
 		log.Fatal("run it in the root of the repository")
 	}
+	if os.Args[1] == "widgets" {
+		pages = append(pages, "docs/drag-and-drop.md") // is not only about one component
+	}
 	temp, err := os.MkdirTemp("", "docshots-")
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer os.RemoveAll(temp)
 	queue := make(chan func(display int))
 	var wait sync.WaitGroup
 	for i := range 6 {
@@ -68,7 +79,7 @@ func main() {
 		follow(pages, temp, queue)
 		close(queue)
 		wait.Wait()
-		return
+		finish(temp)
 	}
 	for _, page := range pages {
 		text, err := os.ReadFile(page)
@@ -81,16 +92,28 @@ func main() {
 			continue
 		}
 		binary := build(temp, strings.TrimSuffix(filepath.Base(page), ".md"), program)
+		if binary == "" {
+			continue
+		}
 		for _, s := range shots {
 			queue <- func(display int) {
 				if err := take(display, "widgets", s, nil, binary, s.Name, s.Width, s.Height); err != nil {
-					log.Printf("%s: %v", s.Name, err)
+					problem("%s: %v", s.Name, err)
 				}
 			}
 		}
 	}
 	close(queue)
 	wait.Wait()
+	finish(temp)
+}
+
+func finish(temp string) {
+	os.RemoveAll(temp)
+	if failed.Load() {
+		os.Exit(1)
+	}
+	os.Exit(0)
 }
 
 // collect turns the examples of a page into a program that shows one of them.
@@ -128,12 +151,14 @@ import (
 	"image/color"
 	"log"
 	"math"
+	"slices"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/mcisback/go-react-gui/backend/ebitengine"
+	"github.com/mcisback/go-react-gui/backend/headless"
 	"github.com/mcisback/go-react-gui/charts"
 	"github.com/mcisback/go-react-gui/files"
 	"github.com/mcisback/go-react-gui/icons"
@@ -143,8 +168,8 @@ import (
 )
 
 var _, _, _, _, _, _, _ = fmt.Sprint, image.Rect, color.Black, math.Sin, strings.Join, time.Now, log.Print
-var _, _, _ = icons.Search, charts.Line, files.Roots
-var _ = widgets.Neutral
+var _, _, _, _ = icons.Search, charts.Line, files.Roots, slices.Clone[[]int]
+var _, _ = widgets.Neutral, headless.New
 
 ` + unique(declared.String()) + `
 
@@ -209,7 +234,8 @@ func build(temp, name, program string) string {
 	}
 	binary := filepath.Join(temp, name)
 	if out, err := exec.Command("go", "build", "-overlay", file, "-o", binary, "./internal/docshots/page_"+name).CombinedOutput(); err != nil {
-		log.Fatalf("%s: %v\n%s", name, err, out)
+		problem("%s: %v\n%s", name, err, out)
+		return ""
 	}
 	return binary
 }
@@ -253,14 +279,14 @@ func follow(pages []string, temp string, queue chan func(display int)) {
 				}
 				queue <- func(display int) {
 					if err := take(display, "tutorials", s, []string{"HOME=" + home, "XDG_CONFIG_HOME=" + home}, binary); err != nil {
-						log.Printf("%s: %v", s.Name, err)
+						problem("%s: %v", s.Name, err)
 					}
 				}
 				return nil
 			},
 		})
 		if err != nil {
-			log.Fatalf("%s: %v", page, err)
+			problem("%s: %v", page, err)
 		}
 	}
 }
@@ -354,6 +380,13 @@ func take(display int, folder string, s shot, more []string, binary string, args
 			args = append(args, "sleep", "0.1", "click", "--repeat", "2", "--delay", "60", "1")
 		case "right":
 			args = append(args, "sleep", "0.1", "click", "3")
+		case "hold": // press at the first position and move to the second one
+			var toX, toY int
+			fmt.Sscanf(where, "%d,%d,%d,%d", &x, &y, &toX, &toY)
+			args = append(args, "sleep", "0.1", "mousedown", "1")
+			for i := 1; i <= 8; i++ {
+				args = append(args, "mousemove", fmt.Sprint(2*x+2*(toX-x)*i/8), fmt.Sprint(2*y+2*(toY-y)*i/8), "sleep", "0.04")
+			}
 		case "type":
 			args = []string{"type", "--delay", "15", strings.ReplaceAll(where, "_", " ")}
 		case "key":

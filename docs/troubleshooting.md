@@ -21,6 +21,8 @@ your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 
 **greg behaves like an older version, although I installed a new one.** Each project notes its version of GoReactGUI, and greg uses the same one there, so that everybody who works on it gets the same results. `greg version` shows both. To use the new one in the project, run `greg upgrade`, or `greg upgrade dev` for the development version.
 
+**Something cannot be dropped, although the box has a `Drop`.** The type has to fit exactly. `List`, `DataGrid` and `Sortable` send a slice, so `ui.Drop(func(t Task, …) …)` gets nothing from them: write `func(tasks []Task, …)`. See [Which data goes where](drag-and-drop.md#which-data-goes-where).
+
 **greg asks nothing, but creates an empty component.** Perhaps the project uses greg 0.4.0 or older, which had no questions; see above. Also, greg only asks in a terminal. In other programs, say what you want: `greg make:component --button LoginButton`.
 
 **The questions look simple, without colors and arrows.** gum could not be installed. Do it by hand, `go install github.com/charmbracelet/gum@latest`, to see the reason.

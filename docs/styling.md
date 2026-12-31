@@ -208,6 +208,7 @@ and then the order, as in CSS. Each property is decided on its own. `!important`
 | `a b`, `a > b` | inside, directly inside |
 | `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:disabled`, `:enabled` | set by the framework |
 | `:checked`, `:selected`, `:indeterminate`, `:invalid`, `:read-only` | set by `BoxProps.State` and the controls |
+| `:dragging`, `:drop-ready`, `:drop-over` | [drag and drop](drag-and-drop.md#what-the-user-sees): is being dragged; would accept what is dragged; and has it above |
 | `:not(…)` | with one simple selector |
 | `::part(name)`, `::part(name).class`, `::part(name):hover` | a part of a control or component |
 | `:host`, `:host(…)`, `:root` | |

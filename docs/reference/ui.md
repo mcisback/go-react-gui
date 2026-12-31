@@ -12,9 +12,9 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
-**Functions:** [`Always`](#always) · [`Bind`](#bind) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`ThemeColor`](#themecolor)
+**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Bind`](#bind) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`ThemeColor`](#themecolor)
 
-**Types:** [`Align`](#align) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`Edges`](#edges) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
+**Types:** [`Align`](#align) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
 ## Components
 
@@ -54,6 +54,8 @@ Box is a rectangle that can be styled, react to the pointer and arrange children
 | `OnFocus` | `func()` | Is called when the element gets the keyboard focus. |
 | `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
 | `OnShortcut` | `func(*KeyEvent)` | OnShortcut receives keys that were not handled at the focus, wherever that is, for shortcuts of the whole window. Inner boxes come first. |
+| `Drag` | [`*DragSource`](#dragsource) | Drag lets the user drag the box; see Drag. The primary button has to be pressed on it and moved a little. Boxes inside that follow the pointer themselves with OnPointerMove, such as sliders and text fields, keep it. |
+| `Drop` | [`*DropTarget`](#droptarget) | Drop accepts what the user drags; see Drop and DropFiles. |
 | `Handle` | [`*FocusHandle`](#focushandle) | Handle lets the component focus the box; see UseFocus. |
 | `Draw` | `func(*Painter)` | Draw paints on the background of the box, below its children. It is called each time the window is painted; see Canvas. |
 
@@ -634,6 +636,22 @@ UseWindow returns the window that shows the component.
 
 ## Functions
 
+### Accepts
+
+```go
+func Accepts[T any](e *DropEvent) bool
+```
+
+Accepts is a DropTarget.Accept for data of type T.
+
+### AcceptsFiles
+
+```go
+func AcceptsFiles(e *DropEvent) bool
+```
+
+AcceptsFiles is a DropTarget.Accept for files of other applications.
+
 ### Always
 
 ```go
@@ -665,6 +683,48 @@ func Dispatch(ctx Context, fn func())
 ```
 
 Dispatch runs fn on the UI thread before the next frame. Unlike other uses of a Context, it is allowed at any time and from any goroutine. Updates made inside fn appear together.
+
+### Drag
+
+```go
+func Drag(data any) *DragSource
+```
+
+Drag lets the user drag a box that stands for data. It goes to a box with a Drop for the same type:
+
+```go
+ui.Box(ui.BoxProps{Drag: ui.Drag(task)}, ui.Text(task.Title))
+```
+
+For another picture at the pointer, or to find out how it ended, set the fields of the result, or write a DragSource.
+
+### Drop
+
+```go
+func Drop[T any](onDrop func(data T, e *DropEvent)) *DropTarget
+```
+
+Drop accepts data of type T, which comes from a box with Drag:
+
+```go
+ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { finish(t) })}, ui.Text("Done"))
+```
+
+In stylesheets, the box matches :drop-over while such data is over it.
+
+### DropFiles
+
+```go
+func DropFiles(onDrop func(paths []string, e *DropEvent)) *DropTarget
+```
+
+DropFiles accepts files and folders that the user drags from another application, such as the Finder or the Explorer.
+
+```go
+ui.Box(ui.BoxProps{Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) { open(paths) })}, …)
+```
+
+Around the whole content of a window, it accepts them everywhere.
 
 ### Hex
 
@@ -856,6 +916,7 @@ Capabilities describes what the backend supports.
 | `SystemAppearance` | `bool` | Input.Appearance is reported |
 | `CustomShaders` | `bool` | Reserved. No backend reports it yet. |
 | `Clipboard` | `bool` | The Host is a Clipboard |
+| `FileDrop` | `bool` | Files dropped by other applications are reported |
 | `TextComposition` | `bool` | Text input through input method editors |
 | `MaxTextureSize` | `int` | Longest side of a texture in pixels; 0 means no limit |
 
@@ -962,6 +1023,58 @@ Display describes a monitor.
 | `Width` | `int` | Logical units |
 | `Height` | `int` | Logical units |
 | `Scale` | `float64` | Physical pixels per logical unit |
+
+### DragSource
+
+DragSource describes what the user drags with a box, for BoxProps.Drag. In most cases, the function Drag is all you need.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Data` | `func() any` | Data returns what is dragged, when that begins. Nothing is dragged if it returns nil. |
+| `Preview` | `func() component.Node` | Preview returns what follows the pointer. Without it, that is a picture of the box, for as long as the box exists. If it returns nil, nothing follows the pointer. |
+| `OnEnd` | `func(DropResult)` | OnEnd is called at the end, also if nothing accepted the data or the user pressed Escape. |
+
+### DropEvent
+
+DropEvent describes what the user drags over a box, or drops on it.
+
+| Property | Type | |
+| --- | --- | --- |
+| `X` | `float64` | Relative to the box whose handler is running |
+| `Y` | `float64` | Relative to the box whose handler is running |
+| `WindowX` | `float64` | The position in the window, from the left. |
+| `WindowY` | `float64` | The position in the window, from the top. |
+| `Width` | `float64` | Of the box |
+| `Height` | `float64` | Of the box |
+| `Data` | `any` | Data is what DragSource.Data returned. It is nil if External is set. |
+| `External` | `bool` | External tells that files of another application are dragged, for example of the Finder or the Explorer. What they are is known only when they are dropped. |
+| `Files` | `[]string` | Files are the paths that were dropped, if External is set. |
+| `Over` | `bool` | Over tells that the pointer is over the box. Accept is also asked when dragging begins, to find out what matches :drop-ready. Then it is false, and the position means nothing. |
+| `Mods` | `backend.Modifiers` | Held, as far as the window knows |
+| `Copy` | `bool` | Copy tells that the user wants a copy, by holding Option on macOS or Ctrl elsewhere. It is always set for files of other applications. |
+
+| Method | |
+| --- | --- |
+| `Children() []geom.Rect` | Children returns the places of what is inside of the box, relative to the box, in their order. They tell between which of them something is dropped. Those that are positioned absolutely are left out. |
+
+### DropResult
+
+DropResult tells a DragSource what became of its data.
+
+```go
+type DropResult uint8
+```
+
+### DropTarget
+
+DropTarget describes what a box accepts, for BoxProps.Drop. The functions Drop and DropFiles make the usual ones.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Accept` | `func(*DropEvent) bool` | Accept reports whether the box takes what is dragged. It is called often, so it must be fast. Without it, the box accepts everything. |
+| `OnOver` | `func(*DropEvent)` | OnOver is called when something comes over the box, for each movement there, and when the content of the window moves. Use it to show where something would be inserted. |
+| `OnLeave` | `func()` | OnLeave is called when it is not over the box anymore, also because it was dropped. |
+| `OnDrop` | `func(*DropEvent)` | OnDrop is called when the user drops it on the box. |
 
 ### Edges
 
@@ -1248,6 +1361,7 @@ ScrollHandle controls the position of a ScrollView or VirtualList. Its methods m
 
 | Method | |
 | --- | --- |
+| `ContentAt(windowX, windowY float64) (x, y float64)` | ContentAt converts a position in the window, such as WindowX and WindowY of an event, to one in the content, of which only a part is visible. |
 | `Max() (x, y float64)` | Max returns how far the content can be scrolled. |
 | `Position() (x, y float64)` | Position returns how far the content was scrolled. |
 | `Reveal(from, to float64)` | Reveal scrolls as little as necessary to show the content from one height to another. That happens after the next update, so it also works for something that was just added. |
@@ -1520,6 +1634,14 @@ WindowOptions configures the application window.
 
 ## Constants and variables
 
+Results of dragging.
+
+| Value | |
+| --- | --- |
+| `DropCanceled` | Not dropped, or nothing accepted it |
+| `DropMoved` | It is somewhere else now; remove it here |
+| `DropCopied` | The user wanted a copy; keep it here |
+
 Mouse buttons.
 
 `ButtonPrimary`, `ButtonSecondary`, `ButtonMiddle`
@@ -1568,7 +1690,7 @@ Justifications. The zero value is JustifyStart.
 
 Cursors. The zero value, CursorAuto, uses the cursor of the parent.
 
-`CursorAuto`, `CursorDefault`, `CursorPointer`, `CursorText`, `CursorCrosshair`, `CursorNotAllowed`, `CursorResizeHorizontal`, `CursorResizeVertical`
+`CursorAuto`, `CursorDefault`, `CursorPointer`, `CursorText`, `CursorCrosshair`, `CursorNotAllowed`, `CursorResizeHorizontal`, `CursorResizeVertical`, `CursorMove`
 
 Font weights.
 

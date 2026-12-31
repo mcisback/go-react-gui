@@ -47,6 +47,8 @@ Tests that run in parallel must not share a `Theme` that they change.
 | --- | --- |
 | `w.Click("Save")` | clicks the text; panics with everything that is visible if it is not there |
 | `w.ClickAt(x, y)`, `w.Move(x, y)`, `w.Button(down)` | the pointer |
+| `w.DragTo("Write", "Done")`, `w.Drag(x1, y1, x2, y2)` | [drags](drag-and-drop.md) from one text or position to another |
+| `w.DropFiles(x, y, "/a.png")` | drops files of another application |
 | `w.Type("Milk")` | enters text at the focus |
 | `w.Press(ui.KeyEnter, 0)` | a key, with modifiers: `w.Press(ui.KeyS, ui.ModControl)` |
 | `w.Frame(events...)` | any events, such as scrolling |

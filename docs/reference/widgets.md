@@ -8,13 +8,13 @@ Ready-made components. The [widget guide](../widgets/README.md) shows each of th
 import "github.com/mcisback/go-react-gui/widgets"
 ```
 
-**Components:** [`Accordion`](#accordion) · [`ActionButton`](#actionbutton) · [`Alert`](#alert) · [`Avatar`](#avatar) · [`Badge`](#badge) · [`Breadcrumb`](#breadcrumb) · [`ButtonGroup`](#buttongroup) · [`Calendar`](#calendar) · [`Caption`](#caption) · [`Card`](#card) · [`CheckboxGroup`](#checkboxgroup) · [`Chip`](#chip) · [`CircularProgress`](#circularprogress) · [`Code`](#code) · [`CodeBlock`](#codeblock) · [`Collapsible`](#collapsible) · [`ColorSwatches`](#colorswatches) · [`ColumnMenu`](#columnmenu) · [`CommandPalette`](#commandpalette) · [`ConfirmDialog`](#confirmdialog) · [`ContextMenu`](#contextmenu) · [`CopyButton`](#copybutton) · [`DataGrid`](#datagrid) · [`DatePicker`](#datepicker) · [`DescriptionList`](#descriptionlist) · [`Dialog`](#dialog) · [`Drawer`](#drawer) · [`EmptyState`](#emptystate) · [`ErrorText`](#errortext) · [`Field`](#field) · [`GroupBox`](#groupbox) · [`Heading`](#heading) · [`HoverCard`](#hovercard) · [`IconButton`](#iconbutton) · [`Input`](#input) · [`Kbd`](#kbd) · [`Label`](#label) · [`Link`](#link) · [`List`](#list) · [`Menu`](#menu) · [`MenuBar`](#menubar) · [`MenuButton`](#menubutton) · [`MultiSelect`](#multiselect) · [`NavList`](#navlist) · [`NumberInput`](#numberinput) · [`Pagination`](#pagination) · [`Paragraph`](#paragraph) · [`PinInput`](#pininput) · [`Popover`](#popover) · [`ProgressBar`](#progressbar) · [`Quote`](#quote) · [`RadioGroup`](#radiogroup) · [`RangeSlider`](#rangeslider) · [`Rating`](#rating) · [`SearchInput`](#searchinput) · [`Segmented`](#segmented) · [`Select`](#select) · [`SelectableText`](#selectabletext) · [`Shortcuts`](#shortcuts) · [`Skeleton`](#skeleton) · [`SkeletonText`](#skeletontext) · [`Slider`](#slider) · [`Sparkline`](#sparkline) · [`Spinner`](#spinner) · [`SplitButton`](#splitbutton) · [`SplitView`](#splitview) · [`StatCard`](#statcard) · [`StatusBar`](#statusbar) · [`Steps`](#steps) · [`Tabs`](#tabs) · [`TagInput`](#taginput) · [`TimeInput`](#timeinput) · [`Toaster`](#toaster) · [`ToggleButton`](#togglebutton) · [`Toolbar`](#toolbar) · [`Tooltip`](#tooltip) · [`Tree`](#tree) · [`Truncated`](#truncated)
+**Components:** [`Accordion`](#accordion) · [`ActionButton`](#actionbutton) · [`Alert`](#alert) · [`Avatar`](#avatar) · [`Badge`](#badge) · [`Breadcrumb`](#breadcrumb) · [`ButtonGroup`](#buttongroup) · [`Calendar`](#calendar) · [`Caption`](#caption) · [`Card`](#card) · [`CheckboxGroup`](#checkboxgroup) · [`Chip`](#chip) · [`CircularProgress`](#circularprogress) · [`Code`](#code) · [`CodeBlock`](#codeblock) · [`Collapsible`](#collapsible) · [`ColorSwatches`](#colorswatches) · [`ColumnMenu`](#columnmenu) · [`CommandPalette`](#commandpalette) · [`ConfirmDialog`](#confirmdialog) · [`ContextMenu`](#contextmenu) · [`CopyButton`](#copybutton) · [`DataGrid`](#datagrid) · [`DatePicker`](#datepicker) · [`DescriptionList`](#descriptionlist) · [`Dialog`](#dialog) · [`Drawer`](#drawer) · [`EmptyState`](#emptystate) · [`ErrorText`](#errortext) · [`Field`](#field) · [`FileDrop`](#filedrop) · [`GroupBox`](#groupbox) · [`Heading`](#heading) · [`HoverCard`](#hovercard) · [`IconButton`](#iconbutton) · [`Input`](#input) · [`Kbd`](#kbd) · [`Label`](#label) · [`Link`](#link) · [`List`](#list) · [`Menu`](#menu) · [`MenuBar`](#menubar) · [`MenuButton`](#menubutton) · [`MultiSelect`](#multiselect) · [`NavList`](#navlist) · [`NumberInput`](#numberinput) · [`Pagination`](#pagination) · [`Paragraph`](#paragraph) · [`PinInput`](#pininput) · [`Popover`](#popover) · [`ProgressBar`](#progressbar) · [`Quote`](#quote) · [`RadioGroup`](#radiogroup) · [`RangeSlider`](#rangeslider) · [`Rating`](#rating) · [`SearchInput`](#searchinput) · [`Segmented`](#segmented) · [`Select`](#select) · [`SelectableText`](#selectabletext) · [`Shortcuts`](#shortcuts) · [`Skeleton`](#skeleton) · [`SkeletonText`](#skeletontext) · [`Slider`](#slider) · [`Sortable`](#sortable) · [`Sparkline`](#sparkline) · [`Spinner`](#spinner) · [`SplitButton`](#splitbutton) · [`SplitView`](#splitview) · [`StatCard`](#statcard) · [`StatusBar`](#statusbar) · [`Steps`](#steps) · [`Tabs`](#tabs) · [`TagInput`](#taginput) · [`TimeInput`](#timeinput) · [`Toaster`](#toaster) · [`ToggleButton`](#togglebutton) · [`Toolbar`](#toolbar) · [`Tooltip`](#tooltip) · [`Tree`](#tree) · [`Truncated`](#truncated)
 
 **Hooks:** [`UseForm`](#useform) · [`UseToasts`](#usetoasts)
 
 **Functions:** [`By`](#by) · [`Day`](#day) · [`FormField`](#formfield) · [`Items`](#items) · [`Move`](#move) · [`NewSelection`](#newselection) · [`Options`](#options) · [`WriteCSV`](#writecsv)
 
-**Types:** [`AccordionItem`](#accordionitem) · [`Column`](#column) · [`Command`](#command) · [`Crumb`](#crumb) · [`DateLocale`](#datelocale) · [`DateRange`](#daterange) · [`Detail`](#detail) · [`FieldState`](#fieldstate) · [`Form`](#form) · [`FormOptions`](#formoptions) · [`GridLayout`](#gridlayout) · [`MenuItem`](#menuitem) · [`NavItem`](#navitem) · [`Option`](#option) · [`Problems`](#problems) · [`Range`](#range) · [`Selection`](#selection) · [`SelectionMode`](#selectionmode) · [`Shortcut`](#shortcut) · [`Sorting`](#sorting) · [`TabItem`](#tabitem) · [`Toast`](#toast) · [`Toasts`](#toasts) · [`Tone`](#tone)
+**Types:** [`AccordionItem`](#accordionitem) · [`Column`](#column) · [`Command`](#command) · [`Crumb`](#crumb) · [`DateLocale`](#datelocale) · [`DateRange`](#daterange) · [`Detail`](#detail) · [`FieldState`](#fieldstate) · [`Form`](#form) · [`FormOptions`](#formoptions) · [`GridLayout`](#gridlayout) · [`MenuItem`](#menuitem) · [`NavItem`](#navitem) · [`Option`](#option) · [`Problems`](#problems) · [`Range`](#range) · [`Selection`](#selection) · [`SelectionMode`](#selectionmode) · [`Shortcut`](#shortcut) · [`Sorting`](#sorting) · [`TabItem`](#tabitem) · [`Toast`](#toast) · [`Toasts`](#toasts) · [`Tone`](#tone) · [`TreePlace`](#treeplace)
 
 ## Components
 
@@ -327,7 +327,7 @@ DataGrid shows a table of any length. Only the visible rows are evaluated.
 
 Clicking on a title sorts, dragging it moves the column, and dragging the line next to it changes the width. The arrow keys move between cells, and with Shift they select several rows or, with SelectCells, cells. Ctrl+C, or ⌘C on macOS, copies the selection for use in a spreadsheet.
 
-Its name in stylesheets is "datagrid"; its parts are header, heads, column, filters, filter, row, group, frozen, cell, summary and resizer. The current cell has the class "current".
+Its name in stylesheets is "datagrid"; its parts are header, heads, column, filters, filter, row, group, frozen, cell, summary, resizer and dropline. The current cell has the class "current".
 
 | Property | Type | |
 | --- | --- | --- |
@@ -349,6 +349,12 @@ Its name in stylesheets is "datagrid"; its parts are header, heads, column, filt
 | `OnSelect` | `func(Selection[K])` | Is called when the selection changes. |
 | `OnOpen` | `func(T)` | Enter and double click on cells that cannot be edited |
 | `Menu` | `func(T) []MenuItem` | The context menu of an entry, which a right click opens. |
+| `OnMove` | `func(from, to int)` | OnMove lets the user change the order of the rows by dragging them. It receives the old and the new index in Rows; see Move. It has no effect while the grid is sorted, filtered or grouped, because then the place says nothing about the order. |
+| `Drag` | `bool` | Drag lets the user drag rows to other places. What arrives there is a []T with the selected rows, or the one under the pointer. Neither works with SelectCells, where dragging selects. |
+| `OnTaken` | `func(rows []T)` | OnTaken is called when another place took rows that were dragged there, to remove them here. It is not called if the user wanted a copy. |
+| `OnDrop` | `func(e *ui.DropEvent, at int)` | OnDrop is called when something from elsewhere is dropped, with the index in Rows at which it belongs. While the grid is sorted, filtered or grouped, that is the end. |
+| `Accept` | `func(e *ui.DropEvent) bool` | Accept says what OnDrop takes. By default, that is a []T, so rows of other lists. |
+| `RowDrop` | `func(T) *ui.DropTarget` | RowDrop lets a row itself accept something, such as a folder that takes files. It returns nil for rows that do not. |
 | `Handle` | [`*ui.FocusHandle`](ui.md#focushandle) | See ui.UseFocus |
 | `RowHeight` | `float64` | 0 means 34 |
 | `Loading` | `bool` | Shows that something is in progress. |
@@ -463,6 +469,29 @@ Field adds a label and an explanation or problem to a control. Its name in style
 | `Required` | `bool` | Marks the label |
 | `Help` | `string` | Below the control |
 | `Error` | `string` | Instead of Help |
+| `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
+
+### FileDrop
+
+```go
+func FileDrop(p FileDropProps) ui.Node
+```
+
+FileDrop is an area onto which the user drops files from the Finder, the Explorer or another file manager. A click, Enter or Space opens a dialog for choosing them instead.
+
+Its name in stylesheets is "filedrop"; its parts are icon, text, hint and problem. While files are over it, it is :drop-over, and as soon as they are over the window, :drop-ready.
+
+| Property | Type | |
+| --- | --- | --- |
+| `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
+| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `Text` | `string` | By default "Drop a file here" or "Drop files here" |
+| `Hint` | `string` | Below, for example what kind of files; by default the Extensions |
+| `Icon` | [`*icons.Icon`](icons.md#icon) | By default an arrow |
+| `Extensions` | `[]string` | Extensions limits what is accepted, such as "png" and "jpg". Without them, everything is, also folders. |
+| `Multiple` | `bool` | Multiple accepts more than one file at a time. |
+| `Disabled` | `bool` | Ignores the user, and looks like it. |
+| `OnFiles` | `func(paths []string)` | OnFiles receives the paths. The files stay where they are. |
 | `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 
 ### GroupBox
@@ -583,7 +612,7 @@ Link shows text that can be clicked.
 func List[T any, K comparable](p ListProps[T, K]) ui.Node
 ```
 
-List shows any number of items below each other; only the visible ones are evaluated. The arrow keys, Page Up and Page Down, Home and End move, with Shift they select several, and Space selects one. Its name in stylesheets is "list"; its part is row, which can be :selected, and has the class "current" where the keyboard is.
+List shows any number of items below each other; only the visible ones are evaluated. The arrow keys, Page Up and Page Down, Home and End move, with Shift they select several, and Space selects one. Its name in stylesheets is "list"; its parts are row, which can be :selected, and has the class "current" where the keyboard is, and dropline, which shows where something would be inserted.
 
 | Property | Type | |
 | --- | --- | --- |
@@ -599,7 +628,12 @@ List shows any number of items below each other; only the visible ones are evalu
 | `OnSelect` | `func(Selection[K])` | Is called when the selection changes. |
 | `OnOpen` | `func(T)` | OnOpen is called for Enter and double clicks. |
 | `Menu` | `func(T) []MenuItem` | Menu returns the context menu of an item. |
-| `OnMove` | `func(from, to int)` | OnMove lets the user reorder the list by dragging, or with Alt and the arrow keys. It receives the old and the new index. |
+| `OnMove` | `func(from, to int)` | OnMove lets the user change the order by dragging, or with Alt and the arrow keys. It receives the old and the new index; see Move. If several rows are selected, it is called for each of them. |
+| `Drag` | `bool` | Drag lets the user drag rows to other places. What arrives there is a []T with the selected items, or the one under the pointer. |
+| `OnTaken` | `func(items []T)` | OnTaken is called when another place took items that were dragged there, to remove them here. It is not called if the user wanted a copy. |
+| `OnDrop` | `func(e *ui.DropEvent, at int)` | OnDrop is called when something from elsewhere is dropped, with the index at which it belongs. |
+| `Accept` | `func(e *ui.DropEvent) bool` | Accept says what OnDrop takes. By default, that is a []T, so rows of other lists. |
+| `RowDrop` | `func(T) *ui.DropTarget` | RowDrop lets a row itself accept something, such as a folder that takes files. It returns nil for rows that do not. |
 | `Loading` | `bool` | Shows that something is in progress. |
 | `Empty` | [`ui.Node`](ui.md#node) | Shown if there are no items |
 | `Handle` | [`*ui.ScrollHandle`](ui.md#scrollhandle) | Controls the element from code. It comes from a hook. |
@@ -950,6 +984,33 @@ Slider chooses a number by dragging, or with the arrow keys, Page Up, Page Down,
 | `OnChange` | `func(float64)` | Is called with the new value after the user changed it. |
 | `OnCommit` | `func(float64)` | OnCommit is called when the user lets go, for changes that are expensive. |
 
+### Sortable
+
+```go
+func Sortable[T any, K comparable](p SortableProps[T, K]) ui.Node
+```
+
+Sortable shows items below or next to each other, which the user can put into another order, and drag to another Sortable or List. All items are evaluated. For long lists of rows with equal height, use a List.
+
+Its name in stylesheets is "sortable"; its parts are item and dropline.
+
+| Property | Type | |
+| --- | --- | --- |
+| `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
+| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `Items` | `[]T` | The entries, in this order. |
+| `Key` | `func(T) K` | Identifies an item |
+| `Item` | `func(T) ui.Node` | Item returns the content of an item, such as a card. It can have any size. |
+| `Horizontal` | `bool` | Horizontal puts the items next to each other. |
+| `Gap` | `float64` | Between the items; 0 means 8 |
+| `OnMove` | `func(from, to int)` | OnMove lets the user change the order by dragging, or with Alt and the arrow keys. It receives the old and the new index; see Move. |
+| `Drag` | `bool` | Drag lets the user drag items to other places. What arrives there is a []T with one item. |
+| `OnTaken` | `func(items []T)` | OnTaken is called when another place took an item that was dragged there, to remove it here. It is not called if the user wanted a copy. |
+| `OnDrop` | `func(e *ui.DropEvent, at int)` | OnDrop is called when something from elsewhere is dropped, with the index at which it belongs. |
+| `Accept` | `func(e *ui.DropEvent) bool` | Accept says what OnDrop takes. By default, that is a []T, so items of other lists. |
+| `Empty` | [`ui.Node`](ui.md#node) | Shown if there are no items |
+| `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
+
 ### Sparkline
 
 ```go
@@ -1144,7 +1205,7 @@ Tooltip explains its child after the pointer has rested on it for a moment.
 func Tree[K comparable](p TreeProps[K]) ui.Node
 ```
 
-Tree shows a hierarchy. The right and left arrow keys open and close nodes, all other keys work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its name in stylesheets is "tree"; its part is row.
+Tree shows a hierarchy. The right and left arrow keys open and close nodes, all other keys work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its name in stylesheets is "tree"; its parts are row and dropline. While something would be dropped into a row, it has the class "into".
 
 | Property | Type | |
 | --- | --- | --- |
@@ -1166,6 +1227,12 @@ Tree shows a hierarchy. The right and left arrow keys open and close nodes, all 
 | `OnSelect` | `func(Selection[K])` | Is called when the selection changes. |
 | `OnOpen` | `func(K)` | Enter and double click on a leaf |
 | `Menu` | `func(K) []MenuItem` | The context menu of an entry, which a right click opens. |
+| `OnMove` | `func(keys []K, to TreePlace[K])` | OnMove lets the user drag nodes to another place in the tree, or move one among its siblings with Alt and the arrow keys. A closed node opens when the user waits on it. |
+| `CanMove` | `func(keys []K, to TreePlace[K]) bool` | CanMove limits the places for OnMove. Without it, nodes can go between all others, and into those that have children already. Nodes can never go into themselves. |
+| `Drag` | `bool` | Drag lets the user drag nodes to other places than the tree. What arrives there is a []K with the selected nodes, or the one under the pointer. |
+| `OnTaken` | `func(keys []K)` | OnTaken is called when another place took nodes that were dragged there, to remove them here. It is not called if the user wanted a copy. |
+| `OnDrop` | `func(e *ui.DropEvent, to TreePlace[K])` | OnDrop is called when something from elsewhere is dropped. |
+| `Accept` | `func(e *ui.DropEvent, to TreePlace[K]) bool` | Accept says what OnDrop takes, and where. By default, that is a []K, so nodes of other trees, in the same places as for OnMove. |
 | `RowHeight` | `float64` | 0 means 28 |
 | `Empty` | [`ui.Node`](ui.md#node) | Is shown if there are no entries. |
 | `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
@@ -1569,6 +1636,17 @@ type Tone string
 | `Success` | Something that went well. |
 | `Warning` | Something to be careful with. |
 | `Danger` | Something that destroys or failed. |
+
+### TreePlace
+
+TreePlace is a place among the nodes of a Tree.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Parent` | `K` | Parent is the node that contains the place. |
+| `Top` | `bool` | Top tells that the place is among the roots, so there is no Parent. |
+| `Index` | `int` | Index is the place among the children of Parent, or among the roots. The nodes that are moved do not count, so take them out first and insert them at Index then. |
+| `Into` | `bool` | Into tells that the user pointed at Parent itself, not at a place between its children. Index is then behind the last one that is known. |
 
 ## Constants and variables
 

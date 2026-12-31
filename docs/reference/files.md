@@ -12,7 +12,7 @@ import "github.com/mcisback/go-react-gui/files"
 
 **Functions:** [`FormatSize`](#formatsize) · [`IconFor`](#iconfor) · [`ReadFolder`](#readfolder) · [`Roots`](#roots)
 
-**Types:** [`Entry`](#entry) · [`Reader`](#reader)
+**Types:** [`Dropped`](#dropped) · [`Entry`](#entry) · [`Reader`](#reader)
 
 ## Components
 
@@ -38,6 +38,8 @@ Explorer shows the content of a folder, with the way to it, buttons for going ba
 | `OnSelect` | `func([]Entry)` | Is called with the selected entries. |
 | `OnOpen` | `func(Entry)` | A file was opened with Enter or a double click |
 | `Menu` | `func(selected []Entry, refresh func()) []widgets.MenuItem` | Menu returns the context menu for the selected entries. Actions that change files are yours; call refresh afterwards. |
+| `Drag` | `bool` | Drag lets the user drag entries to other places. What arrives there is an []Entry. |
+| `OnDrop` | `func(d Dropped, refresh func())` | OnDrop is called when the user drops files on a folder of the list, or elsewhere for the visible folder. They come from an Explorer with Drag, or from another application. Moving or copying them is yours, depending on e.Copy; call refresh afterwards. Files that are already in the folder, and folders on themselves, are not accepted. |
 | `Tools` | [`[]ui.Node`](ui.md#node) | Tools are shown next to the search field. |
 | `Read` | [`Reader`](#reader) | Read replaces ReadFolder, for archives, servers and tests. |
 | `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
@@ -59,6 +61,7 @@ FolderTree shows folders as a tree. Each is read when it is opened, in the backg
 | `Default` | `string` | The folder that is selected at the beginning, if `Value` is not set. |
 | `OnChange` | `func(string)` | Is called with the new value after the user changed it. |
 | `ShowHidden` | `bool` | Also shows files and folders whose names begin with a dot. |
+| `OnDrop` | `func(d Dropped, refresh func())` | OnDrop is called when the user drops files on a folder; see ExplorerProps. |
 | `Read` | [`Reader`](#reader) | Where the folders come from; `nil` means the disk. |
 | `Style` | [`ui.Style`](ui.md#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 
@@ -113,6 +116,16 @@ func Roots() (out []string)
 Roots returns the home folder and the roots of the file system.
 
 ## Types
+
+### Dropped
+
+Dropped are files that the user dropped on a folder.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Paths` | `[]string` | Of files and folders |
+| `Folder` | `string` | Into which they should go |
+| `Copy` | `bool` | Copy tells to keep the originals. It is always set for files of other applications. |
 
 ### Entry
 

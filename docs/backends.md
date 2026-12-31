@@ -121,7 +121,8 @@ its own `Application`, `Host`, frames and textures, all on the same UI thread:
   which it needs `EventFocusLost` when the whole application loses the focus. Without the
   `Popups` capability it draws popups inside the window itself.
 
-`Dialogs` and `TextInput` are optional as well.
+`Dialogs` and `TextInput` are optional as well. So is `WindowFinder`: a `Host` that knows where the windows are lets the
+user drag something from one to another. Return nil if the system does not tell.
 
 ## Input
 
@@ -131,6 +132,9 @@ its own `Application`, `Host`, frames and textures, all on the same UI thread:
 - `Key` stands for a position on a US keyboard. Report repeats with `Repeat` set.
 - Characters are reported separately as `EventText`, after layout, dead keys and input
   methods had their say.
+- If the user drags files of another application over the window, report `EventDragOver` for each movement, and then either
+  `EventDragLeave`, or `EventDropFile` for each path and `EventDrop`. Set the capability `FileDrop`. A backend that only
+  learns of the drop leaves the first one out.
 - Scrolling is positive towards the end of the content. One notch of a wheel is about
   40 units.
 
