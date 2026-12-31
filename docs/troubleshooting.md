@@ -19,6 +19,10 @@
 **`greg: command not found`.** After `go install`, programs are in the folder `bin` below `go env GOPATH`. Add it to
 your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`.
 
+**greg asks nothing, but creates an empty component.** It only asks in a terminal. In other programs, say what you want: `greg make:component --button LoginButton`.
+
+**The questions look simple, without colors and arrows.** gum could not be installed. Do it by hand, `go install github.com/charmbracelet/gum@latest`, to see the reason.
+
 **`no such tool "greg"`.** Add it to your module: `go get -tool github.com/mcisback/go-react-gui/greg`.
 
 **`undefined: ThemeStyles`.** The stylesheet was not compiled yet. Run `greg styles build`, as

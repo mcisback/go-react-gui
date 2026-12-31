@@ -7,8 +7,11 @@ it, and makes packages that can be installed.
 - [A project in a minute](#a-project-in-a-minute)
 - [What a project consists of](#what-a-project-consists-of)
 - [Working on it: greg dev](#working-on-it-greg-dev)
-- [Generating code](#generating-code)
+- [Creating components](#creating-components)
+- [Generating other code](#generating-other-code)
+- [What components are there?](#what-components-are-there)
 - [Building and packaging](#building-and-packaging)
+- [Questions, and scripts without them](#questions-and-scripts-without-them)
 - [All commands](#all-commands)
 - [If greg does not work](#if-greg-does-not-work)
 - [Versions](#versions)
@@ -92,11 +95,126 @@ the generated `*_styles.go` files.
 It ends when you close the window or press Ctrl+C. Arguments for the application follow after `--`:
 `greg dev -- -verbose`.
 
-## Generating code
+## Creating components
+
+Say what you want to have, and greg finds out the rest:
+
+```sh
+greg make:component LoginButton
+```
+
+```text
+LoginButton sounds like a button. Do you want to create a button?
+
+   Yes        No
+```
+
+If there are several kinds, you choose one. The last choice is always an empty component of your own:
+
+```text
+Which one?
+> Button: a button with a text
+  ActionButton: a button with an icon that can show progress
+  IconButton: a button that is only an icon
+  ToggleButton: a button that stays pressed
+  …
+  Custom component: an empty one, which you fill yourself
+```
+
+With *No*, you see all ready-made components, and can search them by typing. greg always asks before it decides, so `VolumeButton` can also become a slider.
+
+**It knows all of them**, by many names: `LoginTextArea` is a text area, `NameInputText` an input, `BirthdayPicker` a choice of pickers, `UsersTable` a data grid, `SalesBarChart` a chart with bars, `MainSidebar` a
+navigation. The text comes from the name, too: the button says *Login*. And `DeleteButton` is red, `SaveButton` can have the right icon, and `LoginPassword` shows dots.
+
+### How to use it
+
+greg writes the file, and then tells you exactly what to do with it, with the names of *your* project:
+
+```text
+  created  components/login_button.go
+
+1. Import the package in the file where you want to use it:
+
+    import "todo-app-test/components"
+
+2. Put it between the other elements of a page, window or dialog, for example in App (app.go:11):
+
+    return ui.Column(ui.StackProps{Gap: 12},
+        ui.Text("Something above"),
+        ui.Component(components.LoginButton), // here
+    )
+
+3. Decide what happens. In components/login_button.go, replace the call of log.Print:
+
+    onClick      runs on a click, and on Enter or Space
+
+4. To react to the pointer, put a box around it. (For another look only, use &:hover in a stylesheet.)
+
+    ui.Box(ui.BoxProps{
+        OnPointerEnter: func(*ui.PointerEvent) { log.Print("the pointer is here") },
+        OnPointerLeave: func(*ui.PointerEvent) { log.Print("the pointer has gone") },
+    }, ui.Component(components.LoginButton))
+```
+
+The file is short, and yours to change:
+
+```go
+// LoginButton is a button with a text.
+func LoginButton(ctx ui.Context) ui.Node {
+	// onClick runs on a click, and on Enter or Space.
+	onClick := func() {
+		log.Print("LoginButton: click")
+	}
+
+	return ui.ButtonWith(ui.ButtonProps{Text: "Login", OnClick: onClick})
+}
+```
+
+### Events and values
+
+There are two ways to handle events, and greg takes the one that fits:
+
+- **In the component,** like above. It is complete in itself, and placed with `ui.Component`.
+- **Where it is used.** Everything with a value works like that, because the page needs the value. The component gets properties, and is placed with `ui.ComponentWith`:
+
+  | | |
+  | --- | --- |
+  | `Value` | connects it with a state: `Value: name.Bind()`. Then `name.Get()` is always what the user has entered |
+  | `OnChange` and others | a function for each event that you need; you can leave them out |
+
+With `-props`, a button gets properties as well: `Text` and `OnClick`. Take that if the same button does different things in different places.
+
+### More than one word
+
+```sh
+greg make:component --button LoginButton          # no questions: a button
+greg make:component --data-grid Users             # any name from "greg list:widgets"
+greg make:component forms/NameInput               # in the folder components/forms
+greg make:component PriceTag amount:float onBuy:func   # your own properties
+greg make:component -custom Dial                  # an empty one, whatever the name sounds like
+greg make:component --card UserCard -style -test  # with a stylesheet of its own, and a test
+```
+
+| Flag | |
+| --- | --- |
+| `--button`, `--text-area`, `--date-picker` … | begin with this ready-made component. All names work, with or without hyphens |
+| `-widget name` | the same, if the name comes from a variable in a script |
+| `-custom` | begin with an empty component |
+| `-props` | text and events become properties |
+| `-style` | a [stylesheet](styling.md#components-with-their-own-stylesheet) that belongs only to this component |
+| `-test` | a test |
+| `-yes` | accept what greg recognizes, without a question |
+| `-dir folder` | another folder than `components`. A folder in the name, as in `forms/NameInput`, is one inside of it |
+| `-force` | replace existing files. Otherwise, greg never overwrites code |
+
+Types for your own properties are `string`, `int`, `float`, `bool`, `time`, `func` and `node`.
+
+**Component or widget?** There is no difference. A widget is a component that is ready-made. That is why there is only `make:component`.
+
+## Generating other code
 
 | Command | Generates |
 | --- | --- |
-| `greg make:component PriceTag amount:float onBuy:func` | a component with typed properties. `-style` adds a stylesheet of its own, `-test` a test |
 | `greg make:page Reports` | a page |
 | `greg make:form Contact name:text email:email born:date` | a type, a form for it, and a function that checks the values |
 | `greg make:dialog Rename` | a dialog |
@@ -107,23 +225,67 @@ It ends when you close the window or press Ctrl+C. Arguments for the application
 | `greg make:theme Midnight -base macos` | a theme, based on a built-in one |
 | `greg make:test Startup` | a test of the application |
 
-Every command shows how to use the result. `greg make component …`, with a space, does the same.
+`make:component` also leads to the first four of them: `ContactForm` sounds like a form. Each command shows how to use the result. `greg make page …`, with a space, does the same, and without a name, greg asks for it.
 
-Types for components are `string`, `int`, `float`, `bool`, `time`, `func` and `node`; for forms they are `text`,
-`email`, `password`, `longtext`, `number`, `bool` and `date`.
+Types for the fields of forms are `text`, `email`, `password`, `longtext`, `number`, `bool` and `date`.
 
-All of them accept `-dir folder`, and `-force` to replace existing files. Without it, greg never overwrites
-code. The code is a start and belongs to you: change it as you like.
+All of them accept a folder in the name, `-dir folder`, and `-force` to replace existing files.
+
+## What components are there?
+
+```sh
+greg list:components          # those of your project, and the ready-made ones
+greg list:components login    # only what contains this word
+greg list:widgets             # the ready-made ones, with what they are for
+greg list:widgets date        # what has to do with dates
+```
+
+`list:components` shows where each component of your project is, and how to place it:
+
+```text
+In this project
+  App                    ui.Component(App)                       app.go:11
+  LoginButton            ui.Component(components.LoginButton)    components/login_button.go:10
+```
+
+The [widget guide](widgets/README.md) has pictures of all of them.
 
 ## Building and packaging
 
 ```sh
-greg build       # a single file in bin/
-greg package     # Notes.app, Notes.exe, or a folder with a menu entry for Linux, in dist/
+greg build                                  # a single file, in bin/
+greg package                                # Notes.app, Notes.exe, or a folder for Linux, in dist/
+greg package -target macos,windows,linux    # for others, in dist/macos/, dist/windows/ …
+greg package -target choose                 # lets you select from a list
+greg package -target all
 ```
 
-Both work for other systems, too, with `-os darwin`, `-os windows` or `-os linux`, and `-arch amd64` or `-arch arm64`.
+All of them can be made on any system.
+
+| `-target` | |
+| --- | --- |
+| `macos` | all Macs, in one application |
+| `macos-silicon`, `macos-intel` | only Macs with Apple silicon (M1 and later), or with an Intel processor. The files are half as large |
+| `windows`, `linux` | usual computers, with 64 bits (x86_64) |
+| `windows-arm`, `linux-arm` | computers with an ARM processor, such as the Raspberry Pi 4 |
+| `windows-x86`, `linux-x86` | old computers with 32 bits. Applications there have one window, and no file dialogs of the system |
+| `all` | `macos`, `windows`, `windows-arm`, `linux` and `linux-arm` |
+
+Other usual names work, too: `macos-arm64`, `windows-x86_64`, `linux/amd64`. If you know Go, there are also `-os` and `-arch`.
+
 `greg icon my-icon.png` sets the icon. See [Icon and packaging](packaging.md).
+
+## Questions, and scripts without them
+
+For questions and lists, greg uses [gum](https://github.com/charmbracelet/gum). If you do not have it, greg installs it once with `go install`, into the folder of your Go programs; no administrator is needed. If that is
+not possible, for example without the internet, the questions look simpler, but work the same.
+
+Without a terminal, such as in a script or in CI, greg never asks. `make:component` then creates an empty component, unless a flag such as `--button`, `-widget` or `-yes` says something else.
+
+| Environment variable | |
+| --- | --- |
+| `GREG_PROMPTS=plain` | simple questions, without gum |
+| `GREG_PROMPTS=none` | no questions at all |
 
 ## All commands
 
@@ -135,7 +297,9 @@ Both work for other systems, too, with `-os darwin`, `-os windows` or `-os linux
 | `greg test` | runs the tests; accepts the arguments of `go test` |
 | `greg build` | compiles it to a single file |
 | `greg package` | makes an application to install |
-| `greg make:…` | [generates code](#generating-code) |
+| `greg make:component <Name>` | [creates a component](#creating-components) from a ready-made one, or an empty one |
+| `greg make:…` | [generates other code](#generating-other-code) |
+| `greg list:components`, `greg list:widgets` | [show what there is](#what-components-are-there) |
 | `greg styles build`, `validate`, `watch` | compile or check stylesheets, see [Styling](styling.md#compiling-stylesheets) |
 | `greg themes` | lists the built-in themes |
 | `greg icons arrow` | finds built-in icons |

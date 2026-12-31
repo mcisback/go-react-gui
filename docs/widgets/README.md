@@ -69,6 +69,15 @@ import (
 
 The names tell where something comes from: `ui.` has the basic elements, `widgets.` the ready-made ones.
 
+**Or let greg write it.** For each component in this guide, there is a flag, which creates a file with a working example and tells you how to use it:
+
+```sh
+greg make:component --date-picker Birthday
+greg make:component LoginButton             # recognizes the button by the name, and asks
+```
+
+See [Creating components](../greg.md#creating-components).
+
 ## How values work
 
 There are three ways to use a component that has a value:

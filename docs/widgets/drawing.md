@@ -126,7 +126,7 @@ dot {
 }
 ```
 
-`greg make:component Dots -style` creates a component with a [stylesheet of its own](../styling.md#components-with-their-own-stylesheet), which applies nowhere else.
+`greg make:component Dots -custom -style` creates a component with a [stylesheet of its own](../styling.md#components-with-their-own-stylesheet), which applies nowhere else.
 
 ## A checklist
 

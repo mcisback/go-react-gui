@@ -17,7 +17,8 @@ Create an application.
   greg new TodoList -template sidebar -theme windows11 -module github.com/me/todo-list
 
 Creates a folder with a small application that runs: code, styles, a test, an icon and the
-settings for packages. "greg new ." uses the current folder, which must be empty.
+settings for packages. Without a name, greg asks for everything. "greg new ." uses the current
+folder, which must be empty.
 
 templates:
   starter   one page with a component of its own (the default)
@@ -85,15 +86,31 @@ usage: greg build [flags]
 
 Compile it to a single file.
 
-The result is a single file in the folder bin. For an application with an icon that can be
-installed, use "greg package".
+  greg build                                   for this computer, in bin/
+  greg build -target windows                   for another one, in bin/windows/
+  greg build -target macos,windows,linux       for several
+
+The result is a single file. For an application with an icon that can be installed, use
+"greg package".
 
 flags:
-  -os text        darwin (macOS), windows or linux; the default is this system
-  -arch text      amd64 or arm64; the default is that of this computer
-  -o file         where to put the result
+  -target name    for which computers, separated by commas:
+                    macos           all Macs, in one application (Apple silicon and Intel)
+                    macos-silicon   Macs with Apple silicon (M1 and later)
+                    macos-intel     Macs with an Intel processor
+                    windows         Windows on usual computers (x86_64)
+                    windows-arm     Windows on ARM
+                    windows-x86     old 32-bit Windows; one window, no file dialogs
+                    linux           Linux on usual computers (x86_64)
+                    linux-arm       Linux on ARM (aarch64), such as the Raspberry Pi 4 and later
+                    linux-x86       old 32-bit Linux; one window, no file dialogs
+                    all             macos, windows, windows-arm, linux and linux-arm
+                    choose          asks
+                  The default is this computer. macos-arm64, windows-x86_64, linux/amd64 work, too
+  -o file         where to put the result; a folder if there are several targets
   -tags list      for go build
   -ldflags text   additional ones for go build
+  -os, -arch      a target in the words of Go, such as -os linux -arch arm64
 ```
 
 ### greg package
@@ -103,21 +120,36 @@ usage: greg package [flags] [package]
 
 Make an application to install, with an icon.
 
+  greg package                                 for this computer, in dist/
+  greg package -target macos,windows,linux     for others, in dist/macos/ and so on
+
 Makes an application with an icon: Name.app for macOS, Name.exe for Windows, or a folder with a
 menu entry and install.sh for Linux. All of them can be made on any system. Name, identifier,
 version and icon come from greg.json, unless they are given here.
 
 flags:
+  -target name    for which computers, separated by commas:
+                    macos           all Macs, in one application (Apple silicon and Intel)
+                    macos-silicon   Macs with Apple silicon (M1 and later)
+                    macos-intel     Macs with an Intel processor
+                    windows         Windows on usual computers (x86_64)
+                    windows-arm     Windows on ARM
+                    windows-x86     old 32-bit Windows; one window, no file dialogs
+                    linux           Linux on usual computers (x86_64)
+                    linux-arm       Linux on ARM (aarch64), such as the Raspberry Pi 4 and later
+                    linux-x86       old 32-bit Linux; one window, no file dialogs
+                    all             macos, windows, windows-arm, linux and linux-arm
+                    choose          asks
+                  The default is this computer. macos-arm64, windows-x86_64, linux/amd64 work, too
   -name text      the name that users see, such as "My Notes"
   -icon file      a PNG or JPEG image, best with 1024 x 1024 pixels; the default is icon.png in
                   the folder of the program, or else the logo of GoReactGUI
   -id text        identifies the application, such as com.example.notes; it should never change
   -version text   up to three numbers; the default is 1.0.0
-  -os text        darwin (macOS), windows or linux; the default is this system
-  -arch text      amd64 or arm64; the default is that of this computer
   -o folder       where to put the result; the default is dist
   -tags list      for go build
   -ldflags text   additional ones for go build
+  -os, -arch      a target in the words of Go, such as -os linux -arch arm64
 ```
 
 ## Generating code
@@ -125,16 +157,30 @@ flags:
 ### greg make:component
 
 ```text
-usage: greg make:component <Name> [name:type ...] [flags]
+usage: greg make:component [dir/]<Name> [name:type ...] [flags]
 
-Generate a component.
+Create a component, from any ready-made one or empty.
 
-  greg make:component PriceTag amount:float currency:string
+  greg make:component LoginButton             recognizes the button, and asks you
+  greg make:component --button LoginButton    a button, without questions
+  greg make:component forms/NameInput         in the folder components/forms
+  greg make:component PriceTag amount:float   your own component with properties
+
+greg guesses from the name which ready-made component you want: LoginButton is a button,
+NoteTextArea a text area. It always asks first. If you say no, you can choose from all of them,
+or begin with an empty component. "greg list:widgets" shows what there is.
 
 Properties are given as name:type. Types: string, int, float, bool, time, func, node
 
+flags:
+  --button, --text-area, --data-grid …   start from this one, without questions; all names of
+                 "greg list:widgets" work, with or without hyphens
+  -widget name   the same, for scripts
+  -custom        an empty component, without questions
+  -props         text and events become properties, so that the page decides about them
   -style         with a stylesheet of its own
   -test          with a test
+  -yes           accept the guess without asking
   -dir folder    where to put it; the default is components
   -force         replace existing files
 ```
@@ -142,7 +188,7 @@ Properties are given as name:type. Types: string, int, float, bool, time, func, 
 ### greg make:page
 
 ```text
-usage: greg make:page <Name> [flags]
+usage: greg make:page [dir/]<Name> [flags]
 
 Generate a page.
 
@@ -156,7 +202,7 @@ Generate a page.
 ### greg make:dialog
 
 ```text
-usage: greg make:dialog <Name> [flags]
+usage: greg make:dialog [dir/]<Name> [flags]
 
 Generate a dialog.
 
@@ -170,7 +216,7 @@ Generate a dialog.
 ### greg make:window
 
 ```text
-usage: greg make:window <Name> [flags]
+usage: greg make:window [dir/]<Name> [flags]
 
 Generate a second window.
 
@@ -184,7 +230,7 @@ Generate a second window.
 ### greg make:form
 
 ```text
-usage: greg make:form <Name> [name:type ...] [flags]
+usage: greg make:form [dir/]<Name> [name:type ...] [flags]
 
 Generate a form with validation.
 
@@ -201,7 +247,7 @@ It generates a type for the values, the form, and a function that checks the val
 ### greg make:store
 
 ```text
-usage: greg make:store <Name> [flags]
+usage: greg make:store [dir/]<Name> [flags]
 
 Generate data that several components share.
 
@@ -215,7 +261,7 @@ Generate data that several components share.
 ### greg make:hook
 
 ```text
-usage: greg make:hook <Name> [flags]
+usage: greg make:hook [dir/]<Name> [flags]
 
 Generate a hook of your own.
 
@@ -229,7 +275,7 @@ Generate a hook of your own.
 ### greg make:style
 
 ```text
-usage: greg make:style <Name> [flags]
+usage: greg make:style [dir/]<Name> [flags]
 
 Generate a stylesheet for the application.
 
@@ -243,7 +289,7 @@ Generate a stylesheet for the application.
 ### greg make:theme
 
 ```text
-usage: greg make:theme <Name> [flags]
+usage: greg make:theme [dir/]<Name> [flags]
 
 Generate a theme, based on a built-in one.
 
@@ -257,7 +303,7 @@ Generate a theme, based on a built-in one.
 ### greg make:test
 
 ```text
-usage: greg make:test <Name> [flags]
+usage: greg make:test [dir/]<Name> [flags]
 
 Generate a test for the whole application.
 
@@ -266,6 +312,35 @@ Generate a test for the whole application.
 
   -dir folder    where to put it; the default is .
   -force         replace existing files
+```
+
+## What there is
+
+### greg list:components
+
+```text
+usage: greg list:components [words]
+
+List the components of the project, and the ready-made ones.
+
+  greg list:components           everything that you can use
+  greg list:components button    only what has to do with buttons
+
+Shows the components of the project, where they are and how to place them, and then the
+ready-made ones.
+```
+
+### greg list:widgets
+
+```text
+usage: greg list:widgets [words]
+
+List all ready-made components, with what they are for.
+
+  greg list:widgets           all of them
+  greg list:widgets date      only what has to do with dates
+
+To begin a component with one: greg make:component --date-picker Birthday
 ```
 
 ## Looks

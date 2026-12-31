@@ -32,7 +32,7 @@ greg dev
 - **More than 100 components are ready:** inputs, forms, menus, dialogs, tables with 100,000 rows, trees, calendars, charts with a million values, a file explorer. All of them can be used with the keyboard.
   [See them all](docs/widgets/README.md).
 - **It looks good.** Themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11, light and dark, and your own in SCSS, with transitions, shadows, gradients and blur.
-- **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:form` and others write the first version for you.
+- **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginButton` writes the first version for you, and explains how to use it.
 - **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
 - **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
 
@@ -139,9 +139,11 @@ All examples in the documentation are compiled by a test.
 | --- | --- |
 | `greg new Notes -template sidebar` | creates a project that runs; templates `starter`, `sidebar`, `blank` |
 | `greg dev` | runs it, and applies changes while you work |
-| `greg make:component PriceTag amount:float` | generates a component; also `page`, `form`, `dialog`, `window`, `store`, `hook`, `style`, `theme`, `test` |
+| `greg make:component LoginButton` | creates a component. It recognizes the button in the name, asks, and tells you how to use it. That works for all ready-made components |
+| `greg make:page`, `form`, `dialog`, `window`, `store` … | generates other code |
+| `greg list:components`, `greg list:widgets` | shows what there is, in your project and ready-made |
 | `greg test`, `greg build` | runs the tests; compiles to a single file |
-| `greg package -os windows` | makes an application with an icon, for any system on any system |
+| `greg package -target macos,windows,linux` | makes applications with an icon, for any system on any system |
 | `greg icons arrow`, `greg themes` | finds built-in icons and themes |
 | `greg doctor`, `greg upgrade` | looks for problems; uses the latest version of GoReactGUI |
 

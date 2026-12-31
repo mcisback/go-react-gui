@@ -295,6 +295,15 @@ func App(ctx ui.Context) ui.Node {
 
 **Each of them has its own state**, although it is the same code. That is the point of components: write once, use as often as you like.
 
+**The quick way for next time.** greg knows all ready-made components, and recognizes them by the name:
+
+```sh
+greg make:component LoginButton
+```
+
+It asks whether you want a button, writes the file, and tells you which lines to add to your application, also for reacting to clicks. Try it with `NoteTextArea` or `VolumeSlider`, too.
+`greg list:widgets` shows what there is.
+
 Two things to notice:
 
 - `"water/components"` is the name of your module, `water`, followed by the folder. The name of the module is in the first line of `go.mod`.
@@ -358,7 +367,7 @@ greg package
 The folder `dist` now contains your application, with a name and an icon: `Water.app` on macOS, `Water.exe` on Windows, or a folder with a file `install.sh` on Linux. Open it with a double click. The one who
 gets it needs neither Go nor greg.
 
-You can also make it for other systems than your own: `greg package -os windows`. [Publishing](12-publishing.md) explains the details, such as your own icon.
+You can also make it for other systems than your own: `greg package -target windows`. [Publishing](12-publishing.md) explains the details, such as your own icon.
 
 ## What you have learned
 

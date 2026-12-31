@@ -53,9 +53,10 @@ project without `greg.json`, give them as flags: `greg package -name "Notes" -id
 The result is in the folder `dist`. All packages can be made on any system:
 
 ```sh
-greg package -os darwin  -arch arm64   # dist/Notes.app
-greg package -os windows -arch amd64   # dist/Notes.exe
-greg package -os linux   -arch amd64   # dist/notes-linux-amd64
+greg package -target macos      # dist/macos/Notes.app
+greg package -target windows    # dist/windows/Notes.exe
+greg package -target linux      # dist/linux/notes-linux-amd64
+greg package -target all        # these, and those for ARM processors
 ```
 
 A packaged application shows the icon of its package. `WindowOptions.Icon` is then only necessary for `go run`
@@ -111,8 +112,9 @@ file without its ending. Otherwise the desktop does not know which entry a windo
 | `-id` | identifies the application, such as `com.example.notes`; by default it is made from the import path. Do not change it later: systems then see another application |
 | `-version` | up to three numbers; by default `1.0.0` |
 | `-icon` | an image; by default `icon.png` next to the program, or else the logo of GoReactGUI |
-| `-os`, `-arch` | `darwin`, `windows` or `linux`, and `amd64` or `arm64`; by default those of your computer |
-| `-o` | the folder for the result; by default `dist` |
+| `-target` | for which computers, such as `macos`, `macos-silicon`, `windows,linux` or `all`; see [the list](greg.md#building-and-packaging). By default for yours |
+| `-os`, `-arch` | the same in the words of Go: `darwin`, `windows` or `linux`, and `amd64`, `arm64` or `386` |
+| `-o` | the folder for the result; by default `dist`. With `-target`, there is a folder for each target inside |
 | `-tags`, `-ldflags` | for `go build` |
 
 The program can be given as the last argument: `greg package -name "Notes" ./cmd/notes`.

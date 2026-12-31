@@ -3,6 +3,20 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- `greg make:component LoginButton` recognizes what you want by the name, asks, and creates the component from the ready-made one. It knows
+  all of them. With *No*, you choose from the complete list. `--button`, `--text-area` and so on decide it without questions.
+- After creating something, greg explains how to import it, where to put it, and how to handle its events.
+- `greg list:components` and `greg list:widgets`.
+- `-target` for `greg build` and `greg package`: `macos`, `macos-silicon`, `macos-intel`, `windows`, `windows-arm`, `windows-x86`, `linux`,
+  `linux-arm`, `linux-x86`, several of them, `all`, or `choose`. `macos` makes one application for all Macs.
+- greg uses [gum](https://github.com/charmbracelet/gum) for questions, and installs it for the current user if it is missing. Without a name, `greg new`
+  and `greg make:…` ask for it.
+- A folder in the name: `greg make:component forms/NameInput`.
+
 ## 0.4.0 (2026-12-31)
 
 A command line tool, tutorials for beginners, and a guide with a picture of every component. Applications made with 0.3.0

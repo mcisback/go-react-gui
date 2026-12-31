@@ -20,14 +20,14 @@ You should have done [the first two tutorials](README.md).
 ```sh
 greg new Mixer -template blank
 cd Mixer
-greg make:component Dial value:float onChange:func -style
+greg make:component Dial value:float onChange:func -custom -style
 ```
 
 ```sh
 greg dev
 ```
 
-There are three new files in `components`: `dial.go`, its stylesheet `dial.scss`, and `dial_styles.go`, which is made from it.
+`-custom` means that you want an empty component. Otherwise, greg would ask whether you mean a `Gauge`, because that looks like a dial. There are three new files in `components`: `dial.go`, its stylesheet `dial.scss`, and `dial_styles.go`, which is made from it.
 
 ## Step 2: draw it
 

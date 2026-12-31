@@ -55,21 +55,20 @@ It becomes `icon.png` in the project. All other sizes are made from it, and on m
 <!-- run -->
 ```sh
 greg test                               # first make sure that it works
-greg package -os darwin -arch arm64     # macOS with Apple silicon
-greg package -os darwin -arch amd64 -o dist/intel     # older Macs
-greg package -os windows -arch amd64    # Windows
-greg package -os linux -arch amd64      # Linux
+greg package -target macos              # all Macs, in one application
+greg package -target windows            # Windows
+greg package -target linux              # Linux
 ```
 
-You can make all of them on your computer, whatever system it has. The folder `dist` now contains:
+You can make all of them on your computer, whatever system it has; `-target all` does it at once, and [there are more targets](../greg.md#building-and-packaging). The folder `dist` now contains:
 
 | | |
 | --- | --- |
-| `Postcard.app` | an application for macOS. It is a folder, which the Finder shows as one file |
-| `Postcard.exe` | an application for Windows, with its icon inside |
-| `postcard-linux-amd64` | a folder with the program, a menu entry, icons and `install.sh` |
+| `macos/Postcard.app` | an application for macOS. It is a folder, which the Finder shows as one file |
+| `windows/Postcard.exe` | an application for Windows, with its icon inside |
+| `linux/postcard-linux-amd64` | a folder with the program, a menu entry, icons and `install.sh` |
 
-Each of them is about 10 MB, and contains everything: your code, the fonts, the styles, and the graphics library.
+Each of them is about 10 MB, or 20 for all Macs together, and contains everything: your code, the fonts, the styles, and the graphics library.
 
 To send them, make archives: `.zip` for Windows and macOS, `.tar.gz` for Linux. For macOS, use `ditto -c -k --keepParent Postcard.app Postcard.zip` on a Mac.
 
@@ -106,13 +105,11 @@ jobs:
       - run: go tool greg test
       - run: |
           version=${GITHUB_REF_NAME#v}
-          go tool greg package -version "$version" -os windows -arch amd64
-          go tool greg package -version "$version" -os linux -arch amd64
-          go tool greg package -version "$version" -os darwin -arch arm64
+          go tool greg package -version "$version" -target macos,windows,linux
           cd dist
-          zip -r Postcard-windows.zip Postcard.exe
-          zip -r Postcard-macos.zip Postcard.app
-          tar czf Postcard-linux.tar.gz postcard-linux-amd64
+          (cd windows && zip -r ../Postcard-windows.zip Postcard.exe)
+          (cd macos && zip -r ../Postcard-macos.zip Postcard.app)
+          tar czf Postcard-linux.tar.gz -C linux postcard-linux-amd64
       - run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
