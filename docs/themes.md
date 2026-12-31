@@ -2,7 +2,7 @@
 
 All of them work with every component, in light and dark mode, and on every system: `themes.Windows11()` does not need Windows. A test checks that each one is complete, and that text has enough contrast.
 
-[Default](#default) · [Shadcn](#shadcn) · [Material 3](#material-3) · [Material 3 Expressive](#material-3-expressive) · [Adwaita](#adwaita) · [Breeze](#breeze) · [macOS](#macos) · [Windows 11](#windows-11) · [Carbon](#carbon) · [Ant Design](#ant-design) · [Mantine](#mantine) · [Primer](#primer) · [Bootstrap 4 Blue](#bootstrap-4-blue) · [Bulma](#bulma) · [Blank](#blank)
+[Default](#default) · [Shadcn](#shadcn) · [Material 3](#material-3) · [Material 3 Expressive](#material-3-expressive) · [Adwaita](#adwaita) · [Breeze](#breeze) · [macOS](#macos) · [macOS Tahoe](#macos-tahoe) · [Windows 11](#windows-11) · [Carbon](#carbon) · [Ant Design](#ant-design) · [Mantine](#mantine) · [Primer](#primer) · [Bootstrap 4 Blue](#bootstrap-4-blue) · [Bulma](#bulma) · [Blank](#blank)
 
 ## Using one
 
@@ -77,6 +77,19 @@ Compact, with soft shadows and translucent side bars.
 <img src="images/themes/macos.png" width="900" alt="An application with the theme macOS, in light and dark mode">
 
 `themes.MacOS()` · Sass: `macos` with `$accent`
+
+## macOS Tahoe
+
+macOS since version 26: capsules, large round corners, groups without lines, switches and sliders with a wide knob, buttons in a tool bar like pieces of glass.
+
+<img src="images/themes/macos-tahoe.png" width="900" alt="An application with the theme macOS Tahoe, in light and dark mode">
+
+`themes.MacOSTahoe()` · Sass: `macos-tahoe` with `$accent` and, for dark mode, `$accent-dark`
+
+- **The side bar** reaches the edges of the window, as in macOS 27. If you prefer the floating one of macOS 26, give it two classes: `CSSClasses: []string{"sidebar", "floating"}`.
+- **In compact density,** controls are rounded rectangles instead of capsules, as small controls are in macOS.
+- **The blue is the one of the system.** White text on it has less contrast than in most other themes. `theme.SetHighContrast(true)` makes it darker.
+- **What a theme cannot do:** the text uses the built-in font, not San Francisco, the desktop does not shine through, and the title bar above is the normal one of the system.
 
 ## Windows 11
 

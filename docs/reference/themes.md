@@ -8,7 +8,7 @@ The built-in themes. See [Styling](../styling.md).
 import "github.com/mcisback/go-react-gui/themes"
 ```
 
-**Functions:** [`Adwaita`](#adwaita) · [`All`](#all) · [`AntDesign`](#antdesign) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Breeze`](#breeze) · [`Bulma`](#bulma) · [`Carbon`](#carbon) · [`Default`](#default) · [`MacOS`](#macos) · [`Mantine`](#mantine) · [`Material3`](#material3) · [`Material3Expressive`](#material3expressive) · [`Primer`](#primer) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
+**Functions:** [`Adwaita`](#adwaita) · [`All`](#all) · [`AntDesign`](#antdesign) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Breeze`](#breeze) · [`Bulma`](#bulma) · [`Carbon`](#carbon) · [`Default`](#default) · [`MacOS`](#macos) · [`MacOSTahoe`](#macostahoe) · [`Mantine`](#mantine) · [`Material3`](#material3) · [`Material3Expressive`](#material3expressive) · [`Primer`](#primer) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
 
 **Types:** [`Palette`](#palette)
 
@@ -96,6 +96,14 @@ func MacOS() *style.Theme
 ```
 
 MacOS returns a theme in the style of macOS. On other systems it looks the same.
+
+### MacOSTahoe
+
+```go
+func MacOSTahoe() *style.Theme
+```
+
+MacOSTahoe returns a theme in the style of macOS since version 26: capsules, large round corners and glass. The side bar reaches the edges of the window, as in macOS 27; with the classes "sidebar floating" it floats, as in macOS 26.
 
 ### Mantine
 
@@ -207,6 +215,10 @@ DefaultStyles is the compiled form of default.scss.
 MacosStyles is the compiled form of macos.scss.
 
 `MacosStyles`
+
+MacosTahoeStyles is the compiled form of macos-tahoe.scss.
+
+`MacosTahoeStyles`
 
 MantineStyles is the compiled form of mantine.scss.
 

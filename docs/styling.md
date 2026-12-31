@@ -35,7 +35,7 @@ func main() {
 | `themes.Bootstrap4Blue()` | in the spirit of Bootstrap 4 |
 | `themes.Bulma()` | in the spirit of Bulma |
 | `themes.Material3()`, `themes.Material3Expressive()` | in the style of Material Design 3 |
-| `themes.MacOS()`, `themes.Windows11()`, `themes.Adwaita()`, `themes.Breeze()` | original designs in the style of macOS, Windows 11, GNOME and KDE Plasma |
+| `themes.MacOS()`, `themes.MacOSTahoe()`, `themes.Windows11()`, `themes.Adwaita()`, `themes.Breeze()` | original designs in the style of macOS (before and since version 26), Windows 11, GNOME and KDE Plasma |
 | `themes.Carbon()`, `themes.AntDesign()`, `themes.Mantine()`, `themes.Primer()` | in the style of these design systems, by IBM, Ant Group, Mantine and GitHub |
 | `themes.Blank()` | working elements without a design |
 

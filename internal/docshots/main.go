@@ -162,7 +162,7 @@ func themePictures() {
 	if len(only) == 0 {
 		args := []string{}
 		for i, name := range []string{
-			"default-light", "macos-light", "windows-11-dark", "material-3-light", "material-3-expressive-dark", "adwaita-light",
+			"default-light", "macos-tahoe-light", "windows-11-dark", "material-3-light", "material-3-expressive-dark", "adwaita-light",
 			"breeze-light", "carbon-dark", "ant-design-light", "mantine-dark", "primer-light", "bulma-light",
 		} {
 			if i%3 == 0 {
