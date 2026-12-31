@@ -736,6 +736,43 @@ func TestFormResult(t *testing.T) {
 		form.Reset()
 		w.sees("reset", "")
 
+		// Problems without content are not nil as an error, but nothing is wrong.
+		w.Type("bob")
+		submit(nil, Problems(nil))
+		has("nil problems as an error", false, true, "success bob")
+		submit(Problems{}, Problems{})
+		has("empty problems as an error", false, true, "success bob")
+		form.Set(login{"carl"})
+		has("set after that", false, false, "success bob")
+
+		// The user goes on while the server is still busy.
+		during := func(p Problems, err error, act func()) {
+			t.Helper()
+			calls, last = nil, nil
+			gate := make(chan bool)
+			answer = func() (Problems, error) { <-gate; return p, err }
+			form.Submit()
+			w.Frame()
+			act()
+			w.Frame()
+			gate <- true
+			for i := 0; len(calls) == 0 && i < 400; i++ {
+				time.Sleep(time.Millisecond)
+				w.Frame()
+			}
+			w.Frame()
+		}
+		during(nil, offline, form.Reset)
+		has("reset before the answer", false, false, "failure carl")
+		w.sees("reset before the answer", "")
+		w.Type("dora")
+		during(nil, nil, func() { w.Type("2") })
+		has("changed before the answer", false, false, "success dora")
+		during(Problems{"name": "taken", "": "no"}, nil, func() { w.Type("3") })
+		has("changed before the answer", true, false, "failure dora2")
+		w.sees("a problem of the old value", "dora23|Login failed|no")
+		form.Reset()
+
 		// Nobody is told anything if the form has disappeared in the meantime.
 		w.Type("eve")
 		calls = nil

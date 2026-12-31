@@ -51,6 +51,9 @@ type formState[T any] struct {
 	sending  bool
 	result   result
 	problems Problems // from Submit
+	attempt  int      // counts what makes an answer that is still on its way obsolete
+	later    []string // fields that were changed while Submit was running
+	replaced bool     // or all of them, by Set
 }
 
 // result is how the last attempt to submit has ended. It is empty if there was none, or if it is still running.
@@ -91,11 +94,22 @@ func (f Form[T]) Values() T { return f.state.Get().values }
 
 // Set changes the values from outside, for example after loading them.
 func (f Form[T]) Set(v T) {
-	f.state.Update(func(s formState[T]) formState[T] { s.values = v; return s })
+	f.state.Update(func(s formState[T]) formState[T] {
+		s.values, s.replaced = v, s.sending
+		if s.result == succeeded {
+			s.result = "" // these values are not submitted yet
+		}
+		return s
+	})
 }
 
-// Reset returns to the initial values and forgets all problems.
-func (f Form[T]) Reset() { f.state.Set(formState[T]{values: f.options.Initial}) }
+// Reset returns to the initial values and forgets all problems. If Submit is still running, it goes on, and OnSuccess or
+// OnFailure is called at the end, but the form does not show the result anymore.
+func (f Form[T]) Reset() {
+	f.state.Update(func(s formState[T]) formState[T] {
+		return formState[T]{values: f.options.Initial, attempt: s.attempt + 1}
+	})
+}
 
 // Dirty reports whether the user has changed anything since the last Reset.
 func (f Form[T]) Dirty() bool { return f.state.Get().changed }
@@ -111,8 +125,8 @@ func (f Form[T]) Sending() bool { return f.state.Get().sending }
 //	}
 func (f Form[T]) Failed() bool { return f.state.Get().result == failed }
 
-// Succeeded reports whether the last attempt to submit has worked. It ends when the user changes something, with the
-// next attempt, or with Reset.
+// Succeeded reports whether the last attempt to submit has worked. It ends when something changes, with the next
+// attempt, or with Reset.
 func (f Form[T]) Succeeded() bool { return f.state.Get().result == succeeded }
 
 func (f Form[T]) check() Problems {
@@ -157,6 +171,23 @@ func (f Form[T]) Problems() (names []string, all Problems) {
 	return names, all
 }
 
+// answer notes how an attempt has ended.
+func (s formState[T]) answer(attempt int, end result, p Problems) formState[T] {
+	if s.attempt != attempt {
+		return s // Reset was faster
+	}
+	// What the user has changed in the meantime was not submitted.
+	if len(s.later) > 0 || s.replaced {
+		if end == succeeded {
+			end = ""
+		}
+		p = maps.Clone(p)
+		maps.DeleteFunc(p, func(name, _ string) bool { return name != "" && (s.replaced || slices.Contains(s.later, name)) })
+	}
+	s.sending, s.result, s.problems, s.later, s.replaced = false, end, p, nil, false
+	return s
+}
+
 // Submit checks the values and, if nothing is wrong, calls FormOptions.Submit. It does nothing
 // while that is still running.
 func (f Form[T]) Submit() {
@@ -165,25 +196,26 @@ func (f Form[T]) Submit() {
 		return
 	}
 	bad := len(f.check()) > 0
+	attempt := s.attempt + 1
 	f.state.Update(func(s formState[T]) formState[T] {
 		s.tried, s.sending, s.result, s.problems = true, !bad, "", nil
+		s.attempt, s.later, s.replaced = attempt, nil, false
 		return s
 	})
 	if bad {
 		return
 	}
 	done := func(p Problems, err error) {
-		end := succeeded
-		switch {
-		case err != nil:
-			if !errors.As(err, &p) { // Problems are an error, too
-				p = Problems{"": err.Error()}
-			}
-			end = failed
-		case len(p) > 0:
-			err, end = p, failed
+		if err != nil && !errors.As(err, &p) { // Problems are an error, too
+			p = Problems{"": err.Error()}
 		}
-		f.state.Update(func(s formState[T]) formState[T] { s.sending, s.result, s.problems = false, end, p; return s })
+		end := succeeded
+		if len(p) == 0 {
+			err = nil // empty Problems are not nil as an error, but nothing is wrong
+		} else if end = failed; err == nil {
+			err = p
+		}
+		f.state.Update(func(s formState[T]) formState[T] { return s.answer(attempt, end, p) })
 		switch {
 		case !f.alive.Current:
 		case end == succeeded && f.options.OnSuccess != nil:
@@ -228,6 +260,9 @@ func FormField[T, V any](f Form[T], name string, at func(*T) *V) FieldState[V] {
 			f.state.Update(func(s formState[T]) formState[T] {
 				*at(&s.values) = v
 				s.changed = true
+				if s.sending && !slices.Contains(s.later, name) {
+					s.later = append(slices.Clone(s.later), name)
+				}
 				if s.result == succeeded {
 					s.result = "" // these values are not submitted yet
 				}
