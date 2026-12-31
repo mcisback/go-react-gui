@@ -3,7 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.5.0 (2026-12-31)
+
+greg creates components from everything that is ready-made, and explains how to use them. Applications made with 0.4.0
+compile without changes. Projects keep their version of greg until you run `greg upgrade` in them.
 
 ### Added
 
@@ -17,6 +20,11 @@ may change the API; changes that break applications are listed here.
   and `greg make:…` ask for it.
 - A folder in the name: `greg make:component forms/NameInput`.
 - greg says so when a project uses an older greg than the installed one, and how to change that.
+
+### Changed
+
+- `greg make:component LoginButton` asks before it creates something. For an empty component without questions, add `-custom`. Scripts
+  and CI are never asked, and get an empty component as before.
 
 ## 0.4.0 (2026-12-31)
 
