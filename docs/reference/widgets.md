@@ -29,7 +29,7 @@ Accordion shows sections of which normally only one is open. Its name in stylesh
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Items` | [`[]AccordionItem`](#accordionitem) | The entries, in this order. |
 | `Open` | [`ui.Binding[[]string]`](ui.md#binding) | IDs of the open sections |
 | `Default` | `[]string` | The IDs of the sections that are open at the beginning. |
@@ -47,7 +47,7 @@ ActionButton is a button with icons that can show progress. In stylesheets it is
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | Before the text |
 | `Trailing` | [`*icons.Icon`](icons.md#icon) | After the text |
@@ -68,7 +68,7 @@ Alert shows a message in the flow of the page. In stylesheets it is an element w
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Tone` | [`Tone`](#tone) | The meaning, which selects the color: neutral, information, success, warning or danger. |
 | `Title` | `string` | The title. |
 | `Text` | `string` | The message. |
@@ -118,7 +118,7 @@ Calendar chooses a date from a month. The arrow keys move by days and weeks, Pag
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[time.Time]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `time.Time` | The value at the beginning, if `Value` is not set. |
 | `Range` | [`ui.Binding[DateRange]`](ui.md#binding) | Range chooses a period instead of a date if it is set. |
@@ -148,7 +148,7 @@ Card groups content that belongs together. In stylesheets it is a "box" with the
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The title. |
 | `Description` | `string` | A muted text below the title. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
@@ -167,7 +167,7 @@ CheckboxGroup shows options of which any number can be chosen. Its name in style
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Options` | [`[]Option[T]`](#option) | The choices, in this order. |
 | `Value` | [`ui.Binding[[]T]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `[]T` | The value at the beginning, if `Value` is not set. |
@@ -185,7 +185,7 @@ Chip shows a small object, such as a filter or a selected value. Its name in sty
 
 | Property | Type | |
 | --- | --- | --- |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Selected` | `bool` | Shows it as selected. |
@@ -227,7 +227,7 @@ Collapsible shows its content only while it is open. Its name in stylesheets is 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The title. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Open` | [`ui.Binding[bool]`](ui.md#binding) | Whether it is open. Without it, the component keeps that itself. |
@@ -247,7 +247,7 @@ ColorSwatches chooses one of some colors. Its name in stylesheets is "swatches";
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Colors` | [`[]ui.Color`](ui.md#color) | The colors to choose from. |
 | `Value` | [`ui.Binding[ui.Color]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | [`ui.Color`](ui.md#color) | The value at the beginning, if `Value` is not set. |
@@ -332,7 +332,7 @@ Its name in stylesheets is "datagrid"; its parts are header, heads, column, filt
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Rows` | `[]T` | Rows are the data. Replace the slice instead of changing it, because the grid keeps the sorted order for as long as it gets the same one. |
 | `Key` | `func(T) K` | Returns what identifies a row, such as an ID from a database. |
 | `Columns` | [`[]Column[T]`](#column) | The columns. |
@@ -372,7 +372,7 @@ DatePicker shows a date, and a Calendar after a click. In stylesheets it is a "s
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[time.Time]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `time.Time` | The value at the beginning, if `Value` is not set. |
 | `Min` | `time.Time` | The smallest possible value. |
@@ -404,7 +404,7 @@ Its name in stylesheets is "dialog"; its parts are header, title, text, body and
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The title. |
 | `Text` | `string` | The text. |
 | `Width` | `float64` | 0 means 440 |
@@ -424,7 +424,7 @@ Drawer shows a panel along the edge of the window, above everything else, for as
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The title. |
 | `Width` | `float64` | 0 means 360 |
 | `Left` | `bool` | At the left edge instead of the right one |
@@ -464,7 +464,7 @@ Field adds a label and an explanation or problem to a control. Its name in style
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Label` | `string` | The text that names it. |
 | `Required` | `bool` | Marks the label |
 | `Help` | `string` | Below the control |
@@ -484,7 +484,7 @@ Its name in stylesheets is "filedrop"; its parts are icon, text, hint and proble
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | By default "Drop a file here" or "Drop files here" |
 | `Hint` | `string` | Below, for example what kind of files; by default the Extensions |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | By default an arrow |
@@ -521,7 +521,7 @@ HoverCard shows more about its child while the pointer is on it or, unless Passi
 | Property | Type | |
 | --- | --- | --- |
 | `Child` | [`ui.Node`](ui.md#node) | The element that shows the card while the pointer is over it. |
-| `Classes` | `[]string` | Of the popup; "card" by default |
+| `CSSClasses` | `[]string` | Of the popup; "card" by default |
 | `Placement` | [`ui.Placement`](ui.md#placement) | Where it appears, relative to the element that it belongs to. |
 | `Delay` | `time.Duration` | 0 means half a second |
 | `Passive` | `bool` | The popup ignores the pointer |
@@ -537,7 +537,7 @@ IconButton is a button with an icon and a tooltip. In stylesheets it is a "butto
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Label` | `string` | Label says what the button does. It appears as a tooltip. |
 | `Variant` | [`ui.Variant`](ui.md#variant) | The style of the button. |
@@ -557,7 +557,7 @@ Input is a text field with everything around it: label, help, icons and problems
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[string]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `string` | The value at the beginning, if `Value` is not set. |
 | `OnChange` | `func(string)` | Is called with the new value after the user changed it. |
@@ -617,7 +617,7 @@ List shows any number of items below each other; only the visible ones are evalu
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Items` | `[]T` | The entries, in this order. |
 | `Key` | `func(T) K` | Identifies an item |
 | `Row` | `func(T) ui.Node` | Row returns the content of a row. |
@@ -674,7 +674,7 @@ MenuButton opens a menu.
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Variant` | [`ui.Variant`](ui.md#variant) | The style of the button. |
@@ -693,7 +693,7 @@ MultiSelect is a Select for several values, which are shown as chips. Its name i
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Options` | [`[]Option[T]`](#option) | The choices, in this order. |
 | `Value` | [`ui.Binding[[]T]`](ui.md#binding) | In the order in which they were chosen |
 | `Default` | `[]T` | The value at the beginning, if `Value` is not set. |
@@ -714,7 +714,7 @@ NavList is the navigation at the side of a window. Its name in stylesheets is "n
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Items` | [`[]NavItem`](#navitem) | The entries, in this order. |
 | `Value` | [`ui.Binding[string]`](ui.md#binding) | ID of the current entry |
 | `Default` | `string` | The value at the beginning, if `Value` is not set. |
@@ -732,7 +732,7 @@ NumberInput is a field for a number, with buttons for making it smaller and larg
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[float64]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `float64` | The value at the beginning, if `Value` is not set. |
 | `Min` | `float64` | 0 and 0 mean no limits |
@@ -756,7 +756,7 @@ Pagination chooses one of several pages of a list. Its name in stylesheets is "p
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Pages` | `int` | The number of pages. |
 | `Value` | [`ui.Binding[int]`](ui.md#binding) | Beginning with 0 |
 | `OnChange` | `func(int)` | Is called with the new value after the user changed it. |
@@ -780,7 +780,7 @@ PinInput is a field for a code with a fixed number of digits, each in a box of i
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Length` | `int` | 0 means 6 |
 | `Value` | [`ui.Binding[string]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
@@ -799,7 +799,7 @@ Popover shows a panel next to a button. In stylesheets it is a "popup" with the 
 
 | Property | Type | |
 | --- | --- | --- |
-| `Classes` | `[]string` | In addition to "popover" |
+| `CSSClasses` | `[]string` | In addition to "popover" |
 | `Placement` | [`ui.Placement`](ui.md#placement) | Where it appears, relative to the element that it belongs to. |
 | `Open` | [`ui.Binding[bool]`](ui.md#binding) | Whether it is open. Without it, the component keeps that itself. |
 | `Trigger` | `func(toggle func()) ui.Node` | Trigger returns what opens the popover, usually a button that calls toggle. |
@@ -816,7 +816,7 @@ ProgressBar shows how much of something is done. Its name in stylesheets is "pro
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | `float64` | From 0 to 1 |
 | `Indeterminate` | `bool` | Indeterminate shows that something is going on, but not how much is left. |
 | `Tone` | [`Tone`](#tone) | The meaning, which selects the color: neutral, information, success, warning or danger. |
@@ -840,7 +840,7 @@ RadioGroup shows all choices at once. The arrow keys move between them. Its name
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Options` | [`[]Option[T]`](#option) | The choices, in this order. |
 | `Value` | [`ui.Binding[T]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `T` | The value at the beginning, if `Value` is not set. |
@@ -859,7 +859,7 @@ RangeSlider chooses two numbers. It looks and works like a Slider with two thumb
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[Range]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | [`Range`](#range) | The value at the beginning, if `Value` is not set. |
 | `Min` | `float64` | The smallest possible value. |
@@ -880,7 +880,7 @@ Rating chooses a number of stars. Clicking the current one again removes the rat
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[int]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `int` | The value at the beginning, if `Value` is not set. |
 | `Max` | `int` | 0 means 5 |
@@ -918,7 +918,7 @@ Select shows the current choice, and all of them after a click. The arrow keys, 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Options` | [`[]Option[T]`](#option) | The choices, in this order. |
 | `Value` | [`ui.Binding[T]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `T` | The value at the beginning, if `Value` is not set. |
@@ -973,7 +973,7 @@ Slider chooses a number by dragging, or with the arrow keys, Page Up, Page Down,
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[float64]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `float64` | The value at the beginning, if `Value` is not set. |
 | `Min` | `float64` | 0 and 0 mean 0 to 100 |
@@ -997,7 +997,7 @@ Its name in stylesheets is "sortable"; its parts are item and dropline.
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Items` | `[]T` | The entries, in this order. |
 | `Key` | `func(T) K` | Identifies an item |
 | `Item` | `func(T) ui.Node` | Item returns the content of an item, such as a card. It can have any size. |
@@ -1048,7 +1048,7 @@ SplitView divides its area into two panes with a handle between them that can be
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Vertical` | `bool` | Vertical puts the panes on top of each other. |
 | `Size` | [`ui.Binding[float64]`](ui.md#binding) | Size is that of the first pane, or of the second one with FromEnd, in logical units. |
 | `Default` | `float64` | 0 means 240 |
@@ -1067,7 +1067,7 @@ StatCard shows an important number. In stylesheets it is a "card" with the class
 
 | Property | Type | |
 | --- | --- | --- |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Label` | `string` | The text that names it. |
 | `Value` | `string` | The number, already formatted. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
@@ -1103,7 +1103,7 @@ Tabs shows one of several pages. The arrow keys, Home and End change between the
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Items` | [`[]TabItem`](#tabitem) | The entries, in this order. |
 | `Value` | [`ui.Binding[string]`](ui.md#binding) | ID of the visible tab |
 | `Default` | `string` | By default the first one |
@@ -1124,7 +1124,7 @@ TagInput collects words. Enter or a comma adds one, and Backspace in the empty f
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[[]string]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `[]string` | The value at the beginning, if `Value` is not set. |
 | `Placeholder` | `string` | Is shown while there is no value. |
@@ -1143,7 +1143,7 @@ TimeInput is a field for a time of day. It understands "9", "930", "9:30" and "9
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | [`ui.Binding[time.Duration]`](ui.md#binding) | Value is the time since midnight. |
 | `Default` | `time.Duration` | The time since midnight at the beginning, if `Value` is not set. |
 | `Step` | `time.Duration` | Of the arrow keys; 0 means 5 minutes |
@@ -1175,7 +1175,7 @@ ToggleButton is a button that stays pressed. In stylesheets it is a "button" tha
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Value` | [`ui.Binding[bool]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
@@ -1210,7 +1210,7 @@ Tree shows a hierarchy. The right and left arrow keys open and close nodes, all 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Roots` | `[]K` | The entries at the top. |
 | `Children` | `func(K) []K` | Children returns the nodes inside of an open one. If they have to be loaded first, start that here or in OnToggle, return nil, and pass new props later. |
 | `Branch` | `func(K) bool` | Branch reports whether a node can be opened, without having to know what is inside. |

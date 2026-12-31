@@ -28,8 +28,8 @@ Box is a rectangle that can be styled, react to the pointer and arrange children
 
 | Property | Type | |
 | --- | --- | --- |
-| `ID` | `string` | ID, Classes and Name are for stylesheets: #id, .class and name. The Name of an ordinary box is "box". |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `ID` | `string` | ID, CSSClasses and Name are for stylesheets: #id, .class and name. The Name of an ordinary box is "box". |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Name` | `string` | The name in stylesheets instead of `box`, for components of your own. |
 | `Part` | `string` | Part makes the box a part of the control or Scoped component around it, which is selected with ::part(name). |
 | `State` | [`StyleState`](#stylestate) | States for stylesheets, such as `ui.StateSelected` for `:selected`. |
@@ -67,10 +67,16 @@ Box is a rectangle that can be styled, react to the pointer and arrange children
 ### Button
 
 ```go
-func Button(label string, onClick func()) Node
+func Button(label string, onClick ...func()) Node
 ```
 
-Button shows a push button in the primary style of the theme.
+Button shows a push button in the primary style of the theme. onClick is called for clicks, and for Enter and Space with the focus:
+
+```go
+addButton := ui.Button("Add", add)
+```
+
+Without a function, the button does nothing by itself. Its clicks then go to what is around it, for example to Listen, which can connect all elements of a component in one place.
 
 ### ButtonWith
 
@@ -83,7 +89,7 @@ ButtonWith shows a push button with arbitrary content. Its name in stylesheets i
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | In addition to the one of the Variant |
+| `CSSClasses` | `[]string` | In addition to the one of the Variant |
 | `Variant` | [`Variant`](#variant) | The style of the button. |
 | `State` | [`StyleState`](#stylestate) | Such as `ui.StateSelected` for the current one of a group. |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
@@ -116,7 +122,7 @@ Checkbox shows a box that can be checked, with a label. Its name in stylesheets 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Label` | `string` | The text that names it. |
 | `Checked` | `bool` | Whether it is on. The control only changes if the application passes the new value. |
 | `Indeterminate` | `bool` | Indeterminate shows neither of the two states, for example for a group of which only some are checked. |
@@ -134,7 +140,7 @@ Column arranges its children from top to bottom. Its name in stylesheets is "col
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Gap` | `float64` | The space between the children. In logical units. |
 | `Padding` | `float64` | On all sides; use Style.Padding for individual sides |
 | `Align` | [`Align`](#align) | Position of the children across the direction in which they follow each other; by default they are stretched. |
@@ -199,7 +205,7 @@ Grid arranges its children in columns of equal width. A child covers several of 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Columns` | `int` | Columns is the number of columns, which are equally wide. With MinColumn instead, there are as many as fit with at least that width. |
 | `MinColumn` | `float64` | The smallest width of a column. As many columns are made as fit. In logical units. |
 | `Gap` | `float64` | The space between the children. In logical units. |
@@ -216,7 +222,7 @@ Icon shows an icon in the color of the text. Its name in stylesheets is "icon".
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Part` | `string` | The name of a part of a component, for `Component::part(name)` in stylesheets. |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Size` | `float64` | 0 means 16 |
@@ -235,7 +241,7 @@ Image shows a bitmap, by default at one logical unit per pixel. Its name in styl
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Width` | [`Dimension`](#dimension) | The width. |
 | `Height` | [`Dimension`](#dimension) | The height. |
 | `Margin` | [`Edges`](#edges) | Space around the element. |
@@ -262,6 +268,13 @@ Listen reports events of any elements, also of those that have no properties for
 ui.Listen(ui.Listeners{OnHover: c.ShowHint}, ui.Button("Save", c.Save))
 ```
 
+It can also connect elements that were made without functions:
+
+```go
+addButton := ui.Button("Add")
+return ui.Listen(ui.Listeners{OnClick: c.Add}, addButton)
+```
+
 ### Memo
 
 ```go
@@ -282,8 +295,8 @@ While a popup is open, it receives all keyboard input of the window. With a back
 
 | Property | Type | |
 | --- | --- | --- |
-| `ID` | `string` | ID and Classes are for stylesheets, in which the name is "popup". The built-in themes have the classes "menu" and "tooltip". |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `ID` | `string` | ID and CSSClasses are for stylesheets, in which the name is "popup". The built-in themes have the classes "menu" and "tooltip". |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Placement` | [`Placement`](#placement) | Where it appears: next to the element that contains it, or somewhere in the window. |
 | `Gap` | `float64` | Distance from the anchor, or from the edge of the window |
 | `X` | `float64` | For PlaceAt |
@@ -306,7 +319,7 @@ Radio shows one of several choices. The application makes sure that only one of 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Label` | `string` | The text that names it. |
 | `Checked` | `bool` | Whether it is the chosen one of the group. |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
@@ -341,8 +354,8 @@ func LoginButton(ctx ui.Context) ui.Node {
 | --- | --- | --- |
 | `Name` | `string` | Name is the name of the component in stylesheets, such as "LoginButton". |
 | `Styles` | [`*Stylesheet`](#stylesheet) | Styles is the stylesheet of the component. It applies only inside of it. |
-| `ID` | `string` | ID and Classes let the surroundings select this instance. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `ID` | `string` | ID and CSSClasses let the surroundings select this instance. |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Override` | [`*Stylesheet`](#stylesheet) | Override is a further stylesheet for this instance alone. For all instances, use Theme.OverrideComponent. |
 
 ### ScrollView
@@ -358,7 +371,7 @@ Its name in stylesheets is "scroll"; its parts are content and thumb. All childr
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Gap` | `float64` | Between the children |
 | `Style` | [`Style`](#style) | Of the visible area |
 | `Horizontal` | `bool` | Horizontal also scrolls sideways. The content is then as wide as it needs to be. |
@@ -412,8 +425,8 @@ It requires a backend with the MultiWindow capability. Otherwise the error ErrUn
 
 | Property | Type | |
 | --- | --- | --- |
-| `ID` | `string` | ID and Classes are for stylesheets, in which the name is "window". |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `ID` | `string` | ID and CSSClasses are for stylesheets, in which the name is "window". |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The text in the title bar. |
 | `Width` | `int` | Width and Height are the initial size in logical units; 0 means 480 by 320. Changing them later resizes the window. |
 | `Height` | `int` | Width and Height are the initial size in logical units; 0 means 480 by 320. Changing them later resizes the window. |
@@ -469,7 +482,7 @@ TextField is a line of text that the user can edit, with selection, clipboard an
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Value` | `string` | Value is the text. The field changes only if the application passes the new value from OnChange back. |
 | `Placeholder` | `string` | Shown while the field is empty |
 | `OnChange` | `func(string)` | Is called with the new value after the user changed it. |
@@ -499,7 +512,7 @@ TextWith shows text that stylesheets can select. The name of all texts is "text"
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Part` | `string` | The name of a part of a component, for `Component::part(name)` in stylesheets. |
 | `MaxLines` | `int` | MaxLines cuts longer texts off with an ellipsis; 0 means no limit. |
 | `Style` | [`TextStyle`](#textstyle) | Has priority over stylesheets |
@@ -533,7 +546,7 @@ A row loses its state when it is scrolled out of sight. Keep in the application 
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Style` | [`Style`](#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 | `Count` | `int` | Of rows |
 | `RowHeight` | `float64` | Of each row; 0 means 32 |
@@ -1348,6 +1361,7 @@ Listeners are for Listen.
 | `OnHover` | `func(over bool)` | OnHover is called with true when the pointer comes over one of the elements, and with false when it is over none of them anymore. |
 | `OnFocus` | `func()` | OnFocus is called when one of the elements gets the keyboard focus, and OnBlur when none has it anymore. |
 | `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
+| `OnClick` | `func()` | OnClick is called for clicks on elements that do not handle them themselves, such as a button without a function. Enter and Space count, too, if the element has the focus. |
 
 ### MessageDialog
 

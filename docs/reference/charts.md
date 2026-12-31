@@ -29,7 +29,7 @@ Replace slices instead of changing them in place; appending is fine. The chart t
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Title` | `string` | The title. |
 | `Labels` | `[]string` | Labels name the values of series without X. |
 | `Series` | [`[]Series`](#series) | The data. |
@@ -74,7 +74,7 @@ Heatmap shows a table of values as colors. Its name in stylesheets is "heatmap";
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Rows` | `[]string` | The labels of the rows. |
 | `Columns` | `[]string` | The labels of the columns. |
 | `Values` | `[][]float64` | By row and column; math.NaN() leaves a gap |
@@ -97,7 +97,7 @@ Pie shows how something is divided. Few parts are easier to read than many; comp
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Slices` | [`[]Slice`](#slice) | The parts. |
 | `Hole` | `float64` | Hole is the share of the radius that is left out, from 0 to 0.95. About 0.6 makes a ring. |
 | `Center` | `string` | Center is shown in the hole. |

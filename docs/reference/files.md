@@ -27,7 +27,7 @@ Explorer shows the content of a folder, with the way to it, buttons for going ba
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Folder` | [`ui.Binding[string]`](ui.md#binding) | Folder is the visible folder. Without it, the explorer begins with Default, or the home folder of the user. |
 | `Default` | `string` | The folder at the beginning, if `Folder` is not set. |
 | `OnFolder` | `func(string)` | Is called when the user goes to another folder. |
@@ -55,7 +55,7 @@ FolderTree shows folders as a tree. Each is read when it is opened, in the backg
 | Property | Type | |
 | --- | --- | --- |
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
-| `Classes` | `[]string` | Classes for stylesheets (`.class`). |
+| `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Roots` | `[]string` | Roots are the folders at the top; by default those of Roots. |
 | `Value` | [`ui.Binding[string]`](ui.md#binding) | The selected folder |
 | `Default` | `string` | The folder that is selected at the beginning, if `Value` is not set. |
