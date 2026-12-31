@@ -36,6 +36,8 @@ type Config struct {
 
 // Engine owns the component tree and all views.
 type Engine struct {
+	guards []*func() bool // are asked before the main window closes
+
 	config  Config
 	runtime *runtime.Runtime
 	nodes   *scene.Host
@@ -73,6 +75,16 @@ func (h *Handle) View() *View {
 		return nil
 	}
 	return h.view
+}
+
+// Guard lets ask decide whether the main window closes when the user wants that. remove ends it.
+func (h *Handle) Guard(ask func() bool) (remove func()) {
+	if h == nil || h.view == nil {
+		return func() {}
+	}
+	e, g := h.view.engine, &ask
+	e.guards = append(e.guards, g)
+	return func() { e.guards = slices.DeleteFunc(e.guards, func(o *func() bool) bool { return o == g }) }
 }
 
 // update evaluates components and brings the set of views and all layouts up to

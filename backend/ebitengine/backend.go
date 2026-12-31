@@ -81,6 +81,8 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	ebiten.SetTPS(ebiten.SyncWithFPS)
 	// Background goroutines may update the interface at any time.
 	ebiten.SetRunnableOnUnfocused(true)
+	// Closing the window is the decision of the application.
+	ebiten.SetWindowClosingHandled(true)
 	return ebiten.RunGameWithOptions(game{h}, &ebiten.RunGameOptions{
 		ApplePressAndHoldEnabled: true,
 		X11ClassName:             cmp.Or(o.ID, o.Title),
@@ -194,6 +196,9 @@ func (g game) Update() error {
 	h.in.Width, h.in.Height, h.in.Scale = h.w, h.h, h.scale
 	h.in.Appearance = appearance()
 	h.in.Events = h.input.poll(h.scale, time.Now())
+	if ebiten.IsWindowBeingClosed() {
+		h.in.Events = append(h.in.Events, backend.Event{Kind: backend.EventCloseRequest})
+	}
 	cursor := h.output.Cursor
 	h.output = h.app.Frame(&h.in)
 	if h.output.Changed {

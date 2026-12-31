@@ -362,3 +362,63 @@ func TestBehindCurrentWindows(t *testing.T) {
 		}
 	}
 }
+
+func TestCloseRequest(t *testing.T) {
+	var saved, guarded State[bool]
+	closing := backend.Event{Kind: backend.EventCloseRequest}
+	b := headless.New(func(w *headless.Window) {
+		w.Frame(closing)
+		if w.Closing() || w.Text() != "Save first" {
+			t.Errorf("closing %v, %q", w.Closing(), w.Text())
+		}
+		saved.Set(true) // the current closure decides, not the first one
+		w.Frame()
+		w.Frame(closing)
+		if !w.Closing() {
+			t.Error("stays open although the component agrees")
+		}
+	})
+	app := func(ctx Context) Node {
+		saved, guarded = UseState(ctx, "saved", false), UseState(ctx, "asked", false)
+		agrees := saved.Get()
+		UseCloseRequest(ctx, "unsaved", func() bool {
+			guarded.Set(!agrees)
+			return agrees
+		})
+		if guarded.Get() {
+			return Text("Save first")
+		}
+		return Text("Document")
+	}
+	if err := Run(WindowOptions{Backend: b}, app); err != nil {
+		t.Fatal(err)
+	}
+
+	// Without the component, nobody is asked.
+	var open State[bool]
+	b = headless.New(func(w *headless.Window) {
+		w.Frame(closing)
+		if w.Closing() {
+			t.Fatal("not asked")
+		}
+		open.Set(false)
+		w.Frame()
+		w.Frame(closing)
+		if !w.Closing() {
+			t.Error("a component that is gone was asked")
+		}
+	})
+	refuse := func(ctx Context) Node {
+		UseCloseRequest(ctx, "never", func() bool { return false })
+		return Text("Document")
+	}
+	if err := Run(WindowOptions{Backend: b}, func(ctx Context) Node {
+		open = UseState(ctx, "open", true)
+		if !open.Get() {
+			return nil
+		}
+		return Component(refuse)
+	}); err != nil {
+		t.Fatal(err)
+	}
+}

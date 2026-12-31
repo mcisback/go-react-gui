@@ -287,3 +287,10 @@ func TestHeatmapNumbers(t *testing.T) {
 		})
 	}
 }
+
+func TestZeroIsNotNegative(t *testing.T) {
+	at, _ := ticks(0, 100, 5)
+	if got := fmt.Sprintf("%.0f", at[0]); got != "0" {
+		t.Errorf("the first tick is %s", got)
+	}
+}

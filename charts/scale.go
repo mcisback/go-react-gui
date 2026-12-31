@@ -21,7 +21,11 @@ func ticks(lo, hi float64, wanted int) (at []float64, step float64) {
 			break
 		}
 	}
-	for i := math.Ceil(lo/step - 1e-9); i*step <= hi+step*1e-9; i++ {
+	first := math.Ceil(lo/step - 1e-9)
+	if first == 0 {
+		first = 0 // and not -0, which would be visible in texts
+	}
+	for i := first; i*step <= hi+step*1e-9; i++ {
 		at = append(at, i*step)
 	}
 	return at, step

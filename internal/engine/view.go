@@ -355,6 +355,13 @@ func (v *View) handle(ev *backend.Event) {
 	switch ev.Kind {
 	case backend.EventCloseRequest:
 		if v.portal == nil {
+			for _, ask := range slices.Clone(v.engine.guards) {
+				agreed := false
+				v.scene.Call(func() { agreed = (*ask)() })
+				if !agreed {
+					return
+				}
+			}
 			v.host.CloseWindow()
 		} else {
 			v.scene.Call(v.props().OnClose)

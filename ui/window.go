@@ -73,6 +73,21 @@ var windowContext = NewContext("window", Window{})
 // UseWindow returns the window that shows the component.
 func UseWindow(ctx Context) Window { return UseContext(ctx, windowContext) }
 
+// UseCloseRequest lets a component decide what happens when the user wants to close the main
+// window or quit the application, for example because something was not saved. ask is called on the
+// UI thread. If it returns false, the window stays open, and the component can show a question.
+// Window.Close closes the window without asking.
+//
+// It works while the component is part of the tree. If several components use it, all of them have
+// to agree. Other windows have WindowProps.OnClose for this purpose.
+func UseCloseRequest(ctx Context, id string, ask func() (close bool)) {
+	window, latest := UseWindow(ctx), UseRef(ctx, id+"/ask", ask)
+	latest.Current = ask
+	UseEffect(ctx, id, func() func() {
+		return window.handle.Guard(func() bool { return latest.Current() })
+	}, Once())
+}
+
 // Display describes a monitor.
 type Display = backend.Display
 
