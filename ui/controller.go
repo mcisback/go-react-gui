@@ -265,7 +265,7 @@ func eventName(t reflect.Type) string {
 // Sent returns the events that a controller without a component has emitted, for tests:
 //
 //	c := NewLoginController()
-//	c.Submit()
+//	c.OnSubmit()
 //	if !reflect.DeepEqual(c.Sent(), []any{LoggedIn{"ada"}}) { … }
 func (c *Controller) Sent() []any {
 	if c.life == nil {

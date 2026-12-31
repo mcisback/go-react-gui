@@ -1148,7 +1148,7 @@ Methods are ordinary functions, so they fit into every property for events. A co
 | --- | --- |
 | `Context() context.Context` | Context ends when the component is removed. Pass it to what takes long, such as requests to a server. For most cases, Async is simpler. |
 | `Emit(event any)` | Emit sends an event to the controllers around the component. An event is a value of a type of your own, and says what has happened: type CardDeleted struct{ ID int } c.Emit(CardDeleted{c.Card.ID}) The nearest controller that catches this type handles it, before Emit returns; see Events. If it should go further, that one can emit it again. If nobody catches it, that is reported as an error. Emit has to be called on the UI thread, as in all handlers. |
-| `Sent() []any` | Sent returns the events that a controller without a component has emitted, for tests: c := NewLoginController() c.Submit() if !reflect.DeepEqual(c.Sent(), []any{LoggedIn{"ada"}}) { … } |
+| `Sent() []any` | Sent returns the events that a controller without a component has emitted, for tests: c := NewLoginController() c.OnSubmit() if !reflect.DeepEqual(c.Sent(), []any{LoggedIn{"ada"}}) { … } |
 | `Window() Window` | Window returns the window that shows the component. Without a component, its methods do nothing. |
 
 ### Cursor

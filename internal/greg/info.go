@@ -270,7 +270,7 @@ func missingLibraries() (missing []string) {
 
 const upgradeHelp = `
   greg upgrade           to the latest version
-  greg upgrade v0.7.0    to this one
+  greg upgrade v0.8.0    to this one
 
 Changes go.mod, and compiles the stylesheets with the new version. If properties have new names
 there, it changes them in your code, too. The changelog tells what is new:

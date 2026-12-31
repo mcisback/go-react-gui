@@ -3,9 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.8.0 (2026-12-31)
 
-Code that is easier to read. One property has a new name, and `greg upgrade` changes it for you.
+Code that is easier to read, a folder for each component, and controllers for forms, dialogs, windows and pages. One property has a new
+name: `Classes` is `CSSClasses` now. Install the new greg first, and then run `greg upgrade` in your project, which changes it for you.
 
 ### Changed
 
