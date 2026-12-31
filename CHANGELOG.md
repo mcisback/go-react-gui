@@ -3,7 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.2.0 (2026-12-31)
+
+A library of ready-made components, charts and a file explorer. Applications made with 0.1.0 compile without
+changes. Still a preview: hardly used by hand yet, above all on Windows and macOS.
 
 ### Added
 
@@ -26,11 +29,20 @@ may change the API; changes that break applications are listed here.
 ### Changed
 
 - `ScrollProps` and `ui.BoxProps` have more fields, which costs up to a fifth of the time of evaluating many boxes.
+- The themes have styles for more names, which can affect an application that uses the same ones: the classes
+  `h1` to `h4`, `label`, `error`, `strong`, `paragraph`, `hidden`, `sm` and `plain`, and the names of the new
+  components, such as `list` or `dialog`. Rules of the application have priority.
 - A `TextField` passes Backspace and Delete on if there is nothing to delete.
 
 ### Fixed
 
 - A class after `::part()` was matched against the element around the part.
+
+### Known gaps
+
+- No accessibility: screen readers see nothing.
+- Drag and drop between components, docking, and editors for code and rich text do not exist yet. See what is
+  [planned](docs/components-catalog.md#planned).
 
 ## 0.1.0 (2026-12-31)
 
