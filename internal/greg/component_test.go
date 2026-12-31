@@ -370,7 +370,7 @@ func TestQuestions(t *testing.T) {
 		{"y\nn\n", "make:component NoteTextArea", 0, "a text area", "components/note_text_area.go", "ui.TextArea("},
 		// A name that says nothing.
 		{"1\nn\n", "make:component Thing", 0, "What is Thing?", "components/thing.go", `ui.Text("Thing")`},
-		{"y\n1\ny\n", "make:component PlayButton", 0, "a controller? Small components do not need it. (y/N)", "components/play_button_controller.go", "func (c *PlayButtonController) Click() {"},
+		{"y\n1\ny\n", "make:component PlayButton", 0, "a controller? Small components might not need it. (y/N)", "components/play_button_controller.go", "func (c *PlayButtonController) Click() {"},
 		// Without a name.
 		{"HelpLink\ny\nn\n", "make:component", 0, "What is the name of the component?", "components/help_link.go", "widgets.Link("},
 		{"Team\n", "make:page", 0, "What is the name of the page?", "pages/team.go", "func Team("},

@@ -226,7 +226,7 @@ func (c *cli) makeComponent(args []string) error {
 				return err
 			}
 			if !*controller && !*outside && (chosen == nil || chosen.make == "" && !chosen.inline && (len(chosen.events) > 0 || chosen.value != "")) {
-				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller? Small components do not need it.", false); err != nil {
+				if *controller, err = c.prompter().confirm("Put its logic into a file of its own, a controller? Small components might not need it.", false); err != nil {
 					return err
 				}
 			}
