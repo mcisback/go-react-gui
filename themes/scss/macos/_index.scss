@@ -18,7 +18,7 @@ $spacing-unit: 4px !default;
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
   @include scheme(
     $background, $foreground, #ececee, #d4d4d8, #6e6e73, $accent, #ffffff, #ffffff, $foreground,
-    $danger: #ff3b30, $success: #28b44b, $warning: #ff9f0a, $info: #32a4e6, $ring: rgba($accent, 0.45), $card: #ffffff
+    $danger: #ff3b30, $success: #1f9a40, $warning: #ff9f0a, $info: #32a4e6, $ring: rgba($accent, 0.45), $card: #ffffff
   );
   --panel: rgba(255, 255, 255, 0.62);
   --panel-solid: #f0f0f2;
@@ -46,3 +46,5 @@ popup.menu { background-color: var(--panel-solid); border-radius: 9px; box-shado
 .sidebar > button:selected { background-color: var(--primary); color: var(--primary-foreground); }
 switch::part(indicator) { border-width: 0; padding: 2px; background-color: var(--surface-active); }
 switch::part(thumb) { width: 14px; height: 14px; border-radius: 7px; background-color: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+@include finish;

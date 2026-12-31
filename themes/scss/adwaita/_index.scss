@@ -87,3 +87,7 @@ popup.tooltip { border-radius: 9px; padding: 6px 10px; background-color: rgba(0,
 toast { border-width: 0; border-radius: 99px; padding: 8px 16px; background-color: #36363a; color: #ffffff; }
 toast button.close, toast button.ghost, toast > icon { color: #ffffff; }
 toast button.outline { background-color: rgba(255, 255, 255, 0.12); border-radius: 99px; color: #ffffff; }
+// The toast is dark in light mode, so the usual colors for hovered buttons do not fit.
+toast button.outline, toast button.ghost, toast button.close { &:hover, &:active { background-color: rgba(128, 128, 128, 0.35); } }
+
+@include finish;

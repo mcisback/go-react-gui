@@ -40,8 +40,9 @@ $spacing-unit: 4px !default;
 
 @include densities($control-height, $spacing-unit, $font-size);
 
-button.link { color: var(--link); }
 .card { border-width: 0; box-shadow: 0 6px 18px var(--shadow-color), 0 0 0 1px var(--border); }
 .alert { border-width: 0; padding: 14px 18px; }
 .badge { border-radius: 4px; }
 .sidebar > button:selected { background-color: var(--link); color: #ffffff; }
+
+@include finish;

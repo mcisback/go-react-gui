@@ -1,0 +1,8 @@
+// Colors that belong to the main color of a theme. The themes contain the exact values of their model for the usual main
+// color. If an application chooses another one, everything else follows it.
+
+// $given is what the application has set, or null.
+@function follow($given, $changed, $usual, $derived) {
+  @if $given { @return $given; }
+  @return if($changed, $derived, $usual);
+}

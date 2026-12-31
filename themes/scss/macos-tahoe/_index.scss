@@ -6,7 +6,7 @@
 // above the window, as in version 26.
 
 $accent: #0088ff !default;
-$accent-dark: #0091ff !default;
+$dark-accent: null !default; // follows $accent, unless it is set
 $radius: 8px !default;
 $card-radius: 14px !default;
 $font-size: 13px !default;
@@ -15,8 +15,13 @@ $font-family: system-ui !default;
 $control-height: 28px !default;
 $spacing-unit: 4px !default;
 
+@use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 500, $focus-width: 3px, $focus-offset: 0px, $transition: 140ms);
+@use "../core/accent" as *;
+
+$-changed: $accent != #0088ff;
+$dark-accent: follow($dark-accent, $-changed, #0091ff, $accent);
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -28,7 +33,7 @@ $spacing-unit: 4px !default;
   --control-padding: 14px;
   --card-padding: 16px;
   --capsule: 99px;
-  --link: #0068da;
+  --link: #{follow(null, $-changed, #0068da, color.mix($accent, #000000, 82%))};
   --field: #ffffff;
   --track: #dedee2;
   --off: #c9c9ce;
@@ -46,11 +51,11 @@ $spacing-unit: 4px !default;
 @media (prefers-color-scheme: dark) {
   :root {
     @include scheme(
-      #1e1e20, #f2f2f4, #2a2a2d, #434347, #a6a6ac, $accent-dark, #ffffff, #47474c, #f2f2f4,
+      #1e1e20, #f2f2f4, #2a2a2d, #434347, #a6a6ac, $dark-accent, #ffffff, #47474c, #f2f2f4,
       $danger: #ff4245, $success: #30d158, $warning: #ff9230, $info: #3cd3fe, $info-foreground: #06283a, $success-foreground: #06280f,
-      $ring: rgba($accent-dark, 0.6), $card: #29292c, $dark: true, $selection: rgba(255, 255, 255, 0.12)
+      $ring: rgba($dark-accent, 0.6), $card: #29292c, $dark: true, $selection: rgba(255, 255, 255, 0.12)
     );
-    --link: #419cff;
+    --link: #{follow(null, $-changed, #419cff, color.mix($accent, #ffffff, 60%))};
     --field: #38383c;
     --track: #47474c;
     --off: #5b5b61;
@@ -72,21 +77,20 @@ $spacing-unit: 4px !default;
 :root.compact { --capsule: 6px; }
 
 @media (prefers-contrast: more) {
-  :root { --primary: #1e6ef4; }
+  :root { --primary: #{follow(null, $-changed, #1e6ef4, color.mix($accent, #000000, 80%))}; }
 }
 
 button { border-radius: var(--capsule); }
 button.sm { min-height: 22px; border-radius: 6px; }
 button.secondary { border-width: 0; }
 button.outline { border-color: var(--glass-line); background-color: var(--glass); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07); &:hover { background-color: var(--surface-hover); } &:active { background-color: var(--surface-active); } }
-button.link { color: var(--link); &:hover { color: var(--primary); } }
 buttongroup { gap: 0; padding: 2px; border: 1px solid var(--glass-line); border-radius: var(--capsule); background-color: var(--glass); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07); }
 buttongroup > button { min-height: 24px; }
 buttongroup > button.outline, buttongroup > button.secondary { border-width: 0; background-color: transparent; box-shadow: none; &:hover { background-color: var(--surface-hover); } }
 
 input, textarea, taginput, pininput::part(digit) { background-color: var(--field); }
 input, textarea { &:focus { border-color: var(--primary); outline: 3px solid var(--ring); } &:invalid { border-color: var(--danger); } }
-input.search { border-radius: var(--capsule); }
+.search input { border-radius: var(--capsule); }
 input.plain, textarea.plain { background-color: transparent; &:focus { outline-width: 0; } }
 select { padding: 0 10px 0 12px; border-color: transparent; border-radius: var(--capsule); background-color: var(--secondary); &:hover { border-color: transparent; background-color: var(--secondary-hover); } }
 select.multi { border-radius: 14px; }
@@ -159,3 +163,5 @@ dialog { padding: 20px; border-color: var(--glass-line); border-radius: 26px; bo
 dialog.palette { padding: 10px; border-radius: 22px; }
 toast { padding: 12px 14px 12px 16px; border-color: var(--glass-line); border-radius: 20px; background-color: var(--glass); backdrop-filter: blur(24px); box-shadow: 0 8px 28px var(--glass-shadow); }
 .close { border-radius: 10px; }
+
+@include finish;

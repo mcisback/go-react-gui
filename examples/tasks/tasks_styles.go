@@ -45,6 +45,7 @@ var TasksStyles = &style.Sheet{Name: "tasks.scss", Rules: []style.Rule{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 	}, Layer: style.LayerApp},
 	{Selectors: []style.Selector{{{Classes: []string{"bar"}}}}, Decls: []style.Decl{
 		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 4}},

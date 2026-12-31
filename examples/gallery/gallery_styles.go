@@ -43,6 +43,7 @@ var GalleryStyles = &style.Sheet{Name: "gallery.scss", Rules: []style.Rule{
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 20}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 	}, Layer: style.LayerApp},
 }}

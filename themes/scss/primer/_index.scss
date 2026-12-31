@@ -2,9 +2,10 @@
 // button that creates something, blue for what is chosen.
 
 $accent: #0969da !default;
-$button: #1f883d !default;
-$dark-accent: #4493f8 !default;
-$dark-button: #238636 !default;
+// The others follow $accent, unless they are set. With the usual one, the main button is green.
+$button: null !default;
+$dark-accent: null !default;
+$dark-button: null !default;
 $radius: 6px !default;
 $font-size: 14px !default;
 $line-height: 1.5 !default;
@@ -15,6 +16,12 @@ $spacing-unit: 4px !default;
 @use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 500, $focus-width: 2px, $focus-offset: -1px, $transition: 80ms);
+@use "../core/accent" as *;
+
+$-changed: $accent != #0969da;
+$dark-button: follow($dark-button, $button or $-changed, #238636, if($button, $button, $accent));
+$button: follow($button, $-changed, #1f883d, $accent);
+$dark-accent: follow($dark-accent, $-changed, #4493f8, color.mix($accent, #ffffff, 72%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -81,3 +88,5 @@ popup.menu, popup.popover, popup.card { padding: 8px; border-radius: 12px; box-s
 dialog { border-radius: 12px; padding: 16px; }
 dialog::part(title) { font-size: 1em; font-weight: 600; }
 popup.tooltip { border-radius: 6px; background-color: #25292e; color: #ffffff; }
+
+@include finish;

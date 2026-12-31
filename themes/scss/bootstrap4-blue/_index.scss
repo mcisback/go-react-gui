@@ -15,6 +15,7 @@ $font-family: system-ui !default;
 $control-height: 34px !default;
 $spacing-unit: 4px !default;
 
+@use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 400, $focus-width: 3px, $focus-offset: 0px, $disabled-opacity: 0.65, $transition: 150ms);
 
@@ -32,7 +33,7 @@ $spacing-unit: 4px !default;
     @include scheme(
       #1b1f23, #e9ecef, #2b3035, #495057, #adb5bd, $primary, #ffffff, $secondary, #ffffff,
       $danger: $danger, $success: $success, $warning: $warning, $info: $info, $warning-foreground: #212529,
-      $ring: rgba($primary, 0.55), $card: #22272b, $dark: true
+      $ring: rgba($primary, 0.55), $card: #22272b, $dark: true, $link: color.mix($primary, #ffffff, 65%)
     );
   }
 }
@@ -40,9 +41,11 @@ $spacing-unit: 4px !default;
 @include densities($control-height, $spacing-unit, $font-size);
 
 button.secondary { border-width: 0; }
-button.outline { border-color: var(--primary); color: var(--primary);
+button.outline { border-color: var(--link); color: var(--link);
   &:hover, &:active { background-color: var(--primary); color: var(--primary-foreground); } }
 checkbox::part(indicator) { border-radius: 3px; }
 .badge { border-radius: 4px; font-weight: 700; padding: 1px 6px; }
 .toolbar { border-radius: var(--radius); }
 .sidebar > button:selected { background-color: var(--primary); color: var(--primary-foreground); }
+
+@include finish;

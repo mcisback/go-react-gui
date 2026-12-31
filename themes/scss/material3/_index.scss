@@ -3,12 +3,13 @@
 
 $primary: #6750a4 !default;
 $on-primary: #ffffff !default;
-$secondary-container: #e8def8 !default;
-$on-secondary-container: #1d192b !default;
-$dark-primary: #d0bcff !default;
-$dark-on-primary: #381e72 !default;
-$dark-secondary-container: #4a4458 !default;
-$dark-on-secondary-container: #e8def8 !default;
+// The others follow $primary, unless they are set.
+$secondary-container: null !default;
+$on-secondary-container: null !default;
+$dark-primary: null !default;
+$dark-on-primary: null !default;
+$dark-secondary-container: null !default;
+$dark-on-secondary-container: null !default;
 $radius: 12px !default; // of cards; buttons are pills, fields have 4px
 $font-size: 14px !default;
 $line-height: 1.43 !default;
@@ -16,8 +17,18 @@ $font-family: system-ui !default;
 $control-height: 40px !default;
 $spacing-unit: 4px !default;
 
+@use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 500, $focus-width: 3px, $focus-offset: 2px, $disabled-opacity: 0.38, $transition: 150ms);
+@use "../core/accent" as *;
+
+$-changed: $primary != #6750a4;
+$secondary-container: follow($secondary-container, $-changed, #e8def8, color.mix($primary, #ffffff, 16%));
+$on-secondary-container: follow($on-secondary-container, $-changed, #1d192b, color.mix($primary, #000000, 25%));
+$dark-primary: follow($dark-primary, $-changed, #d0bcff, color.mix($primary, #ffffff, 42%));
+$dark-on-primary: follow($dark-on-primary, $-changed, #381e72, color.mix($primary, #000000, 42%));
+$dark-secondary-container: follow($dark-secondary-container, $-changed, #4a4458, color.mix($primary, #2b2930, 35%));
+$dark-on-secondary-container: follow($dark-on-secondary-container, $-changed, #e8def8, color.mix($primary, #ffffff, 16%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -99,3 +110,7 @@ calendar::part(day) { border-radius: 15px; }
 pagination button { min-width: var(--control-height); padding: 0; }
 datagrid::part(header) { background-color: transparent; }
 datagrid::part(frozen).head { background-color: var(--background); }
+// The toast is dark in light mode, so the usual colors for hovered buttons do not fit.
+toast button.outline, toast button.ghost, toast button.close { &:hover, &:active { background-color: rgba(128, 128, 128, 0.35); } }
+
+@include finish;

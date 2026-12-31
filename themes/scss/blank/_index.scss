@@ -16,12 +16,13 @@ $dark-background: #101010 !default;
   --surface-hover: #{$background};
   --border: #{$foreground};
   --muted-foreground: #{$foreground};
-  --primary: #{$background};
-  --primary-hover: #{$background};
-  --primary-active: #{$background};
-  --primary-foreground: #{$foreground};
-  --danger: #{$background};
-  --danger-foreground: #{$foreground};
+  // Without a design, everything that has a color elsewhere is drawn like text.
+  --primary: #{$foreground};
+  --primary-hover: #{$foreground};
+  --primary-active: #{$foreground};
+  --primary-foreground: #{$background};
+  --danger: #{$foreground};
+  --danger-foreground: #{$background};
 }
 
 :root {

@@ -9,8 +9,16 @@ $font-family: system-ui !default;
 $control-height: 40px !default;
 $spacing-unit: 4px !default;
 
+@use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 400, $focus-width: 2px, $focus-offset: -2px, $transition: 70ms);
+@use "../core/accent" as *;
+
+// These follow $interactive.
+$-changed: $interactive != #0f62fe;
+$-hover: follow(null, $-changed, #0353e9, color.adjust($interactive, $lightness: -5%));
+$-active: follow(null, $-changed, #002d9c, color.adjust($interactive, $lightness: -20%));
+$-dark-link: follow(null, $-changed, #78a9ff, color.mix($interactive, #ffffff, 55%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -18,8 +26,8 @@ $spacing-unit: 4px !default;
     #ffffff, #161616, #f4f4f4, #e0e0e0, #525252, $interactive, #ffffff, #393939, #ffffff,
     $danger: #da1e28, $success: #198038, $warning: #f1c21b, $info: #0043ce, $card: #f4f4f4, $selection: #e0e0e0
   );
-  --primary-hover: #0353e9;
-  --primary-active: #002d9c;
+  --primary-hover: #{$-hover};
+  --primary-active: #{$-active};
   --secondary-hover: #474747;
   --secondary-active: #6f6f6f;
   --control-padding: 16px;
@@ -27,7 +35,7 @@ $spacing-unit: 4px !default;
   --line: #8d8d8d;
   --on: #24a148;
   --head: #e0e0e0;
-  --link: #0f62fe;
+  --link: #{$interactive};
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,14 +44,14 @@ $spacing-unit: 4px !default;
       #161616, #f4f4f4, #262626, #393939, #c6c6c6, $interactive, #ffffff, #6f6f6f, #ffffff,
       $danger: #da1e28, $success: #24a148, $warning: #f1c21b, $info: #4589ff, $ring: #ffffff, $card: #262626, $dark: true, $selection: #393939
     );
-    --primary-hover: #0353e9;
-    --primary-active: #002d9c;
+    --primary-hover: #{$-hover};
+    --primary-active: #{$-active};
     --secondary-hover: #606060;
     --secondary-active: #393939;
     --line: #6f6f6f;
     --on: #42be65;
     --head: #393939;
-    --link: #78a9ff;
+    --link: #{$-dark-link};
   }
 }
 
@@ -56,7 +64,7 @@ button {
 }
 button.secondary { border-width: 0; }
 button.outline { border-color: var(--link); color: var(--link); &:hover { background-color: var(--primary); border-color: var(--primary); color: #ffffff; } }
-button.ghost, button.link { color: var(--link); }
+button.ghost { color: var(--link); }
 button.icon-button, button.close { color: var(--foreground); }
 buttongroup button, pagination button, .toolbar button, dialog button { padding: 0 16px; }
 
@@ -64,9 +72,8 @@ input, textarea, select, taginput, pininput::part(digit) { border-width: 0; bord
 input, textarea { padding: 0 16px; &:focus { border-bottom-color: var(--ring); outline: 2px solid var(--ring); outline-offset: -2px; } }
 textarea { padding: 11px 16px; }
 select { padding: 0 16px; }
-input:invalid, textarea:invalid, select:invalid { outline: 2px solid var(--danger); outline-offset: -2px; }
-input.plain, textarea.plain { border-width: 0; background-color: transparent; &:focus { outline-width: 0; } }
-.card { border-width: 0; input, textarea, select, taginput { background-color: var(--background); } }
+input:invalid, textarea:invalid, select:invalid { border-bottom-color: var(--danger); outline: 2px solid var(--danger); outline-offset: -2px; }
+.card { border-width: 0; input:not(.plain), textarea:not(.plain), select, taginput { background-color: var(--background); } }
 field { gap: 8px; }
 field::part(label) { color: var(--muted-foreground); font-size: 0.86em; font-weight: 400; }
 
@@ -112,3 +119,5 @@ datagrid { border-width: 0; }
 datagrid::part(header), datagrid::part(heads), datagrid::part(frozen).head { background-color: var(--head); }
 list::part(row), tree::part(row), calendar::part(day), collapsible::part(header), code, skeleton { border-radius: 0; }
 accordion { border-width: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+@include finish;

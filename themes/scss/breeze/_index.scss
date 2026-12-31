@@ -12,12 +12,15 @@ $spacing-unit: 4px !default;
 @use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 400, $focus-width: 2px, $focus-offset: 0px, $transition: 100ms);
+@use "../core/accent" as *;
+
+$-on-accent: if(color.lightness($accent) > 50%, #0c2230, #ffffff);
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
   @include scheme(
-    #eff0f1, #232629, #e3e5e7, #bcc0c4, #5b666f, $accent, #0c2230, #fcfcfc, #232629,
-    $danger: #da4453, $success: #1d8348, $warning: #f67400, $info: #2980b9, $ring: $accent, $card: #ffffff, $selection: rgba($accent, 0.3)
+    #eff0f1, #232629, #e3e5e7, #bcc0c4, #5b666f, $accent, $-on-accent, #fcfcfc, #232629,
+    $danger: #da4453, $success: #1d8348, $warning: #f67400, $info: #2980b9, $ring: $accent, $card: #ffffff, $selection: rgba($accent, 0.3), $link: follow(null, $accent != #3daee9, #2472a4, $accent)
   );
   --header: #dee0e2;
   --tint: #{color.mix($accent, #fcfcfc, 28%)};
@@ -27,8 +30,8 @@ $spacing-unit: 4px !default;
 @media (prefers-color-scheme: dark) {
   :root {
     @include scheme(
-      #202326, #fcfcfc, #292c30, #4d5256, #a1a9b1, $accent, #0c1c26, #292c30, #fcfcfc,
-      $danger: #da4453, $success: #27ae60, $warning: #f67400, $info: #1d99f3, $ring: $accent, $card: #141618, $dark: true, $selection: rgba($accent, 0.3)
+      #202326, #fcfcfc, #292c30, #4d5256, #a1a9b1, $accent, $-on-accent, #292c30, #fcfcfc,
+      $danger: #da4453, $success: #1e8f4e, $warning: #f67400, $info: #1d99f3, $ring: $accent, $card: #141618, $dark: true, $selection: rgba($accent, 0.3)
     );
     --header: #292c30;
     --tint: #{color.mix($accent, #292c30, 30%)};
@@ -77,3 +80,6 @@ segment { min-height: 30px; border-radius: 0; color: var(--foreground); &:select
 // The line of the chosen tab is above it.
 tab { min-height: 34px; border-bottom-width: 0; border-top: 3px solid transparent; border-radius: 0; color: var(--foreground); &:hover { background-color: rgba($accent, 0.15); } &:selected { border-top-color: var(--primary); background-color: var(--card); font-weight: 400; } }
 popup.tooltip { border: 1px solid var(--border); border-radius: 5px; background-color: var(--background); color: var(--foreground); }
+ring { color: var(--link); } // also the text inside
+
+@include finish;

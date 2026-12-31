@@ -214,10 +214,13 @@ func (d *data) draw(c *ui.Painter) {
 			}
 		}
 		for _, r := range p.References {
-			color := r.Color
+			color, text := r.Color, r.Color
 			if !color.IsSet() {
 				if color = c.Token("danger"); !color.IsSet() {
 					color = c.Color
+				}
+				if text = c.Token("danger-text"); !text.IsSet() {
+					text = color
 				}
 			}
 			y := f.py(r.Value)
@@ -225,7 +228,7 @@ func (d *data) draw(c *ui.Painter) {
 				c.Line(x, y, min(x+4, f.x+f.w), y, 1.5, color)
 			}
 			if r.Label != "" {
-				c.Text(f.x+f.w-4, y-size*1.5, r.Label, ui.TextOptions{Size: size, Color: color, Align: ui.AlignEnd})
+				c.Text(f.x+f.w-4, y-size*1.5, r.Label, ui.TextOptions{Size: size, Color: text, Align: ui.AlignEnd})
 			}
 		}
 	})

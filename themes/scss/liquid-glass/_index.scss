@@ -4,9 +4,9 @@
 // The background is a gradient. A picture behind the content works, too, since every pane blurs what is behind it.
 
 $accent: #3d5afe !default;
-$accent-dark: #6c83ff !default;
+$dark-accent: null !default; // follows $accent, unless it is set
 $wallpaper: linear-gradient(130deg, #a9ccff, #cfc0ff 38%, #ffc4dc 70%, #ffe0bd) !default;
-$wallpaper-dark: linear-gradient(130deg, #0d1f5c, #35166e 40%, #6b1552 74%, #5a2a16) !default;
+$dark-wallpaper: linear-gradient(130deg, #0d1f5c, #35166e 40%, #6b1552 74%, #5a2a16) !default;
 $blur: 14px !default;
 $refraction: 18px !default; // the width of the rim that bends light
 $radius: 14px !default;
@@ -20,6 +20,9 @@ $spacing-unit: 4px !default;
 @use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 600, $focus-width: 3px, $focus-offset: 1px, $transition: 180ms);
+@use "../core/accent" as *;
+
+$dark-accent: follow($dark-accent, $accent != #3d5afe, #6c83ff, color.mix($accent, #ffffff, 62%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -47,9 +50,9 @@ $spacing-unit: 4px !default;
 @media (prefers-color-scheme: dark) {
   :root {
     @include scheme(
-      #1d1338, #f6f4ff, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.17), #c4bedd, $accent-dark, #0b0a1e, rgba(255, 255, 255, 0.14), #f6f4ff,
+      #1d1338, #f6f4ff, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.17), #c4bedd, $dark-accent, #0b0a1e, rgba(255, 255, 255, 0.14), #f6f4ff,
       $danger: #ff6b81, $success: #4ade80, $warning: #fbbf24, $info: #7cc4ff, $danger-foreground: #2b0410, $success-foreground: #04240f, $info-foreground: #04182b,
-      $ring: rgba($accent-dark, 0.65), $card: rgba(255, 255, 255, 0.09), $dark: true, $selection: rgba(255, 255, 255, 0.2)
+      $ring: rgba($dark-accent, 0.65), $card: rgba(255, 255, 255, 0.09), $dark: true, $selection: rgba(255, 255, 255, 0.2), $link: color.mix($dark-accent, #ffffff, 65%)
     );
     --surface-hover: rgba(255, 255, 255, 0.16);
     --surface-active: rgba(255, 255, 255, 0.24);
@@ -93,7 +96,7 @@ $spacing-unit: 4px !default;
 }
 
 window, .window-background { background-image: $wallpaper; }
-@media (prefers-color-scheme: dark) { window, .window-background { background-image: $wallpaper-dark; } }
+@media (prefers-color-scheme: dark) { window, .window-background { background-image: $dark-wallpaper; } }
 
 button { border-radius: 99px; @include grows; }
 button.primary, button.danger, button.success, button.warning { @include rim; box-shadow: 0 4px 14px var(--depth); }
@@ -168,7 +171,7 @@ datagrid::part(header), datagrid::part(summary), datagrid::part(filters), datagr
 datagrid::part(frozen), datagrid::part(frozen).head, datagrid::part(cell).editing { background-color: var(--glass-solid); }
 
 calendar::part(day) { border-radius: 15px; }
-calendar::part(day).within { border-radius: 0; background-color: var(--surface-hover); }
+calendar::part(day).within { border-radius: 0; }
 
 popup.menu, popup.popover, popup.card { @include rim; border-radius: 20px; background-color: var(--glass-solid); box-shadow: 0 12px 36px var(--depth); }
 popup.menu { padding: 6px; }
@@ -185,3 +188,5 @@ dialog.palette { padding: 12px; }
 drawer { background-color: var(--glass-thick); backdrop-filter: blur(22px); }
 toast { padding: 12px 14px 12px 18px; @include pane(24px, var(--glass-thick), 12px, 18px); box-shadow: 0 10px 30px var(--depth); }
 .close { border-radius: 10px; }
+
+@include finish;

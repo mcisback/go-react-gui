@@ -107,6 +107,7 @@ var BoardStyles = &style.Sheet{Name: "board.scss", Rules: []style.Rule{
 		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 44}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
 		{Prop: style.TransitionProp, Value: style.Value{Kind: style.KindTransition, More: &style.More{Transitions: []style.Transition{{Prop: style.Height, Duration: 160, Easing: style.Easing{X2: 0.58, Y2: 1}}}}}},

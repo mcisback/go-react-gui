@@ -22,11 +22,17 @@ $dark-foreground: #fafafa !default;
 $dark-surface: #1c1c1f !default;
 $dark-border: #303036 !default;
 $dark-muted-foreground: #a1a1aa !default;
-$dark-primary: #fafafa !default;
-$dark-primary-foreground: #18181b !default;
+// These follow $primary and $primary-foreground, unless they are set.
+$dark-primary: null !default;
+$dark-primary-foreground: null !default;
 
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as *;
+@use "../core/accent" as *;
+
+$-changed: $primary != #18181b;
+$dark-primary-foreground: follow($dark-primary-foreground, $-changed and not $dark-primary, #18181b, $primary-foreground);
+$dark-primary: follow($dark-primary, $-changed, #fafafa, $primary);
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -47,3 +53,5 @@ $dark-primary-foreground: #18181b !default;
 .card { box-shadow: 0 1px 3px var(--shadow-color); }
 button.secondary { border-width: 0; }
 popup.menu { box-shadow: 0 4px 12px var(--shadow-color); }
+
+@include finish;

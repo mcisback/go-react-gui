@@ -2,6 +2,7 @@
 // theme defines with the mixin "tokens" below and can change at run time.
 
 @use "sass:color";
+@use "sass:map";
 
 $font-weight: 500 !default;
 $border-width: 1px !default;
@@ -10,15 +11,21 @@ $transition: 120ms !default;
 $focus-width: 2px !default;
 $focus-offset: 2px !default;
 
+// The color of a colored control that is hovered or pressed. It moves away from the color of its text, so that this
+// stays readable.
+@function step($color, $text, $amount) {
+  @return color.adjust($color, $lightness: if(color.lightness($text) > 50%, -$amount, $amount));
+}
+
 // Defines the tokens of one color scheme from a few base colors.
 @mixin scheme(
   $background, $foreground, $surface, $border, $muted-foreground,
   $primary, $primary-foreground, $secondary: $surface, $secondary-foreground: $foreground,
   $danger: #dc2626, $success: #16a34a, $warning: #f59e0b, $info: #0ea5e9,
   $danger-foreground: #ffffff, $success-foreground: #ffffff, $warning-foreground: #1c1917, $info-foreground: #ffffff,
-  $dark: false, $card: $background, $ring: $primary, $selection: null
+  $dark: false, $card: $background, $ring: $primary, $selection: null, $link: var(--primary)
 ) {
-  // Hovered and pressed colors move away from the background.
+  // Hovered and pressed surfaces move away from the background.
   $away: if($dark, 1, -1);
 
   --background: #{$background};
@@ -32,20 +39,21 @@ $focus-offset: 2px !default;
   --muted-foreground: #{$muted-foreground};
 
   --primary: #{$primary};
-  --primary-hover: #{color.adjust($primary, $lightness: $away * 6%)};
-  --primary-active: #{color.adjust($primary, $lightness: $away * 11%)};
+  --primary-hover: #{step($primary, $primary-foreground, 6%)};
+  --primary-active: #{step($primary, $primary-foreground, 11%)};
   --primary-foreground: #{$primary-foreground};
   --secondary: #{$secondary};
   --secondary-hover: #{color.adjust($secondary, $lightness: $away * 5%)};
   --secondary-active: #{color.adjust($secondary, $lightness: $away * 9%)};
   --secondary-foreground: #{$secondary-foreground};
 
+  $texts: (danger: $danger-foreground, success: $success-foreground, warning: $warning-foreground, info: $info-foreground);
   @each $name, $c in (danger: $danger, success: $success, warning: $warning, info: $info) {
     --#{$name}: #{$c};
-    --#{$name}-hover: #{color.adjust($c, $lightness: $away * 6%)};
-    --#{$name}-active: #{color.adjust($c, $lightness: $away * 11%)};
+    --#{$name}-hover: #{step($c, map.get($texts, $name), 6%)};
+    --#{$name}-active: #{step($c, map.get($texts, $name), 11%)};
     --#{$name}-subtle: #{rgba($c, if($dark, 0.18, 0.12))};
-    --#{$name}-text: #{if($dark, color.mix($c, #fff, 55%), color.mix($c, #000, 72%))};
+    --#{$name}-text: #{if($dark, color.mix($c, #fff, 55%), color.mix($c, #000, if($name == warning, 48%, 72%)))};
   }
   --danger-foreground: #{$danger-foreground};
   --success-foreground: #{$success-foreground};
@@ -62,6 +70,7 @@ $focus-offset: 2px !default;
   --chart-7: #{if($dark, #a3e635, #4d7c0f)};
   --chart-8: #{if($dark, #94a3b8, #64748b)};
 
+  --link: #{$link};
   --ring: #{$ring};
   --selected: #{if($selection, $selection, rgba($primary, if($dark, 0.24, 0.12)))};
   --shadow-color: #{rgba(#000, if($dark, 0.45, 0.14))};
@@ -159,10 +168,10 @@ button {
   }
 
   &.link {
-    color: var(--primary);
+    color: var(--link);
     padding: 0 4px;
 
-    &:hover { color: var(--primary-hover); }
+    &:hover { color: var(--foreground); }
   }
 
   &:selected { background-color: var(--selected); }
@@ -315,7 +324,32 @@ popup.tooltip {
   to { opacity: 1; }
 }
 
-@media (prefers-contrast: more) {
-  button, .card, .alert, input, textarea { border: 2px solid var(--foreground); }
-  button:focus-visible { outline-width: 3px; }
+// What has to hold in every theme, whatever its own rules are. A theme includes it at its end.
+@mixin finish {
+  // Invalid fields stay red while they are corrected.
+  input, textarea, select, taginput { &:invalid { border-color: var(--danger); } }
+
+  // Plain fields look like text.
+  input.plain, textarea.plain {
+    border-width: 0;
+    border-bottom-width: 0;
+    background-color: transparent;
+
+    &:hover, &:focus { background-color: transparent; outline-width: 0; }
+  }
+
+  @media (prefers-contrast: more) {
+    button, .card, .alert, input, textarea, select, taginput { border: 2px solid var(--foreground); }
+    @each $name in primary, secondary, outline, danger, success, warning {
+      button.#{$name} { border: 2px solid var(--foreground); }
+    }
+    input, textarea, select, taginput {
+      border-bottom-width: 0;
+
+      &:hover, &:focus { border-color: var(--foreground); }
+      &:invalid { border-color: var(--danger); }
+    }
+    input.plain, textarea.plain { border-width: 0; }
+    button:focus-visible { outline-width: 3px; }
+  }
 }

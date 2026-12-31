@@ -2,9 +2,10 @@
 // what is chosen.
 
 $primary: #228be6 !default;
-$primary-hover: #1c7ed6 !default;
-$dark-primary: #1971c2 !default;
-$dark-primary-hover: #1864ab !default;
+// The others follow $primary, unless they are set.
+$primary-hover: null !default;
+$dark-primary: null !default;
+$dark-primary-hover: null !default;
 $radius: 8px !default;
 $font-size: 14px !default;
 $line-height: 1.55 !default;
@@ -15,6 +16,14 @@ $spacing-unit: 4px !default;
 @use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 600, $focus-width: 2px, $focus-offset: 2px, $transition: 100ms);
+@use "../core/accent" as *;
+
+$-changed: $primary != #228be6;
+$primary-hover: follow($primary-hover, $-changed, #1c7ed6, color.adjust($primary, $lightness: -5%));
+$dark-primary: follow($dark-primary, $-changed, #1971c2, color.adjust($primary, $lightness: -5%));
+$dark-primary-hover: follow($dark-primary-hover, $-changed, #1864ab, color.adjust($primary, $lightness: -10%));
+$-dark-link: follow(null, $-changed, #4dabf7, color.mix($primary, #ffffff, 60%));
+$-dark-chosen: follow(null, $-changed, #74c0fc, color.mix($primary, #ffffff, 45%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
@@ -38,7 +47,7 @@ $spacing-unit: 4px !default;
   :root {
     @include scheme(
       #242424, #c9c9c9, #2e2e2e, #424242, #9b9b9b, $dark-primary, #ffffff, #2e2e2e, #ffffff,
-      $danger: #e03131, $success: #2f9e44, $warning: #f08c00, $info: #0c8599, $card: #2e2e2e, $dark: true, $selection: rgba($primary, 0.15), $ring: $primary
+      $danger: #e03131, $success: #2f9e44, $warning: #f08c00, $info: #0c8599, $card: #2e2e2e, $dark: true, $selection: rgba($primary, 0.15), $ring: $primary, $link: $-dark-link
     );
     --primary-hover: #{$dark-primary-hover};
     --primary-active: #{$dark-primary-hover};
@@ -48,7 +57,7 @@ $spacing-unit: 4px !default;
     --off: #4a4a4a;
     --groove: #1f1f1f;
     --thumb: #424242;
-    --chosen: #74c0fc;
+    --chosen: #{$-dark-chosen};
   }
 }
 
@@ -96,3 +105,6 @@ popup.menu, popup.popover, popup.card { border-color: var(--line); box-shadow: 0
 dialog { border-width: 0; border-radius: 8px; padding: 16px 20px; }
 dialog::part(title) { font-size: 1.1em; font-weight: 500; }
 popup.tooltip { border-radius: 8px; background-color: #212529; color: #ffffff; }
+ring { color: var(--link); } // also the text inside
+
+@include finish;

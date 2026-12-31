@@ -67,6 +67,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 12}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 		{Prop: style.FontFamily, Value: style.Value{Kind: style.KindString, Str: "monospace"}},
@@ -104,6 +105,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 5}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 4}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
@@ -152,6 +154,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 11}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.9}},
@@ -252,6 +255,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 14}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
@@ -298,6 +302,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "dialog"}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 12}},
 		{Prop: style.AnimationProp, Value: style.Value{Kind: style.KindAnimation, More: &style.More{Animations: []style.Animation{{Name: "grow", Duration: 160, Easing: style.Easing{X2: 0.58, Y2: 1}, Iterations: 1}}}}},
 	}},
@@ -349,6 +354,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 12}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
@@ -379,6 +385,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TransitionProp, Value: style.Value{Kind: style.KindTransition, More: &style.More{Transitions: []style.Transition{{Prop: style.BorderColor, Duration: 120, Easing: style.Easing{X1: 0.25, Y1: 0.1, X2: 0.25, Y2: 1}}}}}},
@@ -546,6 +553,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 1, Blur: 3, Color: style.Value{Kind: style.KindToken, Str: "--shadow-color", More: &style.More{Fallback: &style.Value{Kind: style.KindColor, RGBA: 0x00000033}}}}}}}},
 	}},
@@ -603,6 +611,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "taginput"}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.TransitionProp, Value: style.Value{Kind: style.KindTransition, More: &style.More{Transitions: []style.Transition{{Prop: style.BorderColor, Duration: 120, Easing: style.Easing{X1: 0.25, Y1: 0.1, X2: 0.25, Y2: 1}}}}}},
@@ -648,6 +657,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 40}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 1.25}},
 		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
@@ -780,6 +790,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 14}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "collapsible", Part: "header"}}}, Decls: []style.Decl{
@@ -816,6 +827,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "accordion"}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "accordion"}, {Name: "collapsible", Child: true}}}, Decls: []style.Decl{
@@ -1033,6 +1045,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 11}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.85}},
 	}},
 	{Selectors: []style.Selector{{{Name: "steps", Part: "number", PartStates: style.Selected}}, {{Name: "steps", Part: "number", PartStates: style.Checked}}}, Decls: []style.Decl{
@@ -1091,6 +1104,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 700}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 	}},
 	{Selectors: []style.Selector{{{Name: "calendar", Part: "day", PartClasses: []string{"within"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface"}}}},
@@ -1112,6 +1126,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.Overflow, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
@@ -1131,6 +1146,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.Overflow, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
@@ -1350,6 +1366,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 20}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
@@ -1442,6 +1459,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 4, Blur: 14, Color: style.Value{Kind: style.KindToken, Str: "--shadow-color", More: &style.More{Fallback: &style.Value{Kind: style.KindColor, RGBA: 0x00000033}}}}}}}},
@@ -1541,6 +1559,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 16}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindCurrent}},
+		{Prop: style.BorderImage},
 	}},
 	{Selectors: []style.Selector{{{Name: "radio", Part: "indicator"}}}, Decls: []style.Decl{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 8}},
@@ -1583,6 +1602,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 2}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindCurrent}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 9}},
 	}},
 	{Selectors: []style.Selector{{{Name: "switch", Part: "thumb"}}}, Decls: []style.Decl{
@@ -1630,6 +1650,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 	}},
@@ -1710,10 +1731,12 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"secondary"}}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 	}},
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"outline"}}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"outline"}, States: style.Hover}}}, Decls: []style.Decl{
@@ -1732,14 +1755,14 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface-hover"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"link"}}}}, Decls: []style.Decl{
-		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--link"}},
 		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 4}},
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 4}},
 	}},
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"link"}, States: style.Hover}}}, Decls: []style.Decl{
-		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--primary-hover"}},
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "button", States: style.Selected}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected"}},
@@ -1792,6 +1815,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindToken, Str: "--item-padding"}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
@@ -1856,6 +1880,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card"}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindToken, Str: "--card-padding"}},
 		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindToken, Str: "--card-padding"}},
@@ -1889,6 +1914,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
 	}},
 	{Selectors: []style.Selector{{{Classes: []string{"badge", "danger"}}}}, Decls: []style.Decl{
@@ -1964,6 +1990,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "popup", Classes: []string{"tooltip"}}}}, Decls: []style.Decl{
@@ -1976,13 +2003,6 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.86}},
 	}},
-	{Selectors: []style.Selector{{{Name: "button"}}, {{Classes: []string{"card"}}}, {{Classes: []string{"alert"}}}, {{Name: "input"}}, {{Name: "textarea"}}}, Decls: []style.Decl{
-		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
-		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
-	}, Media: 1},
-	{Selectors: []style.Selector{{{Name: "button", States: style.FocusVisible}}}, Decls: []style.Decl{
-		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 3}},
-	}, Media: 1},
 	{Selectors: []style.Selector{{{Root: true}}}, Decls: []style.Decl{
 		{Token: "--radius", Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Token: "--spacing", Value: style.Value{Kind: style.KindPx, Num: 4}},
@@ -2014,15 +2034,15 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Token: "--danger-subtle", Value: style.Value{Kind: style.KindColor, RGBA: 0xff383c1f}},
 		{Token: "--danger-text", Value: style.Value{Kind: style.KindColor, RGBA: 0xb8282bff}},
 		{Token: "--success", Value: style.Value{Kind: style.KindColor, RGBA: 0x34c759ff}},
-		{Token: "--success-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x2eaf4eff}},
-		{Token: "--success-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x289b45ff}},
+		{Token: "--success-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x4ad06cff}},
+		{Token: "--success-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x5ed57cff}},
 		{Token: "--success-subtle", Value: style.Value{Kind: style.KindColor, RGBA: 0x34c7591f}},
 		{Token: "--success-text", Value: style.Value{Kind: style.KindColor, RGBA: 0x258f40ff}},
 		{Token: "--warning", Value: style.Value{Kind: style.KindColor, RGBA: 0xff8d28ff}},
-		{Token: "--warning-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0xff7d09ff}},
-		{Token: "--warning-active", Value: style.Value{Kind: style.KindColor, RGBA: 0xef7000ff}},
+		{Token: "--warning-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0xff9d47ff}},
+		{Token: "--warning-active", Value: style.Value{Kind: style.KindColor, RGBA: 0xffab60ff}},
 		{Token: "--warning-subtle", Value: style.Value{Kind: style.KindColor, RGBA: 0xff8d281f}},
-		{Token: "--warning-text", Value: style.Value{Kind: style.KindColor, RGBA: 0xb8661dff}},
+		{Token: "--warning-text", Value: style.Value{Kind: style.KindColor, RGBA: 0x7a4413ff}},
 		{Token: "--info", Value: style.Value{Kind: style.KindColor, RGBA: 0x0088ffff}},
 		{Token: "--info-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x0078e0ff}},
 		{Token: "--info-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x006ac7ff}},
@@ -2040,6 +2060,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Token: "--chart-6", Value: style.Value{Kind: style.KindColor, RGBA: 0x6d28d9ff}},
 		{Token: "--chart-7", Value: style.Value{Kind: style.KindColor, RGBA: 0x4d7c0fff}},
 		{Token: "--chart-8", Value: style.Value{Kind: style.KindColor, RGBA: 0x64748bff}},
+		{Token: "--link", Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
 		{Token: "--ring", Value: style.Value{Kind: style.KindColor, RGBA: 0x0088ff73}},
 		{Token: "--selected", Value: style.Value{Kind: style.KindColor, RGBA: 0x00000017}},
 		{Token: "--shadow-color", Value: style.Value{Kind: style.KindColor, RGBA: 0x00000024}},
@@ -2071,16 +2092,16 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Token: "--muted", Value: style.Value{Kind: style.KindColor, RGBA: 0x2a2a2dff}},
 		{Token: "--muted-foreground", Value: style.Value{Kind: style.KindColor, RGBA: 0xa6a6acff}},
 		{Token: "--primary", Value: style.Value{Kind: style.KindColor, RGBA: 0x0091ffff}},
-		{Token: "--primary-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x1f9effff}},
-		{Token: "--primary-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x38a9ffff}},
+		{Token: "--primary-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x0080e0ff}},
+		{Token: "--primary-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x0071c7ff}},
 		{Token: "--primary-foreground", Value: style.Value{Kind: style.KindColor, RGBA: 0xffffffff}},
 		{Token: "--secondary", Value: style.Value{Kind: style.KindColor, RGBA: 0x47474cff}},
 		{Token: "--secondary-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0x535359ff}},
 		{Token: "--secondary-active", Value: style.Value{Kind: style.KindColor, RGBA: 0x5d5d64ff}},
 		{Token: "--secondary-foreground", Value: style.Value{Kind: style.KindColor, RGBA: 0xf2f2f4ff}},
 		{Token: "--danger", Value: style.Value{Kind: style.KindColor, RGBA: 0xff4245ff}},
-		{Token: "--danger-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0xff6163ff}},
-		{Token: "--danger-active", Value: style.Value{Kind: style.KindColor, RGBA: 0xff7a7cff}},
+		{Token: "--danger-hover", Value: style.Value{Kind: style.KindColor, RGBA: 0xff2327ff}},
+		{Token: "--danger-active", Value: style.Value{Kind: style.KindColor, RGBA: 0xff0a0eff}},
 		{Token: "--danger-subtle", Value: style.Value{Kind: style.KindColor, RGBA: 0xff42452e}},
 		{Token: "--danger-text", Value: style.Value{Kind: style.KindColor, RGBA: 0xff9799ff}},
 		{Token: "--success", Value: style.Value{Kind: style.KindColor, RGBA: 0x30d158ff}},
@@ -2110,6 +2131,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Token: "--chart-6", Value: style.Value{Kind: style.KindColor, RGBA: 0xa78bfaff}},
 		{Token: "--chart-7", Value: style.Value{Kind: style.KindColor, RGBA: 0xa3e635ff}},
 		{Token: "--chart-8", Value: style.Value{Kind: style.KindColor, RGBA: 0x94a3b8ff}},
+		{Token: "--link", Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
 		{Token: "--ring", Value: style.Value{Kind: style.KindColor, RGBA: 0x0091ff99}},
 		{Token: "--selected", Value: style.Value{Kind: style.KindColor, RGBA: 0xffffff1f}},
 		{Token: "--shadow-color", Value: style.Value{Kind: style.KindColor, RGBA: 0x00000073}},
@@ -2126,7 +2148,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Token: "--glass-shadow", Value: style.Value{Kind: style.KindColor, RGBA: 0x00000080}},
 		{Token: "--side", Value: style.Value{Kind: style.KindColor, RGBA: 0x28282bff}},
 		{Token: "--side-floating", Value: style.Value{Kind: style.KindColor, RGBA: 0x2c2c30ff}},
-	}, Media: 2},
+	}, Media: 1},
 	{Selectors: []style.Selector{{{Classes: []string{"compact"}, Root: true}}}, Decls: []style.Decl{
 		{Token: "--control-height", Value: style.Value{Kind: style.KindPx, Num: 22}},
 		{Token: "--control-padding", Value: style.Value{Kind: style.KindPx, Num: 10}},
@@ -2146,7 +2168,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	}},
 	{Selectors: []style.Selector{{{Root: true}}}, Decls: []style.Decl{
 		{Token: "--primary", Value: style.Value{Kind: style.KindColor, RGBA: 0x1e6ef4ff}},
-	}, Media: 3},
+	}, Media: 2},
 	{Selectors: []style.Selector{{{Name: "button"}}}, Decls: []style.Decl{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--capsule"}},
 	}},
@@ -2168,12 +2190,6 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"outline"}, States: style.Active}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface-active"}},
 	}},
-	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"link"}}}}, Decls: []style.Decl{
-		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--link"}},
-	}},
-	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"link"}, States: style.Hover}}}, Decls: []style.Decl{
-		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
-	}},
 	{Selectors: []style.Selector{{{Name: "buttongroup"}}}, Decls: []style.Decl{
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 2}},
@@ -2182,6 +2198,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 2}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--glass-line"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--capsule"}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--glass"}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 1, Blur: 4, Color: style.Value{Kind: style.KindColor, RGBA: 0x00000012}}}}}},
@@ -2208,7 +2225,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "input", States: style.Invalid}}, {{Name: "textarea", States: style.Invalid}}}, Decls: []style.Decl{
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--danger"}},
 	}},
-	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"search"}}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Classes: []string{"search"}}, {Name: "input"}}}, Decls: []style.Decl{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--capsule"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"plain"}}}, {{Name: "textarea", Classes: []string{"plain"}}}}, Decls: []style.Decl{
@@ -2402,6 +2419,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 		{Prop: style.MarginLeft, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--glass-line"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRightWidth, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 18}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--side-floating"}},
@@ -2445,6 +2463,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Classes: []string{"toolbar"}}, {Name: "button", Classes: []string{"ghost"}, Child: true}}, {{Classes: []string{"toolbar"}}, {Name: "button", Classes: []string{"secondary"}, Child: true}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--glass-line"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--glass"}},
 		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 1, Blur: 4, Color: style.Value{Kind: style.KindColor, RGBA: 0x00000012}}}}}},
 	}},
@@ -2538,6 +2557,7 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Name: "popup", Classes: []string{"tooltip"}}}}, Decls: []style.Decl{
 		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
 		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--glass-line"}},
+		{Prop: style.BorderImage},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--glass-solid"}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
@@ -2579,9 +2599,71 @@ var MacosTahoeStyles = &style.Sheet{Name: "macos-tahoe.scss", Rules: []style.Rul
 	{Selectors: []style.Selector{{{Classes: []string{"close"}}}}, Decls: []style.Decl{
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 10}},
 	}},
+	{Selectors: []style.Selector{{{Name: "input", States: style.Invalid}}, {{Name: "textarea", States: style.Invalid}}, {{Name: "select", States: style.Invalid}}, {{Name: "taginput", States: style.Invalid}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--danger"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"plain"}}}, {{Name: "textarea", Classes: []string{"plain"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindColor}},
+	}},
+	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"plain"}, States: style.Hover}}, {{Name: "input", Classes: []string{"plain"}, States: style.Focus}}, {{Name: "textarea", Classes: []string{"plain"}, States: style.Hover}}, {{Name: "textarea", Classes: []string{"plain"}, States: style.Focus}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindColor}},
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindNumber}},
+	}},
+	{Selectors: []style.Selector{{{Name: "button"}}, {{Classes: []string{"card"}}}, {{Classes: []string{"alert"}}}, {{Name: "input"}}, {{Name: "textarea"}}, {{Name: "select"}}, {{Name: "taginput"}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"primary"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"secondary"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"outline"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"danger"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"success"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", Classes: []string{"warning"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+		{Prop: style.BorderImage},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "input"}}, {{Name: "textarea"}}, {{Name: "select"}}, {{Name: "taginput"}}}, Decls: []style.Decl{
+		{Prop: style.BorderBottomWidth, Value: style.Value{Kind: style.KindNumber}},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "input", States: style.Hover}}, {{Name: "input", States: style.Focus}}, {{Name: "textarea", States: style.Hover}}, {{Name: "textarea", States: style.Focus}}, {{Name: "select", States: style.Hover}}, {{Name: "select", States: style.Focus}}, {{Name: "taginput", States: style.Hover}}, {{Name: "taginput", States: style.Focus}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "input", States: style.Invalid}}, {{Name: "textarea", States: style.Invalid}}, {{Name: "select", States: style.Invalid}}, {{Name: "taginput", States: style.Invalid}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--danger"}},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "input", Classes: []string{"plain"}}}, {{Name: "textarea", Classes: []string{"plain"}}}}, Decls: []style.Decl{
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindNumber}},
+	}, Media: 3},
+	{Selectors: []style.Selector{{{Name: "button", States: style.FocusVisible}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 3}},
+	}, Media: 3},
 }, Media: []style.Media{
-	{{MoreContrast: true}},
 	{{Dark: true}},
+	{{MoreContrast: true}},
 	{{MoreContrast: true}},
 }, Keyframes: []style.Keyframes{
 	{Name: "turn", Frames: []style.Frame{

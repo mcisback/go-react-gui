@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mcisback/go-react-gui/geom"
 	"github.com/mcisback/go-react-gui/style"
 	"github.com/mcisback/go-react-gui/themes"
 )
@@ -79,6 +80,7 @@ func TestValues(t *testing.T) {
 		"color: rebeccapurple":                       "",
 		"opacity: 0":                                 "{Prop: Opacity, Value: Value{Kind: KindNumber}},",
 		"margin: 1px 2px 3px":                        "{Prop: MarginTop, Value: Value{Kind: KindPx, Num: 1}},\n{Prop: MarginRight, Value: Value{Kind: KindPx, Num: 2}},\n{Prop: MarginBottom, Value: Value{Kind: KindPx, Num: 3}},\n{Prop: MarginLeft, Value: Value{Kind: KindPx, Num: 2}},",
+		"border: 2px solid red":                      "{Prop: BorderWidth, Value: Value{Kind: KindPx, Num: 2}},\n{Prop: BorderColor, Value: Value{Kind: KindColor, RGBA: 0xff0000ff}},\n{Prop: BorderImage},",
 		"border: none":                               "{Prop: BorderWidth, Value: Value{Kind: KindPx}},",
 		"flex: 1":                                    "{Prop: FlexGrow, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexShrink, Value: Value{Kind: KindNumber, Num: 1}},\n{Prop: FlexBasis, Value: Value{Kind: KindPx}},",
 		"width: 50%":                                 "{Prop: Width, Value: Value{Kind: KindPercent, Num: 50}},",
@@ -233,6 +235,49 @@ func TestDartSass(t *testing.T) {
 		y, _ := Generate("p", "V", b)
 		if string(x) != string(y) {
 			t.Errorf("%s: the included compiler and Dart Sass differ", f)
+		}
+	}
+}
+
+// What a theme draws must not depend on whether somebody thought of a combination of states.
+func TestStatesInEveryTheme(t *testing.T) {
+	w := style.Window{Width: 800, Height: 600}
+	card := &style.Element{Name: "column", Classes: []string{"card"}, Parent: &style.Element{Name: "window"}}
+	for _, x := range themes.All() {
+		if x.Name == "Blank" {
+			continue
+		}
+		for _, mode := range []style.Mode{style.Light, style.Dark} {
+			theme := x.New().SetMode(mode)
+			compute := func(name string, state style.State, classes ...string) *style.Computed {
+				c, _, _ := theme.Compute(&style.Element{Name: name, Classes: classes, State: state, Parent: card}, w, theme.Root(w))
+				return c
+			}
+			danger, _, _ := theme.Token("danger")
+			for _, name := range []string{"input", "textarea", "select"} {
+				for state, what := range map[style.State]string{0: "", style.Hover: "hovered", style.Focus: "focused", style.Hover | style.Focus: "hovered and focused"} {
+					c := compute(name, state|style.Invalid)
+					if c.BorderColor != danger && c.SideColors[2] != danger {
+						t.Errorf("%s, mode %d: an invalid %s %s has the border %v", x.Name, mode, what, name, c.BorderColor)
+					}
+				}
+			}
+			// Plain fields look like text, for example in a TagInput.
+			for _, name := range []string{"input", "textarea"} {
+				for _, state := range []style.State{0, style.Hover, style.Focus, style.Hover | style.Focus} {
+					c := compute(name, state, "plain")
+					if c.Background.A != 0 || c.Layout.Border != 0 || c.Layout.Sides != (geom.Edges{}) || c.OutlineWidth != 0 {
+						t.Errorf("%s, mode %d, state %d: a plain %s has the background %v, borders of %v and %v, an outline of %v", x.Name, mode, state, name, c.Background, c.Layout.Border, c.Layout.Sides, c.OutlineWidth)
+					}
+				}
+			}
+			theme.SetHighContrast(true)
+			foreground, _, _ := theme.Token("foreground")
+			for _, e := range [][]string{{"input"}, {"textarea"}, {"select"}, {"column", "card"}, {"button", "primary"}, {"button", "secondary"}, {"button", "outline"}, {"button", "danger"}, {"column", "alert"}} {
+				if c := compute(e[0], 0, e[1:]...); c.Layout.Border < 2 || c.BorderColor != foreground || c.BorderImage != nil {
+					t.Errorf("%s, mode %d: with high contrast, %v has a border of %v in %v", x.Name, mode, e, c.Layout.Border, c.BorderColor)
+				}
+			}
 		}
 	}
 }

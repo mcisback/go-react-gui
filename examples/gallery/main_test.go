@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/backend/headless"
 	"github.com/mcisback/go-react-gui/examples/internal/kit"
 	"github.com/mcisback/go-react-gui/themes"
@@ -49,5 +50,21 @@ func TestSourceAndSearch(t *testing.T) {
 		if !strings.Contains(w.Text(), "func Sliders(ctx ui.Context) ui.Node {") {
 			t.Errorf("no code: %q", w.Text())
 		}
+	})
+}
+
+// The class of a SearchInput has to be where themes look for it.
+func TestSearchFieldHasTheShapeOfItsTheme(t *testing.T) {
+	run(t, kit.Look{Theme: "macOS Tahoe"}, func(w *headless.Window) {
+		at := w.Find("Search")
+		for _, c := range w.Commands(backend.KindStroke) {
+			if c.Rect.X < at.X && c.Rect.X+c.Rect.W > at.X+at.W && c.Rect.Y < at.Y && c.Rect.Y+c.Rect.H > at.Y+at.H {
+				if c.Radius < c.Rect.H/2 {
+					t.Errorf("the search field has corners of %v at a height of %v", c.Radius, c.Rect.H)
+				}
+				return
+			}
+		}
+		t.Error("the search field has no border")
 	})
 }

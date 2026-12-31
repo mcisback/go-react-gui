@@ -3,11 +3,12 @@
 
 $primary: #6750a4 !default;
 $on-primary: #ffffff !default;
-$primary-container: #eaddff !default;
+// The others follow $primary, unless they are set. The tertiary ones are an accent next to it.
+$primary-container: null !default;
 $tertiary-container: #ffd8e4 !default;
-$dark-primary: #d0bcff !default;
-$dark-on-primary: #381e72 !default;
-$dark-primary-container: #4f378b !default;
+$dark-primary: null !default;
+$dark-on-primary: null !default;
+$dark-primary-container: null !default;
 $dark-tertiary-container: #633b48 !default;
 $radius: 28px !default; // of cards; other corners are derived from it
 $font-size: 15px !default;
@@ -17,13 +18,23 @@ $control-height: 48px !default;
 $spacing-unit: 4px !default;
 $spring: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
 
+@use "sass:color";
 @use "../core/base" with ($font-size: $font-size, $line-height: $line-height, $font-family: $font-family);
 @use "../core/controls" as * with ($font-weight: 600, $focus-width: 3px, $focus-offset: 3px, $disabled-opacity: 0.38, $transition: 200ms);
+@use "../core/accent" as *;
+
+$-changed: $primary != #6750a4;
+$primary-container: follow($primary-container, $-changed, #eaddff, color.mix($primary, #ffffff, 18%));
+$-on-container: follow(null, $-changed, #21005d, color.mix($primary, #000000, 35%));
+$dark-primary: follow($dark-primary, $-changed, #d0bcff, color.mix($primary, #ffffff, 42%));
+$dark-on-primary: follow($dark-on-primary, $-changed, #381e72, color.mix($primary, #000000, 42%));
+$dark-primary-container: follow($dark-primary-container, $-changed, #4f378b, color.mix($primary, #1c1b1f, 62%));
+$-dark-on-container: follow(null, $-changed, #eaddff, color.mix($primary, #ffffff, 18%));
 
 :root {
   @include metrics($radius, $control-height, $spacing-unit, $font-size);
   @include scheme(
-    #fef7ff, #1d1b20, #ece6f0, #cac4d0, #49454f, $primary, $on-primary, $primary-container, #21005d,
+    #fef7ff, #1d1b20, #ece6f0, #cac4d0, #49454f, $primary, $on-primary, $primary-container, $-on-container,
     $danger: #b3261e, $success: #146c2e, $warning: #f9bd49, $info: #00639b, $ring: #7d5260, $card: #f3edf7, $selection: $primary-container
   );
   --control-padding: 26px;
@@ -38,7 +49,7 @@ $spring: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
 @media (prefers-color-scheme: dark) {
   :root {
     @include scheme(
-      #141218, #e6e0e9, #2b2930, #49454f, #cac4d0, $dark-primary, $dark-on-primary, $dark-primary-container, #eaddff,
+      #141218, #e6e0e9, #2b2930, #49454f, #cac4d0, $dark-primary, $dark-on-primary, $dark-primary-container, $-dark-on-container,
       $danger: #f2b8b5, $danger-foreground: #601410, $success: #6dd58c, $success-foreground: #0a3818, $warning: #ffd280, $info: #8fcdff, $info-foreground: #003353,
       $dark: true, $card: #211f26, $ring: #efb8c8, $selection: $dark-primary-container
     );
@@ -120,7 +131,11 @@ drawer { background-color: var(--popup); }
 list, tree, accordion, groupbox::part(body), filedrop { border-radius: 20px; }
 list::part(row), tree::part(row) { border-radius: 14px; }
 calendar::part(day) { border-radius: 15px; }
-pagination button { min-width: var(--control-height); padding: 0; }
+pagination button { min-width: 40px; min-height: 40px; padding: 0; }
 datagrid::part(header) { background-color: transparent; }
 datagrid::part(frozen).head { background-color: var(--background); }
 datagrid { border-radius: 16px; }
+// The toast is dark in light mode, so the usual colors for hovered buttons do not fit.
+toast button.outline, toast button.ghost, toast button.close { &:hover, &:active { background-color: rgba(128, 128, 128, 0.35); } }
+
+@include finish;
