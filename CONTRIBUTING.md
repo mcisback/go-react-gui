@@ -2,6 +2,7 @@
 
 - [Setup](#setup)
 - [Tests](#tests)
+- [Documentation](#documentation)
 - [Where things are](#where-things-are)
 - [Adding a widget](#adding-a-widget)
 - [Adding a style property](#adding-a-style-property)
@@ -74,6 +75,18 @@ go test -run xxx -bench . -count 5 ./ui ./style ./internal/layout
 
 The numbers in the README are measured. Update them with your measurement, or leave them alone.
 
+## Documentation
+
+Tests make sure that the documentation is right:
+
+- `docs` compiles all examples and stylesheets, checks links, and that every component has an example.
+- `internal/tutorial` follows the tutorials step by step. Its comment explains the marks in the text.
+- `internal/docgen` writes `docs/reference` from the comments in the code. After changes of the public API: `go run ./internal/docgen`.
+- `internal/docshots` takes the pictures from the examples, on Linux with Xvfb, xdotool and ImageMagick:
+  `go run ./internal/docshots widgets slider`, or `tutorials` instead of `widgets`. Look at them before you commit.
+
+Write for people who have never seen the framework: short sentences, code that can be copied, and what to do if something does not work.
+
 ## Where things are
 
 | Task | Place |
@@ -102,8 +115,9 @@ The numbers in the README are measured. Update them with your measurement, or le
    for the design. Look at it in the blank theme, too.
 5. Run `go generate ./themes`.
 6. Test it in `ui`: mouse, keyboard, disabled, controlled value.
-7. Show it in `examples/showcase`, and describe it in [widgets](docs/widgets.md) and
-   [styling](docs/styling.md#styling-elements).
+7. Show it in `examples/gallery`, and describe it in the [widget guide](docs/widgets/README.md), with an example and a
+   picture. Add its names to [styling](docs/styling.md#styling-elements).
+8. Run `go run ./internal/docgen`. It fails if a property has no comment.
 
 ## Adding a style property
 

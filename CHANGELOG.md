@@ -3,18 +3,39 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.4.0 (2026-12-31)
+
+A command line tool, tutorials for beginners, and a guide with a picture of every component. Applications made with 0.3.0
+compile without changes.
 
 ### Added
 
 - [greg](docs/greg.md), the command line tool. `greg new` creates projects from templates, `greg dev` runs them and applies
   changes while you work, `greg make:…` generates components, pages, forms, dialogs, windows, stores, hooks,
-  styles, themes and tests. It can do everything that `goreactgui` can, which stays for existing projects.
+  styles, themes and tests. It can do everything that `goreactgui` can, which stays for existing projects. Releases contain
+  it for macOS, Windows and Linux.
+- [Tutorials](docs/tutorials/README.md): twelve applications, step by step, for people who have never used GoReactGUI.
+- A [widget guide](docs/widgets/README.md) with a picture and code for every component, and a complete [reference](docs/reference/README.md) of
+  all options.
+- `ui.UseCloseRequest` asks before the main window closes, for example because of unsaved changes.
+- `Style` for `widgets.Field`.
 - `icons.All` lists the built-in icons.
 
 ### Changed
 
+- A `Height` or `Width` that is given in Go, in the direction of the parent, is now exactly that size. Before, themes could make
+  lists, trees and tables larger, or let them disappear in a column without a height.
+- `Style` of a `widgets.Input` now places the whole input: its width, margin and `Grow` had no useful effect before.
+- `ErrorText` with an empty text shows nothing, instead of an empty line.
+- The legend of a pie moves below it if there is not enough room.
 - Generated Go files name greg in their first line. Existing ones are still up to date for `styles build --check`.
+
+### Fixed
+
+- `CopyButton` with a label broke the text into single letters.
+- Axes could pass a negative zero to `Format`, which was visible as "-0".
+- `Heatmap` with `Numbers` shows whole numbers without decimals.
+- `files.Preview` spoke of a folder when a file was missing.
 
 ## 0.3.0 (2026-12-31)
 
@@ -51,7 +72,7 @@ changes. Still a preview: hardly used by hand yet, above all on Windows and macO
 
 - Package `widgets` with more than 60 components: inputs, selections, sliders, dates, typed forms, tabs, menus,
   command palette, dialogs, drawers, notifications, cards, split views, lists, trees and a data grid. See the
-  [catalog](docs/components-catalog.md), and `examples/gallery`.
+  [catalog](docs/widgets/README.md), and `examples/gallery`.
 - Package `charts`: lines, areas, bars, points, candles, pies, heat maps and gauges.
 - Package `files`: a file explorer, a tree of folders and a preview.
 - Package `icons`, and `ui.Icon`.
@@ -81,7 +102,7 @@ changes. Still a preview: hardly used by hand yet, above all on Windows and macO
 
 - No accessibility: screen readers see nothing.
 - Drag and drop between components, docking, and editors for code and rich text do not exist yet. See what is
-  [planned](docs/components-catalog.md#planned).
+  [planned](docs/widgets/README.md#planned).
 
 ## 0.1.0 (2026-12-31)
 

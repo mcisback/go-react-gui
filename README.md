@@ -1,9 +1,8 @@
 # GoReactGUI
 
-A GUI framework for desktop applications in Go, inspired by React. You describe the
-interface with ordinary Go functions, and it updates itself when state changes. Drawing
-happens on the GPU. There is no web view, no JavaScript and no CGO: `go build` creates a
-single file for Windows, macOS or Linux.
+A framework for desktop applications in Go, inspired by React. You describe the interface with ordinary Go functions, and it
+updates itself when something changes. It draws on the graphics card, without a web view, without JavaScript and **without CGO**:
+the result is a single file for Windows, macOS or Linux.
 
 ```sh
 go install github.com/mcisback/go-react-gui/greg@latest
@@ -14,37 +13,28 @@ greg dev
 
 ![Two example applications in four themes](docs/images/apps.png)
 
-> **Status: early.** The foundation works and is tested automatically on
-> Windows, macOS and Linux, but hardly anybody has used it by hand yet. The API may still change. See
-> [What is tested](#what-is-tested) and [Limitations](#limitations).
+**You have never used it?** Start with [Install everything](docs/tutorials/01-install.md). In ten minutes, you have your first window, and after
+[the second tutorial](docs/tutorials/02-first-application.md) you know the ideas behind it.
 
-**Contents:** [Features](#features) · [A complete application](#a-complete-application) ·
-[Installation](#installation) · [Examples](#examples) · [Documentation](#documentation) ·
-[A tour](#a-tour) · [Backends](#backends) · [Limitations](#limitations) ·
-[Performance](#performance) · [How it works](#how-it-works) · [Development](#development) ·
-[Roadmap](#roadmap) · [License](#license)
+> **Status: early.** Everything here works and is tested automatically on Windows, macOS and Linux, but it has hardly been used by hand yet, and the API
+> may still change. See [What is tested](#what-is-tested) and [Limitations](#limitations).
 
-## Features
+**Contents:** [Why?](#why) · [A complete application](#a-complete-application) · [Installation](#installation) ·
+[Tutorials](#tutorials) · [Documentation](#documentation) · [greg](#greg-the-command-line-tool) · [Examples](#examples) · [A tour](#a-tour) ·
+[Backends](#backends) · [Limitations](#limitations) · [Performance](#performance) · [How it works](#how-it-works) ·
+[Development](#development) · [Roadmap](#roadmap) · [License](#license)
 
-- **Components and hooks:** typed props, local state, effects, context and keyed lists. Hooks may be
-  called in conditions, and there are no stale closures.
-- **More than 60 components:** inputs, selections, sliders, dates, forms, tabs, menus, a command palette,
-  dialogs, notifications, tables with 100,000 rows, trees, a file explorer and more. All of them work with
-  the keyboard.
-- **Charts:** lines, areas, bars, points, candles, pies and heat maps, with a million values if necessary.
-- **Icons and free drawing** with lines, curves and areas.
-- **Packages with an icon** for macOS, Windows and Linux, made with one command on any system.
-- **A command line tool** that creates projects, generates code, and applies changes while you work.
-- **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
-  and your own. Stylesheets are compiled to Go, and components can have private ones.
-- **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur.
-- **Flexbox-like layout** that responds to the size of the window.
-- **Desktop integration:** several windows, native dialogs, clipboard, and the light or dark mode of
-  the system. Some of it depends on the [backend](#backends).
-- **Safe concurrency:** update state from any goroutine.
-- **Testable:** whole applications run in unit tests, without a display.
-- **Economical:** idle windows use no CPU.
-- **Forgiving:** a panic in one component does not end the application.
+## Why?
+
+- **You only need Go.** No C compiler, no Node.js, no browser. One command makes applications for all three systems, on any of them.
+- **You describe, it updates.** There is no "change the text of this label". Components, state and hooks work like in React, with typed properties, and without its traps: hooks may be called in conditions, and
+  there are no outdated closures.
+- **More than 100 components are ready:** inputs, forms, menus, dialogs, tables with 100,000 rows, trees, calendars, charts with a million values, a file explorer. All of them can be used with the keyboard.
+  [See them all](docs/widgets/README.md).
+- **It looks good.** Themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11, light and dark, and your own in SCSS, with transitions, shadows, gradients and blur.
+- **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:form` and others write the first version for you.
+- **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
+- **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
 
 ## A complete application
 
@@ -79,30 +69,83 @@ func main() {
 ```
 
 `Counter` is an ordinary function. Clicking a button changes `count`, which evaluates `Counter` again,
-and only the text that differs is drawn anew. There is nothing to update by hand.
+and only the text that differs is drawn anew. There is nothing to update by hand. [The tutorial](docs/tutorials/02-first-application.md) explains every line.
 
 ## Installation
 
-You need Go 1.25 or newer, and no C compiler.
+You need [Go](https://go.dev/dl) 1.25 or newer, and no C compiler.
 
 ```sh
 go install github.com/mcisback/go-react-gui/greg@latest
+greg doctor   # checks whether everything is there
 greg new MyApp
 ```
 
-[greg](docs/greg.md) is the command line tool of GoReactGUI. It creates projects, generates code, runs the application
-while you change it, and makes packages. You can also
-[download](https://github.com/mcisback/go-react-gui/releases/latest) it. To use the framework in a module that exists already:
+If the terminal does not find `greg`, add the folder of Go programs to your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`. There are also
+[downloads](https://github.com/mcisback/go-react-gui/releases/latest) for all systems, and it works without installation: `go run github.com/mcisback/go-react-gui/greg@latest new MyApp`.
+[Install everything](docs/tutorials/01-install.md) helps if something goes wrong.
+
+**Without greg**, or in a module that exists already:
 
 ```sh
 go get github.com/mcisback/go-react-gui/ui
 go get -tool github.com/mcisback/go-react-gui/greg   # compiles stylesheets; optional
 ```
 
-Applications cross-compile with `GOOS` and `GOARCH` as usual. Windows and macOS need nothing
-else. Linux needs the graphics libraries that desktop installations normally have: OpenGL
-and the client libraries of X11 or Wayland.
-[Getting started](docs/getting-started.md) goes through everything step by step.
+[Getting started without greg](docs/getting-started.md) shows every step.
+
+Windows and macOS need nothing else. Linux needs the graphics libraries that desktops normally have: OpenGL, and the client libraries of X11 or Wayland.
+
+## Tutorials
+
+Step by step, with every line of code. Each one builds a complete application. A program follows them regularly, so they work.
+
+| | | |
+| --- | --- | --- |
+| [<img src="docs/images/tutorials/water-components.png" width="280" alt="Two counters">](docs/tutorials/02-first-application.md)<br>**[First application](docs/tutorials/02-first-application.md)**<br>components, state, styles | [<img src="docs/images/tutorials/todo-done.png" width="280" alt="A to-do list">](docs/tutorials/03-todo-list.md)<br>**[To-do list](docs/tutorials/03-todo-list.md)**<br>lists, input, saving | [<img src="docs/images/tutorials/contacts-table.png" width="280" alt="A table">](docs/tutorials/04-contacts.md)<br>**[Contacts](docs/tutorials/04-contacts.md)**<br>tables, forms, dialogs |
+| [<img src="docs/images/tutorials/budget-overview.png" width="280" alt="Numbers and charts">](docs/tutorials/05-budget-dashboard.md)<br>**[Budget](docs/tutorials/05-budget-dashboard.md)**<br>pages, charts, shared data | [<img src="docs/images/tutorials/editor-menu.png" width="280" alt="A menu">](docs/tutorials/06-text-editor.md)<br>**[Text editor](docs/tutorials/06-text-editor.md)**<br>menus, shortcuts, file dialogs | [<img src="docs/images/tutorials/github-found.png" width="280" alt="Data of a project">](docs/tutorials/07-loading-data.md)<br>**[Loading data](docs/tutorials/07-loading-data.md)**<br>goroutines, errors, canceling |
+| [<img src="docs/images/tutorials/notes-windows.png" width="280" alt="Two windows">](docs/tutorials/08-several-windows.md)<br>**[Several windows](docs/tutorials/08-several-windows.md)**<br>that share their data | [<img src="docs/images/tutorials/dial.png" width="280" alt="Three dials">](docs/tutorials/09-your-own-component.md)<br>**[Your own component](docs/tutorials/09-your-own-component.md)**<br>drawing, mouse, keyboard | [<img src="docs/images/tutorials/look-dark.png" width="280" alt="A dark violet theme">](docs/tutorials/10-your-own-look.md)<br>**[Your own look](docs/tutorials/10-your-own-look.md)**<br>themes, dark mode |
+
+Also: [Install everything](docs/tutorials/01-install.md), [a file manager](docs/tutorials/11-file-manager.md), and [publishing](docs/tutorials/12-publishing.md) with an icon and packages for all systems.
+
+## Documentation
+
+| | |
+| --- | --- |
+| **Learn** | |
+| [Tutorials](docs/tutorials/README.md) | Step by step, from the installation to publishing |
+| [Components, state and effects](docs/components.md) | How the framework thinks; also for people who know React |
+| **Look something up** | |
+| [Widget guide](docs/widgets/README.md) | Every component with a picture, code and advice |
+| [Recipes](docs/recipes.md) | "How do I …?": loading, saving, undo, pages, sharing state |
+| [Reference](docs/reference/README.md) | Every option of everything, generated from the source |
+| [Troubleshooting](docs/troubleshooting.md) | Messages and surprises, with their causes |
+| **Topics** | |
+| [greg](docs/greg.md) | The command line tool |
+| [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
+| [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
+| [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
+| [Windows, popups and dialogs](docs/windows.md) | Also the clipboard, and what backends support |
+| [Icon and packaging](docs/packaging.md) | An application for the Dock, the Explorer and menus |
+| [Testing](docs/testing.md) | Components and whole applications without a display |
+| **Work on the framework** | |
+| [Architecture](docs/architecture.md), [backends](docs/backends.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md) | |
+
+All examples in the documentation are compiled by a test.
+
+## greg, the command line tool
+
+| Command | |
+| --- | --- |
+| `greg new Notes -template sidebar` | creates a project that runs; templates `starter`, `sidebar`, `blank` |
+| `greg dev` | runs it, and applies changes while you work |
+| `greg make:component PriceTag amount:float` | generates a component; also `page`, `form`, `dialog`, `window`, `store`, `hook`, `style`, `theme`, `test` |
+| `greg test`, `greg build` | runs the tests; compiles to a single file |
+| `greg package -os windows` | makes an application with an icon, for any system on any system |
+| `greg icons arrow`, `greg themes` | finds built-in icons and themes |
+| `greg doctor`, `greg upgrade` | looks for problems; uses the latest version of GoReactGUI |
+
+A project notes the version of greg that it needs, so everybody who works on it gets the same results. More: [greg](docs/greg.md), and [all commands with all flags](docs/reference/greg.md).
 
 ## Examples
 
@@ -114,7 +157,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
 | `go run ./examples/gallery` | **All components,** live, with search and the source of each example |
 | `go run ./examples/showcase` | Themes and effects |
-| `go run ./examples/shopping` | The result of the [tutorial](docs/getting-started.md) |
+| `go run ./examples/shopping` | The result of [Getting started without greg](docs/getting-started.md) |
 | `go run ./examples/hello-world` | The smallest useful application |
 | `go run ./examples/counter` | State, reusable components, themes |
 | `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
@@ -123,29 +166,6 @@ Clone the repository and start one. Always run the folder, not a single file.
 
 `tasks`, `budget`, `gallery`, `showcase` and `input` accept `-backend ebitengine`. All but the last also accept
 `-theme "Windows 11"` and `-mode dark`.
-
-## Documentation
-
-| | |
-| --- | --- |
-| [Getting started](docs/getting-started.md) | A tutorial from an empty folder to a tested application |
-| [greg](docs/greg.md) | The command line tool: projects, generated code, live changes, packages |
-| [Components, state and effects](docs/components.md) | How the framework thinks; also for people who know React |
-| [Widgets](docs/widgets.md) | The basic elements, and how to build your own |
-| [Component catalog](docs/components-catalog.md) | Menus, dialogs, tables, dates, forms and more; also what is planned |
-| [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
-| [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
-| [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
-| [Windows, popups and dialogs](docs/windows.md) | Also the clipboard and what backends support |
-| [Icon and packaging](docs/packaging.md) | An application for the Dock, the Explorer and menus |
-| [Testing](docs/testing.md) | Components and whole applications without a display |
-| [Recipes](docs/recipes.md) | Loading, saving, undo, forms, dropdowns, messages |
-| [Troubleshooting](docs/troubleshooting.md) | Messages and surprises, with their causes |
-| [Changelog](CHANGELOG.md) | What is new in each version |
-| [Architecture](docs/architecture.md), [backends](docs/backends.md), [contributing](CONTRIBUTING.md) | For work on the framework itself |
-
-`go doc github.com/mcisback/go-react-gui/ui` shows the reference. All examples in the documentation are
-compiled by a test.
 
 ## A tour
 
@@ -202,7 +222,10 @@ func List(ctx ui.Context, items []Item) ui.Node {
 | `UseMemo(ctx, id, fn, deps)` | Cached computation |
 | `UseRef(ctx, id, initial)` | Mutable value that does not cause updates |
 | `UseContext(ctx, c)` | Value from the nearest `c.Provide(value, children...)`; declare with `NewContext` |
-| `UseTheme`, `UseWindow`, `UseFocus` | Tokens of the theme, the window, and a handle for moving the focus |
+| `UseTheme`, `UseWindow` | Tokens of the theme; the window: title, size, dialogs of the system, clipboard |
+| `UseFocus`, `UseScroll` | Handles for moving the focus and for scrolling from code |
+| `UseCloseRequest(ctx, id, ask)` | Asks before the window closes, for example because of unsaved changes |
+| `widgets.UseForm`, `widgets.UseToasts` | A form with validation; short messages |
 
 This loads something in the background. No locks and no callbacks to the UI thread are needed:
 
@@ -218,21 +241,27 @@ ui.UseEffect(ctx, "load", func() func() {
 
 More: [Components, state and effects](docs/components.md).
 
-### Forms and keyboard
+### Ready-made components
+
+<!-- given: func register(name string) {} -->
 
 ```go
 name := ui.UseState(ctx, "name", "")
-field := ui.UseFocus(ctx, "field") // field.Focus() moves the focus there
-
-ui.TextField(ui.TextFieldProps{
-	Value: name.Get(), OnChange: name.Set, OnSubmit: save,
-	Placeholder: "Name", Invalid: name.Get() == "", Handle: field,
-})
+plan := ui.UseState(ctx, "plan", "Free")
+return widgets.Card(widgets.CardProps{Title: "Sign up"},
+	widgets.Input(widgets.InputProps{Label: "Name", Value: name.Bind(), Required: true}),
+	widgets.RadioGroup(widgets.GroupProps[string]{Options: widgets.Options("Free", "Professional"), Value: plan.Bind()}),
+	widgets.ActionButton(widgets.ActionButtonProps{Text: "Continue", Trailing: icons.ArrowRight, OnClick: func() { register(name.Get()) }}))
 ```
 
-Controls show the value they are given and report what the user wants. Boxes have handlers for the
-pointer, the wheel, keys and text, and `OnShortcut` for the whole window. More:
-[Widgets](docs/widgets.md), [Input and focus](docs/input.md).
+`Bind` connects a component with a state in both directions. Lists, tables and selections are generic: they work with your own types.
+
+| | | |
+| --- | --- | --- |
+| <img src="docs/images/widgets/input.png" width="280" alt="Inputs"> | <img src="docs/images/widgets/datagrid.png" width="280" alt="A table"> | <img src="docs/images/widgets/calendar.png" width="280" alt="Calendars"> |
+| <img src="docs/images/widgets/chart-lines.png" width="280" alt="A chart"> | <img src="docs/images/widgets/commandpalette.png" width="280" alt="A command palette"> | <img src="docs/images/widgets/explorer.png" width="280" alt="A file explorer"> |
+
+More: [Widget guide](docs/widgets/README.md), [Input and focus](docs/input.md).
 
 ### Themes and stylesheets
 
@@ -267,10 +296,10 @@ button { font-weight: 600; }
 ```
 
 ```sh
-greg styles build
+greg dev
 ```
 
-compiles it to Go code, so applications contain no Sass. What the framework does not support is an error
+compiles it to Go code whenever it changes, so applications contain no Sass. What the framework does not support is an error
 with the line in your file. Single elements can also be styled in Go, which has priority:
 
 ```go
@@ -374,7 +403,7 @@ simulate native input, so mouse and keyboard were tried only on Linux, with simu
 Not implemented yet:
 
 - Docking, code and rich text editors, and more; see what is
-  [planned](docs/components-catalog.md#planned).
+  [planned](docs/widgets/README.md#planned).
 - Accessibility: neither backend offers anything. It needs UI Automation on Windows,
   NSAccessibility on macOS and AT-SPI on Linux.
 - Native menu bars and system tray icons.
