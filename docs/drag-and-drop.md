@@ -25,12 +25,21 @@ A box with `Drag` can be dragged, and a box with `Drop` takes it:
 
 ```go
 basket := ui.UseState(ctx, "basket", "empty")
-look := ui.Style{Padding: ui.InsetsXY(16, 10), Background: ui.Hex("#e0e7ff"), TextColor: ui.Hex("#1e1b4b"), BorderRadius: 8}
+look := ui.Style{
+	Padding:      ui.InsetsXY(16, 10),
+	Background:   ui.Hex("#e0e7ff"),
+	TextColor:    ui.Hex("#1e1b4b"),
+	BorderRadius: 8,
+}
 return ui.Row(ui.StackProps{Gap: 80, Padding: 20},
 	ui.Box(ui.BoxProps{Style: look, Drag: ui.Drag("Apple")}, ui.Text("Apple")),
-	ui.Box(ui.BoxProps{Style: look, Drop: ui.Drop(func(fruit string, e *ui.DropEvent) {
-		basket.Set(fruit)
-	})}, ui.Text("Basket: "+basket.Get())))
+	ui.Box(ui.BoxProps{
+		Style: look,
+		Drop: ui.Drop(func(fruit string, e *ui.DropEvent) {
+			basket.Set(fruit)
+		}),
+	}, ui.Text("Basket: "+basket.Get())),
+)
 ```
 
 That is all. The rest happens by itself:
@@ -74,7 +83,11 @@ func Card(ctx ui.Context, t Task) ui.Node {
 type TrashProps struct{ OnDelete func(id int) }
 
 func Trash(ctx ui.Context, p TrashProps) ui.Node {
-	return ui.Box(ui.BoxProps{Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) })}, ui.Text("Trash"))
+	return ui.Box(ui.BoxProps{
+		Drop: ui.Drop(func(t Task, e *ui.DropEvent) { p.OnDelete(t.ID) }),
+	},
+		ui.Text("Trash"),
+	)
 }
 ```
 
@@ -121,7 +134,10 @@ func Shelf(ctx ui.Context, books ui.State[[]string]) ui.Node {
 				books.Set(slices.DeleteFunc(slices.Clone(books.Get()), func(s string) bool { return s == title }))
 			}
 		}
-		children = append(children, ui.Keyed(title, ui.Box(ui.BoxProps{Drag: source}, ui.Text(title))))
+		children = append(children, ui.Keyed(
+			title,
+			ui.Box(ui.BoxProps{Drag: source}, ui.Text(title)),
+		))
 	}
 	return ui.Column(ui.StackProps{Gap: 4}, children...)
 }
@@ -169,14 +185,26 @@ func Timeline(ctx ui.Context) ui.Node {
 	day := func(e *ui.DropEvent) int { return int(e.X / e.Width * 7) }
 	var line ui.Node
 	if at.Get() >= 0 {
-		line = ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Left: ui.Px(at.Get()), Top: ui.Px(0), Bottom: ui.Px(0), Width: ui.Px(2), Background: ui.Hex("#2563eb")}})
+		line = ui.Box(ui.BoxProps{
+			Style: ui.Style{
+				Absolute:   true,
+				Left:       ui.Px(at.Get()),
+				Top:        ui.Px(0),
+				Bottom:     ui.Px(0),
+				Width:      ui.Px(2),
+				Background: ui.Hex("#2563eb"),
+			},
+		})
 	}
-	return ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(60)}, Drop: &ui.DropTarget{
-		Accept:  ui.Accepts[Task],
-		OnOver:  func(e *ui.DropEvent) { at.Set(float64(day(e)) * e.Width / 7) },
-		OnLeave: func() { at.Set(-1) },
-		OnDrop:  func(e *ui.DropEvent) { log.Print(e.Data.(Task).Title, " on day ", day(e)) },
-	}}, line)
+	return ui.Box(ui.BoxProps{
+		Style: ui.Style{Height: ui.Px(60)},
+		Drop: &ui.DropTarget{
+			Accept:  ui.Accepts[Task],
+			OnOver:  func(e *ui.DropEvent) { at.Set(float64(day(e)) * e.Width / 7) },
+			OnLeave: func() { at.Set(-1) },
+			OnDrop:  func(e *ui.DropEvent) { log.Print(e.Data.(Task).Title, " on day ", day(e)) },
+		},
+	}, line)
 }
 ```
 
@@ -189,11 +217,14 @@ The user drags files from the Finder, the Explorer or another file manager into 
 <!-- given: var content ui.Node -->
 
 ```go
-return ui.Box(ui.BoxProps{Style: ui.Style{Grow: 1}, Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) {
-	for _, p := range paths {
-		log.Print("open ", p)
-	}
-})}, content)
+return ui.Box(ui.BoxProps{
+	Style: ui.Style{Grow: 1},
+	Drop: ui.DropFiles(func(paths []string, e *ui.DropEvent) {
+		for _, p := range paths {
+			log.Print("open ", p)
+		}
+	}),
+}, content)
 ```
 
 Around the whole content, as here, the window accepts files everywhere. For an area that says so, with a button for those who prefer to choose, there is [`FileDrop`](widgets/files.md#filedrop).

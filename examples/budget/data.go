@@ -37,9 +37,12 @@ func monthOf(t time.Time) time.Time {
 
 // example returns made-up data for the last six months.
 func example() Book {
-	b := Book{Next: 1, Categories: []Category{
-		{"Housing", 95000}, {"Food", 42000}, {"Transport", 12000}, {"Leisure", 15000}, {"Health", 8000},
-	}}
+	b := Book{
+		Next: 1,
+		Categories: []Category{
+			{"Housing", 95000}, {"Food", 42000}, {"Transport", 12000}, {"Leisure", 15000}, {"Health", 8000},
+		},
+	}
 	now := time.Now()
 	items := []struct {
 		day, amount    int
@@ -62,7 +65,12 @@ func example() Book {
 			if it.category != "Housing" {
 				amount = amount * (level[back] + (i*23+back*37)%30) / 100
 			}
-			b = b.add(Expense{Amount: amount, Text: it.text, Category: it.category, Date: date})
+			b = b.add(Expense{
+				Amount:   amount,
+				Text:     it.text,
+				Category: it.category,
+				Date:     date,
+			})
 		}
 	}
 	return b

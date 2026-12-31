@@ -56,9 +56,15 @@ func App(ctx ui.Context) ui.Node {
 	folder := ui.UseState(ctx, "folder", root)
 
 	return widgets.SplitView(widgets.SplitViewProps{Default: 210, Min: 120, Max: 400},
-		files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), CSSClasses: []string{"tree"}}),
+		files.FolderTree(files.FolderTreeProps{
+			Roots:      []string{root},
+			Value:      folder.Bind(),
+			CSSClasses: []string{"tree"},
+		}),
 		ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1},
-			files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root})))
+			files.Explorer(files.ExplorerProps{Folder: folder.Bind(), Root: root}),
+		),
+	)
 }
 ```
 
@@ -85,7 +91,8 @@ The folders are read in the background. Even a slow network drive does not freez
 ```go
 return widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
 	files.Explorer(files.ExplorerProps{
-		Folder: folder.Bind(), Root: root,
+		Folder: folder.Bind(),
+		Root:   root,
 		OnSelect: func(entries []files.Entry) {
 			if len(entries) == 1 {
 				selected.Set(entries[0])
@@ -94,7 +101,8 @@ return widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
 			}
 		},
 	}),
-	files.Preview(selected.Get()))
+	files.Preview(selected.Get()),
+)
 ```
 
 `FromEnd` means that the *right* side keeps its width when the window changes its size.
@@ -149,9 +157,23 @@ func RenameDialog(ctx ui.Context, p RenameDialogProps) ui.Node {
 		}
 	}
 	return widgets.Dialog(widgets.DialogProps{
-		Title: "Rename", OnClose: p.OnClose,
-		Footer: []ui.Node{ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost, OnClick: p.OnClose}), ui.Button("Rename", rename)},
-	}, widgets.Input(widgets.InputProps{Label: "New name", Value: name.Bind(), Error: problem.Get(), OnSubmit: rename, AutoFocus: true}))
+		Title:   "Rename",
+		OnClose: p.OnClose,
+		Footer: []ui.Node{
+			ui.ButtonWith(ui.ButtonProps{
+				Text:    "Cancel",
+				Variant: ui.Ghost,
+				OnClick: p.OnClose,
+			}),
+			ui.Button("Rename", rename),
+		},
+	}, widgets.Input(widgets.InputProps{
+		Label:     "New name",
+		Value:     name.Bind(),
+		Error:     problem.Get(),
+		OnSubmit:  rename,
+		AutoFocus: true,
+	}))
 }
 ```
 
@@ -214,13 +236,20 @@ func Manager(ctx ui.Context) ui.Node {
 	}
 	if t := deleting.Get(); len(t.entries) > 0 {
 		dialog = widgets.ConfirmDialog(widgets.ConfirmDialogProps{
-			Title: fmt.Sprintf("Delete %s?", describe(t.entries)), Text: "This cannot be undone.",
-			Confirm: "Delete", Destructive: true, Tone: widgets.Danger,
-			OnCancel: func() { deleting.Set(task{}) },
+			Title:       fmt.Sprintf("Delete %s?", describe(t.entries)),
+			Text:        "This cannot be undone.",
+			Confirm:     "Delete",
+			Destructive: true,
+			Tone:        widgets.Danger,
+			OnCancel:    func() { deleting.Set(task{}) },
 			OnConfirm: func() {
 				for _, e := range t.entries {
 					if err := os.Remove(e.Path); err != nil { // refuses folders that are not empty
-						toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "Not deleted", Text: err.Error()})
+						toasts.Show(widgets.Toast{
+							Tone:  widgets.Danger,
+							Title: "Not deleted",
+							Text:  err.Error(),
+						})
 					}
 				}
 				deleting.Set(task{})
@@ -231,7 +260,9 @@ func Manager(ctx ui.Context) ui.Node {
 	}
 
 	explorer := files.Explorer(files.ExplorerProps{
-		Folder: folder.Bind(), Root: root, Mode: widgets.SelectMany,
+		Folder: folder.Bind(),
+		Root:   root,
+		Mode:   widgets.SelectMany,
 		OnSelect: func(entries []files.Entry) {
 			if len(entries) == 1 {
 				selected.Set(entries[0])
@@ -241,18 +272,36 @@ func Manager(ctx ui.Context) ui.Node {
 		},
 		Menu: func(entries []files.Entry, refresh func()) []widgets.MenuItem {
 			return widgets.Items(
-				widgets.Command{Label: "Rename…", Icon: icons.Edit, Disabled: len(entries) != 1, Run: func() { renaming.Set(task{entries, refresh}) }},
-				widgets.Command{Label: "Delete…", Icon: icons.Trash, Disabled: len(entries) == 0, Run: func() { deleting.Set(task{entries, refresh}) }})
+				widgets.Command{
+					Label:    "Rename…",
+					Icon:     icons.Edit,
+					Disabled: len(entries) != 1,
+					Run:      func() { renaming.Set(task{entries, refresh}) },
+				},
+				widgets.Command{
+					Label:    "Delete…",
+					Icon:     icons.Trash,
+					Disabled: len(entries) == 0,
+					Run:      func() { deleting.Set(task{entries, refresh}) },
+				},
+			)
 		},
 	})
 
 	return ui.Column(ui.StackProps{Grow: 1},
 		widgets.SplitView(widgets.SplitViewProps{Default: 190, Min: 120, Max: 400},
-			files.FolderTree(files.FolderTreeProps{Roots: []string{root}, Value: folder.Bind(), CSSClasses: []string{"tree"}}),
+			files.FolderTree(files.FolderTreeProps{
+				Roots:      []string{root},
+				Value:      folder.Bind(),
+				CSSClasses: []string{"tree"},
+			}),
 			widgets.SplitView(widgets.SplitViewProps{Default: 260, FromEnd: true},
 				ui.Column(ui.StackProps{CSSClasses: []string{"main"}, Grow: 1}, explorer),
-				files.Preview(selected.Get()))),
-		dialog)
+				files.Preview(selected.Get()),
+			),
+		),
+		dialog,
+	)
 }
 
 func describe(entries []files.Entry) string {
@@ -317,8 +366,18 @@ func TestRename(t *testing.T) {
 		w.Type("c.txt")
 		w.Press(ui.KeyEnter, 0)
 	})
-	err := ui.Run(ui.WindowOptions{Backend: b, Theme: styles.Theme}, func(ctx ui.Context) ui.Node {
-		return ui.ComponentWith(RenameDialog, RenameDialogProps{Entry: entry, OnDone: func() { done = true }, OnClose: func() {}})
+	err := ui.Run(ui.WindowOptions{
+		Backend: b,
+		Theme:   styles.Theme,
+	}, func(ctx ui.Context) ui.Node {
+		return ui.ComponentWith(
+			RenameDialog,
+			RenameDialogProps{
+				Entry:   entry,
+				OnDone:  func() { done = true },
+				OnClose: func() {},
+			},
+		)
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -347,7 +406,9 @@ func TestManager(t *testing.T) {
 		w.Click("hello.txt")
 		waitFor("Hello, world") // in the preview
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, Width: 1000, Theme: styles.Theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Backend: b, Width: 1000, Theme: styles.Theme},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

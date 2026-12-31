@@ -17,8 +17,17 @@
 ```go
 return ui.Column(ui.StackProps{Gap: 8},
 	ui.Text("Plain text"),
-	ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, "Muted, a class of the built-in themes"),
-	ui.StyledText(ui.TextStyle{Size: 24, Weight: ui.WeightBold, Color: ui.Hex("#2563eb")}, "Styled in Go"))
+	ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}},
+		"Muted, a class of the built-in themes",
+	),
+	ui.StyledText(ui.TextStyle{
+		Size:   24,
+		Weight: ui.WeightBold,
+		Color:  ui.Hex("#2563eb"),
+	},
+		"Styled in Go",
+	),
+)
 ```
 
 Text continues on the next line when there is no more room, and at `\n`. What a `TextStyle` leaves out comes from the
@@ -33,7 +42,10 @@ when the window opens. Fonts of the system are not available, so the application
 //go:embed Inter-Regular.ttf
 var inter []byte
 
-var options = ui.WindowOptions{Title: "App", Fonts: []ui.FontFile{{Family: "Inter", Data: inter}}}
+var options = ui.WindowOptions{
+	Title: "App",
+	Fonts: []ui.FontFile{{Family: "Inter", Data: inter}},
+}
 ```
 
 All options: [`Text`](../reference/ui.md#text), [`TextWith`](../reference/ui.md#textwith),
@@ -53,7 +65,8 @@ return ui.Column(ui.StackProps{Gap: 8},
 	widgets.Heading(3, "Heading 3"),
 	widgets.Paragraph("A paragraph has more space between its lines, so that longer texts are easy to read."),
 	widgets.Caption("A caption is small and muted."),
-	widgets.Label("A label names a control"))
+	widgets.Label("A label names a control"),
+)
 ```
 
 ## ErrorText
@@ -77,7 +90,10 @@ Cuts a text off after a number of lines, with an ellipsis.
 <img src="../images/widgets/truncated.png" width="320" alt="A text that ends with an ellipsis">
 
 ```go
-return widgets.Truncated("A long description that would take up many lines in a small card, if it was not cut off somewhere.", 2)
+return widgets.Truncated(
+	"A long description that would take up many lines in a small card, if it was not cut off somewhere.",
+	2,
+)
 ```
 
 ## SelectableText
@@ -116,7 +132,8 @@ color the code.
 return ui.Column(ui.StackProps{Gap: 12},
 	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 		ui.Text("Run"), widgets.Code("greg dev"), ui.Text("or press"), widgets.Kbd("Ctrl", "K")),
-	widgets.CodeBlock("func main() {\n    fmt.Println(\"Hello\")\n}"))
+	widgets.CodeBlock("func main() {\n    fmt.Println(\"Hello\")\n}"),
+)
 ```
 
 ## Quote
@@ -125,7 +142,10 @@ return ui.Column(ui.StackProps{Gap: 12},
 <img src="../images/widgets/quote.png" width="360" alt="A quotation with its author">
 
 ```go
-return widgets.Quote(ui.Text("Simplicity is complicated."), widgets.Caption("Rob Pike"))
+return widgets.Quote(
+	ui.Text("Simplicity is complicated."),
+	widgets.Caption("Rob Pike"),
+)
 ```
 
 ## Icon
@@ -142,7 +162,8 @@ return ui.Row(ui.StackProps{Gap: 14, Align: ui.AlignCenter},
 	ui.Icon(ui.IconProps{Icon: icons.Heart, Size: 24}),
 	ui.Icon(ui.IconProps{Icon: icons.Globe, Size: 24}),
 	ui.Icon(ui.IconProps{Icon: icons.Zap, Size: 24}),
-	ui.Icon(ui.IconProps{Icon: icons.Settings, Size: 32}))
+	ui.Icon(ui.IconProps{Icon: icons.Settings, Size: 32}),
+)
 ```
 
 **Your own icon** is a path in the notation of SVG, in a square of 24 units:

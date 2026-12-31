@@ -10,7 +10,9 @@ import (
 type GreetingProps struct{ Name string }
 
 func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
-	return ui.StyledText(ui.TextStyle{Size: 28, Weight: ui.WeightBold}, "Hello, "+p.Name+"!")
+	return ui.StyledText(ui.TextStyle{Size: 28, Weight: ui.WeightBold},
+		"Hello, "+p.Name+"!",
+	)
 }
 
 func App(ctx ui.Context) ui.Node {
@@ -22,7 +24,9 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Hello World", Width: 800, Height: 600}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Title: "Hello World", Width: 800, Height: 600},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }

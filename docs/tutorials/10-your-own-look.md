@@ -40,13 +40,34 @@ import (
 func App(ctx ui.Context) ui.Node {
 	news := ui.UseState(ctx, "news", true)
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		widgets.Card(widgets.CardProps{Title: "Your account", Description: "Everything about you", Icon: icons.User, Footer: []ui.Node{
-			ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Ghost}), ui.Button("Save", func() {}),
-		}},
+		widgets.Card(widgets.CardProps{
+			Title:       "Your account",
+			Description: "Everything about you",
+			Icon:        icons.User,
+			Footer: []ui.Node{
+				ui.ButtonWith(ui.ButtonProps{
+					Text:    "Cancel",
+					Variant: ui.Ghost,
+				}), ui.Button("Save", func() {}),
+			},
+		},
 			widgets.Input(widgets.InputProps{Label: "Name", Default: "Ada Lovelace"}),
-			widgets.Field(widgets.FieldProps{Label: "Language"}, widgets.Select(widgets.SelectProps[string]{Options: widgets.Options("English", "Italian"), Default: "English"})),
-			ui.Switch(ui.CheckProps{Label: "Send me news", Checked: news.Get(), OnChange: news.Set}),
-			widgets.Field(widgets.FieldProps{Label: "Volume"}, widgets.Slider(widgets.SliderProps{Default: 60}))))
+			widgets.Field(widgets.FieldProps{Label: "Language"},
+				widgets.Select(widgets.SelectProps[string]{
+					Options: widgets.Options("English", "Italian"),
+					Default: "English",
+				}),
+			),
+			ui.Switch(ui.CheckProps{
+				Label:    "Send me news",
+				Checked:  news.Get(),
+				OnChange: news.Set,
+			}),
+			widgets.Field(widgets.FieldProps{Label: "Volume"},
+				widgets.Slider(widgets.SliderProps{Default: 60}),
+			),
+		),
+	)
 }
 ```
 
@@ -224,7 +245,9 @@ ui.ButtonWith(ui.ButtonProps{Text: "Buy now", CSSClasses: []string{"buy"}})
 Without a stylesheet, it works with `Style`, for something that is needed only once:
 
 ```go
-ui.StyledText(ui.TextStyle{Size: 32, Weight: ui.WeightBold, Color: ui.Hex("#db2777")}, "Sale!")
+ui.StyledText(ui.TextStyle{Size: 32, Weight: ui.WeightBold, Color: ui.Hex("#db2777")},
+	"Sale!",
+)
 ```
 
 Colors in Go do not change with the mode, so prefer stylesheets.
@@ -245,7 +268,12 @@ import (
 	"look/styles"
 )
 
-var accents = []ui.Color{ui.Hex("#7c3aed"), ui.Hex("#2563eb"), ui.Hex("#16a34a"), ui.Hex("#ea580c")}
+var accents = []ui.Color{
+	ui.Hex("#7c3aed"),
+	ui.Hex("#2563eb"),
+	ui.Hex("#16a34a"),
+	ui.Hex("#ea580c"),
+}
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
@@ -265,14 +293,30 @@ func App(ctx ui.Context) ui.Node {
 		widgets.Card(widgets.CardProps{Title: "Appearance", Icon: icons.Settings},
 			widgets.Field(widgets.FieldProps{Label: "Mode"}, widgets.Segmented(widgets.GroupProps[ui.ThemeMode]{
 				Options: []widgets.Option[ui.ThemeMode]{
-					{Value: ui.ThemeSystem, Label: "Automatic"}, {Value: ui.ThemeLight, Label: "Light"}, {Value: ui.ThemeDark, Label: "Dark"},
+					{
+						Value: ui.ThemeSystem,
+						Label: "Automatic",
+					}, {Value: ui.ThemeLight, Label: "Light"}, {Value: ui.ThemeDark, Label: "Dark"},
 				},
 				Value: ui.Bind(mode.Get(), setMode),
 			})),
-			widgets.Field(widgets.FieldProps{Label: "Color"}, widgets.ColorSwatches(widgets.SwatchesProps{Colors: accents, Value: ui.Bind(accent.Get(), setAccent)})),
-			widgets.Input(widgets.InputProps{Label: "Something to look at", Default: "Ada Lovelace"}),
+			widgets.Field(widgets.FieldProps{Label: "Color"},
+				widgets.ColorSwatches(widgets.SwatchesProps{
+					Colors: accents,
+					Value:  ui.Bind(accent.Get(), setAccent),
+				}),
+			),
+			widgets.Input(widgets.InputProps{
+				Label:   "Something to look at",
+				Default: "Ada Lovelace",
+			}),
 			widgets.Slider(widgets.SliderProps{Default: 60}),
-			ui.Row(ui.StackProps{Gap: 8}, ui.Button("Save", func() {}), ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined}))))
+			ui.Row(ui.StackProps{Gap: 8},
+				ui.Button("Save", func() {}),
+				ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined}),
+			),
+		),
+	)
 }
 ```
 

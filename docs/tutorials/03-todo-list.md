@@ -69,12 +69,16 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, t := range tasks.Get() {
-		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done})))
+		rows = append(rows, ui.Keyed(
+			t.ID,
+			ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done}),
+		))
 	}
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
+		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+	)
 }
 ```
 
@@ -114,18 +118,26 @@ func App(ctx ui.Context) ui.Node {
 
 	var rows []ui.Node
 	for _, t := range tasks.Get() {
-		rows = append(rows, ui.Keyed(t.ID, ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done})))
+		rows = append(rows, ui.Keyed(
+			t.ID,
+			ui.Checkbox(ui.CheckProps{Label: t.Text, Checked: t.Done}),
+		))
 	}
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
-				Value: text.Bind(), OnSubmit: add, Placeholder: "What has to be done?", AutoFocus: true,
-				Style: ui.Style{Grow: 1},
+				Value:       text.Bind(),
+				OnSubmit:    add,
+				Placeholder: "What has to be done?",
+				AutoFocus:   true,
+				Style:       ui.Style{Grow: 1},
 			}),
-			ui.Button("Add", add)),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
+			ui.Button("Add", add),
+		),
+		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+	)
 }
 ```
 
@@ -193,9 +205,19 @@ func TaskRow(ctx ui.Context, p TaskRowProps) ui.Node {
 		classes = append(classes, "done")
 	}
 	return ui.Row(ui.StackProps{CSSClasses: classes},
-		ui.Checkbox(ui.CheckProps{Label: p.Task.Text, Checked: p.Task.Done, OnChange: p.OnToggle}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    p.Task.Text,
+			Checked:  p.Task.Done,
+			OnChange: p.OnToggle,
+		}),
 		ui.Spacer(),
-		widgets.IconButton(widgets.IconButtonProps{Icon: icons.Trash, Label: "Delete", Variant: ui.Ghost, OnClick: p.OnDelete}))
+		widgets.IconButton(widgets.IconButtonProps{
+			Icon:    icons.Trash,
+			Label:   "Delete",
+			Variant: ui.Ghost,
+			OnClick: p.OnDelete,
+		}),
+	)
 }
 ```
 
@@ -239,11 +261,16 @@ func App(ctx ui.Context) ui.Node {
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
-				Value: text.Bind(), OnSubmit: add, Placeholder: "What has to be done?", AutoFocus: true,
-				Style: ui.Style{Grow: 1},
+				Value:       text.Bind(),
+				OnSubmit:    add,
+				Placeholder: "What has to be done?",
+				AutoFocus:   true,
+				Style:       ui.Style{Grow: 1},
 			}),
-			ui.Button("Add", add)),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
+			ui.Button("Add", add),
+		),
+		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+	)
 }
 ```
 
@@ -357,22 +384,33 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{Title: "Nothing here"}))
+		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{
+			Title: "Nothing here",
+		}))
 	}
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "To do"),
 		ui.Row(ui.StackProps{Gap: 8},
 			widgets.Input(widgets.InputProps{
-				Value: text.Bind(), OnSubmit: add, Placeholder: "What has to be done?", AutoFocus: true,
-				Style: ui.Style{Grow: 1},
+				Value:       text.Bind(),
+				OnSubmit:    add,
+				Placeholder: "What has to be done?",
+				AutoFocus:   true,
+				Style:       ui.Style{Grow: 1},
 			}),
-			ui.Button("Add", add)),
+			ui.Button("Add", add),
+		),
 		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Caption(fmt.Sprint(open, " to do")),
 			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[string]{Options: widgets.Options("All", "Open", "Done"), Value: filter.Bind()})))
+			widgets.Segmented(widgets.GroupProps[string]{
+				Options: widgets.Options("All", "Open", "Done"),
+				Value:   filter.Bind(),
+			}),
+		),
+	)
 }
 ```
 
@@ -511,7 +549,11 @@ func List(ctx ui.Context) ui.Node {
 	remove := func(t Task) {
 		before.Set(tasks.Get())
 		change(without(tasks.Get(), t.ID))
-		toasts.Show(widgets.Toast{Text: "Deleted: " + t.Text, Action: "Undo", OnAction: undo})
+		toasts.Show(widgets.Toast{
+			Text:     "Deleted: " + t.Text,
+			Action:   "Undo",
+			OnAction: undo,
+		})
 	}
 
 	open := 0
@@ -530,7 +572,9 @@ func List(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{Title: "Nothing here"}))
+		rows = append(rows, widgets.EmptyState(widgets.EmptyStateProps{
+			Title: "Nothing here",
+		}))
 	}
 
 	ui.UseEffect(ctx, "title", func() func() {
@@ -539,22 +583,36 @@ func List(ctx ui.Context) ui.Node {
 	}, ui.On(open))
 
 	commands := []widgets.Command{
-		{Label: "Undo", Run: undo, Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true}},
+		{
+			Label:    "Undo",
+			Run:      undo,
+			Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true},
+		},
 	}
 	return widgets.Shortcuts(commands,
 		ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 			widgets.Heading(1, "To do"),
 			ui.Row(ui.StackProps{Gap: 8},
 				widgets.Input(widgets.InputProps{
-					Value: text.Bind(), OnSubmit: add, Placeholder: "What has to be done?", AutoFocus: true,
-					Style: ui.Style{Grow: 1},
+					Value:       text.Bind(),
+					OnSubmit:    add,
+					Placeholder: "What has to be done?",
+					AutoFocus:   true,
+					Style:       ui.Style{Grow: 1},
 				}),
-				ui.Button("Add", add)),
+				ui.Button("Add", add),
+			),
 			ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
 			ui.Row(ui.StackProps{Align: ui.AlignCenter},
 				widgets.Caption(fmt.Sprint(open, " to do")),
 				ui.Spacer(),
-				widgets.Segmented(widgets.GroupProps[string]{Options: widgets.Options("All", "Open", "Done"), Value: filter.Bind()}))))
+				widgets.Segmented(widgets.GroupProps[string]{
+					Options: widgets.Options("All", "Open", "Done"),
+					Value:   filter.Bind(),
+				}),
+			),
+		),
+	)
 }
 ```
 
@@ -590,7 +648,9 @@ import (
 // run shows the application without a window and lets script use it.
 func run(t *testing.T, script func(w *headless.Window)) {
 	t.Helper()
-	if err := ui.Run(ui.WindowOptions{Backend: headless.New(script), Theme: styles.Theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Backend: headless.New(script), Theme: styles.Theme},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

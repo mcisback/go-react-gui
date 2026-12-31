@@ -60,7 +60,12 @@ func TestApp(t *testing.T) {
 			t.Errorf("the new form has old values:\n%s", w.Outline())
 		}
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, OnError: func(err error) { t.Error(err) }}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Backend: b,
+		OnError: func(err error) { t.Error(err) },
+	},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

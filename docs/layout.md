@@ -25,10 +25,10 @@ All lengths are **logical units**. The framework multiplies them by the scale of
 in stylesheets.
 
 ```go
-ui.Px(200)            // a fixed length
-ui.Percent(50)        // half of the content area of the parent
-ui.Insets(16)         // the same on all sides
-ui.InsetsXY(16, 8)    // left and right, top and bottom
+ui.Px(200)             // a fixed length
+ui.Percent(50)         // half of the content area of the parent
+ui.Insets(16)          // the same on all sides
+ui.InsetsXY(16, 8)     // left and right, top and bottom
 _ = ui.Edges{Left: 12} // single sides
 ```
 
@@ -75,7 +75,8 @@ the whole space instead of only the rest, and become equally wide:
 equal := ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)} // flex: 1 1 0
 return ui.Row(ui.StackProps{Gap: 16},
 	ui.Box(ui.BoxProps{Style: equal}, ui.Text("One")),
-	ui.Box(ui.BoxProps{Style: equal}, ui.Text("Two, with much more text")))
+	ui.Box(ui.BoxProps{Style: equal}, ui.Text("Two, with much more text")),
+)
 ```
 
 **Missing space** is taken only from children with `Shrink`. The default is 0, so buttons never
@@ -93,8 +94,13 @@ What still does not fit is drawn beyond the edge, unless the box has `Clip: true
 differ:
 
 ```go
-return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Justify: ui.JustifyCenter},
-	ui.Text("In the middle of the window"))
+return ui.Column(ui.StackProps{
+	Grow:    1,
+	Align:   ui.AlignCenter,
+	Justify: ui.JustifyCenter,
+},
+	ui.Text("In the middle of the window"),
+)
 ```
 
 Children of a column are stretched, so a button in a column is as wide as the column. Use
@@ -113,7 +119,12 @@ Children of a column are stretched, so a button in a column is as wide as the co
 ```go
 return ui.Box(ui.BoxProps{},
 	content,
-	ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)}}, ui.Text("New")))
+	ui.Box(ui.BoxProps{
+		Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)},
+	},
+		ui.Text("New"),
+	),
+)
 ```
 
 ## Scrolling
@@ -124,7 +135,8 @@ height, it takes the rest:
 ```go
 return ui.Column(ui.StackProps{Grow: 1}, // as high as the window
 	header,
-	ui.ScrollView(ui.ScrollProps{}, rows...)) // what the header leaves
+	ui.ScrollView(ui.ScrollProps{}, rows...),
+) // what the header leaves
 ```
 
 **All boxes in between must be bounded, too.** A column that is as high as its content gives a
@@ -135,7 +147,11 @@ the free space, but not more:
 bounded := ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}
 return ui.Row(ui.StackProps{Grow: 1},
 	sidebar,
-	ui.Column(ui.StackProps{Style: bounded}, header, ui.ScrollView(ui.ScrollProps{}, rows...)))
+	ui.Column(ui.StackProps{Style: bounded},
+		header,
+		ui.ScrollView(ui.ScrollProps{}, rows...),
+	),
+)
 ```
 
 Alternatively, set a height: `ui.ScrollProps{Style: ui.Style{Height: ui.Px(240)}}`.
@@ -166,17 +182,34 @@ it; [Testing](testing.md#sizes-and-themes) shows how.
 ```go
 return ui.Column(ui.StackProps{Grow: 1},
 	toolbar,
-	ui.Box(ui.BoxProps{Style: ui.Style{Direction: ui.DirectionRow, Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+	ui.Box(ui.BoxProps{
+		Style: ui.Style{
+			Direction: ui.DirectionRow,
+			Grow:      1,
+			Shrink:    1,
+			Basis:     ui.Px(0),
+		},
+	},
 		sidebar,
-		ui.Column(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}}, content)),
-	status)
+		ui.Column(ui.StackProps{Style: ui.Style{Grow: 1, Shrink: 1, Basis: ui.Px(0)}},
+			content,
+		),
+	),
+	status,
+)
 ```
 
 **A centered form of limited width**
 
 ```go
 return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
-	ui.Column(ui.StackProps{Gap: 12, Style: ui.Style{Width: ui.Percent(100), MaxWidth: ui.Px(420)}}, form))
+	ui.Column(ui.StackProps{
+		Gap:   12,
+		Style: ui.Style{Width: ui.Percent(100), MaxWidth: ui.Px(420)},
+	},
+		form,
+	),
+)
 ```
 
 **Buttons at the end**
@@ -184,7 +217,8 @@ return ui.Column(ui.StackProps{Grow: 1, Align: ui.AlignCenter, Padding: 24},
 ```go
 return ui.Row(ui.StackProps{Gap: 8}, ui.Spacer(),
 	ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel"}),
-	ui.Button("Save", nil))
+	ui.Button("Save", nil),
+)
 ```
 
 **A grid of cards**, with as many columns as fit:

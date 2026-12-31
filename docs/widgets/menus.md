@@ -17,25 +17,61 @@ the command palette all work with it. So the shortcut in the menu is always the 
 
 ```go
 wrap := ui.UseState(ctx, "wrap", true)
-saveCommand := widgets.Command{Label: "Save", Icon: icons.Save, Run: save, Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true}}
-undoCommand := widgets.Command{Label: "Undo", Icon: icons.Undo, Run: undo, Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true}}
-wrapCommand := widgets.Command{Label: "Wrap lines", Checked: wrap.Get(), Run: func() { wrap.Set(!wrap.Get()) }}
+saveCommand := widgets.Command{
+	Label:    "Save",
+	Icon:     icons.Save,
+	Run:      save,
+	Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true},
+}
+undoCommand := widgets.Command{
+	Label:    "Undo",
+	Icon:     icons.Undo,
+	Run:      undo,
+	Shortcut: widgets.Shortcut{Key: ui.KeyZ, Primary: true},
+}
+wrapCommand := widgets.Command{
+	Label:   "Wrap lines",
+	Checked: wrap.Get(),
+	Run:     func() { wrap.Set(!wrap.Get()) },
+}
 
 return widgets.Shortcuts([]widgets.Command{saveCommand, undoCommand},
 	ui.Column(ui.StackProps{Grow: 1},
 		widgets.MenuBar([]widgets.MenuItem{
-			{Command: widgets.Command{Label: "File"}, Items: []widgets.MenuItem{
-				{Command: saveCommand},
-				{Command: widgets.Command{Label: "Export"}, Items: widgets.Items(widgets.Command{Label: "As PDF"}, widgets.Command{Label: "As text"})},
-				widgets.Separator,
-				{Command: widgets.Command{Label: "Print", Icon: icons.Printer, Disabled: true}},
-			}},
-			{Command: widgets.Command{Label: "Edit"}, Items: widgets.Items(undoCommand)},
-			{Command: widgets.Command{Label: "View"}, Items: widgets.Items(wrapCommand)},
+			{
+				Command: widgets.Command{Label: "File"},
+				Items: []widgets.MenuItem{
+					{Command: saveCommand},
+					{
+						Command: widgets.Command{Label: "Export"},
+						Items: widgets.Items(widgets.Command{Label: "As PDF"},
+							widgets.Command{Label: "As text"},
+						),
+					},
+					widgets.Separator,
+					{
+						Command: widgets.Command{
+							Label:    "Print",
+							Icon:     icons.Printer,
+							Disabled: true,
+						},
+					},
+				},
+			},
+			{
+				Command: widgets.Command{Label: "Edit"},
+				Items:   widgets.Items(undoCommand),
+			},
+			{
+				Command: widgets.Command{Label: "View"},
+				Items:   widgets.Items(wrapCommand),
+			},
 		}),
 		widgets.Toolbar([]widgets.Command{saveCommand, {}, undoCommand}),
 		ui.Spacer(),
-		widgets.StatusBar(ui.Text("Ready"), ui.Spacer(), ui.Text("Line 1"))))
+		widgets.StatusBar(ui.Text("Ready"), ui.Spacer(), ui.Text("Line 1")),
+	),
+)
 ```
 
 | `Command` | |
@@ -81,7 +117,9 @@ Opens with a right click.
 return widgets.ContextMenu(widgets.Items(
 	widgets.Command{Label: "Rename", Icon: icons.Edit, Run: save},
 	widgets.Command{Label: "Delete", Icon: icons.Trash, Run: save},
-), ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(120), Padding: ui.Insets(12)}}, ui.Text("Right click here")))
+), ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(120), Padding: ui.Insets(12)}},
+	ui.Text("Right click here"),
+))
 ```
 
 `List`, `Tree`, `DataGrid` and `files.Explorer` have a property `Menu` for the entries at the pointer.
@@ -98,10 +136,16 @@ at which it appears:
 open := ui.UseState(ctx, "open", false)
 var menu ui.Node
 if open.Get() {
-	menu = widgets.Menu(widgets.MenuProps{OnClose: func() { open.Set(false) }, Items: widgets.Items(
-		widgets.Command{Label: "Available"}, widgets.Command{Label: "Do not disturb"})})
+	menu = widgets.Menu(widgets.MenuProps{
+		OnClose: func() { open.Set(false) },
+		Items: widgets.Items(
+			widgets.Command{Label: "Available"}, widgets.Command{Label: "Do not disturb"}),
+	})
 }
-return ui.Row(ui.StackProps{}, ui.Box(ui.BoxProps{Focusable: true, OnClick: func(*ui.PointerEvent) { open.Set(true) }},
+return ui.Row(ui.StackProps{}, ui.Box(ui.BoxProps{
+	Focusable: true,
+	OnClick:   func(*ui.PointerEvent) { open.Set(true) },
+},
 	widgets.Badge("Available", widgets.Success), menu))
 ```
 
@@ -115,14 +159,27 @@ A search for everything that the application can do. Usually, Ctrl+K opens it.
 ```go
 open := ui.UseState(ctx, "open", true)
 commands := []widgets.Command{
-	{Label: "Save", Icon: icons.Save, Group: "File", Run: save, Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true}},
+	{
+		Label:    "Save",
+		Icon:     icons.Save,
+		Group:    "File",
+		Run:      save,
+		Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true},
+	},
 	{Label: "Undo", Icon: icons.Undo, Group: "Edit", Run: undo},
 	{Label: "Settings", Icon: icons.Settings, Group: "View"},
 }
-find := widgets.Command{Label: "Find a command", Run: func() { open.Set(true) }, Shortcut: widgets.Shortcut{Key: ui.KeyK, Primary: true}}
+find := widgets.Command{
+	Label:    "Find a command",
+	Run:      func() { open.Set(true) },
+	Shortcut: widgets.Shortcut{Key: ui.KeyK, Primary: true},
+}
 var palette ui.Node
 if open.Get() {
-	palette = widgets.CommandPalette(widgets.CommandPaletteProps{Commands: commands, OnClose: func() { open.Set(false) }})
+	palette = widgets.CommandPalette(widgets.CommandPaletteProps{
+		Commands: commands,
+		OnClose:  func() { open.Set(false) },
+	})
 }
 return widgets.Shortcuts(append(commands, find), palette)
 ```

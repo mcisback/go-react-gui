@@ -21,7 +21,9 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 	return ui.Column(
 		ui.StackProps{CSSClasses: []string{"card"}, Style: ui.Style{Width: ui.Px(260)}},
 		ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, p.Label),
-		ui.StyledText(ui.TextStyle{Size: 36, Weight: ui.WeightBold}, fmt.Sprintf("Count: %d", count.Get())),
+		ui.StyledText(ui.TextStyle{Size: 36, Weight: ui.WeightBold},
+			fmt.Sprintf("Count: %d", count.Get()),
+		),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("Increment", func() {
 				count.Update(func(n int) int { return n + p.Step })
@@ -43,12 +45,22 @@ func App(ctx ui.Context) ui.Node {
 	}
 
 	return ui.Column(
-		ui.StackProps{Grow: 1, Gap: 24, Padding: 24, Align: ui.AlignCenter, Justify: ui.JustifyCenter},
+		ui.StackProps{
+			Grow:    1,
+			Gap:     24,
+			Padding: 24,
+			Align:   ui.AlignCenter,
+			Justify: ui.JustifyCenter,
+		},
 		ui.Row(ui.StackProps{Gap: 16},
 			ui.ComponentWith(Counter, CounterProps{Label: "By one", Step: 1}),
 			ui.ComponentWith(Counter, CounterProps{Label: "By ten", Step: 10}),
 		),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: other, OnClick: func() { theme.SetMode(mode) }}),
+		ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    other,
+			OnClick: func() { theme.SetMode(mode) },
+		}),
 	)
 }
 
@@ -56,7 +68,14 @@ func App(ctx ui.Context) ui.Node {
 var theme = themes.Default()
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Counter", Width: 800, Height: 600, Theme: theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Title:  "Counter",
+		Width:  800,
+		Height: 600,
+		Theme:  theme,
+	},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }

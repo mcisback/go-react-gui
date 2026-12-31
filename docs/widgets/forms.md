@@ -44,17 +44,47 @@ func AccountForm(ctx ui.Context) ui.Node {
 		OnSuccess: func(a Account) { log.Print("welcome, ", a.Name) },
 	})
 	name := widgets.FormField(form, "name", func(a *Account) *string { return &a.Name })
-	email := widgets.FormField(form, "email", func(a *Account) *string { return &a.Email })
+	email := widgets.FormField(
+		form,
+		"email",
+		func(a *Account) *string { return &a.Email },
+	)
 	news := widgets.FormField(form, "news", func(a *Account) *bool { return &a.News })
 
 	return ui.Column(ui.StackProps{Gap: 12},
-		widgets.Input(widgets.InputProps{Label: "Name", Value: name.Value, Error: name.Error, OnBlur: name.Touch}),
-		widgets.Input(widgets.InputProps{Label: "Email", Value: email.Value, Error: email.Error, OnBlur: email.Touch, OnSubmit: form.Submit}),
-		ui.Checkbox(ui.CheckProps{Label: "Send me news", Checked: news.Value.Get(), OnChange: news.Value.Set}),
+		widgets.Input(widgets.InputProps{
+			Label:  "Name",
+			Value:  name.Value,
+			Error:  name.Error,
+			OnBlur: name.Touch,
+		}),
+		widgets.Input(widgets.InputProps{
+			Label:    "Email",
+			Value:    email.Value,
+			Error:    email.Error,
+			OnBlur:   email.Touch,
+			OnSubmit: form.Submit,
+		}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    "Send me news",
+			Checked:  news.Value.Get(),
+			OnChange: news.Value.Set,
+		}),
 		widgets.ErrorText(form.Problem()),
 		ui.Row(ui.StackProps{Gap: 8},
-			widgets.ActionButton(widgets.ActionButtonProps{Text: "Register", Loading: form.Sending(), OnClick: form.Submit}),
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Reset", Disabled: !form.Dirty(), OnClick: form.Reset})))
+			widgets.ActionButton(widgets.ActionButtonProps{
+				Text:    "Register",
+				Loading: form.Sending(),
+				OnClick: form.Submit,
+			}),
+			ui.ButtonWith(ui.ButtonProps{
+				Variant:  ui.Ghost,
+				Text:     "Reset",
+				Disabled: !form.Dirty(),
+				OnClick:  form.Reset,
+			}),
+		),
+	)
 }
 ```
 
@@ -98,10 +128,19 @@ day := widgets.FormField(form, "day", func(e *Event) *time.Time { return &e.Day 
 seats := widgets.FormField(form, "seats", func(e *Event) *float64 { return &e.Seats })
 kind := widgets.FormField(form, "kind", func(e *Event) *string { return &e.Kind })
 return ui.Column(ui.StackProps{Gap: 12},
-	widgets.Field(widgets.FieldProps{Label: "Day", Error: day.Error}, widgets.DatePicker(widgets.DatePickerProps{Value: day.Value})),
-	widgets.Field(widgets.FieldProps{Label: "Seats", Error: seats.Error}, widgets.NumberInput(widgets.NumberInputProps{Value: seats.Value})),
+	widgets.Field(widgets.FieldProps{Label: "Day", Error: day.Error},
+		widgets.DatePicker(widgets.DatePickerProps{Value: day.Value}),
+	),
+	widgets.Field(widgets.FieldProps{Label: "Seats", Error: seats.Error},
+		widgets.NumberInput(widgets.NumberInputProps{Value: seats.Value}),
+	),
 	widgets.Field(widgets.FieldProps{Label: "Kind", Error: kind.Error},
-		widgets.Select(widgets.SelectProps[string]{Value: kind.Value, Options: widgets.Options("Concert", "Lecture")})))
+		widgets.Select(widgets.SelectProps[string]{
+			Value:   kind.Value,
+			Options: widgets.Options("Concert", "Lecture"),
+		}),
+	),
+)
 ```
 
 ## Checking

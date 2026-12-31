@@ -15,8 +15,8 @@ A field that opens a calendar.
 ```go
 due := ui.UseState(ctx, "due", time.Date(2027, 3, 12, 0, 0, 0, 0, time.Local))
 return widgets.DatePicker(widgets.DatePickerProps{
-	Value: due.Bind(),
-	Min:   time.Date(2027, 3, 5, 0, 0, 0, 0, time.Local),
+	Value:   due.Bind(),
+	Min:     time.Date(2027, 3, 5, 0, 0, 0, 0, time.Local),
 	Blocked: func(d time.Time) bool { return d.Weekday() == time.Sunday },
 })
 ```
@@ -34,10 +34,13 @@ The calendar without the field. With `Range` instead of `Value`, the user choose
 ```go
 day := ui.UseState(ctx, "day", time.Date(2027, 3, 12, 0, 0, 0, 0, time.Local))
 trip := ui.UseState(ctx, "trip", widgets.DateRange{
-	From: time.Date(2027, 3, 9, 0, 0, 0, 0, time.Local), To: time.Date(2027, 3, 18, 0, 0, 0, 0, time.Local)})
+	From: time.Date(2027, 3, 9, 0, 0, 0, 0, time.Local),
+	To:   time.Date(2027, 3, 18, 0, 0, 0, 0, time.Local),
+})
 return ui.Row(ui.StackProps{Gap: 24},
 	widgets.Calendar(widgets.CalendarProps{Value: day.Bind()}),
-	widgets.Calendar(widgets.CalendarProps{Range: trip.Bind()}))
+	widgets.Calendar(widgets.CalendarProps{Range: trip.Bind()}),
+)
 ```
 
 ## TimeInput
@@ -49,7 +52,12 @@ A time of day. The value is a `time.Duration` since midnight: half past nine is 
 
 ```go
 start := ui.UseState(ctx, "start", 9*time.Hour+30*time.Minute)
-return ui.Row(ui.StackProps{}, widgets.TimeInput(widgets.TimeInputProps{Value: start.Bind(), Step: 15 * time.Minute}))
+return ui.Row(ui.StackProps{},
+	widgets.TimeInput(widgets.TimeInputProps{
+		Value: start.Bind(),
+		Step:  15 * time.Minute,
+	}),
+)
 ```
 
 `Hours12` shows a time like 9:30 PM. To combine date and time: `day.Add(start)`.

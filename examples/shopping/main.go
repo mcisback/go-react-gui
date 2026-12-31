@@ -30,13 +30,25 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 		classes = append(classes, "done")
 	}
 	return ui.Row(ui.StackProps{CSSClasses: classes},
-		ui.Checkbox(ui.CheckProps{Label: p.Item.Name, Checked: p.Item.Done, OnChange: p.OnToggle}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    p.Item.Name,
+			Checked:  p.Item.Done,
+			OnChange: p.OnToggle,
+		}),
 		ui.Spacer(),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Remove", OnClick: p.OnRemove}))
+		ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    "Remove",
+			OnClick: p.OnRemove,
+		}),
+	)
 }
 
 func App(ctx ui.Context) ui.Node {
-	items := ui.UseState(ctx, "items", []Item{{ID: 1, Name: "Coffee"}, {ID: 2, Name: "Bread"}})
+	items := ui.UseState(ctx, "items", []Item{
+		{ID: 1, Name: "Coffee"},
+		{ID: 2, Name: "Bread"},
+	})
 	name := ui.UseState(ctx, "name", "")
 	nextID := ui.UseRef(ctx, "next id", 3)
 	window := ui.UseWindow(ctx)
@@ -95,24 +107,39 @@ func App(ctx ui.Context) ui.Node {
 		})))
 	}
 	if len(rows) == 0 {
-		rows = append(rows, ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}}, "Nothing to buy."))
+		rows = append(rows, ui.TextWith(ui.TextProps{CSSClasses: []string{"muted"}},
+			"Nothing to buy.",
+		))
 	}
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1},
 		ui.TextWith(ui.TextProps{CSSClasses: []string{"title"}}, "Shopping"),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.TextField(ui.TextFieldProps{
-				Value: name.Get(), OnChange: name.Set, OnSubmit: add,
-				Placeholder: "What do you need?", AutoFocus: true, Style: ui.Style{Grow: 1},
+				Value:       name.Get(),
+				OnChange:    name.Set,
+				OnSubmit:    add,
+				Placeholder: "What do you need?",
+				AutoFocus:   true,
+				Style:       ui.Style{Grow: 1},
 			}),
-			ui.Button("Add", add)),
-		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
+			ui.Button("Add", add),
+		),
+		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+	)
 }
 
 var theme = themes.Default().Extend(ShoppingStyles)
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Shopping", Width: 420, Height: 480, Theme: theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Title:  "Shopping",
+		Width:  420,
+		Height: 480,
+		Theme:  theme,
+	},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }

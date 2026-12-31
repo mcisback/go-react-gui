@@ -17,5 +17,7 @@ func LoginButton(ctx ui.Context, p LoginButtonProps) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "LoginButton", Styles: LoginButtonStyles},
 		ui.ButtonWith(ui.ButtonProps{OnClick: p.OnClick},
 			ui.Box(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"}),
-			ui.Text(p.Label)))
+			ui.Text(p.Label),
+		),
+	)
 }

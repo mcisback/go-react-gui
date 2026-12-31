@@ -147,27 +147,64 @@ func App(ctx ui.Context) ui.Node {
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{Gap: 8},
-			widgets.Input(widgets.InputProps{Value: text.Bind(), OnSubmit: search, Icon: icons.Search, AutoFocus: true, Style: ui.Style{Grow: 1}}),
-			ui.Button("Show", search)),
-		show(result.Get(), again))
+			widgets.Input(widgets.InputProps{
+				Value:     text.Bind(),
+				OnSubmit:  search,
+				Icon:      icons.Search,
+				AutoFocus: true,
+				Style:     ui.Style{Grow: 1},
+			}),
+			ui.Button("Show", search),
+		),
+		show(result.Get(), again),
+	)
 }
 
 // show turns the answer into a part of the interface.
 func show(a answer, again func()) ui.Node {
 	switch {
 	case a.loading:
-		return widgets.Card(widgets.CardProps{}, widgets.Skeleton(ui.Px(180), 22), widgets.SkeletonText(3))
+		return widgets.Card(widgets.CardProps{},
+			widgets.Skeleton(ui.Px(180), 22),
+			widgets.SkeletonText(3),
+		)
 	case a.err != nil:
-		return widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "That did not work", Text: a.err.Error(),
-			Action: ui.ButtonWith(ui.ButtonProps{Text: "Try again", Variant: ui.Outlined, OnClick: again})})
+		return widgets.Alert(widgets.AlertProps{
+			Tone:  widgets.Danger,
+			Title: "That did not work",
+			Text:  a.err.Error(),
+			Action: ui.ButtonWith(ui.ButtonProps{
+				Text:    "Try again",
+				Variant: ui.Outlined,
+				OnClick: again,
+			}),
+		})
 	}
 	p := a.project
-	return widgets.Card(widgets.CardProps{Title: p.Name, Description: p.Language, Icon: icons.Code},
+	return widgets.Card(widgets.CardProps{
+		Title:       p.Name,
+		Description: p.Language,
+		Icon:        icons.Code,
+	},
 		widgets.Paragraph(p.Description),
 		ui.Grid(ui.GridProps{Columns: 3, Gap: 12},
-			widgets.StatCard(widgets.StatCardProps{Label: "Stars", Value: fmt.Sprint(p.Stars), Icon: icons.Star}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Forks", Value: fmt.Sprint(p.Forks), Icon: icons.Copy}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Open issues", Value: fmt.Sprint(p.Issues), Icon: icons.AlertCircle})))
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Stars",
+				Value: fmt.Sprint(p.Stars),
+				Icon:  icons.Star,
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Forks",
+				Value: fmt.Sprint(p.Forks),
+				Icon:  icons.Copy,
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Open issues",
+				Value: fmt.Sprint(p.Issues),
+				Icon:  icons.AlertCircle,
+			}),
+		),
+	)
 }
 ```
 
@@ -267,7 +304,11 @@ save := func() {
 		}
 	}()
 }
-return widgets.ActionButton(widgets.ActionButtonProps{Text: "Save", Loading: saving.Get(), OnClick: save})
+return widgets.ActionButton(widgets.ActionButtonProps{
+	Text:    "Save",
+	Loading: saving.Get(),
+	OnClick: save,
+})
 ```
 
 `Loading` shows that something is going on, and prevents a second click.
@@ -284,7 +325,10 @@ work := func() {
 		}
 	}()
 }
-return ui.Column(ui.StackProps{Gap: 8}, ui.Button("Start", work), widgets.ProgressBar(widgets.ProgressBarProps{Value: progress.Get()}))
+return ui.Column(ui.StackProps{Gap: 8},
+	ui.Button("Start", work),
+	widgets.ProgressBar(widgets.ProgressBarProps{Value: progress.Get()}),
+)
 ```
 
 **Something regular**, such as a clock or new messages. The effect starts a ticker, and stops it at the end:

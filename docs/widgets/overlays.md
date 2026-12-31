@@ -15,9 +15,15 @@ appears in all examples below:
 open := ui.UseState(ctx, "open", false)
 var dialog ui.Node // nil shows nothing
 if open.Get() {
-	dialog = widgets.Dialog(widgets.DialogProps{Title: "Hello", OnClose: func() { open.Set(false) }})
+	dialog = widgets.Dialog(widgets.DialogProps{
+		Title:   "Hello",
+		OnClose: func() { open.Set(false) },
+	})
 }
-return ui.Column(ui.StackProps{}, ui.Button("Open", func() { open.Set(true) }), dialog)
+return ui.Column(ui.StackProps{},
+	ui.Button("Open", func() { open.Set(true) }),
+	dialog,
+)
 ```
 
 It does not matter where in the tree they are rendered.
@@ -30,9 +36,15 @@ It does not matter where in the tree they are rendered.
 ```go
 close := func() { log.Print("close it") }
 return widgets.Dialog(widgets.DialogProps{
-	Title: "Edit profile", Text: "Changes are visible to everybody.", OnClose: close,
+	Title:   "Edit profile",
+	Text:    "Changes are visible to everybody.",
+	OnClose: close,
 	Footer: []ui.Node{
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel", OnClick: close}),
+		ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    "Cancel",
+			OnClick: close,
+		}),
 		ui.Button("Save", save),
 	},
 }, widgets.Input(widgets.InputProps{Label: "Name", Default: "Ada", AutoFocus: true}))
@@ -50,9 +62,13 @@ A question before something happens that cannot be undone.
 
 ```go
 return widgets.ConfirmDialog(widgets.ConfirmDialogProps{
-	Title: "Delete the project?", Text: "This cannot be undone.", Tone: widgets.Danger,
-	Confirm: "Delete", Destructive: true,
-	OnConfirm: remove, OnCancel: func() {},
+	Title:       "Delete the project?",
+	Text:        "This cannot be undone.",
+	Tone:        widgets.Danger,
+	Confirm:     "Delete",
+	Destructive: true,
+	OnConfirm:   remove,
+	OnCancel:    func() {},
 })
 ```
 
@@ -69,9 +85,20 @@ A panel at the side, for example for filters or details. `Left` puts it at the o
 
 ```go
 mine := ui.UseState(ctx, "mine", true)
-return widgets.Drawer(widgets.DrawerProps{Title: "Filters", Width: 280, OnClose: func() {}},
-	ui.Checkbox(ui.CheckProps{Label: "Only mine", Checked: mine.Get(), OnChange: mine.Set}),
-	widgets.RangeSlider(widgets.RangeSliderProps{Default: widgets.Range{From: 10, To: 60}}))
+return widgets.Drawer(widgets.DrawerProps{
+	Title:   "Filters",
+	Width:   280,
+	OnClose: func() {},
+},
+	ui.Checkbox(ui.CheckProps{
+		Label:    "Only mine",
+		Checked:  mine.Get(),
+		OnChange: mine.Set,
+	}),
+	widgets.RangeSlider(widgets.RangeSliderProps{
+		Default: widgets.Range{From: 10, To: 60},
+	}),
+)
 ```
 
 ## Toaster and UseToasts
@@ -90,7 +117,13 @@ func Files(ctx ui.Context) ui.Node {
 	toasts := widgets.UseToasts(ctx)
 	return ui.Row(ui.StackProps{}, ui.Button("Delete", func() {
 		remove()
-		toasts.Show(widgets.Toast{Tone: widgets.Success, Title: "Deleted", Text: "3 files", Action: "Undo", OnAction: func() { log.Print("undo") }})
+		toasts.Show(widgets.Toast{
+			Tone:     widgets.Success,
+			Title:    "Deleted",
+			Text:     "3 files",
+			Action:   "Undo",
+			OnAction: func() { log.Print("undo") },
+		})
 	}))
 }
 ```
@@ -106,7 +139,9 @@ An explanation while the pointer rests on something.
 <img src="../images/widgets/tooltip.png" width="300" alt="A button with an explanation">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.Tooltip("Saves all open files", ui.Button("Save", save)))
+return ui.Row(ui.StackProps{},
+	widgets.Tooltip("Saves all open files", ui.Button("Save", save)),
+)
 ```
 
 ## HoverCard
@@ -117,7 +152,9 @@ Like a tooltip, but with any content. The pointer can move into it, unless `Pass
 <img src="../images/widgets/hovercard.png" width="320" alt="A card below an avatar">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.HoverCard(widgets.HoverCardProps{Child: widgets.Avatar("Grace Hopper", 40)},
+return ui.Row(ui.StackProps{}, widgets.HoverCard(widgets.HoverCardProps{
+	Child: widgets.Avatar("Grace Hopper", 40),
+},
 	widgets.Heading(4, "Grace Hopper"), widgets.Caption("Wrote the first compiler")))
 ```
 
@@ -131,12 +168,21 @@ A small area at a button, for example for settings.
 ```go
 return ui.Row(ui.StackProps{}, widgets.Popover(widgets.PopoverProps{
 	Trigger: func(toggle func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Size", OnClick: toggle})
+		return ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Outlined,
+			Text:    "Size",
+			OnClick: toggle,
+		})
 	},
 	Content: func(close func()) ui.Node {
 		return ui.Column(ui.StackProps{Gap: 10, Style: ui.Style{Width: ui.Px(200)}},
-			widgets.Input(widgets.InputProps{Label: "Width", Default: "100", AutoFocus: true}),
-			ui.Button("Apply", close))
+			widgets.Input(widgets.InputProps{
+				Label:     "Width",
+				Default:   "100",
+				AutoFocus: true,
+			}),
+			ui.Button("Apply", close),
+		)
 	},
 }))
 ```
@@ -153,9 +199,19 @@ fits.
 open := ui.UseState(ctx, "open", false)
 var popup ui.Node
 if open.Get() {
-	popup = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Gap: 4, OnDismiss: func() { open.Set(false) }}, ui.Text("Anything you like"))
+	popup = ui.Popup(ui.PopupProps{
+		CSSClasses: []string{"menu"},
+		Gap:        4,
+		OnDismiss:  func() { open.Set(false) },
+	},
+		ui.Text("Anything you like"),
+	)
 }
-return ui.Row(ui.StackProps{}, ui.ButtonWith(ui.ButtonProps{Text: "Open", OnClick: func() { open.Set(true) }}, popup))
+return ui.Row(ui.StackProps{},
+	ui.ButtonWith(ui.ButtonProps{Text: "Open", OnClick: func() { open.Set(true) }},
+		popup,
+	),
+)
 ```
 
 [Windows, popups and dialogs](../windows.md#popups) describes it, and its options are in the [reference](../reference/ui.md#popup).
@@ -168,10 +224,19 @@ A real second window, for example for a preview on another monitor.
 open := ui.UseState(ctx, "open", false)
 var preview ui.Node
 if open.Get() {
-	preview = ui.SubWindow(ui.WindowProps{Title: "Preview", Width: 480, Height: 320, OnClose: func() { open.Set(false) }},
-		ui.Text("This is another window"))
+	preview = ui.SubWindow(ui.WindowProps{
+		Title:   "Preview",
+		Width:   480,
+		Height:  320,
+		OnClose: func() { open.Set(false) },
+	},
+		ui.Text("This is another window"),
+	)
 }
-return ui.Column(ui.StackProps{}, ui.Button("Open the preview", func() { open.Set(true) }), preview)
+return ui.Column(ui.StackProps{},
+	ui.Button("Open the preview", func() { open.Set(true) }),
+	preview,
+)
 ```
 
 The [tutorial about several windows](../tutorials/08-several-windows.md)

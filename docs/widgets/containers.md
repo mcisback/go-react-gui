@@ -24,7 +24,8 @@ In the pictures, `tile` makes a small blue box with a text.
 ```go
 return ui.Column(ui.StackProps{Gap: 8},
 	ui.Row(ui.StackProps{Gap: 8}, tile("One"), tile("Two"), tile("Three")),
-	tile("Below"))
+	tile("Below"),
+)
 ```
 
 | Property | |
@@ -51,8 +52,10 @@ return ui.Column(ui.StackProps{Gap: 10},
 	ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
 		ui.Text("Unsaved changes"), ui.VerticalDivider(), ui.Text("Page 3"),
 		ui.Spacer(),
-		ui.Button("Save", save)),
-	ui.Divider())
+		ui.Button("Save", save),
+	),
+	ui.Divider(),
+)
 ```
 
 ## Wrap
@@ -63,7 +66,13 @@ Like a `Row`, but begins another line when one is full.
 <img src="../images/widgets/wrap.png" width="320" alt="Boxes in two lines">
 
 ```go
-return ui.Wrap(ui.StackProps{Gap: 8}, tile("Monday"), tile("Tuesday"), tile("Wednesday"), tile("Thursday"), tile("Friday"))
+return ui.Wrap(ui.StackProps{Gap: 8},
+	tile("Monday"),
+	tile("Tuesday"),
+	tile("Wednesday"),
+	tile("Thursday"),
+	tile("Friday"),
+)
 ```
 
 ## Grid
@@ -75,7 +84,13 @@ there are as many as fit into the window.
 <img src="../images/widgets/grid.png" width="420" alt="Five boxes in three columns">
 
 ```go
-return ui.Grid(ui.GridProps{MinColumn: 110, Gap: 8}, tile("1"), tile("2"), tile("3"), tile("4"), tile("5"))
+return ui.Grid(ui.GridProps{MinColumn: 110, Gap: 8},
+	tile("1"),
+	tile("2"),
+	tile("3"),
+	tile("4"),
+	tile("5"),
+)
 ```
 
 A child with `Style.Span` takes up several columns.
@@ -89,8 +104,19 @@ Puts its children on top of each other, the last one in front.
 
 ```go
 return ui.Stack(ui.StackProps{},
-	ui.Box(ui.BoxProps{Style: ui.Style{Height: ui.Px(90), Background: ui.Hex("#dbeafe"), BorderRadius: 8}}),
-	ui.Box(ui.BoxProps{Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)}}, widgets.Badge("New", widgets.Danger)))
+	ui.Box(ui.BoxProps{
+		Style: ui.Style{
+			Height:       ui.Px(90),
+			Background:   ui.Hex("#dbeafe"),
+			BorderRadius: 8,
+		},
+	}),
+	ui.Box(ui.BoxProps{
+		Style: ui.Style{Absolute: true, Top: ui.Px(8), Right: ui.Px(8)},
+	},
+		widgets.Badge("New", widgets.Danger),
+	),
+)
 ```
 
 ## Box
@@ -103,7 +129,11 @@ of your own.
 
 ```go
 return ui.Box(ui.BoxProps{
-	Style:     ui.Style{Padding: ui.Insets(12), BorderRadius: 8, Background: ui.Hex("#f4f4f5")},
+	Style: ui.Style{
+		Padding:      ui.Insets(12),
+		BorderRadius: 8,
+		Background:   ui.Hex("#f4f4f5"),
+	},
 	Hover:     ui.StateStyle{Background: ui.Hex("#e4e4e7")},
 	Focus:     ui.StateStyle{Outline: ui.Outline{Color: ui.Hex("#2563eb"), Width: 2}},
 	Cursor:    ui.CursorPointer,
@@ -133,7 +163,8 @@ return ui.Column(ui.StackProps{Gap: 8},
 		OnFocus: func() { log.Print("the keyboard is here") },
 		OnBlur:  func() { log.Print("and gone again") },
 	}, ui.Button("Save", save)),
-	ui.Text(hint.Get()))
+	ui.Text(hint.Get()),
+)
 ```
 
 It is no container of its own: layout and styles are as if it was not there. With several elements inside, moving from one to the other changes nothing. For a different *look*, `:hover` and `:focus-within` in a [stylesheet](../styling.md#selectors) are simpler, and for a
@@ -171,9 +202,13 @@ Any number of rows of the same height. Only the visible ones are evaluated.
 <img src="../images/widgets/virtuallist.png" width="300" alt="The first of a hundred thousand rows">
 
 ```go
-return ui.VirtualList(ui.VirtualListProps{Count: 100_000, RowHeight: 26, Row: func(i int) ui.Node {
-	return ui.Text(fmt.Sprint("Row ", i+1))
-}})
+return ui.VirtualList(ui.VirtualListProps{
+	Count:     100_000,
+	RowHeight: 26,
+	Row: func(i int) ui.Node {
+		return ui.Text(fmt.Sprint("Row ", i+1))
+	},
+})
 ```
 
 It only shows rows. A [`List`](collections.md#list) can also select, move and open them.
@@ -189,7 +224,8 @@ Two areas with a line between them that the user can drag.
 return widgets.SplitView(widgets.SplitViewProps{Default: 150, Min: 100, Max: 300},
 	widgets.Paragraph("Drag the line."),
 	widgets.SplitView(widgets.SplitViewProps{Vertical: true, Default: 60},
-		widgets.Paragraph("Top"), widgets.Paragraph("Bottom")))
+		widgets.Paragraph("Top"), widgets.Paragraph("Bottom")),
+)
 ```
 
 Like a `ScrollView`, it needs a height. `FromEnd` keeps the size of the second area instead of the first. To remember the
@@ -204,9 +240,14 @@ Groups what belongs together, with a title, actions and a footer. All of them ca
 
 ```go
 return widgets.Card(widgets.CardProps{
-	Title: "Backup", Description: "Last one 2 hours ago", Icon: icons.Save,
-	Actions: []ui.Node{widgets.Badge("Active", widgets.Success)},
-	Footer:  []ui.Node{ui.Button("Back up now", save), ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Settings"})},
+	Title:       "Backup",
+	Description: "Last one 2 hours ago",
+	Icon:        icons.Save,
+	Actions:     []ui.Node{widgets.Badge("Active", widgets.Success)},
+	Footer: []ui.Node{
+		ui.Button("Back up now", save),
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Settings"}),
+	},
 }, widgets.Paragraph("Your files are copied every day."))
 ```
 
@@ -219,10 +260,24 @@ A number with its development, for dashboards. `Inverse` says that less is bette
 
 ```go
 return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
-	widgets.StatCard(widgets.StatCardProps{Label: "Revenue", Value: "$48,210", Icon: icons.Chart, Change: 12.5,
-		Note: "since last month", Trend: []float64{3, 4, 3.5, 5, 4.8, 6, 7.2, 6.9, 8}}),
-	widgets.StatCard(widgets.StatCardProps{Label: "Errors", Value: "17", Icon: icons.AlertTriangle, Change: -30, Inverse: true,
-		Note: "less is better", Trend: []float64{9, 8, 8.5, 6, 7, 4, 3, 3.5, 2}}))
+	widgets.StatCard(widgets.StatCardProps{
+		Label:  "Revenue",
+		Value:  "$48,210",
+		Icon:   icons.Chart,
+		Change: 12.5,
+		Note:   "since last month",
+		Trend:  []float64{3, 4, 3.5, 5, 4.8, 6, 7.2, 6.9, 8},
+	}),
+	widgets.StatCard(widgets.StatCardProps{
+		Label:   "Errors",
+		Value:   "17",
+		Icon:    icons.AlertTriangle,
+		Change:  -30,
+		Inverse: true,
+		Note:    "less is better",
+		Trend:   []float64{9, 8, 8.5, 6, 7, 4, 3, 3.5, 2},
+	}),
+)
 ```
 
 ## GroupBox
@@ -235,8 +290,13 @@ A title above related controls, for example in settings.
 ```go
 sound := ui.UseState(ctx, "sound", true)
 return widgets.GroupBox("Notifications",
-	ui.Switch(ui.CheckProps{Label: "Play a sound", Checked: sound.Get(), OnChange: sound.Set}),
-	ui.Switch(ui.CheckProps{Label: "Show on the lock screen"}))
+	ui.Switch(ui.CheckProps{
+		Label:    "Play a sound",
+		Checked:  sound.Get(),
+		OnChange: sound.Set,
+	}),
+	ui.Switch(ui.CheckProps{Label: "Show on the lock screen"}),
+)
 ```
 
 ## DescriptionList
@@ -250,7 +310,8 @@ Names and values in two columns. A `Detail` has a `Value`, or a `Node` with some
 return widgets.DescriptionList(
 	widgets.Detail{Label: "Name", Value: "Ada Lovelace"},
 	widgets.Detail{Label: "Born", Value: "1815"},
-	widgets.Detail{Label: "Status", Node: widgets.Badge("Active", widgets.Success)})
+	widgets.Detail{Label: "Status", Node: widgets.Badge("Active", widgets.Success)},
+)
 ```
 
 ## Avatar
@@ -273,8 +334,13 @@ A section that can be opened and closed.
 <img src="../images/widgets/collapsible.png" width="380" alt="An open section">
 
 ```go
-return widgets.Collapsible(widgets.CollapsibleProps{Title: "Advanced settings", Icon: icons.Settings, Default: true},
-	widgets.Paragraph("Only visible while the section is open."))
+return widgets.Collapsible(widgets.CollapsibleProps{
+	Title:   "Advanced settings",
+	Icon:    icons.Settings,
+	Default: true,
+},
+	widgets.Paragraph("Only visible while the section is open."),
+)
 ```
 
 The content is only rendered while it is visible, so its state is lost when the section closes. `Keep` prevents that.
@@ -287,9 +353,16 @@ Several sections, of which one is open at a time, or more with `Multiple`.
 <img src="../images/widgets/accordion.png" width="420" alt="Three sections, the first of which is open">
 
 ```go
-return widgets.Accordion(widgets.AccordionProps{Default: []string{"How do I start?"}, Items: []widgets.AccordionItem{
-	{Title: "How do I start?", Icon: icons.Help, Content: widgets.Paragraph("With greg new.")},
-	{Title: "What does it cost?", Content: widgets.Paragraph("Nothing.")},
-	{Title: "Not yet available", Disabled: true},
-}})
+return widgets.Accordion(widgets.AccordionProps{
+	Default: []string{"How do I start?"},
+	Items: []widgets.AccordionItem{
+		{
+			Title:   "How do I start?",
+			Icon:    icons.Help,
+			Content: widgets.Paragraph("With greg new."),
+		},
+		{Title: "What does it cost?", Content: widgets.Paragraph("Nothing.")},
+		{Title: "Not yet available", Disabled: true},
+	},
+})
 ```

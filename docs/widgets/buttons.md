@@ -25,8 +25,13 @@ return ui.Wrap(ui.StackProps{Gap: 8},
 	ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Link"}),
 	ui.ButtonWith(ui.ButtonProps{Variant: ui.Success, Text: "Success"}),
 	ui.ButtonWith(ui.ButtonProps{Variant: ui.Warning, Text: "Warning"}),
-	ui.ButtonWith(ui.ButtonProps{Variant: ui.Danger, Text: "Delete", OnClick: remove}),
-	ui.ButtonWith(ui.ButtonProps{Text: "Disabled", Disabled: true}))
+	ui.ButtonWith(ui.ButtonProps{
+		Variant: ui.Danger,
+		Text:    "Delete",
+		OnClick: remove,
+	}),
+	ui.ButtonWith(ui.ButtonProps{Text: "Disabled", Disabled: true}),
+)
 ```
 
 **Which one?** One `Primary` button per page for what people usually want, `Outlined` or `Secondary` for other actions, `Ghost` for
@@ -47,9 +52,21 @@ A button with icons that can show progress. While `Loading` is set, it cannot be
 ```go
 saving := ui.UseState(ctx, "saving", true)
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.ActionButton(widgets.ActionButtonProps{Text: "Save", Icon: icons.Save, OnClick: save}),
-	widgets.ActionButton(widgets.ActionButtonProps{Text: "Next", Trailing: icons.ArrowRight, Variant: ui.Outlined}),
-	widgets.ActionButton(widgets.ActionButtonProps{Text: "Saving", Loading: saving.Get()}))
+	widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "Save",
+		Icon:    icons.Save,
+		OnClick: save,
+	}),
+	widgets.ActionButton(widgets.ActionButtonProps{
+		Text:     "Next",
+		Trailing: icons.ArrowRight,
+		Variant:  ui.Outlined,
+	}),
+	widgets.ActionButton(widgets.ActionButtonProps{
+		Text:    "Saving",
+		Loading: saving.Get(),
+	}),
+)
 ```
 
 How to do the work in the background and stop the progress afterwards is in the
@@ -64,9 +81,24 @@ Only an icon. The `Label` is shown as a tooltip, so give it always. The `Variant
 
 ```go
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.IconButton(widgets.IconButtonProps{Icon: icons.Edit, Label: "Edit", Variant: ui.Outlined}),
-	widgets.IconButton(widgets.IconButtonProps{Icon: icons.Trash, Label: "Delete", Variant: ui.Ghost, OnClick: remove}),
-	widgets.IconButton(widgets.IconButtonProps{Icon: icons.Star, Label: "Remember", Variant: ui.Ghost, Selected: true}))
+	widgets.IconButton(widgets.IconButtonProps{
+		Icon:    icons.Edit,
+		Label:   "Edit",
+		Variant: ui.Outlined,
+	}),
+	widgets.IconButton(widgets.IconButtonProps{
+		Icon:    icons.Trash,
+		Label:   "Delete",
+		Variant: ui.Ghost,
+		OnClick: remove,
+	}),
+	widgets.IconButton(widgets.IconButtonProps{
+		Icon:     icons.Star,
+		Label:    "Remember",
+		Variant:  ui.Ghost,
+		Selected: true,
+	}),
+)
 ```
 
 ## ToggleButton
@@ -79,8 +111,12 @@ A button that stays pressed.
 ```go
 bold := ui.UseState(ctx, "bold", true)
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Bold, Value: bold.Bind()}),
-	widgets.ToggleButton(widgets.ToggleButtonProps{Text: "Preview", Icon: icons.Eye}))
+	widgets.ToggleButton(widgets.ToggleButtonProps{
+		Icon:  icons.Bold,
+		Value: bold.Bind(),
+	}),
+	widgets.ToggleButton(widgets.ToggleButtonProps{Text: "Preview", Icon: icons.Eye}),
+)
 ```
 
 ## CopyButton
@@ -92,8 +128,12 @@ Copies a text to the clipboard, and shows for a moment that it has worked. Witho
 
 ```go
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.CopyButton(widgets.CopyButtonProps{Text: "https://example.com", Label: "Copy link"}),
-	widgets.CopyButton(widgets.CopyButtonProps{Text: "4711"}))
+	widgets.CopyButton(widgets.CopyButtonProps{
+		Text:  "https://example.com",
+		Label: "Copy link",
+	}),
+	widgets.CopyButton(widgets.CopyButtonProps{Text: "4711"}),
+)
 ```
 
 ## ButtonGroup
@@ -107,7 +147,8 @@ Joins buttons that belong together.
 return widgets.ButtonGroup(
 	widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Bold, Default: true}),
 	widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Italic}),
-	widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Underline}))
+	widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Underline}),
+)
 ```
 
 If exactly one of them can be chosen, a [`Segmented`](choices.md#segmented) control is better.
@@ -120,11 +161,15 @@ Opens a menu.
 <img src="../images/widgets/menubutton.png" width="280" alt="A button with an open menu">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.MenuButton(widgets.MenuButtonProps{Text: "More", Variant: ui.Outlined, Items: widgets.Items(
-	widgets.Command{Label: "Rename", Icon: icons.Edit, Run: save},
-	widgets.Command{Label: "Duplicate", Icon: icons.Copy, Run: save},
-	widgets.Command{Label: "Delete", Icon: icons.Trash, Run: remove},
-)}))
+return ui.Row(ui.StackProps{}, widgets.MenuButton(widgets.MenuButtonProps{
+	Text:    "More",
+	Variant: ui.Outlined,
+	Items: widgets.Items(
+		widgets.Command{Label: "Rename", Icon: icons.Edit, Run: save},
+		widgets.Command{Label: "Duplicate", Icon: icons.Copy, Run: save},
+		widgets.Command{Label: "Delete", Icon: icons.Trash, Run: remove},
+	),
+}))
 ```
 
 [Menus and commands](menus.md) describes the items.
@@ -137,8 +182,13 @@ A button for the usual action, with a menu for others next to it.
 <img src="../images/widgets/splitbutton.png" width="280" alt="A button with a separate arrow and an open menu">
 
 ```go
-return ui.Row(ui.StackProps{}, widgets.SplitButton(widgets.MenuButtonProps{Text: "Run", Icon: icons.Play, OnClick: save, Items: widgets.Items(
-	widgets.Command{Label: "Run without cache", Run: save},
-	widgets.Command{Label: "Schedule…", Icon: icons.Clock, Run: save},
-)}))
+return ui.Row(ui.StackProps{}, widgets.SplitButton(widgets.MenuButtonProps{
+	Text:    "Run",
+	Icon:    icons.Play,
+	OnClick: save,
+	Items: widgets.Items(
+		widgets.Command{Label: "Run without cache", Run: save},
+		widgets.Command{Label: "Schedule…", Icon: icons.Clock, Run: save},
+	),
+}))
 ```

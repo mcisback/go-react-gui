@@ -92,8 +92,16 @@ There are three ways to use a component that has a value:
 name := ui.UseState(ctx, "name", "Ada")
 return ui.Column(ui.StackProps{Gap: 12},
 	widgets.Input(widgets.InputProps{Label: "Name", Value: name.Bind()}),
-	widgets.Input(widgets.InputProps{Label: "In capitals", Value: ui.Bind(strings.ToUpper(name.Get()), name.Set)}),
-	widgets.Input(widgets.InputProps{Label: "On its own", Default: "Hello", OnChange: func(s string) { log.Print(s) }}))
+	widgets.Input(widgets.InputProps{
+		Label: "In capitals",
+		Value: ui.Bind(strings.ToUpper(name.Get()), name.Set),
+	}),
+	widgets.Input(widgets.InputProps{
+		Label:    "On its own",
+		Default:  "Hello",
+		OnChange: func(s string) { log.Print(s) },
+	}),
+)
 ```
 
 `OnChange` is called in all three cases, and only when the user changes something. Do not switch between the ways while a component is visible.

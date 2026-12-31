@@ -42,7 +42,11 @@ func (c *LoginController) Submit() {
 	c.Busy.Set(true)
 	c.Problem.Set("")
 	email, password := c.Email.Get(), c.Password.Get()
-	ui.Async(c, func(ctx context.Context) (string, error) { return c.login(ctx, email, password) }, c.finished)
+	ui.Async(
+		c,
+		func(ctx context.Context) (string, error) { return c.login(ctx, email, password) },
+		c.finished,
+	)
 }
 
 // finished runs when the server has answered.

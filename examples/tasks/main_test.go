@@ -124,7 +124,10 @@ func TestChoosingAThemeKeepsTheWork(t *testing.T) {
 
 func TestAllThemesAndSizes(t *testing.T) {
 	for _, theme := range themes.All() {
-		run(t, t.TempDir(), kit.Look{Theme: theme.Name, Density: "spacious"}, func(w *headless.Window) {
+		run(t, t.TempDir(), kit.Look{
+			Theme:   theme.Name,
+			Density: "spacious",
+		}, func(w *headless.Window) {
 			for _, width := range []int{1200, 760, 420} {
 				w.SetSize(width, 600)
 				w.Advance(time.Second)
@@ -144,7 +147,13 @@ func TestAllThemesAndSizes(t *testing.T) {
 
 func TestDueLabel(t *testing.T) {
 	today := time.Date(2026, 12, 30, 0, 0, 0, 0, time.Local)
-	for days, want := range map[int]string{-3: "Overdue", 0: "Today", 1: "Tomorrow", 3: "Saturday", 9: "8 Jan"} {
+	for days, want := range map[int]string{
+		-3: "Overdue",
+		0:  "Today",
+		1:  "Tomorrow",
+		3:  "Saturday",
+		9:  "8 Jan",
+	} {
 		if got, late := dueLabel(today.AddDate(0, 0, days), today); got != want || late != (days < 0) {
 			t.Errorf("%d days: %q, %v", days, got, late)
 		}

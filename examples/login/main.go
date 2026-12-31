@@ -16,7 +16,9 @@ import (
 )
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Login", Width: 420, Height: 380}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Title: "Login", Width: 420, Height: 380},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }

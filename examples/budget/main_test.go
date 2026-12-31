@@ -101,7 +101,10 @@ func TestDamagedFileIsKept(t *testing.T) {
 
 func TestAllThemesAndSizes(t *testing.T) {
 	for _, theme := range themes.All() {
-		run(t, t.TempDir(), kit.Look{Theme: theme.Name, Density: "spacious"}, func(w *headless.Window) {
+		run(t, t.TempDir(), kit.Look{
+			Theme:   theme.Name,
+			Density: "spacious",
+		}, func(w *headless.Window) {
 			for _, width := range []int{1200, 760, 420} {
 				w.SetSize(width, 700)
 				w.Advance(time.Second)
@@ -120,12 +123,27 @@ func TestAllThemesAndSizes(t *testing.T) {
 }
 
 func TestMoney(t *testing.T) {
-	for in, want := range map[string]int{"12": 1200, "12.5": 1250, "$1,200.05": 120005, ".5": 50, "0": 0, "": 0, "-3": 0, "1.234": 0, "abc": 0, "99999999": 0} {
+	for in, want := range map[string]int{
+		"12":        1200,
+		"12.5":      1250,
+		"$1,200.05": 120005,
+		".5":        50,
+		"0":         0,
+		"":          0,
+		"-3":        0,
+		"1.234":     0,
+		"abc":       0,
+		"99999999":  0,
+	} {
 		if got, err := parseMoney(in); got != want || (err == nil) != (want > 0) {
 			t.Errorf("parseMoney(%q) = %d, %v", in, got, err)
 		}
 	}
-	for in, want := range map[int]string{5: "$0.05", 123456789: "$1,234,567.89", -100000: "-$1,000.00"} {
+	for in, want := range map[int]string{
+		5:         "$0.05",
+		123456789: "$1,234,567.89",
+		-100000:   "-$1,000.00",
+	} {
 		if got := money(in); got != want {
 			t.Errorf("money(%d) = %q, want %q", in, got, want)
 		}

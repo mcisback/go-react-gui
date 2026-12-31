@@ -23,11 +23,31 @@ A message in the page that stays.
 
 ```go
 return ui.Column(ui.StackProps{Gap: 10},
-	widgets.Alert(widgets.AlertProps{Tone: widgets.Info, Title: "An update is available", Text: "It will be installed at the next start.",
-		Action: ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Restart", OnClick: restart})}),
-	widgets.Alert(widgets.AlertProps{Tone: widgets.Success, Text: "Everything was saved."}),
-	widgets.Alert(widgets.AlertProps{Tone: widgets.Warning, Text: "The disk is almost full."}),
-	widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "No connection", Text: "Check your network.", OnClose: hide}))
+	widgets.Alert(widgets.AlertProps{
+		Tone:  widgets.Info,
+		Title: "An update is available",
+		Text:  "It will be installed at the next start.",
+		Action: ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Outlined,
+			Text:    "Restart",
+			OnClick: restart,
+		}),
+	}),
+	widgets.Alert(widgets.AlertProps{
+		Tone: widgets.Success,
+		Text: "Everything was saved.",
+	}),
+	widgets.Alert(widgets.AlertProps{
+		Tone: widgets.Warning,
+		Text: "The disk is almost full.",
+	}),
+	widgets.Alert(widgets.AlertProps{
+		Tone:    widgets.Danger,
+		Title:   "No connection",
+		Text:    "Check your network.",
+		OnClose: hide,
+	}),
+)
 ```
 
 With `OnClose`, it has a cross. Stop rendering it then.
@@ -55,8 +75,14 @@ Like a badge, but the user can click on it or remove it, for example for filters
 ```go
 mine := ui.UseState(ctx, "mine", true)
 return ui.Row(ui.StackProps{Gap: 8},
-	widgets.Chip(widgets.ChipProps{Text: "Only mine", Icon: icons.Filter, Selected: mine.Get(), OnClick: func() { mine.Set(!mine.Get()) }}),
-	widgets.Chip(widgets.ChipProps{Text: "ada@example.com", OnRemove: hide}))
+	widgets.Chip(widgets.ChipProps{
+		Text:     "Only mine",
+		Icon:     icons.Filter,
+		Selected: mine.Get(),
+		OnClick:  func() { mine.Set(!mine.Get()) },
+	}),
+	widgets.Chip(widgets.ChipProps{Text: "ada@example.com", OnRemove: hide}),
+)
 ```
 
 ## EmptyState
@@ -67,8 +93,12 @@ Instead of an empty list: what would be here, and how to begin.
 <img src="../images/widgets/emptystate.png" width="380" alt="An icon, a text and a button">
 
 ```go
-return widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.Inbox, Title: "No messages", Text: "New messages appear here.",
-	Action: ui.Button("Write one", restart)})
+return widgets.EmptyState(widgets.EmptyStateProps{
+	Icon:   icons.Inbox,
+	Title:  "No messages",
+	Text:   "New messages appear here.",
+	Action: ui.Button("Write one", restart),
+})
 ```
 
 ## ProgressBar
@@ -81,7 +111,8 @@ return widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.Inbox, Title: "No 
 ```go
 return ui.Column(ui.StackProps{Gap: 14},
 	widgets.ProgressBar(widgets.ProgressBarProps{Value: 0.6}),
-	widgets.ProgressBar(widgets.ProgressBarProps{Value: 0.9, Tone: widgets.Warning}))
+	widgets.ProgressBar(widgets.ProgressBarProps{Value: 0.9, Tone: widgets.Warning}),
+)
 ```
 
 ## CircularProgress
@@ -103,7 +134,10 @@ Something is in progress, for a short time. The number is its size.
 <img src="../images/widgets/spinner.png" width="160" alt="A part of a circle">
 
 ```go
-return ui.Row(ui.StackProps{Gap: 10, Align: ui.AlignCenter}, widgets.Spinner(20), ui.Text("Loading …"))
+return ui.Row(ui.StackProps{Gap: 10, Align: ui.AlignCenter},
+	widgets.Spinner(20),
+	ui.Text("Loading …"),
+)
 ```
 
 It moves, so the window is painted all the time. Remove it when it is not needed.
@@ -118,7 +152,8 @@ Gray areas in the place of content that is still loading. The page does not jump
 ```go
 return ui.Column(ui.StackProps{Gap: 12},
 	widgets.Skeleton(ui.Px(120), 20), // width and height
-	widgets.SkeletonText(3))          // lines
+	widgets.SkeletonText(3),
+) // lines
 ```
 
 ## Sparkline
@@ -129,7 +164,9 @@ A tiny chart without axes, for a line of text or a table.
 <img src="../images/widgets/sparkline.png" width="260" alt="A small line">
 
 ```go
-return widgets.Sparkline([]float64{2, 4, 3, 6, 5, 8, 7, 9}, ui.Style{Width: ui.Px(160)})
+return widgets.Sparkline([]float64{2, 4, 3, 6, 5, 8, 7, 9},
+	ui.Style{Width: ui.Px(160)},
+)
 ```
 
 For everything else, see [Charts](charts.md).

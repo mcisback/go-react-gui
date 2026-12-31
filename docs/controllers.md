@@ -66,7 +66,8 @@ func Counter(ctx ui.Context) ui.Node {
 
 	return ui.Row(ui.StackProps{Gap: 8},
 		ui.Text(fmt.Sprint(c.Count.Get())),
-		ui.Button("Add one", c.Increment)) // without (), because it is not called now
+		ui.Button("Add one", c.Increment),
+	) // without (), because it is not called now
 }
 ```
 
@@ -119,7 +120,10 @@ func Tasks(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewTasksController)
 	var rows []ui.Node
 	for _, t := range c.Tasks.Get() {
-		rows = append(rows, ui.Keyed(t.ID, ui.Button("Delete "+t.Title, ui.With(c.Delete, t.ID))))
+		rows = append(rows, ui.Keyed(
+			t.ID,
+			ui.Button("Delete "+t.Title, ui.With(c.Delete, t.ID)),
+		))
 	}
 	return ui.Column(ui.StackProps{Gap: 4}, rows...)
 }
@@ -178,7 +182,11 @@ type ReportController struct {
 func (c *ReportController) Load() {
 	c.Busy.Set(true)
 	name := c.Name.Get() // read states before, because the user may change them in the meantime
-	ui.Async(c, func(ctx context.Context) (string, error) { return download(ctx, name) }, c.loaded)
+	ui.Async(
+		c,
+		func(ctx context.Context) (string, error) { return download(ctx, name) },
+		c.loaded,
+	)
 }
 
 func (c *ReportController) loaded(text string, err error) {

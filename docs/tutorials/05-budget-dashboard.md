@@ -176,8 +176,14 @@ func App(ctx ui.Context) ui.Node {
 		ui.Row(ui.StackProps{CSSClasses: []string{"layout"}, Grow: 1},
 			ui.Column(ui.StackProps{CSSClasses: []string{"navigation"}},
 				ui.TextWith(ui.TextProps{CSSClasses: []string{"brand"}}, "Budget"),
-				widgets.NavList(widgets.NavListProps{Items: items, Value: current.Bind()})),
-			ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page))))
+				widgets.NavList(widgets.NavListProps{
+					Items: items,
+					Value: current.Bind(),
+				}),
+			),
+			ui.ScrollView(ui.ScrollProps{CSSClasses: []string{"content"}}, page),
+		),
+	))
 }
 ```
 
@@ -217,7 +223,10 @@ func Home(ctx ui.Context) ui.Node {
 	var months []widgets.Option[time.Month]
 	var trend []float64
 	for m := time.January; m <= time.June; m++ {
-		months = append(months, widgets.Option[time.Month]{Value: m, Label: m.String()[:3]})
+		months = append(months, widgets.Option[time.Month]{
+			Value: m,
+			Label: m.String()[:3],
+		})
 		trend = append(trend, ledger.Total(year, m, ""))
 	}
 
@@ -232,11 +241,35 @@ func Home(ctx ui.Context) ui.Node {
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Overview"),
 			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[time.Month]{Options: months, Value: month.Bind()})),
+			widgets.Segmented(widgets.GroupProps[time.Month]{
+				Options: months,
+				Value:   month.Bind(),
+			}),
+		),
 		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
-			widgets.StatCard(widgets.StatCardProps{Label: "Spent", Value: money(spent), Icon: icons.Chart, Change: change, Inverse: true, Note: "to last month", Trend: trend}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Left", Value: money(ledger.Limit - spent), Icon: icons.Check, Note: "of " + money(ledger.Limit)}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Rent", Value: money(ledger.Total(year, month.Get(), "Rent")), Icon: icons.Home, Note: "every month"})))
+			widgets.StatCard(widgets.StatCardProps{
+				Label:   "Spent",
+				Value:   money(spent),
+				Icon:    icons.Chart,
+				Change:  change,
+				Inverse: true,
+				Note:    "to last month",
+				Trend:   trend,
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Left",
+				Value: money(ledger.Limit - spent),
+				Icon:  icons.Check,
+				Note:  "of " + money(ledger.Limit),
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Rent",
+				Value: money(ledger.Total(year, month.Get(), "Rent")),
+				Icon:  icons.Home,
+				Note:  "every month",
+			}),
+		),
+	)
 }
 ```
 
@@ -278,21 +311,33 @@ func monthsChart(ledger stores.Ledger) ui.Node {
 	}
 	return widgets.Card(widgets.CardProps{Title: "By month"},
 		charts.Chart(charts.ChartProps{
-			Labels: labels, Series: series, Stacked: true,
+			Labels:     labels,
+			Series:     series,
+			Stacked:    true,
 			Y:          charts.Axis{Format: money},
 			References: []charts.Reference{{Value: ledger.Limit, Label: "Limit"}},
 			Style:      ui.Style{Height: ui.Px(230)},
-		}))
+		}),
+	)
 }
 
 // categoriesChart shows what the money of a month was spent for.
 func categoriesChart(ledger stores.Ledger, month time.Month) ui.Node {
 	var slices []charts.Slice
 	for _, c := range stores.Categories {
-		slices = append(slices, charts.Slice{Label: c, Value: ledger.Total(year, month, c)})
+		slices = append(slices, charts.Slice{
+			Label: c,
+			Value: ledger.Total(year, month, c),
+		})
 	}
 	return widgets.Card(widgets.CardProps{Title: month.String()},
-		charts.Pie(charts.PieProps{Slices: slices, Hole: 0.6, Center: money(ledger.Total(year, month, "")), Format: money}))
+		charts.Pie(charts.PieProps{
+			Slices: slices,
+			Hole:   0.6,
+			Center: money(ledger.Total(year, month, "")),
+			Format: money,
+		}),
+	)
 }
 ```
 
@@ -328,7 +373,10 @@ func Home(ctx ui.Context) ui.Node {
 	var months []widgets.Option[time.Month]
 	var trend []float64
 	for m := time.January; m <= time.June; m++ {
-		months = append(months, widgets.Option[time.Month]{Value: m, Label: m.String()[:3]})
+		months = append(months, widgets.Option[time.Month]{
+			Value: m,
+			Label: m.String()[:3],
+		})
 		trend = append(trend, ledger.Total(year, m, ""))
 	}
 
@@ -343,14 +391,39 @@ func Home(ctx ui.Context) ui.Node {
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Overview"),
 			ui.Spacer(),
-			widgets.Segmented(widgets.GroupProps[time.Month]{Options: months, Value: month.Bind()})),
+			widgets.Segmented(widgets.GroupProps[time.Month]{
+				Options: months,
+				Value:   month.Bind(),
+			}),
+		),
 		ui.Grid(ui.GridProps{MinColumn: 170, Gap: 14},
-			widgets.StatCard(widgets.StatCardProps{Label: "Spent", Value: money(spent), Icon: icons.Chart, Change: change, Inverse: true, Note: "to last month", Trend: trend}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Left", Value: money(ledger.Limit - spent), Icon: icons.Check, Note: "of " + money(ledger.Limit)}),
-			widgets.StatCard(widgets.StatCardProps{Label: "Rent", Value: money(ledger.Total(year, month.Get(), "Rent")), Icon: icons.Home, Note: "every month"})),
+			widgets.StatCard(widgets.StatCardProps{
+				Label:   "Spent",
+				Value:   money(spent),
+				Icon:    icons.Chart,
+				Change:  change,
+				Inverse: true,
+				Note:    "to last month",
+				Trend:   trend,
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Left",
+				Value: money(ledger.Limit - spent),
+				Icon:  icons.Check,
+				Note:  "of " + money(ledger.Limit),
+			}),
+			widgets.StatCard(widgets.StatCardProps{
+				Label: "Rent",
+				Value: money(ledger.Total(year, month.Get(), "Rent")),
+				Icon:  icons.Home,
+				Note:  "every month",
+			}),
+		),
 		ui.Grid(ui.GridProps{MinColumn: 260, Gap: 14},
 			monthsChart(ledger),
-			categoriesChart(ledger, month.Get())))
+			categoriesChart(ledger, month.Get()),
+		),
+	)
 }
 ```
 
@@ -387,9 +460,17 @@ func Expenses(ctx ui.Context) ui.Node {
 	day := ui.UseState(ctx, "day", time.Date(year, time.June, 28, 0, 0, 0, 0, time.Local))
 
 	add := func() {
-		e := stores.Expense{Day: day.Get(), Category: category.Get(), Text: strings.TrimSpace(text.Get()), Amount: amount.Get()}
+		e := stores.Expense{
+			Day:      day.Get(),
+			Category: category.Get(),
+			Text:     strings.TrimSpace(text.Get()),
+			Amount:   amount.Get(),
+		}
 		if e.Text == "" || e.Amount <= 0 {
-			toasts.Show(widgets.Toast{Tone: widgets.Warning, Text: "Enter what it was, and how much it cost."})
+			toasts.Show(widgets.Toast{
+				Tone: widgets.Warning,
+				Text: "Enter what it was, and how much it cost.",
+			})
 			return
 		}
 		store.Update(func(l stores.Ledger) stores.Ledger { return l.With(e) })
@@ -399,15 +480,39 @@ func Expenses(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: []string{"page"}},
 		widgets.Heading(1, "Expenses"),
 		ui.Grid(ui.GridProps{MinColumn: 150, Gap: 10},
-			widgets.Input(widgets.InputProps{Label: "What", Value: text.Bind(), OnSubmit: add, AutoFocus: true}),
-			widgets.Field(widgets.FieldProps{Label: "Amount"}, widgets.NumberInput(widgets.NumberInputProps{Value: amount.Bind(), Min: 0, Max: 100000, Decimals: 2, Prefix: "€"})),
-			widgets.Field(widgets.FieldProps{Label: "Category"}, widgets.Select(widgets.SelectProps[string]{Options: widgets.Options(stores.Categories...), Value: category.Bind()})),
-			widgets.Field(widgets.FieldProps{Label: "Day"}, widgets.DatePicker(widgets.DatePickerProps{Value: day.Bind()}))),
+			widgets.Input(widgets.InputProps{
+				Label:     "What",
+				Value:     text.Bind(),
+				OnSubmit:  add,
+				AutoFocus: true,
+			}),
+			widgets.Field(widgets.FieldProps{Label: "Amount"},
+				widgets.NumberInput(widgets.NumberInputProps{
+					Value:    amount.Bind(),
+					Min:      0,
+					Max:      100000,
+					Decimals: 2,
+					Prefix:   "€",
+				}),
+			),
+			widgets.Field(widgets.FieldProps{Label: "Category"},
+				widgets.Select(widgets.SelectProps[string]{
+					Options: widgets.Options(stores.Categories...),
+					Value:   category.Bind(),
+				}),
+			),
+			widgets.Field(widgets.FieldProps{Label: "Day"},
+				widgets.DatePicker(widgets.DatePickerProps{Value: day.Bind()}),
+			),
+		),
 		ui.Row(ui.StackProps{}, ui.Button("Add", add)),
 		widgets.DataGrid(widgets.DataGridProps[row, int]{
-			Rows: rows(store.Get()), Key: func(r row) int { return r.number }, Columns: expenseColumns,
-			Style: ui.Style{Height: ui.Px(330)},
-		}))
+			Rows:    rows(store.Get()),
+			Key:     func(r row) int { return r.number },
+			Columns: expenseColumns,
+			Style:   ui.Style{Height: ui.Px(330)},
+		}),
+	)
 }
 
 // row is an expense with a number that identifies it.
@@ -426,11 +531,22 @@ func rows(l stores.Ledger) []row {
 }
 
 var expenseColumns = []widgets.Column[row]{
-	{Title: "Day", Width: 110, Value: func(r row) string { return r.Day.Format(time.DateOnly) }},
+	{
+		Title: "Day",
+		Width: 110,
+		Value: func(r row) string { return r.Day.Format(time.DateOnly) },
+	},
 	{Title: "What", Width: 180, Value: func(r row) string { return r.Text }},
-	{Title: "Category", Width: 110, Value: func(r row) string { return r.Category },
-		Cell: func(r row) ui.Node { return widgets.Badge(r.Category, widgets.Neutral) }},
-	{Title: "Amount", Width: 110, Align: ui.AlignEnd,
+	{
+		Title: "Category",
+		Width: 110,
+		Value: func(r row) string { return r.Category },
+		Cell:  func(r row) ui.Node { return widgets.Badge(r.Category, widgets.Neutral) },
+	},
+	{
+		Title:   "Amount",
+		Width:   110,
+		Align:   ui.AlignEnd,
 		Value:   func(r row) string { return money(r.Amount) },
 		Compare: widgets.By(func(r row) float64 { return r.Amount }),
 		Summary: func(rows []row) string {
@@ -439,7 +555,8 @@ var expenseColumns = []widgets.Column[row]{
 				sum += r.Amount
 			}
 			return money(sum)
-		}},
+		},
+	},
 }
 ```
 
@@ -486,7 +603,14 @@ func TestBudget(t *testing.T) {
 			t.Errorf("June with ice cream: %q", w.Text())
 		}
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, Width: 900, Height: 900, Theme: styles.Theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Backend: b,
+		Width:   900,
+		Height:  900,
+		Theme:   styles.Theme,
+	},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

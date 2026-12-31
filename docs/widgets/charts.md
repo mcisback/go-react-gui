@@ -24,12 +24,15 @@ One component for lines, areas, bars, points and prices. Each `Series` has a `Ki
 
 ```go
 return charts.Chart(charts.ChartProps{
-	Title: "Revenue", Labels: months,
+	Title:  "Revenue",
+	Labels: months,
 	Series: []charts.Series{
 		{Name: "2027", Y: []float64{42, 48, 45, 58, 63, 71}, Dots: true},
 		{Name: "2026", Y: []float64{35, 38, 41, 40, 46, 52}},
 	},
-	Y:          charts.Axis{Format: func(v float64) string { return fmt.Sprintf("$%.0fk", v) }},
+	Y: charts.Axis{
+		Format: func(v float64) string { return fmt.Sprintf("$%.0fk", v) },
+	},
 	References: []charts.Reference{{Value: 60, Label: "Goal"}},
 	Style:      ui.Style{Height: ui.Px(260)},
 })
@@ -45,16 +48,23 @@ Next to each other, on top of each other with `Stacked`, or sideways with `Horiz
 ```go
 return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
 	charts.Chart(charts.ChartProps{
-		Labels: []string{"Q1", "Q2", "Q3", "Q4"}, Stacked: true, Style: ui.Style{Height: ui.Px(220)},
+		Labels:  []string{"Q1", "Q2", "Q3", "Q4"},
+		Stacked: true,
+		Style:   ui.Style{Height: ui.Px(220)},
 		Series: []charts.Series{
 			{Name: "Europe", Kind: charts.Bars, Y: []float64{32, 41, 38, 52}},
 			{Name: "Asia", Kind: charts.Bars, Y: []float64{24, 28, 35, 39}},
 		},
 	}),
 	charts.Chart(charts.ChartProps{
-		Labels: []string{"Go", "Rust", "Python"}, Horizontal: true, Style: ui.Style{Height: ui.Px(220)},
-		Series: []charts.Series{{Name: "Used", Kind: charts.Bars, Y: []float64{64, 31, 70}}},
-	}))
+		Labels:     []string{"Go", "Rust", "Python"},
+		Horizontal: true,
+		Style:      ui.Style{Height: ui.Px(220)},
+		Series: []charts.Series{
+			{Name: "Used", Kind: charts.Bars, Y: []float64{64, 31, 70}},
+		},
+	}),
+)
 ```
 
 ### Areas
@@ -64,7 +74,10 @@ return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
 
 ```go
 return charts.Chart(charts.ChartProps{
-	Title: "Visitors", Labels: months, Stacked: true, Style: ui.Style{Height: ui.Px(220)},
+	Title:   "Visitors",
+	Labels:  months,
+	Stacked: true,
+	Style:   ui.Style{Height: ui.Px(220)},
 	Series: []charts.Series{
 		{Name: "Search", Kind: charts.Area, Y: []float64{20, 24, 28, 27, 33, 38}},
 		{Name: "Direct", Kind: charts.Area, Y: []float64{14, 13, 16, 18, 17, 21}},
@@ -81,9 +94,17 @@ With `X` and `Y`, a series compares two measures. `Sizes` makes the points diffe
 
 ```go
 return charts.Chart(charts.ChartProps{
-	X: charts.Axis{Title: "Height"}, Y: charts.Axis{Title: "Weight"}, NoLegend: true, Style: ui.Style{Height: ui.Px(220)},
-	Series: []charts.Series{{Name: "People", Kind: charts.Points,
-		X: []float64{158, 163, 170, 174, 181, 186}, Y: []float64{52, 61, 66, 72, 79, 91}, Sizes: []float64{4, 6, 5, 9, 7, 12}}},
+	X:        charts.Axis{Title: "Height"},
+	Y:        charts.Axis{Title: "Weight"},
+	NoLegend: true,
+	Style:    ui.Style{Height: ui.Px(220)},
+	Series: []charts.Series{{
+		Name:  "People",
+		Kind:  charts.Points,
+		X:     []float64{158, 163, 170, 174, 181, 186},
+		Y:     []float64{52, 61, 66, 72, 79, 91},
+		Sizes: []float64{4, 6, 5, 9, 7, 12},
+	}},
 })
 ```
 
@@ -94,11 +115,18 @@ return charts.Chart(charts.ChartProps{
 
 ```go
 return charts.Chart(charts.ChartProps{
-	Title: "ACME", Labels: months, NoLegend: true, Style: ui.Style{Height: ui.Px(220)},
-	Series: []charts.Series{{Name: "ACME", Kind: charts.Candles, Candles: []charts.Candle{
-		{Open: 50, High: 56, Low: 48, Close: 54}, {Open: 54, High: 55, Low: 49, Close: 50}, {Open: 50, High: 58, Low: 50, Close: 57},
-		{Open: 57, High: 61, Low: 55, Close: 60}, {Open: 60, High: 62, Low: 54, Close: 55}, {Open: 55, High: 64, Low: 54, Close: 63},
-	}}},
+	Title:    "ACME",
+	Labels:   months,
+	NoLegend: true,
+	Style:    ui.Style{Height: ui.Px(220)},
+	Series: []charts.Series{{
+		Name: "ACME",
+		Kind: charts.Candles,
+		Candles: []charts.Candle{
+			{Open: 50, High: 56, Low: 48, Close: 54}, {Open: 54, High: 55, Low: 49, Close: 50}, {Open: 50, High: 58, Low: 50, Close: 57},
+			{Open: 57, High: 61, Low: 55, Close: 60}, {Open: 60, High: 62, Low: 54, Close: 55}, {Open: 55, High: 64, Low: 54, Close: 63},
+		},
+	}},
 })
 ```
 
@@ -120,7 +148,13 @@ data := ui.UseMemo(ctx, "data", func() (s charts.Series) { // made once
 	s.Name, s.Width = "Temperature", 1.5
 	return s
 }, ui.Once())
-return charts.Chart(charts.ChartProps{X: charts.Axis{Time: true}, Zoom: true, NoLegend: true, Series: []charts.Series{data}, Style: ui.Style{Height: ui.Px(200)}})
+return charts.Chart(charts.ChartProps{
+	X:        charts.Axis{Time: true},
+	Zoom:     true,
+	NoLegend: true,
+	Series:   []charts.Series{data},
+	Style:    ui.Style{Height: ui.Px(200)},
+})
 ```
 
 A million values are fine: the chart draws only as many as the width can show, without losing peaks. Points are the exception; use some ten thousand at
@@ -136,9 +170,13 @@ All options: [`Chart`](../reference/charts.md#chart), [`Series`](../reference/ch
 <img src="../images/widgets/pie.png" width="420" alt="A ring with four parts">
 
 ```go
-return charts.Pie(charts.PieProps{Hole: 0.62, Center: "$84k", Slices: []charts.Slice{
-	{Label: "Rent", Value: 32}, {Label: "Food", Value: 21}, {Label: "Travel", Value: 17}, {Label: "Other", Value: 14},
-}})
+return charts.Pie(charts.PieProps{
+	Hole:   0.62,
+	Center: "$84k",
+	Slices: []charts.Slice{
+		{Label: "Rent", Value: 32}, {Label: "Food", Value: 21}, {Label: "Travel", Value: 17}, {Label: "Other", Value: 14},
+	},
+})
 ```
 
 Up to about five parts are easy to read. For more, or to compare them exactly, use bars.
@@ -152,9 +190,15 @@ A table of colors.
 
 ```go
 return charts.Heatmap(charts.HeatmapProps{
-	Rows: []string{"Mon", "Tue", "Wed"}, Columns: []string{"6", "9", "12", "15", "18", "21"}, Numbers: true,
-	Values: [][]float64{{2, 14, 31, 28, 19, 5}, {4, 18, 35, 30, 22, 7}, {3, 12, 27, 33, 25, 9}},
-	Style:  ui.Style{Height: ui.Px(180)},
+	Rows:    []string{"Mon", "Tue", "Wed"},
+	Columns: []string{"6", "9", "12", "15", "18", "21"},
+	Numbers: true,
+	Values: [][]float64{
+		{2, 14, 31, 28, 19, 5},
+		{4, 18, 35, 30, 22, 7},
+		{3, 12, 27, 33, 25, 9},
+	},
+	Style: ui.Style{Height: ui.Px(180)},
 })
 ```
 
@@ -166,8 +210,13 @@ A value between two limits. From `Warning` and `Danger` on, it changes its color
 <img src="../images/widgets/gauge.png" width="260" alt="An arc at 78 percent">
 
 ```go
-return ui.Row(ui.StackProps{}, charts.Gauge(charts.GaugeProps{Value: 78, Warning: 70, Danger: 90, Label: "Memory",
-	Format: func(v float64) string { return fmt.Sprintf("%.0f %%", v) }}))
+return ui.Row(ui.StackProps{}, charts.Gauge(charts.GaugeProps{
+	Value:   78,
+	Warning: 70,
+	Danger:  90,
+	Label:   "Memory",
+	Format:  func(v float64) string { return fmt.Sprintf("%.0f %%", v) },
+}))
 ```
 
 ## Good to know

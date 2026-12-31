@@ -105,7 +105,11 @@ func example() Board {
 	return Board{
 		{ID: 1, Title: "Drag this card into another column", Column: "To do"},
 		{ID: 2, Title: "Write the invitation", Column: "To do"},
-		{ID: 3, Title: "Compare the offers of three hotels, and ask the first one for a better price", Column: "In progress"},
+		{
+			ID:     3,
+			Title:  "Compare the offers of three hotels, and ask the first one for a better price",
+			Column: "In progress",
+		},
 		{ID: 4, Title: "Choose a date", Column: "Done"},
 	}
 }
@@ -115,10 +119,14 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
+		all = append(all, ui.Keyed(
+			name,
+			ui.ComponentWith(Column, ColumnProps{Name: name, Board: board}),
+		))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...))
+		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
+	)
 }
 
 // ColumnProps configures a Column.
@@ -134,7 +142,7 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 
 	return ui.Box(ui.BoxProps{
 		CSSClasses: []string{"lane"},
-		Drop:    ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
+		Drop:       ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
 	},
 		widgets.Heading(4, p.Name),
 		ui.ScrollView(ui.ScrollProps{},
@@ -149,7 +157,9 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 				OnDrop: func(e *ui.DropEvent, at int) { // and others can come
 					put(e.Data.([]Card)[0], at)
 				},
-			})))
+			}),
+		),
+	)
 }
 ```
 
@@ -258,7 +268,11 @@ func example() Board {
 	return Board{
 		{ID: 1, Title: "Drag this card into another column", Column: "To do"},
 		{ID: 2, Title: "Write the invitation", Column: "To do"},
-		{ID: 3, Title: "Compare the offers of three hotels, and ask the first one for a better price", Column: "In progress"},
+		{
+			ID:     3,
+			Title:  "Compare the offers of three hotels, and ask the first one for a better price",
+			Column: "In progress",
+		},
 		{ID: 4, Title: "Choose a date", Column: "Done"},
 	}
 }
@@ -268,11 +282,15 @@ func App(ctx ui.Context) ui.Node {
 	board := ui.UseState(ctx, "board", example())
 	var all []ui.Node
 	for _, name := range columns {
-		all = append(all, ui.Keyed(name, ui.ComponentWith(Column, ColumnProps{Name: name, Board: board})))
+		all = append(all, ui.Keyed(
+			name,
+			ui.ComponentWith(Column, ColumnProps{Name: name, Board: board}),
+		))
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{CSSClasses: []string{"columns"}}, all...),
-		ui.ComponentWith(Trash, board))
+		ui.ComponentWith(Trash, board),
+	)
 }
 
 // ColumnProps configures a Column.
@@ -288,18 +306,25 @@ func Column(ctx ui.Context, p ColumnProps) ui.Node {
 
 	return ui.Box(ui.BoxProps{
 		CSSClasses: []string{"lane"},
-		Drop:    ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
+		Drop:       ui.Drop(func(dropped []Card, e *ui.DropEvent) { put(dropped[0], len(cards)) }), // into the free space
 	},
 		widgets.Heading(4, p.Name),
 		ui.ScrollView(ui.ScrollProps{},
 			widgets.Sortable(widgets.SortableProps[Card, int]{
-				Items:  cards,
-				Key:    func(c Card) int { return c.ID },
-				Item:   func(c Card) ui.Node { return ui.ComponentWith(CardView, CardProps{Card: c, Board: p.Board}) },
+				Items: cards,
+				Key:   func(c Card) int { return c.ID },
+				Item: func(c Card) ui.Node {
+					return ui.ComponentWith(
+						CardView,
+						CardProps{Card: c, Board: p.Board},
+					)
+				},
 				OnMove: func(from, to int) { put(cards[from], to) },                   // within this column
 				Drag:   true,                                                          // cards can leave it
 				OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]Card)[0], at) }, // and others can come
-			})))
+			}),
+		),
+	)
 }
 
 // CardProps configures a CardView.
@@ -322,19 +347,27 @@ func CardView(ctx ui.Context, p CardProps) ui.Node {
 
 	children := []ui.Node{ui.Text(p.Card.Title)}
 	for _, path := range p.Card.Files {
-		children = append(children, ui.TextWith(ui.TextProps{CSSClasses: []string{"file"}}, filepath.Base(path)))
+		children = append(children, ui.TextWith(ui.TextProps{
+			CSSClasses: []string{"file"},
+		},
+			filepath.Base(path),
+		))
 	}
 
 	// A menu for everybody who does not use the mouse for dragging.
 	var menu []widgets.MenuItem
 	for _, name := range columns {
 		menu = append(menu, widgets.MenuItem{Command: widgets.Command{
-			Label: "Move to " + name, Disabled: name == p.Card.Column,
-			Run: func() { p.Board.Set(p.Board.Get().Put(p.Card, name, 0)) },
+			Label:    "Move to " + name,
+			Disabled: name == p.Card.Column,
+			Run:      func() { p.Board.Set(p.Board.Get().Put(p.Card, name, 0)) },
 		}})
 	}
 	return widgets.ContextMenu(menu,
-		ui.Box(ui.BoxProps{Drop: ui.DropFiles(attach)}, widgets.Card(widgets.CardProps{}, children...)))
+		ui.Box(ui.BoxProps{Drop: ui.DropFiles(attach)},
+			widgets.Card(widgets.CardProps{}, children...),
+		),
+	)
 }
 
 // Trash deletes the cards that are dropped on it.
@@ -399,7 +432,9 @@ func TestBoard(t *testing.T) {
 			t.Error("the card is still there")
 		}
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, Width: 900, Theme: styles.Theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Backend: b, Width: 900, Theme: styles.Theme},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

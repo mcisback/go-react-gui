@@ -23,10 +23,16 @@ func App(ctx ui.Context) ui.Node {
 
 	pad := ui.Box(ui.BoxProps{
 		Style: ui.Style{
-			Padding: ui.Insets(16), Gap: 8, Background: theme.Colors.Surface, BorderRadius: theme.Radius,
-			BorderWidth: 1, BorderColor: theme.Colors.Border,
+			Padding:      ui.Insets(16),
+			Gap:          8,
+			Background:   theme.Colors.Surface,
+			BorderRadius: theme.Radius,
+			BorderWidth:  1,
+			BorderColor:  theme.Colors.Border,
 		},
-		Focus:     ui.StateStyle{Outline: ui.Outline{Color: theme.Colors.Accent, Width: 2}},
+		Focus: ui.StateStyle{
+			Outline: ui.Outline{Color: theme.Colors.Accent, Width: 2},
+		},
 		Focusable: true,
 		Cursor:    ui.CursorText,
 		OnText:    func(e *ui.TextEvent) { text.Update(func(s string) string { return s + e.Text }) },
@@ -47,7 +53,9 @@ func App(ctx ui.Context) ui.Node {
 	)
 
 	action := func(label string, fn func()) ui.Node {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: fn}, ui.Text(label))
+		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: fn},
+			ui.Text(label),
+		)
 	}
 	return ui.Column(ui.StackProps{Gap: 16, Padding: 24},
 		pad,
@@ -84,7 +92,9 @@ func main() {
 	if *name == "ebitengine" {
 		b = ebitengine.New()
 	}
-	err := ui.Run(ui.WindowOptions{Title: "Input", Width: 620, Height: 300, Backend: b}, App)
+	err := ui.Run(ui.WindowOptions{Title: "Input", Width: 620, Height: 300, Backend: b},
+		App,
+	)
 	if err != nil {
 		log.Fatal(err)
 	}

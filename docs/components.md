@@ -50,7 +50,10 @@ func Greeting(ctx ui.Context, p GreetingProps) ui.Node {
 
 ```go
 ui.Component(Clock)
-ui.ComponentWith(Greeting, GreetingProps{Name: "Ada", Children: []ui.Node{ui.Text("Welcome back.")}})
+ui.ComponentWith(
+	Greeting,
+	GreetingProps{Name: "Ada", Children: []ui.Node{ui.Text("Welcome back.")}},
+)
 ```
 
 Children and slots are ordinary props of the types `[]ui.Node` and `ui.Node`.
@@ -109,9 +112,9 @@ return ui.Fragment(ui.Text("First row"), ui.Text("Second row"))
 ```go
 count := ui.UseState(ctx, "count", 0)
 
-count.Get()                                     // the current value
-count.Set(5)                                    // replaces it
-count.Update(func(n int) int { return n + 1 })  // depends on the current one
+count.Get()                                    // the current value
+count.Set(5)                                   // replaces it
+count.Update(func(n int) int { return n + 1 }) // depends on the current one
 ```
 
 - The id must be unique within the component. The initial value counts only the first time.

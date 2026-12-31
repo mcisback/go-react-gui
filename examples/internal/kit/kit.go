@@ -68,7 +68,13 @@ func Main(o Options, app func(ui.Context) ui.Node) error {
 func Run(o Options, app func(ui.Context) ui.Node) error {
 	first := newTheme(o.Look, o.Styles)
 	return ui.Run(ui.WindowOptions{
-		Title: o.Title, Width: o.Width, Height: o.Height, MinWidth: 420, MinHeight: 400, Theme: first, Backend: o.Backend,
+		Title:     o.Title,
+		Width:     o.Width,
+		Height:    o.Height,
+		MinWidth:  420,
+		MinHeight: 400,
+		Theme:     first,
+		Backend:   o.Backend,
 	}, func(ctx ui.Context) ui.Node {
 		look := ui.UseState(ctx, "look", o.Look)
 		l := look.Get()
@@ -89,7 +95,10 @@ func Run(o Options, app func(ui.Context) ui.Node) error {
 			return nil
 		}, ui.On(l))
 		return lookContext.Provide(look, dirContext.Provide(o.Dir,
-			ui.ThemeProvider(theme, ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(app)))))
+			ui.ThemeProvider(
+				theme,
+				ui.Box(ui.BoxProps{CSSClasses: []string{"app"}}, ui.Component(app)),
+			)))
 	})
 }
 
@@ -240,11 +249,16 @@ func notice(ctx ui.Context, s ui.State[Notice]) ui.Node {
 	}
 	var undo ui.Node
 	if n.Undo != nil {
-		undo = ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Undo", OnClick: n.Undo})
+		undo = ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Link,
+			Text:    "Undo",
+			OnClick: n.Undo,
+		})
 	}
 	return ui.Keyed(n.ID, ui.Row(ui.StackProps{CSSClasses: []string{"notice"}},
 		ui.Text(n.Text), ui.Spacer(), undo,
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Close", OnClick: hide})))
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Close", OnClick: hide}),
+	))
 }
 
 // Option is a choice of a Select.
@@ -291,27 +305,43 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 			if i == at.Get() {
 				st = ui.StateSelected
 			}
-			rows = append(rows, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: o.Label, State: st, OnClick: func() { pick(i) }}))
+			rows = append(rows, ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Ghost,
+				Text:    o.Label,
+				State:   st,
+				OnClick: func() { pick(i) },
+			}))
 		}
-		menu = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, Gap: 4, MatchWidth: true, OnDismiss: func() { open.Set(false) }},
-			ui.Box(ui.BoxProps{Style: ui.Style{Gap: 2}, OnShortcut: func(e *ui.KeyEvent) {
-				n := len(p.Options)
-				switch e.Key {
-				case ui.KeyArrowDown:
-					at.Set((at.Get() + 1) % n)
-				case ui.KeyArrowUp:
-					at.Set((at.Get() + n - 1) % n)
-				case ui.KeyEnter, ui.KeyNumpadEnter:
-					pick(at.Get())
-				default:
-					return
-				}
-				e.StopPropagation()
-			}}, rows...))
+		menu = ui.Popup(ui.PopupProps{
+			CSSClasses: []string{"menu"},
+			Gap:        4,
+			MatchWidth: true,
+			OnDismiss:  func() { open.Set(false) },
+		},
+			ui.Box(ui.BoxProps{
+				Style: ui.Style{Gap: 2},
+				OnShortcut: func(e *ui.KeyEvent) {
+					n := len(p.Options)
+					switch e.Key {
+					case ui.KeyArrowDown:
+						at.Set((at.Get() + 1) % n)
+					case ui.KeyArrowUp:
+						at.Set((at.Get() + n - 1) % n)
+					case ui.KeyEnter, ui.KeyNumpadEnter:
+						pick(at.Get())
+					default:
+						return
+					}
+					e.StopPropagation()
+				},
+			}, rows...),
+		)
 	}
 	return ui.ButtonWith(ui.ButtonProps{
-		Variant: ui.Outlined, CSSClasses: []string{"select"}, Text: p.Prefix + label,
-		OnClick: func() { at.Set(current); open.Set(!open.Get()) },
+		Variant:    ui.Outlined,
+		CSSClasses: []string{"select"},
+		Text:       p.Prefix + label,
+		OnClick:    func() { at.Set(current); open.Set(!open.Get()) },
 	}, ui.TextWith(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"), menu)
 }
 

@@ -25,15 +25,21 @@ A folder as a table, with sorting, search, history, and keys as in the program o
 ```go
 folder := ui.UseState(ctx, "folder", "/projects")
 return files.Explorer(files.ExplorerProps{
-	Folder: folder.Bind(), Root: "/projects", Read: demo,
+	Folder: folder.Bind(),
+	Root:   "/projects",
+	Read:   demo,
 	OnOpen: func(e files.Entry) { log.Print("open ", e.Path) },
 	Menu: func(selected []files.Entry, refresh func()) []widgets.MenuItem {
-		return widgets.Items(widgets.Command{Label: "Delete", Icon: icons.Trash, Run: func() {
-			for _, e := range selected {
-				os.Remove(e.Path)
-			}
-			refresh() // read the folder again
-		}})
+		return widgets.Items(widgets.Command{
+			Label: "Delete",
+			Icon:  icons.Trash,
+			Run: func() {
+				for _, e := range selected {
+					os.Remove(e.Path)
+				}
+				refresh() // read the folder again
+			},
+		})
 	},
 })
 ```
@@ -87,7 +93,12 @@ Only folders, for the side.
 
 ```go
 folder := ui.UseState(ctx, "folder", "/projects")
-return files.FolderTree(files.FolderTreeProps{Roots: []string{"/projects"}, Value: folder.Bind(), Read: demo, Style: ui.Style{Height: ui.Px(120)}})
+return files.FolderTree(files.FolderTreeProps{
+	Roots: []string{"/projects"},
+	Value: folder.Bind(),
+	Read:  demo,
+	Style: ui.Style{Height: ui.Px(120)},
+})
 ```
 
 Connected with an `Explorer` through the same state, both always show the same folder. The
@@ -101,7 +112,11 @@ The way to a folder. The second argument is where it begins.
 <img src="../images/widgets/pathbreadcrumb.png" width="420" alt="The parts of a path">
 
 ```go
-return files.PathBreadcrumb("/projects/src/ui", "/projects", func(folder string) { log.Print("go to ", folder) })
+return files.PathBreadcrumb(
+	"/projects/src/ui",
+	"/projects",
+	func(folder string) { log.Print("go to ", folder) },
+)
 ```
 
 ## Preview
@@ -112,8 +127,12 @@ The content of a text file or a picture (PNG, JPEG, GIF), or information about o
 <img src="../images/widgets/preview.png" width="460" alt="The beginning of a text file">
 
 ```go
-return files.Preview(files.Entry{Path: "go.mod", Name: "go.mod", Size: 852,
-	Modified: time.Date(2027, 1, 14, 9, 30, 0, 0, time.Local)})
+return files.Preview(files.Entry{
+	Path:     "go.mod",
+	Name:     "go.mod",
+	Size:     852,
+	Modified: time.Date(2027, 1, 14, 9, 30, 0, 0, time.Local),
+})
 ```
 
 ## FileDrop

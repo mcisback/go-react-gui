@@ -45,8 +45,9 @@ Open the folder in your editor. Two files matter now.
 
 ```go
 err := ui.Run(ui.WindowOptions{
-	Title: "Water",
-	Width: 900, Height: 640,
+	Title:  "Water",
+	Width:  900,
+	Height: 640,
 }, App)
 ```
 
@@ -56,7 +57,8 @@ The last word, `App`, is the name of a function. This function is in `app.go`, a
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.Text("Hello from Water"))
+		ui.Text("Hello from Water"),
+	)
 }
 ```
 
@@ -89,7 +91,9 @@ func App(ctx ui.Context) ui.Node {
 		ui.Text("0 of 8 glasses"),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("I drank a glass", nil),
-			ui.Button("Start again", nil)))
+			ui.Button("Start again", nil),
+		),
+	)
 }
 ```
 
@@ -128,10 +132,19 @@ func App(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Water"),
 		ui.Text(fmt.Sprintf("%d of %d glasses", glasses.Get(), goal)),
-		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal}),
+		widgets.ProgressBar(widgets.ProgressBarProps{
+			Value: float64(glasses.Get()) / goal,
+		}),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("I drank a glass", drink),
-			ui.ButtonWith(ui.ButtonProps{Text: "Start again", Variant: ui.Ghost, OnClick: reset, Disabled: glasses.Get() == 0})))
+			ui.ButtonWith(ui.ButtonProps{
+				Text:     "Start again",
+				Variant:  ui.Ghost,
+				OnClick:  reset,
+				Disabled: glasses.Get() == 0,
+			}),
+		),
+	)
 }
 ```
 
@@ -201,12 +214,23 @@ func App(ctx ui.Context) ui.Node {
 
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		widgets.Heading(1, "Water"),
-		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(glasses.Get())),
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}},
+			fmt.Sprint(glasses.Get()),
+		),
 		widgets.Caption(fmt.Sprintf("of %d glasses", goal)),
-		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(glasses.Get()) / goal}),
+		widgets.ProgressBar(widgets.ProgressBarProps{
+			Value: float64(glasses.Get()) / goal,
+		}),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("I drank a glass", drink),
-			ui.ButtonWith(ui.ButtonProps{Text: "Start again", Variant: ui.Ghost, OnClick: reset, Disabled: glasses.Get() == 0})))
+			ui.ButtonWith(ui.ButtonProps{
+				Text:     "Start again",
+				Variant:  ui.Ghost,
+				OnClick:  reset,
+				Disabled: glasses.Get() == 0,
+			}),
+		),
+	)
 }
 ```
 
@@ -260,12 +284,23 @@ func Counter(ctx ui.Context, p CounterProps) ui.Node {
 		message = "Done for today!"
 	}
 	return widgets.Card(widgets.CardProps{Title: p.Title},
-		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}}, fmt.Sprint(count.Get())),
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"number"}},
+			fmt.Sprint(count.Get()),
+		),
 		widgets.Caption(message),
-		widgets.ProgressBar(widgets.ProgressBarProps{Value: float64(count.Get()) / float64(p.Goal)}),
+		widgets.ProgressBar(widgets.ProgressBarProps{
+			Value: float64(count.Get()) / float64(p.Goal),
+		}),
 		ui.Row(ui.StackProps{Gap: 8},
 			ui.Button("One more", func() { count.Set(count.Get() + 1) }),
-			ui.ButtonWith(ui.ButtonProps{Text: "Start again", Variant: ui.Ghost, OnClick: func() { count.Set(0) }, Disabled: count.Get() == 0})))
+			ui.ButtonWith(ui.ButtonProps{
+				Text:     "Start again",
+				Variant:  ui.Ghost,
+				OnClick:  func() { count.Set(0) },
+				Disabled: count.Get() == 0,
+			}),
+		),
+	)
 }
 ```
 
@@ -284,8 +319,15 @@ import (
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
 	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.ComponentWith(components.Counter, components.CounterProps{Title: "Water", Goal: 8}),
-		ui.ComponentWith(components.Counter, components.CounterProps{Title: "Coffee", Goal: 3}))
+		ui.ComponentWith(
+			components.Counter,
+			components.CounterProps{Title: "Water", Goal: 8},
+		),
+		ui.ComponentWith(
+			components.Counter,
+			components.CounterProps{Title: "Coffee", Goal: 3},
+		),
+	)
 }
 ```
 

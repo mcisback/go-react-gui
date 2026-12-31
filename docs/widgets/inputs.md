@@ -22,10 +22,33 @@ if !strings.Contains(email.Get(), ".") {
 	problem = "This is not a complete address"
 }
 return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
-	widgets.Input(widgets.InputProps{Label: "Name", Value: name.Bind(), Placeholder: "Ada Lovelace", Icon: icons.User, Required: true}),
-	widgets.Input(widgets.InputProps{Label: "Email", Value: email.Bind(), Icon: icons.Mail, Error: problem, Clearable: true}),
-	widgets.Input(widgets.InputProps{Label: "Password", Password: true, Default: "secret", Help: "At least 8 characters"}),
-	widgets.Input(widgets.InputProps{Label: "Price", Prefix: "€", Suffix: "per month", Default: "12.50"}))
+	widgets.Input(widgets.InputProps{
+		Label:       "Name",
+		Value:       name.Bind(),
+		Placeholder: "Ada Lovelace",
+		Icon:        icons.User,
+		Required:    true,
+	}),
+	widgets.Input(widgets.InputProps{
+		Label:     "Email",
+		Value:     email.Bind(),
+		Icon:      icons.Mail,
+		Error:     problem,
+		Clearable: true,
+	}),
+	widgets.Input(widgets.InputProps{
+		Label:    "Password",
+		Password: true,
+		Default:  "secret",
+		Help:     "At least 8 characters",
+	}),
+	widgets.Input(widgets.InputProps{
+		Label:   "Price",
+		Prefix:  "€",
+		Suffix:  "per month",
+		Default: "12.50",
+	}),
+)
 ```
 
 | Property | |
@@ -48,18 +71,27 @@ return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
 <img src="../images/widgets/input-rows.png" width="420" alt="A text area with a counter">
 
 ```go
-return widgets.Input(widgets.InputProps{Label: "Message", Rows: 4, MaxLength: 200, Counter: true, Default: "Hello,\nthis is a message with several lines."})
+return widgets.Input(widgets.InputProps{
+	Label:     "Message",
+	Rows:      4,
+	MaxLength: 200,
+	Counter:   true,
+	Default:   "Hello,\nthis is a message with several lines.",
+})
 ```
 
 **Only certain characters.** `OnChange` is the place to filter. With `ui.Bind`, you decide what the field shows:
 
 ```go
 digits := ui.UseState(ctx, "digits", "")
-return widgets.Input(widgets.InputProps{Label: "Digits", Value: ui.Bind(digits.Get(), func(s string) {
-	if strings.Trim(s, "0123456789") == "" {
-		digits.Set(s)
-	}
-})})
+return widgets.Input(widgets.InputProps{
+	Label: "Digits",
+	Value: ui.Bind(digits.Get(), func(s string) {
+		if strings.Trim(s, "0123456789") == "" {
+			digits.Set(s)
+		}
+	}),
+})
 ```
 
 All options: [`Input`](../reference/widgets.md#input).
@@ -73,7 +105,10 @@ An `Input` with a magnifying glass and a button that empties it.
 
 ```go
 query := ui.UseState(ctx, "query", "")
-return widgets.SearchInput(widgets.InputProps{Placeholder: "Search", Value: query.Bind()})
+return widgets.SearchInput(widgets.InputProps{
+	Placeholder: "Search",
+	Value:       query.Bind(),
+})
 ```
 
 ## Field
@@ -84,8 +119,13 @@ Puts a label, help or a message around any control. `Input` has this built in, o
 <img src="../images/widgets/field.png" width="320" alt="A slider with a label and help">
 
 ```go
-return widgets.Field(widgets.FieldProps{Label: "Volume", Help: "For all sounds of the application", Required: true},
-	widgets.Slider(widgets.SliderProps{Default: 60}))
+return widgets.Field(widgets.FieldProps{
+	Label:    "Volume",
+	Help:     "For all sounds of the application",
+	Required: true,
+},
+	widgets.Slider(widgets.SliderProps{Default: 60}),
+)
 ```
 
 ## NumberInput
@@ -98,8 +138,18 @@ A number with buttons. The arrow keys change it by `Step`, and text that is not 
 ```go
 count := ui.UseState(ctx, "count", 2.0)
 return ui.Grid(ui.GridProps{Columns: 2, Gap: 16},
-	widgets.NumberInput(widgets.NumberInputProps{Value: count.Bind(), Min: 0, Max: 100}),
-	widgets.NumberInput(widgets.NumberInputProps{Default: 1.25, Step: 0.05, Decimals: 2, Suffix: "kg"}))
+	widgets.NumberInput(widgets.NumberInputProps{
+		Value: count.Bind(),
+		Min:   0,
+		Max:   100,
+	}),
+	widgets.NumberInput(widgets.NumberInputProps{
+		Default:  1.25,
+		Step:     0.05,
+		Decimals: 2,
+		Suffix:   "kg",
+	}),
+)
 ```
 
 The value is a `float64`. `Min` and `Max` of 0 mean that there are no limits.
@@ -112,7 +162,11 @@ A list of short texts. Enter or a comma adds one, Backspace removes the last one
 <img src="../images/widgets/taginput.png" width="360" alt="A field with two tags">
 
 ```go
-return widgets.TagInput(widgets.TagInputProps{Default: []string{"go", "desktop"}, Placeholder: "Add a tag", Max: 8})
+return widgets.TagInput(widgets.TagInputProps{
+	Default:     []string{"go", "desktop"},
+	Placeholder: "Add a tag",
+	Max:         8,
+})
 ```
 
 ## PinInput
@@ -124,7 +178,11 @@ A code with a fixed number of digits, such as one from a text message. Pasting f
 
 ```go
 code := ui.UseState(ctx, "code", "471")
-return widgets.PinInput(widgets.PinInputProps{Length: 6, Value: code.Bind(), OnComplete: func(code string) { save() }})
+return widgets.PinInput(widgets.PinInputProps{
+	Length:     6,
+	Value:      code.Bind(),
+	OnComplete: func(code string) { save() },
+})
 ```
 
 `Secret` shows dots instead of the digits. Everything that is not a digit is ignored.
@@ -140,8 +198,21 @@ if `OnChange` does not store the new text, the field does not change.
 ```go
 title, text := ui.UseState(ctx, "title", "Shopping"), ui.UseState(ctx, "text", "")
 return ui.Column(ui.StackProps{Gap: 10},
-	ui.TextField(ui.TextFieldProps{Value: title.Get(), OnChange: title.Set, OnSubmit: save, MaxLength: 40}),
-	ui.TextArea(ui.TextAreaProps{TextFieldProps: ui.TextFieldProps{Value: text.Get(), OnChange: text.Set, Placeholder: "Notes"}, Rows: 3}))
+	ui.TextField(ui.TextFieldProps{
+		Value:     title.Get(),
+		OnChange:  title.Set,
+		OnSubmit:  save,
+		MaxLength: 40,
+	}),
+	ui.TextArea(ui.TextAreaProps{
+		TextFieldProps: ui.TextFieldProps{
+			Value:       text.Get(),
+			OnChange:    text.Set,
+			Placeholder: "Notes",
+		},
+		Rows: 3,
+	}),
+)
 ```
 
 A `TextArea` with `AutoGrow` becomes higher with its text. If the application replaces the text, for example with an empty one after

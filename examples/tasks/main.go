@@ -21,7 +21,11 @@ import (
 var class, label = kit.Class, kit.Label
 
 var (
-	priorities = []kit.Option{{Value: "", Label: "Normal"}, {Value: "medium", Label: "Medium"}, {Value: "high", Label: "High"}}
+	priorities = []kit.Option{
+		{Value: "", Label: "Normal"},
+		{Value: "medium", Label: "Medium"},
+		{Value: "high", Label: "High"},
+	}
 	dueOptions = kit.OptionsOf("No date", "Today", "Tomorrow", "Next week")
 )
 
@@ -54,31 +58,38 @@ func App(ctx ui.Context) ui.Node {
 	page := ui.ComponentWith(TaskPage, TaskPageProps{nav, search, addField, searchField})
 	if settings.Get() {
 		page = ui.Column(ui.StackProps{CSSClasses: class("main")},
-			ui.Row(ui.StackProps{CSSClasses: class("topbar narrow-only")}, ui.ComponentWith(NavMenu, nav)),
-			ui.Component(kit.Appearance))
+			ui.Row(ui.StackProps{CSSClasses: class("topbar narrow-only")},
+				ui.ComponentWith(NavMenu, nav),
+			),
+			ui.Component(kit.Appearance),
+		)
 	}
-	return ui.Box(ui.BoxProps{CSSClasses: class("layout"), OnShortcut: func(e *ui.KeyEvent) {
-		if !e.Mods.Primary() {
-			return
-		}
-		switch e.Key {
-		case ui.KeyN:
-			settings.Set(false)
-			addField.Focus()
-		case ui.KeyF:
-			settings.Set(false)
-			searchField.Focus()
-		case ui.KeyZ:
-			doc.Undo()
-		case ui.KeyComma:
-			settings.Set(!settings.Get())
-		default:
-			return
-		}
-		e.StopPropagation()
-	}},
+	return ui.Box(ui.BoxProps{
+		CSSClasses: class("layout"),
+		OnShortcut: func(e *ui.KeyEvent) {
+			if !e.Mods.Primary() {
+				return
+			}
+			switch e.Key {
+			case ui.KeyN:
+				settings.Set(false)
+				addField.Focus()
+			case ui.KeyF:
+				settings.Set(false)
+				searchField.Focus()
+			case ui.KeyZ:
+				doc.Undo()
+			case ui.KeyComma:
+				settings.Set(!settings.Get())
+			default:
+				return
+			}
+			e.StopPropagation()
+		},
+	},
 		ui.Column(ui.StackProps{CSSClasses: class("sidebar")}, navigation(nav)...),
-		page)
+		page,
+	)
 }
 
 // NavProps are for the navigation, which is at the side or in a menu.
@@ -103,7 +114,10 @@ func navigation(p NavProps) []ui.Node {
 			count = label("count", fmt.Sprint(len(open)))
 		}
 		return ui.Keyed(v, ui.ButtonWith(ui.ButtonProps{
-			Variant: ui.Ghost, Text: v.title(), State: st, OnClick: func() { p.Navigate(v) },
+			Variant: ui.Ghost,
+			Text:    v.title(),
+			State:   st,
+			OnClick: func() { p.Navigate(v) },
 		}, ui.Spacer(), count))
 	}
 	out := []ui.Node{label("brand", "Tasks")}
@@ -119,7 +133,12 @@ func navigation(p NavProps) []ui.Node {
 		st = ui.StateSelected
 	}
 	return append(out, ui.ComponentWith(NewList, p), ui.Spacer(),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Appearance", State: st, OnClick: p.OpenSettings}))
+		ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    "Appearance",
+			State:   st,
+			OnClick: p.OpenSettings,
+		}))
 }
 
 // NavMenu shows the navigation as a menu, for narrow windows.
@@ -130,10 +149,21 @@ func NavMenu(ctx ui.Context, p NavProps) ui.Node {
 		q := p
 		q.Navigate = func(v View) { open.Set(false); p.Navigate(v) }
 		q.OpenSettings = func() { open.Set(false); p.OpenSettings() }
-		menu = ui.Popup(ui.PopupProps{CSSClasses: class("menu"), Gap: 4, OnDismiss: func() { open.Set(false) }},
-			ui.Column(ui.StackProps{CSSClasses: class("navmenu")}, navigation(q)...))
+		menu = ui.Popup(ui.PopupProps{
+			CSSClasses: class("menu"),
+			Gap:        4,
+			OnDismiss:  func() { open.Set(false) },
+		},
+			ui.Column(ui.StackProps{CSSClasses: class("navmenu")}, navigation(q)...),
+		)
 	}
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Menu", OnClick: func() { open.Set(!open.Get()) }}, menu)
+	return ui.ButtonWith(ui.ButtonProps{
+		Variant: ui.Outlined,
+		Text:    "Menu",
+		OnClick: func() { open.Set(!open.Get()) },
+	},
+		menu,
+	)
 }
 
 // NewList is a button that turns into a text field.
@@ -142,13 +172,23 @@ func NewList(ctx ui.Context, p NavProps) ui.Node {
 	name := ui.UseState(ctx, "name", "")
 	stop := func() { editing.Set(false); name.Set("") }
 	if !editing.Get() {
-		return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: class("muted"), Text: "+ New list", OnClick: func() { editing.Set(true) }})
+		return ui.ButtonWith(ui.ButtonProps{
+			Variant:    ui.Ghost,
+			CSSClasses: class("muted"),
+			Text:       "+ New list",
+			OnClick:    func() { editing.Set(true) },
+		})
 	}
 	n := strings.TrimSpace(name.Get())
 	_, free := p.Doc.Get().addList(n)
 	return ui.Box(ui.BoxProps{OnKeyDown: escape(stop)}, ui.TextField(ui.TextFieldProps{
-		Value: name.Get(), Placeholder: "Name of the list", OnChange: name.Set, OnBlur: stop, AutoFocus: true, MaxLength: 24,
-		Invalid: n != "" && !free,
+		Value:       name.Get(),
+		Placeholder: "Name of the list",
+		OnChange:    name.Set,
+		OnBlur:      stop,
+		AutoFocus:   true,
+		MaxLength:   24,
+		Invalid:     n != "" && !free,
 		OnSubmit: func() {
 			if free {
 				p.Doc.Change(func(d Tasks) Tasks { d, _ = d.addList(n); return d })
@@ -183,9 +223,21 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 
 	row := func(t Task) ui.Node {
 		if t.ID == editing.Get() {
-			return ui.Keyed(t.ID, ui.ComponentWith(TaskEditor, TaskEditorProps{doc, t, today, func() { editing.Set(0) }}))
+			return ui.Keyed(
+				t.ID,
+				ui.ComponentWith(
+					TaskEditor,
+					TaskEditorProps{doc, t, today, func() { editing.Set(0) }},
+				),
+			)
 		}
-		return ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }}))
+		return ui.Keyed(
+			t.ID,
+			ui.ComponentWith(
+				TaskRow,
+				TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }},
+			),
+		)
 	}
 	var rows []ui.Node
 	for _, t := range open {
@@ -196,23 +248,40 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 		if p.Search.Get() != "" {
 			title, hint = "Nothing found", "No open task contains these words."
 		}
-		rows = append(rows, ui.Keyed("empty", ui.Column(ui.StackProps{CSSClasses: class("empty")}, label("heading", title), label("muted", hint))))
+		rows = append(rows, ui.Keyed(
+			"empty",
+			ui.Column(ui.StackProps{CSSClasses: class("empty")},
+				label("heading", title),
+				label("muted", hint),
+			),
+		))
 	}
 	if len(done) > 0 {
 		text := "Show " + fmt.Sprint(len(done)) + " completed"
 		if showDone.Get() {
 			text = "Hide completed"
 		}
-		rows = append(rows, ui.Keyed("done", ui.Row(ui.StackProps{CSSClasses: class("wrap donebar")},
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: text, OnClick: func() { showDone.Set(!showDone.Get()) }}), ui.Spacer(),
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Clear", OnClick: func() {
-				gone := map[int]bool{}
-				for _, t := range done {
-					gone[t.ID] = true
-				}
-				doc.Change(func(d Tasks) Tasks { return d.without(func(t Task) bool { return gone[t.ID] }) })
-				doc.Say(kit.Count(len(done), "task")+" deleted.", doc.Undo)
-			}}))))
+		rows = append(rows, ui.Keyed("done", ui.Row(ui.StackProps{
+			CSSClasses: class("wrap donebar"),
+		},
+			ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Link,
+				Text:    text,
+				OnClick: func() { showDone.Set(!showDone.Get()) },
+			}), ui.Spacer(),
+			ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Link,
+				Text:    "Clear",
+				OnClick: func() {
+					gone := map[int]bool{}
+					for _, t := range done {
+						gone[t.ID] = true
+					}
+					doc.Change(func(d Tasks) Tasks { return d.without(func(t Task) bool { return gone[t.ID] }) })
+					doc.Say(kit.Count(len(done), "task")+" deleted.", doc.Undo)
+				},
+			}),
+		)))
 		if showDone.Get() {
 			for _, t := range done {
 				rows = append(rows, row(t))
@@ -222,11 +291,15 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 
 	var deleteList ui.Node
 	if view.List != "" {
-		deleteList = ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete list", OnClick: func() {
-			doc.Change(func(d Tasks) Tasks { return d.removeList(view.List) })
-			doc.Say("List \""+view.List+"\" deleted.", func() { doc.Undo(); p.Nav.Navigate(view) })
-			p.Nav.Navigate(views[0])
-		}})
+		deleteList = ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    "Delete list",
+			OnClick: func() {
+				doc.Change(func(d Tasks) Tasks { return d.removeList(view.List) })
+				doc.Say("List \""+view.List+"\" deleted.", func() { doc.Undo(); p.Nav.Navigate(view) })
+				p.Nav.Navigate(views[0])
+			},
+		})
 	}
 	total := len(open) + len(done)
 	part := 0.0
@@ -236,16 +309,42 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: class("main")},
 		ui.Column(ui.StackProps{CSSClasses: class("header")},
 			ui.Row(ui.StackProps{CSSClasses: class("wrap topbar")},
-				ui.Box(ui.BoxProps{CSSClasses: class("narrow-only")}, ui.ComponentWith(NavMenu, p.Nav)),
+				ui.Box(ui.BoxProps{CSSClasses: class("narrow-only")},
+					ui.ComponentWith(NavMenu, p.Nav),
+				),
 				label("title", view.title()), ui.Spacer(), deleteList,
-				ui.Box(ui.BoxProps{CSSClasses: class("search"), OnKeyDown: escape(func() { p.Search.Set("") })},
-					ui.TextField(ui.TextFieldProps{Value: p.Search.Get(), Placeholder: "Search", OnChange: p.Search.Set, Handle: p.Find}))),
+				ui.Box(ui.BoxProps{
+					CSSClasses: class("search"),
+					OnKeyDown:  escape(func() { p.Search.Set("") }),
+				},
+					ui.TextField(ui.TextFieldProps{
+						Value:       p.Search.Get(),
+						Placeholder: "Search",
+						OnChange:    p.Search.Set,
+						Handle:      p.Find,
+					}),
+				),
+			),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
 				label("muted small", fmt.Sprintf("%d open, %d completed", len(open), len(done))),
-				ui.Box(ui.BoxProps{CSSClasses: class("progress")}, ui.Box(ui.BoxProps{CSSClasses: class("bar"), Style: ui.Style{Width: ui.Percent(part)}}))),
-			ui.ComponentWith(AddTask, AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }})),
-		ui.Keyed(view, ui.ScrollView(ui.ScrollProps{CSSClasses: class("tasks"), Gap: 8}, rows...)),
-		doc.Notice())
+				ui.Box(ui.BoxProps{CSSClasses: class("progress")},
+					ui.Box(ui.BoxProps{
+						CSSClasses: class("bar"),
+						Style:      ui.Style{Width: ui.Percent(part)},
+					}),
+				),
+			),
+			ui.ComponentWith(
+				AddTask,
+				AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }},
+			),
+		),
+		ui.Keyed(
+			view,
+			ui.ScrollView(ui.ScrollProps{CSSClasses: class("tasks"), Gap: 8}, rows...),
+		),
+		doc.Notice(),
+	)
 }
 
 type AddTaskProps struct {
@@ -284,19 +383,39 @@ func AddTask(ctx ui.Context, p AddTaskProps) ui.Node {
 			if list == "" && len(d.Lists) > 0 {
 				list = d.Lists[0]
 			}
-			return d.add(Task{Title: text, List: list, Priority: priority.Get(), Due: dueFrom(due.Get(), p.Today)})
+			return d.add(Task{
+				Title:    text,
+				List:     list,
+				Priority: priority.Get(),
+				Due:      dueFrom(due.Get(), p.Today),
+			})
 		})
 		title.Set("")
 		p.Added()
 	}
 	return ui.Row(ui.StackProps{CSSClasses: class("add")},
 		ui.TextField(ui.TextFieldProps{
-			Value: title.Get(), Placeholder: "Add a task and press Enter", OnChange: title.Set, OnSubmit: add,
-			Handle: p.Handle, AutoFocus: true, MaxLength: 200, CSSClasses: class("grow"),
+			Value:       title.Get(),
+			Placeholder: "Add a task and press Enter",
+			OnChange:    title.Set,
+			OnSubmit:    add,
+			Handle:      p.Handle,
+			AutoFocus:   true,
+			MaxLength:   200,
+			CSSClasses:  class("grow"),
 		}),
-		kit.Select(kit.SelectProps{Options: priorities, Value: priority.Get(), OnPick: priority.Set}),
-		kit.Select(kit.SelectProps{Options: dueOptions, Value: due.Get(), OnPick: due.Set}),
-		ui.ButtonWith(ui.ButtonProps{Text: "Add", Disabled: text == "", OnClick: add}))
+		kit.Select(kit.SelectProps{
+			Options: priorities,
+			Value:   priority.Get(),
+			OnPick:  priority.Set,
+		}),
+		kit.Select(kit.SelectProps{
+			Options: dueOptions,
+			Value:   due.Get(),
+			OnPick:  due.Set,
+		}),
+		ui.ButtonWith(ui.ButtonProps{Text: "Add", Disabled: text == "", OnClick: add}),
+	)
 }
 
 type TaskRowProps struct {
@@ -339,19 +458,32 @@ func TaskRow(ctx ui.Context, p TaskRowProps) ui.Node {
 		meta = ui.Row(ui.StackProps{CSSClasses: class("meta")}, list, priority, due)
 	}
 	return ui.Row(ui.StackProps{CSSClasses: class(names)},
-		ui.Checkbox(ui.CheckProps{Checked: t.Done, OnChange: func(v bool) {
-			p.Doc.Change(func(d Tasks) Tasks { return d.with(t.ID, func(t *Task) { t.Done = v }) })
-			if v {
-				p.Doc.Say("Completed: "+t.Title, p.Doc.Undo)
-			}
-		}}),
+		ui.Checkbox(ui.CheckProps{
+			Checked: t.Done,
+			OnChange: func(v bool) {
+				p.Doc.Change(func(d Tasks) Tasks { return d.with(t.ID, func(t *Task) { t.Done = v }) })
+				if v {
+					p.Doc.Say("Completed: "+t.Title, p.Doc.Undo)
+				}
+			},
+		}),
 		ui.Column(ui.StackProps{CSSClasses: class("body")}, label("name", t.Title), meta),
 		ui.Row(ui.StackProps{CSSClasses: class("actions")},
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Edit", OnClick: p.Edit}),
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete", OnClick: func() {
-				p.Doc.Change(func(d Tasks) Tasks { return d.without(func(o Task) bool { return o.ID == t.ID }) })
-				p.Doc.Say("Deleted: "+t.Title, p.Doc.Undo)
-			}})))
+			ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Ghost,
+				Text:    "Edit",
+				OnClick: p.Edit,
+			}),
+			ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Ghost,
+				Text:    "Delete",
+				OnClick: func() {
+					p.Doc.Change(func(d Tasks) Tasks { return d.without(func(o Task) bool { return o.ID == t.ID }) })
+					p.Doc.Say("Deleted: "+t.Title, p.Doc.Undo)
+				},
+			}),
+		),
+	)
 }
 
 type TaskEditorProps struct {
@@ -384,25 +516,57 @@ func TaskEditor(ctx ui.Context, p TaskEditorProps) ui.Node {
 			options = append(kit.OptionsOf(due), dueOptions...) // keeps the date
 		}
 	}
-	return ui.Box(ui.BoxProps{CSSClasses: class("card editor"), OnKeyDown: escape(p.Close)},
+	return ui.Box(ui.BoxProps{
+		CSSClasses: class("card editor"),
+		OnKeyDown:  escape(p.Close),
+	},
 		ui.TextField(ui.TextFieldProps{
-			Value: t.Title, OnChange: func(s string) { change(func(t *Task) { t.Title = s }) }, OnSubmit: save,
-			AutoFocus: true, Invalid: !ok, MaxLength: 200, Placeholder: "The title must not be empty",
+			Value:       t.Title,
+			OnChange:    func(s string) { change(func(t *Task) { t.Title = s }) },
+			OnSubmit:    save,
+			AutoFocus:   true,
+			Invalid:     !ok,
+			MaxLength:   200,
+			Placeholder: "The title must not be empty",
 		}),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap fields")},
-			kit.Select(kit.SelectProps{Options: kit.OptionsOf(p.Doc.Get().Lists...), Value: t.List, OnPick: func(s string) { change(func(t *Task) { t.List = s }) }}),
-			kit.Select(kit.SelectProps{Options: priorities, Value: t.Priority, OnPick: func(s string) { change(func(t *Task) { t.Priority = s }) }}),
-			kit.Select(kit.SelectProps{Options: options, Value: due, OnPick: func(s string) {
-				if s != due {
-					change(func(t *Task) { t.Due = dueFrom(s, p.Today) })
-				}
-			}}),
+			kit.Select(kit.SelectProps{
+				Options: kit.OptionsOf(p.Doc.Get().Lists...),
+				Value:   t.List,
+				OnPick:  func(s string) { change(func(t *Task) { t.List = s }) },
+			}),
+			kit.Select(kit.SelectProps{
+				Options: priorities,
+				Value:   t.Priority,
+				OnPick:  func(s string) { change(func(t *Task) { t.Priority = s }) },
+			}),
+			kit.Select(kit.SelectProps{
+				Options: options,
+				Value:   due,
+				OnPick: func(s string) {
+					if s != due {
+						change(func(t *Task) { t.Due = dueFrom(s, p.Today) })
+					}
+				},
+			}),
 			ui.Spacer(),
-			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel", OnClick: p.Close}),
-			ui.ButtonWith(ui.ButtonProps{Text: "Save", Disabled: !ok, OnClick: save})))
+			ui.ButtonWith(ui.ButtonProps{
+				Variant: ui.Ghost,
+				Text:    "Cancel",
+				OnClick: p.Close,
+			}),
+			ui.ButtonWith(ui.ButtonProps{Text: "Save", Disabled: !ok, OnClick: save}),
+		),
+	)
 }
 
-var options = kit.Options{Name: "tasks", Title: "Tasks", Width: 940, Height: 660, Styles: TasksStyles}
+var options = kit.Options{
+	Name:   "tasks",
+	Title:  "Tasks",
+	Width:  940,
+	Height: 660,
+	Styles: TasksStyles,
+}
 
 func main() {
 	if err := kit.Main(options, App); err != nil {

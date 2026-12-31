@@ -182,7 +182,9 @@ for _, theme := range themes.All() {
 			}
 		}
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, Theme: theme.New()}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Backend: b, Theme: theme.New()},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

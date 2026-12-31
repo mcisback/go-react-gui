@@ -29,7 +29,10 @@ func newTheme(l Look, app *ui.Stylesheet) *ui.Theme {
 
 // apply changes what does not need another theme.
 func (l Look) apply(t *ui.Theme) {
-	t.SetMode(map[string]ui.ThemeMode{"light": ui.ThemeLight, "dark": ui.ThemeDark}[l.Mode])
+	t.SetMode(map[string]ui.ThemeMode{
+		"light": ui.ThemeLight,
+		"dark":  ui.ThemeDark,
+	}[l.Mode])
 	t.SetDensity(l.Density)
 	t.SetReducedMotion(l.Still)
 	if l.Accent == "" {
@@ -73,14 +76,19 @@ func Appearance(ctx ui.Context) ui.Node {
 	var cards []ui.Node
 	for i, t := range themes.All() {
 		cards = append(cards, ui.ThemeProvider(previews()[i], ui.Box(ui.BoxProps{
-			Name: "themecard", State: selected(i == current), Focusable: true, Cursor: ui.CursorPointer,
-			OnClick: func(*ui.PointerEvent) { change(func(l *Look) { l.Theme = t.Name }) },
+			Name:      "themecard",
+			State:     selected(i == current),
+			Focusable: true,
+			Cursor:    ui.CursorPointer,
+			OnClick:   func(*ui.PointerEvent) { change(func(l *Look) { l.Theme = t.Name }) },
 		},
 			ui.Row(ui.StackProps{CSSClasses: Class("sample")},
 				ui.Box(ui.BoxProps{CSSClasses: Class("chip strong")}, ui.Text("Aa")),
 				ui.Box(ui.BoxProps{CSSClasses: Class("chip")}, ui.Text("Aa")),
-				ui.Box(ui.BoxProps{CSSClasses: Class("chip outlined")}, ui.Text("Aa"))),
-			ui.Text(t.Name))))
+				ui.Box(ui.BoxProps{CSSClasses: Class("chip outlined")}, ui.Text("Aa")),
+			),
+			ui.Text(t.Name),
+		)))
 	}
 	var rows []ui.Node
 	const perRow = 3
@@ -99,13 +107,19 @@ func Appearance(ctx ui.Context) ui.Node {
 			dot.Style.Background = ui.Hex(a.color)
 		}
 		colors = append(colors, ui.ButtonWith(ui.ButtonProps{
-			Variant: ui.Ghost, State: selected(l.Accent == a.color), OnClick: func() { change(func(l *Look) { l.Accent = a.color }) },
+			Variant: ui.Ghost,
+			State:   selected(l.Accent == a.color),
+			OnClick: func() { change(func(l *Look) { l.Accent = a.color }) },
 		}, ui.Box(dot), ui.Text(a.name)))
 	}
 	choice := func(value string, set func(*Look, string), options ...Option) ui.Node {
 		var out []ui.Node
 		for _, o := range options {
-			out = append(out, ui.Radio(ui.RadioProps{Label: o.Label, Checked: value == o.Value, OnSelect: func() { change(func(l *Look) { set(l, o.Value) }) }}))
+			out = append(out, ui.Radio(ui.RadioProps{
+				Label:    o.Label,
+				Checked:  value == o.Value,
+				OnSelect: func() { change(func(l *Look) { set(l, o.Value) }) },
+			}))
 		}
 		return ui.Row(ui.StackProps{CSSClasses: Class("wrap")}, out...)
 	}
@@ -116,10 +130,16 @@ func Appearance(ctx ui.Context) ui.Node {
 	return ui.ScrollView(ui.ScrollProps{CSSClasses: Class("screen"), Gap: 20},
 		Label("title", "Appearance"),
 		section("Theme", rows...),
-		section("Accent color", ui.Row(ui.StackProps{CSSClasses: Class("wrap accents")}, colors...)),
+		section("Accent color", ui.Row(ui.StackProps{
+			CSSClasses: Class("wrap accents"),
+		}, colors...)),
 		section("Mode", choice(mode, func(l *Look, v string) { l.Mode = v }, Option{"", "Like the system"}, Option{"light", "Light"}, Option{"dark", "Dark"})),
 		section("Density", choice(l.Density, func(l *Look, v string) { l.Density = v }, Option{"compact", "Compact"}, Option{"", "Comfortable"}, Option{"spacious", "Spacious"})),
-		section("Motion", ui.Switch(ui.CheckProps{Label: "Reduce motion", Checked: l.Still, OnChange: func(v bool) { change(func(l *Look) { l.Still = v }) }})),
+		section("Motion", ui.Switch(ui.CheckProps{
+			Label:    "Reduce motion",
+			Checked:  l.Still,
+			OnChange: func(v bool) { change(func(l *Look) { l.Still = v }) },
+		})),
 	)
 }
 

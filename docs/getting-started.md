@@ -58,7 +58,9 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Shopping", Width: 420, Height: 480}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Title: "Shopping", Width: 420, Height: 480},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -89,7 +91,10 @@ type Item struct {
 }
 
 func App(ctx ui.Context) ui.Node {
-	items := ui.UseState(ctx, "items", []Item{{ID: 1, Name: "Coffee"}, {ID: 2, Name: "Bread"}})
+	items := ui.UseState(ctx, "items", []Item{
+		{ID: 1, Name: "Coffee"},
+		{ID: 2, Name: "Bread"},
+	})
 
 	var rows []ui.Node
 	for _, item := range items.Get() {
@@ -122,9 +127,18 @@ func ItemRow(ctx ui.Context, p ItemRowProps) ui.Node {
 		classes = append(classes, "done")
 	}
 	return ui.Row(ui.StackProps{CSSClasses: classes},
-		ui.Checkbox(ui.CheckProps{Label: p.Item.Name, Checked: p.Item.Done, OnChange: p.OnToggle}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    p.Item.Name,
+			Checked:  p.Item.Done,
+			OnChange: p.OnToggle,
+		}),
 		ui.Spacer(),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Remove", OnClick: p.OnRemove}))
+		ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    "Remove",
+			OnClick: p.OnRemove,
+		}),
+	)
 }
 ```
 
@@ -135,7 +149,10 @@ In `App`, place the component with `ComponentWith`, and give each row a key:
 
 ```go
 func App(ctx ui.Context) ui.Node {
-	items := ui.UseState(ctx, "items", []Item{{ID: 1, Name: "Coffee"}, {ID: 2, Name: "Bread"}})
+	items := ui.UseState(ctx, "items", []Item{
+		{ID: 1, Name: "Coffee"},
+		{ID: 2, Name: "Bread"},
+	})
 
 	var rows []ui.Node
 	for _, item := range items.Get() {
@@ -166,7 +183,9 @@ func App(ctx ui.Context) ui.Node {
 			},
 		})))
 	}
-	return ui.Column(ui.StackProps{Grow: 1, Gap: 14, Padding: 24}, ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...))
+	return ui.Column(ui.StackProps{Grow: 1, Gap: 14, Padding: 24},
+		ui.ScrollView(ui.ScrollProps{Gap: 4}, rows...),
+	)
 }
 ```
 
@@ -202,10 +221,15 @@ add := func() {
 
 input := ui.Row(ui.StackProps{Gap: 8},
 	ui.TextField(ui.TextFieldProps{
-		Value: name.Get(), OnChange: name.Set, OnSubmit: add,
-		Placeholder: "What do you need?", AutoFocus: true, Style: ui.Style{Grow: 1},
+		Value:       name.Get(),
+		OnChange:    name.Set,
+		OnSubmit:    add,
+		Placeholder: "What do you need?",
+		AutoFocus:   true,
+		Style:       ui.Style{Grow: 1},
 	}),
-	ui.Button("Add", add))
+	ui.Button("Add", add),
+)
 ```
 
 Put `input` above the `ScrollView`. `UseRef` holds a value that has no influence on what is
@@ -266,7 +290,14 @@ generated code. Add it to a theme:
 var theme = themes.Default().Extend(ShoppingStyles)
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Shopping", Width: 420, Height: 480, Theme: theme}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Title:  "Shopping",
+		Width:  420,
+		Height: 480,
+		Theme:  theme,
+	},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -277,7 +308,10 @@ Give the outer column the class, instead of the gap and padding written in Go:
 <!-- given: var children []ui.Node -->
 
 ```go
-return ui.Column(ui.StackProps{CSSClasses: []string{"shopping"}, Grow: 1}, children...)
+return ui.Column(ui.StackProps{
+	CSSClasses: []string{"shopping"},
+	Grow:       1,
+}, children...)
 ```
 
 Try another theme: replace `themes.Default()` with `themes.Windows11()` or `themes.Bulma()`. The

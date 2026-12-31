@@ -32,10 +32,24 @@ func example() Tasks {
 	today := day(time.Now())
 	d := Tasks{Lists: []string{"Personal", "Work", "Shopping"}, Next: 1}
 	for _, t := range []Task{
-		{Title: "Try another theme under Appearance", List: "Personal", Priority: "medium"},
+		{
+			Title:    "Try another theme under Appearance",
+			List:     "Personal",
+			Priority: "medium",
+		},
 		{Title: "Call the dentist", List: "Personal", Due: today},
-		{Title: "Send the quarterly report", List: "Work", Priority: "high", Due: today.AddDate(0, 0, -1)},
-		{Title: "Prepare the presentation", List: "Work", Priority: "medium", Due: today.AddDate(0, 0, 1)},
+		{
+			Title:    "Send the quarterly report",
+			List:     "Work",
+			Priority: "high",
+			Due:      today.AddDate(0, 0, -1),
+		},
+		{
+			Title:    "Prepare the presentation",
+			List:     "Work",
+			Priority: "medium",
+			Due:      today.AddDate(0, 0, 1),
+		},
 		{Title: "Coffee beans", List: "Shopping"},
 		{Title: "Oat milk", List: "Shopping", Done: true},
 	} {

@@ -18,13 +18,14 @@ For a few rows without selection, no special component is necessary: make a `Col
 tasks := ui.UseState(ctx, "tasks", []string{"Write", "Test", "Document", "Release", "Celebrate"})
 selected := ui.UseState(ctx, "selected", widgets.NewSelection("Test"))
 return widgets.List(widgets.ListProps[string, string]{
-	Items: tasks.Get(),
-	Key:   func(s string) string { return s }, // what identifies a row
-	Row:   func(s string) ui.Node { return ui.Text(s) },
-	Mode:  widgets.SelectOne, Selection: selected.Bind(),
-	OnOpen: func(s string) { log.Print("open ", s) }, // Enter or a double click
-	OnMove: func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) },
-	Style:  ui.Style{Height: ui.Px(170)},
+	Items:     tasks.Get(),
+	Key:       func(s string) string { return s }, // what identifies a row
+	Row:       func(s string) ui.Node { return ui.Text(s) },
+	Mode:      widgets.SelectOne,
+	Selection: selected.Bind(),
+	OnOpen:    func(s string) { log.Print("open ", s) }, // Enter or a double click
+	OnMove:    func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) },
+	Style:     ui.Style{Height: ui.Px(170)},
 })
 ```
 
@@ -42,10 +43,12 @@ To other lists, or anywhere else:
 open, done := ui.UseState(ctx, "open", []string{"Write", "Test", "Document"}), ui.UseState(ctx, "done", []string{"Plan", "Design"})
 list := func(tasks ui.State[[]string]) ui.Node {
 	return widgets.List(widgets.ListProps[string, string]{
-		Items: tasks.Get(), Key: func(s string) string { return s }, Row: func(s string) ui.Node { return ui.Text(s) },
+		Items:  tasks.Get(),
+		Key:    func(s string) string { return s },
+		Row:    func(s string) ui.Node { return ui.Text(s) },
 		Mode:   widgets.SelectMany,
 		OnMove: func(from, to int) { tasks.Set(widgets.Move(tasks.Get(), from, to)) }, // within the list
-		Drag:   true,                                                                   // rows can go elsewhere
+		Drag:   true,                                                                  // rows can go elsewhere
 		OnTaken: func(items []string) { // they are somewhere else now
 			tasks.Set(slices.DeleteFunc(slices.Clone(tasks.Get()), func(s string) bool { return slices.Contains(items, s) }))
 		},
@@ -78,7 +81,9 @@ A tree knows its entries only by their keys, such as paths or numbers. You say w
 
 ```go
 children := map[string][]string{
-	"src": {"src/ui", "src/main.go"}, "src/ui": {"src/ui/box.go", "src/ui/text.go"}, "docs": {"docs/guide.md"},
+	"src":    {"src/ui", "src/main.go"},
+	"src/ui": {"src/ui/box.go", "src/ui/text.go"},
+	"docs":   {"docs/guide.md"},
 }
 return widgets.Tree(widgets.TreeProps[string]{
 	Roots:    []string{"src", "docs", "go.mod"},
@@ -112,7 +117,9 @@ With `OnMove`, nodes can be dragged to another place. While the user waits on a 
 func Documents(ctx ui.Context) ui.Node {
 	// What is inside of what. The roots are inside of "".
 	inside := ui.UseState(ctx, "inside", map[string][]string{
-		"": {"Letters", "Invoices", "Ideas"}, "Letters": {"To Ada", "To Alan"}, "Invoices": {"January"},
+		"":         {"Letters", "Invoices", "Ideas"},
+		"Letters":  {"To Ada", "To Alan"},
+		"Invoices": {"January"},
 	})
 	return widgets.Tree(widgets.TreeProps[string]{
 		Roots:    inside.Get()[""],
@@ -165,24 +172,38 @@ type Person struct {
 
 func People(ctx ui.Context) ui.Node {
 	columns := []widgets.Column[Person]{
-		{Title: "Name", Width: 180, Value: func(p Person) string { return p.Name },
+		{
+			Title: "Name",
+			Width: 180,
+			Value: func(p Person) string { return p.Name },
 			Edit: func(p Person, text string) string { // Enter, F2 or a double click
 				if text == "" {
 					return "The name must not be empty" // is shown, and the cell stays open
 				}
 				rename(p.ID, text)
 				return ""
-			}},
-		{Title: "Age", Width: 90, Align: ui.AlignEnd,
+			},
+		},
+		{
+			Title:   "Age",
+			Width:   90,
+			Align:   ui.AlignEnd,
 			Value:   func(p Person) string { return fmt.Sprint(p.Age) },
-			Compare: widgets.By(func(p Person) int { return p.Age })}, // sort numbers as numbers
-		{Title: "City", Width: 140, Value: func(p Person) string { return p.City },
-			Cell: func(p Person) ui.Node { return widgets.Badge(p.City, widgets.Neutral) }},
+			Compare: widgets.By(func(p Person) int { return p.Age }),
+		}, // sort numbers as numbers
+		{
+			Title: "City",
+			Width: 140,
+			Value: func(p Person) string { return p.City },
+			Cell:  func(p Person) ui.Node { return widgets.Badge(p.City, widgets.Neutral) },
+		},
 	}
 	return widgets.DataGrid(widgets.DataGridProps[Person, int]{
-		Rows: people, Key: func(p Person) int { return p.ID }, Columns: columns,
-		Mode:  widgets.SelectMany,
-		Style: ui.Style{Height: ui.Px(200)},
+		Rows:    people,
+		Key:     func(p Person) int { return p.ID },
+		Columns: columns,
+		Mode:    widgets.SelectMany,
+		Style:   ui.Style{Height: ui.Px(200)},
 	})
 }
 ```
@@ -227,9 +248,13 @@ layout := ui.UseState(ctx, "layout", widgets.GridLayout{})
 return ui.Column(ui.StackProps{Gap: 10},
 	ui.Row(ui.StackProps{}, widgets.ColumnMenu(columns, layout.Bind())),
 	widgets.DataGrid(widgets.DataGridProps[Person, int]{
-		Rows: people, Key: func(p Person) int { return p.ID }, Columns: columns, Layout: layout.Bind(),
-		Style: ui.Style{Height: ui.Px(170)},
-	}))
+		Rows:    people,
+		Key:     func(p Person) int { return p.ID },
+		Columns: columns,
+		Layout:  layout.Bind(),
+		Style:   ui.Style{Height: ui.Px(170)},
+	}),
+)
 ```
 
 Users can also drag titles to move columns, and the lines between them to change their width.
@@ -245,7 +270,13 @@ Items of any size below each other, or next to each other with `Horizontal`. The
 type Card struct{ Title, Column string }
 
 func CardBoard(ctx ui.Context) ui.Node {
-	cards := ui.UseState(ctx, "cards", []Card{{"Write a text", "To do"}, {"Choose pictures", "To do"}, {"Compare offers", "Doing"}, {"Order paper", "Doing"}, {"Book a room", "Done"}})
+	cards := ui.UseState(ctx, "cards", []Card{
+		{"Write a text", "To do"},
+		{"Choose pictures", "To do"},
+		{"Compare offers", "Doing"},
+		{"Order paper", "Doing"},
+		{"Book a room", "Done"},
+	})
 	column := func(name string) ui.Node {
 		var mine []Card
 		for _, c := range cards.Get() {
@@ -261,15 +292,25 @@ func CardBoard(ctx ui.Context) ui.Node {
 		}
 		return ui.Column(ui.StackProps{Gap: 8, Grow: 1}, widgets.Heading(4, name),
 			widgets.Sortable(widgets.SortableProps[Card, string]{
-				Items: mine, Key: func(c Card) string { return c.Title },
-				Item:   func(c Card) ui.Node { return widgets.Card(widgets.CardProps{}, ui.Text(c.Title)) },
+				Items: mine,
+				Key:   func(c Card) string { return c.Title },
+				Item: func(c Card) ui.Node {
+					return widgets.Card(widgets.CardProps{},
+						ui.Text(c.Title),
+					)
+				},
 				OnMove: func(from, to int) { put(mine[from], to) }, // within the column
 				Drag:   true,
 				OnDrop: func(e *ui.DropEvent, at int) { put(e.Data.([]Card)[0], at) }, // from another one
 				Style:  ui.Style{Grow: 1},
-			}))
+			}),
+		)
 	}
-	return ui.Row(ui.StackProps{Gap: 16, Grow: 1}, column("To do"), column("Doing"), column("Done"))
+	return ui.Row(ui.StackProps{Gap: 16, Grow: 1},
+		column("To do"),
+		column("Doing"),
+		column("Done"),
+	)
 }
 ```
 

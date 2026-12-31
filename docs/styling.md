@@ -41,11 +41,11 @@ A theme can be changed at any time and from any goroutine. All windows follow, w
 losing state, focus or position:
 
 ```go
-theme.SetMode(ui.ThemeDark)                    // or ThemeLight, or ThemeSystem, the default
-theme.SetColor("primary", ui.Hex("#7c3aed"))   // changes a token
+theme.SetMode(ui.ThemeDark)                  // or ThemeLight, or ThemeSystem, the default
+theme.SetColor("primary", ui.Hex("#7c3aed")) // changes a token
 theme.SetLength("radius", 2)
-theme.SetDensity("compact")                    // or "comfortable", "spacious"
-theme.SetReducedMotion(true)                   // no transitions
+theme.SetDensity("compact")  // or "comfortable", "spacious"
+theme.SetReducedMotion(true) // no transitions
 theme.SetHighContrast(true)
 ```
 
@@ -118,7 +118,11 @@ Tokens can also be set for other selectors and then apply to everything inside.
 Elements have a name, and can have an ID and classes:
 
 ```go
-ui.ButtonWith(ui.ButtonProps{ID: "login-submit", CSSClasses: []string{"large"}, Text: "Login"})
+ui.ButtonWith(ui.ButtonProps{
+	ID:         "login-submit",
+	CSSClasses: []string{"large"},
+	Text:       "Login",
+})
 ```
 
 ```scss
@@ -159,7 +163,9 @@ A component can bring its stylesheet along, as a self-contained Go package:
 func LoginButton(ctx ui.Context) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "LoginButton", Styles: LoginButtonStyles},
 		ui.ButtonWith(ui.ButtonProps{Text: "Login"},
-			ui.Box(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"})))
+			ui.Box(ui.BoxProps{CSSClasses: []string{"icon"}, Part: "icon"}),
+		),
+	)
 }
 ```
 

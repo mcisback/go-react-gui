@@ -48,10 +48,24 @@ func LoginForm(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewLoginFormController)
 
 	return ui.Column(ui.StackProps{Gap: 12},
-		widgets.Input(widgets.InputProps{Label: "Email", Value: c.Email.Bind(), Error: c.EmailError.Get(), OnBlur: c.CheckEmail}),
-		widgets.Input(widgets.InputProps{Label: "Password", Password: true, Value: c.Password.Bind(), OnSubmit: c.Submit}),
+		widgets.Input(widgets.InputProps{
+			Label:  "Email",
+			Value:  c.Email.Bind(),
+			Error:  c.EmailError.Get(),
+			OnBlur: c.CheckEmail,
+		}),
+		widgets.Input(widgets.InputProps{
+			Label:    "Password",
+			Password: true,
+			Value:    c.Password.Bind(),
+			OnSubmit: c.Submit,
+		}),
 		widgets.ErrorText(c.Problem.Get()),
-		widgets.ActionButton(widgets.ActionButtonProps{Text: "Log in", Loading: c.Busy.Get(), OnClick: c.Submit}),
+		widgets.ActionButton(widgets.ActionButtonProps{
+			Text:    "Log in",
+			Loading: c.Busy.Get(),
+			OnClick: c.Submit,
+		}),
 	)
 }
 ```
@@ -201,7 +215,8 @@ func App(ctx ui.Context) ui.Node {
 	if user := c.User.Get(); user != "" {
 		content = ui.Fragment(
 			widgets.Heading(2, "Hello "+user),
-			ui.Button("Log out", c.LogOut))
+			ui.Button("Log out", c.LogOut),
+		)
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content)
 }
@@ -312,7 +327,13 @@ func TestApp(t *testing.T) {
 			time.Sleep(10 * time.Millisecond)
 		}
 	})
-	if err := ui.Run(ui.WindowOptions{Backend: b, Theme: styles.Theme, Trace: ui.TraceText(t.Output())}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{
+		Backend: b,
+		Theme:   styles.Theme,
+		Trace:   ui.TraceText(t.Output()),
+	},
+		App,
+	); err != nil {
 		t.Fatal(err)
 	}
 }

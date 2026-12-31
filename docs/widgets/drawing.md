@@ -14,7 +14,9 @@ A box that you paint yourself. Positions are in logical units, from its top left
 <img src="../images/widgets/canvas.png" width="420" alt="A curve with an area below">
 
 ```go
-return ui.Canvas(ui.BoxProps{Style: ui.Style{Height: ui.Px(140)}}, func(c *ui.Painter) {
+return ui.Canvas(ui.BoxProps{
+	Style: ui.Style{Height: ui.Px(140)},
+}, func(c *ui.Painter) {
 	blue := c.Token("primary") // the colors of the theme, also in dark mode
 	c.Rect(ui.Rect{W: c.Width, H: c.Height}, 8, c.Token("surface"))
 	var points []ui.Point
@@ -71,14 +73,28 @@ func Dots(ctx ui.Context, p DotsProps) ui.Node {
 			color = ui.Hex("#2563eb")
 		}
 		dots = append(dots, ui.Box(ui.BoxProps{
-			Style:   ui.Style{Width: ui.Px(18), Height: ui.Px(18), BorderRadius: 9, Background: color},
+			Style: ui.Style{
+				Width:        ui.Px(18),
+				Height:       ui.Px(18),
+				BorderRadius: 9,
+				Background:   color,
+			},
 			OnClick: func(*ui.PointerEvent) { p.OnChange(i) },
 		}))
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "dots", Focusable: true, Cursor: ui.CursorPointer,
-		Style: ui.Style{Direction: ui.DirectionRow, Gap: 4, AlignSelf: ui.AlignStart, BorderRadius: 9},
-		Focus: ui.StateStyle{Outline: ui.Outline{Color: ui.Hex("#2563eb"), Width: 2, Offset: 3}},
+		Name:      "dots",
+		Focusable: true,
+		Cursor:    ui.CursorPointer,
+		Style: ui.Style{
+			Direction:    ui.DirectionRow,
+			Gap:          4,
+			AlignSelf:    ui.AlignStart,
+			BorderRadius: 9,
+		},
+		Focus: ui.StateStyle{
+			Outline: ui.Outline{Color: ui.Hex("#2563eb"), Width: 2, Offset: 3},
+		},
 		OnKeyDown: func(e *ui.KeyEvent) {
 			switch e.Key {
 			case ui.KeyArrowRight:

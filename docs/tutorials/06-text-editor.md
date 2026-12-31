@@ -99,7 +99,11 @@ func Editor(ctx ui.Context) ui.Node {
 	d := document.Get()
 
 	fail := func(err error) {
-		toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "That did not work", Text: err.Error()})
+		toasts.Show(widgets.Toast{
+			Tone:  widgets.Danger,
+			Title: "That did not work",
+			Text:  err.Error(),
+		})
 	}
 	saveTo := func(path string) {
 		saved, err := document.Get().save(path)
@@ -110,7 +114,11 @@ func Editor(ctx ui.Context) ui.Node {
 		document.Set(saved)
 	}
 	saveAs := func() {
-		window.ShowFileDialog(ui.FileDialog{Mode: ui.FileSave, Path: d.Path, Filters: textFiles}, func(paths []string, err error) {
+		window.ShowFileDialog(ui.FileDialog{
+			Mode:    ui.FileSave,
+			Path:    d.Path,
+			Filters: textFiles,
+		}, func(paths []string, err error) {
 			if err != nil {
 				fail(err)
 			} else if len(paths) > 0 {
@@ -126,7 +134,10 @@ func Editor(ctx ui.Context) ui.Node {
 		}
 	}
 	load := func() {
-		window.ShowFileDialog(ui.FileDialog{Mode: ui.FileOpen, Filters: textFiles}, func(paths []string, err error) {
+		window.ShowFileDialog(ui.FileDialog{
+			Mode:    ui.FileOpen,
+			Filters: textFiles,
+		}, func(paths []string, err error) {
 			if len(paths) > 0 {
 				var opened Document
 				if opened, err = open(paths[0]); err == nil {
@@ -140,22 +151,42 @@ func Editor(ctx ui.Context) ui.Node {
 	}
 
 	key := func(k ui.Key) widgets.Shortcut { return widgets.Shortcut{Key: k, Primary: true} }
-	newCommand := widgets.Command{Label: "New", Icon: icons.File, Shortcut: key(ui.KeyN), Run: func() { document.Set(Document{}) }}
-	openCommand := widgets.Command{Label: "Open…", Icon: icons.Folder, Shortcut: key(ui.KeyO), Run: load}
-	saveCommand := widgets.Command{Label: "Save", Icon: icons.Save, Shortcut: key(ui.KeyS), Run: save, Disabled: !d.Changed()}
+	newCommand := widgets.Command{
+		Label:    "New",
+		Icon:     icons.File,
+		Shortcut: key(ui.KeyN),
+		Run:      func() { document.Set(Document{}) },
+	}
+	openCommand := widgets.Command{
+		Label:    "Open…",
+		Icon:     icons.Folder,
+		Shortcut: key(ui.KeyO),
+		Run:      load,
+	}
+	saveCommand := widgets.Command{
+		Label:    "Save",
+		Icon:     icons.Save,
+		Shortcut: key(ui.KeyS),
+		Run:      save,
+		Disabled: !d.Changed(),
+	}
 
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand},
 		ui.Column(ui.StackProps{Grow: 1},
 			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
 			ui.TextArea(ui.TextAreaProps{
 				TextFieldProps: ui.TextFieldProps{
-					CSSClasses: []string{"document"}, AutoFocus: true, Value: d.Text,
+					CSSClasses: []string{"document"},
+					AutoFocus:  true,
+					Value:      d.Text,
 					OnChange: func(s string) {
 						document.Update(func(d Document) Document { d.Text = s; return d })
 					},
 				},
 				Tab: true, // a tab character instead of the next element
-			})))
+			}),
+		),
+	)
 }
 ```
 
@@ -196,16 +227,26 @@ The complete `app.go` with the next step follows below. The menu is this part:
 
 ```go
 menu := widgets.MenuBar([]widgets.MenuItem{
-	{Command: widgets.Command{Label: "File"}, Items: []widgets.MenuItem{
-		{Command: newCommand}, {Command: openCommand},
-		widgets.Separator,
-		{Command: saveCommand}, {Command: saveAsCommand},
-		widgets.Separator,
-		{Command: widgets.Command{Label: "Quit", Run: quit}},
-	}},
-	{Command: widgets.Command{Label: "View"}, Items: widgets.Items(
-		widgets.Command{Label: "Large text", Checked: large.Get(), Run: func() { large.Set(!large.Get()) }},
-	)},
+	{
+		Command: widgets.Command{Label: "File"},
+		Items: []widgets.MenuItem{
+			{Command: newCommand}, {Command: openCommand},
+			widgets.Separator,
+			{Command: saveCommand}, {Command: saveAsCommand},
+			widgets.Separator,
+			{Command: widgets.Command{Label: "Quit", Run: quit}},
+		},
+	},
+	{
+		Command: widgets.Command{Label: "View"},
+		Items: widgets.Items(
+			widgets.Command{
+				Label:   "Large text",
+				Checked: large.Get(),
+				Run:     func() { large.Set(!large.Get()) },
+			},
+		),
+	},
 })
 ```
 
@@ -282,7 +323,11 @@ func Editor(ctx ui.Context) ui.Node {
 	ui.UseEffect(ctx, "title", func() func() { window.SetTitle(title); return nil }, ui.On(title))
 
 	fail := func(err error) {
-		toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "That did not work", Text: err.Error()})
+		toasts.Show(widgets.Toast{
+			Tone:  widgets.Danger,
+			Title: "That did not work",
+			Text:  err.Error(),
+		})
 	}
 	saveTo := func(path string) bool {
 		saved, err := document.Get().save(path)
@@ -295,7 +340,11 @@ func Editor(ctx ui.Context) ui.Node {
 	}
 	// Both call then if the document was saved.
 	saveAs := func(then func()) {
-		window.ShowFileDialog(ui.FileDialog{Mode: ui.FileSave, Path: d.Path, Filters: textFiles}, func(paths []string, err error) {
+		window.ShowFileDialog(ui.FileDialog{
+			Mode:    ui.FileSave,
+			Path:    d.Path,
+			Filters: textFiles,
+		}, func(paths []string, err error) {
 			if err != nil {
 				fail(err)
 			} else if len(paths) > 0 && saveTo(paths[0]) {
@@ -311,7 +360,10 @@ func Editor(ctx ui.Context) ui.Node {
 		}
 	}
 	load := func() {
-		window.ShowFileDialog(ui.FileDialog{Mode: ui.FileOpen, Filters: textFiles}, func(paths []string, err error) {
+		window.ShowFileDialog(ui.FileDialog{
+			Mode:    ui.FileOpen,
+			Filters: textFiles,
+		}, func(paths []string, err error) {
 			if len(paths) > 0 {
 				var opened Document
 				if opened, err = open(paths[0]); err == nil {
@@ -343,11 +395,21 @@ func Editor(ctx ui.Context) ui.Node {
 	if then := pending.Get(); then != nil {
 		done := func() { pending.Set(nil) }
 		question = widgets.Dialog(widgets.DialogProps{
-			Title: "Save the changes?", Text: d.Name() + " was changed. Without saving, the changes are lost.",
-			Tone: widgets.Warning, OnClose: done,
+			Title:   "Save the changes?",
+			Text:    d.Name() + " was changed. Without saving, the changes are lost.",
+			Tone:    widgets.Warning,
+			OnClose: done,
 			Footer: []ui.Node{
-				ui.ButtonWith(ui.ButtonProps{Text: "Don't save", Variant: ui.Ghost, OnClick: func() { done(); then() }}),
-				ui.ButtonWith(ui.ButtonProps{Text: "Cancel", Variant: ui.Outlined, OnClick: done}),
+				ui.ButtonWith(ui.ButtonProps{
+					Text:    "Don't save",
+					Variant: ui.Ghost,
+					OnClick: func() { done(); then() },
+				}),
+				ui.ButtonWith(ui.ButtonProps{
+					Text:    "Cancel",
+					Variant: ui.Outlined,
+					OnClick: done,
+				}),
 				ui.Button("Save", func() { done(); save(then) }),
 			},
 		})
@@ -355,10 +417,30 @@ func Editor(ctx ui.Context) ui.Node {
 
 	key := func(k ui.Key) widgets.Shortcut { return widgets.Shortcut{Key: k, Primary: true} }
 	nothing := func() {}
-	newCommand := widgets.Command{Label: "New", Icon: icons.File, Shortcut: key(ui.KeyN), Run: func() { discard(func() { document.Set(Document{}) }) }}
-	openCommand := widgets.Command{Label: "Open…", Icon: icons.Folder, Shortcut: key(ui.KeyO), Run: func() { discard(load) }}
-	saveCommand := widgets.Command{Label: "Save", Icon: icons.Save, Shortcut: key(ui.KeyS), Run: func() { save(nothing) }, Disabled: !d.Changed()}
-	saveAsCommand := widgets.Command{Label: "Save as…", Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true, Shift: true}, Run: func() { saveAs(nothing) }}
+	newCommand := widgets.Command{
+		Label:    "New",
+		Icon:     icons.File,
+		Shortcut: key(ui.KeyN),
+		Run:      func() { discard(func() { document.Set(Document{}) }) },
+	}
+	openCommand := widgets.Command{
+		Label:    "Open…",
+		Icon:     icons.Folder,
+		Shortcut: key(ui.KeyO),
+		Run:      func() { discard(load) },
+	}
+	saveCommand := widgets.Command{
+		Label:    "Save",
+		Icon:     icons.Save,
+		Shortcut: key(ui.KeyS),
+		Run:      func() { save(nothing) },
+		Disabled: !d.Changed(),
+	}
+	saveAsCommand := widgets.Command{
+		Label:    "Save as…",
+		Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true, Shift: true},
+		Run:      func() { saveAs(nothing) },
+	}
 
 	classes := []string{"document"}
 	if large.Get() {
@@ -367,21 +449,38 @@ func Editor(ctx ui.Context) ui.Node {
 	return widgets.Shortcuts([]widgets.Command{newCommand, openCommand, saveCommand, saveAsCommand},
 		ui.Column(ui.StackProps{Grow: 1},
 			widgets.MenuBar([]widgets.MenuItem{
-				{Command: widgets.Command{Label: "File"}, Items: []widgets.MenuItem{
-					{Command: newCommand}, {Command: openCommand},
-					widgets.Separator,
-					{Command: saveCommand}, {Command: saveAsCommand},
-					widgets.Separator,
-					{Command: widgets.Command{Label: "Quit", Run: func() { discard(window.Close) }}},
-				}},
-				{Command: widgets.Command{Label: "View"}, Items: widgets.Items(
-					widgets.Command{Label: "Large text", Checked: large.Get(), Run: func() { large.Set(!large.Get()) }},
-				)},
+				{
+					Command: widgets.Command{Label: "File"},
+					Items: []widgets.MenuItem{
+						{Command: newCommand}, {Command: openCommand},
+						widgets.Separator,
+						{Command: saveCommand}, {Command: saveAsCommand},
+						widgets.Separator,
+						{
+							Command: widgets.Command{
+								Label: "Quit",
+								Run:   func() { discard(window.Close) },
+							},
+						},
+					},
+				},
+				{
+					Command: widgets.Command{Label: "View"},
+					Items: widgets.Items(
+						widgets.Command{
+							Label:   "Large text",
+							Checked: large.Get(),
+							Run:     func() { large.Set(!large.Get()) },
+						},
+					),
+				},
 			}),
 			widgets.Toolbar([]widgets.Command{newCommand, openCommand, saveCommand}),
 			ui.TextArea(ui.TextAreaProps{
 				TextFieldProps: ui.TextFieldProps{
-					CSSClasses: classes, AutoFocus: true, Value: d.Text,
+					CSSClasses: classes,
+					AutoFocus:  true,
+					Value:      d.Text,
 					OnChange: func(s string) {
 						document.Update(func(d Document) Document { d.Text = s; return d })
 					},
@@ -390,8 +489,11 @@ func Editor(ctx ui.Context) ui.Node {
 			}),
 			widgets.StatusBar(
 				ui.Text(title), ui.Spacer(),
-				ui.Text(fmt.Sprintf("Words: %d", len(strings.Fields(d.Text)))))),
-		question)
+				ui.Text(fmt.Sprintf("Words: %d", len(strings.Fields(d.Text)))),
+			),
+		),
+		question,
+	)
 }
 ```
 

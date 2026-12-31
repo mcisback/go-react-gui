@@ -67,7 +67,9 @@ func Counter(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Counter", Width: 800, Height: 600}, Counter); err != nil {
+	if err := ui.Run(ui.WindowOptions{Title: "Counter", Width: 800, Height: 600},
+		Counter,
+	); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -215,13 +217,17 @@ func Row(ctx ui.Context, p RowProps) ui.Node {
 	}
 	return ui.Column(ui.StackProps{Gap: 4},
 		ui.Button(p.Item.Label, func() { open.Set(!open.Get()) }),
-		details)
+		details,
+	)
 }
 
 func List(ctx ui.Context, items []Item) ui.Node {
 	var rows []ui.Node
 	for _, item := range items {
-		rows = append(rows, ui.Keyed(item.ID, ui.ComponentWith(Row, RowProps{Item: item})))
+		rows = append(rows, ui.Keyed(
+			item.ID,
+			ui.ComponentWith(Row, RowProps{Item: item}),
+		))
 	}
 	return ui.ScrollView(ui.ScrollProps{Gap: 8}, rows...)
 }
@@ -263,9 +269,21 @@ More: [Components, state and effects](docs/components.md).
 name := ui.UseState(ctx, "name", "")
 plan := ui.UseState(ctx, "plan", "Free")
 return widgets.Card(widgets.CardProps{Title: "Sign up"},
-	widgets.Input(widgets.InputProps{Label: "Name", Value: name.Bind(), Required: true}),
-	widgets.RadioGroup(widgets.GroupProps[string]{Options: widgets.Options("Free", "Professional"), Value: plan.Bind()}),
-	widgets.ActionButton(widgets.ActionButtonProps{Text: "Continue", Trailing: icons.ArrowRight, OnClick: func() { register(name.Get()) }}))
+	widgets.Input(widgets.InputProps{
+		Label:    "Name",
+		Value:    name.Bind(),
+		Required: true,
+	}),
+	widgets.RadioGroup(widgets.GroupProps[string]{
+		Options: widgets.Options("Free", "Professional"),
+		Value:   plan.Bind(),
+	}),
+	widgets.ActionButton(widgets.ActionButtonProps{
+		Text:     "Continue",
+		Trailing: icons.ArrowRight,
+		OnClick:  func() { register(name.Get()) },
+	}),
+)
 ```
 
 `Bind` connects a component with a state in both directions. Lists, tables and selections are generic: they work with your own types.
@@ -319,7 +337,11 @@ with the line in your file. Single elements can also be styled in Go, which has 
 ```go
 ui.Box(ui.BoxProps{
 	CSSClasses: []string{"card"},
-	Style:   ui.Style{Width: ui.Px(300), Padding: ui.Insets(16), Background: ui.Hex("#18181B")},
+	Style: ui.Style{
+		Width:      ui.Px(300),
+		Padding:    ui.Insets(16),
+		Background: ui.Hex("#18181B"),
+	},
 }, ui.Text("Hello world"))
 ```
 
@@ -343,8 +365,12 @@ if settingsOpen.Get() {
 	}, ui.Component(Settings))
 }
 if menuOpen.Get() {
-	menu = ui.Popup(ui.PopupProps{CSSClasses: []string{"menu"}, OnDismiss: func() { menuOpen.Set(false) }},
-		ui.Button("Settings", func() { settingsOpen.Set(true) }))
+	menu = ui.Popup(ui.PopupProps{
+		CSSClasses: []string{"menu"},
+		OnDismiss:  func() { menuOpen.Set(false) },
+	},
+		ui.Button("Settings", func() { settingsOpen.Set(true) }),
+	)
 }
 ```
 

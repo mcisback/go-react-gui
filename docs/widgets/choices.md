@@ -29,9 +29,14 @@ The components for several choices take a list of `widgets.Option`. The value ca
 ```go
 agreed := ui.UseState(ctx, "agreed", true)
 return ui.Column(ui.StackProps{Gap: 6},
-	ui.Checkbox(ui.CheckProps{Label: "I agree", Checked: agreed.Get(), OnChange: agreed.Set}),
+	ui.Checkbox(ui.CheckProps{
+		Label:    "I agree",
+		Checked:  agreed.Get(),
+		OnChange: agreed.Set,
+	}),
 	ui.Checkbox(ui.CheckProps{Label: "Some of them", Indeterminate: true}),
-	ui.Checkbox(ui.CheckProps{Label: "Not available", Disabled: true}))
+	ui.Checkbox(ui.CheckProps{Label: "Not available", Disabled: true}),
+)
 ```
 
 A checkbox shows what you pass as `Checked`. Without `OnChange`, it cannot be changed.
@@ -47,8 +52,17 @@ The same as a checkbox, with another look.
 sound := ui.UseState(ctx, "sound", true)
 wifi := ui.UseState(ctx, "wifi", false)
 return ui.Column(ui.StackProps{Gap: 6},
-	ui.Switch(ui.CheckProps{Label: "Sound", Checked: sound.Get(), OnChange: sound.Set}),
-	ui.Switch(ui.CheckProps{Label: "Only with Wi-Fi", Checked: wifi.Get(), OnChange: wifi.Set}))
+	ui.Switch(ui.CheckProps{
+		Label:    "Sound",
+		Checked:  sound.Get(),
+		OnChange: sound.Set,
+	}),
+	ui.Switch(ui.CheckProps{
+		Label:    "Only with Wi-Fi",
+		Checked:  wifi.Get(),
+		OnChange: wifi.Set,
+	}),
+)
 ```
 
 ## RadioGroup
@@ -58,7 +72,10 @@ return ui.Column(ui.StackProps{Gap: 6},
 
 ```go
 size := ui.UseState(ctx, "size", "Medium")
-return widgets.RadioGroup(widgets.GroupProps[string]{Options: widgets.Options("Small", "Medium", "Large"), Value: size.Bind()})
+return widgets.RadioGroup(widgets.GroupProps[string]{
+	Options: widgets.Options("Small", "Medium", "Large"),
+	Value:   size.Bind(),
+})
 ```
 
 `Horizontal` puts the choices next to each other. The arrow keys change the choice.
@@ -74,7 +91,11 @@ A single button of a group that you arrange yourself, for example with pictures 
 plan := ui.UseState(ctx, "plan", "Free")
 var choices []ui.Node
 for _, p := range []string{"Free", "Professional"} {
-	choices = append(choices, ui.Radio(ui.RadioProps{Label: p, Checked: plan.Get() == p, OnSelect: func() { plan.Set(p) }}))
+	choices = append(choices, ui.Radio(ui.RadioProps{
+		Label:    p,
+		Checked:  plan.Get() == p,
+		OnSelect: func() { plan.Set(p) },
+	}))
 }
 return ui.Row(ui.StackProps{Gap: 20}, choices...)
 ```
@@ -88,7 +109,12 @@ One of a few choices, next to each other.
 
 ```go
 view := ui.UseState(ctx, "view", "Week")
-return ui.Row(ui.StackProps{}, widgets.Segmented(widgets.GroupProps[string]{Options: widgets.Options("Day", "Week", "Month"), Value: view.Bind()}))
+return ui.Row(ui.StackProps{},
+	widgets.Segmented(widgets.GroupProps[string]{
+		Options: widgets.Options("Day", "Week", "Month"),
+		Value:   view.Bind(),
+	}),
+)
 ```
 
 ## Select
@@ -100,12 +126,16 @@ A list that opens. This one has numbers as values, groups and hints:
 
 ```go
 food := ui.UseState(ctx, "food", 2)
-return widgets.Select(widgets.SelectProps[int]{Value: food.Bind(), Placeholder: "Choose", Options: []widgets.Option[int]{
-	{Value: 1, Label: "Apple", Group: "Fruit"},
-	{Value: 2, Label: "Plum", Group: "Fruit"},
-	{Value: 3, Label: "Leek", Group: "Vegetables", Hint: "in season"},
-	{Value: 4, Label: "Kale", Group: "Vegetables", Disabled: true},
-}})
+return widgets.Select(widgets.SelectProps[int]{
+	Value:       food.Bind(),
+	Placeholder: "Choose",
+	Options: []widgets.Option[int]{
+		{Value: 1, Label: "Apple", Group: "Fruit"},
+		{Value: 2, Label: "Plum", Group: "Fruit"},
+		{Value: 3, Label: "Leek", Group: "Vegetables", Hint: "in season"},
+		{Value: 4, Label: "Kale", Group: "Vegetables", Disabled: true},
+	},
+})
 ```
 
 With `Searchable`, the user can type to filter the options. Ten thousand of them are no problem. `Empty` is the text if nothing
@@ -124,7 +154,16 @@ Several of many choices.
 ```go
 days := ui.UseState(ctx, "days", []string{"Monday", "Friday"})
 return widgets.MultiSelect(widgets.MultiSelectProps[string]{
-	Options: widgets.Options("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"), Value: days.Bind(), Placeholder: "No day"})
+	Options: widgets.Options(
+		"Monday",
+		"Tuesday",
+		"Wednesday",
+		"Thursday",
+		"Friday",
+	),
+	Value:       days.Bind(),
+	Placeholder: "No day",
+})
 ```
 
 ## CheckboxGroup
@@ -136,7 +175,11 @@ Like a `MultiSelect`, but always visible. `All` adds a box that changes all of t
 
 ```go
 days := ui.UseState(ctx, "days", []string{"Sunday"})
-return widgets.CheckboxGroup(widgets.CheckboxGroupProps[string]{All: "Every day", Options: widgets.Options("Saturday", "Sunday"), Value: days.Bind()})
+return widgets.CheckboxGroup(widgets.CheckboxGroupProps[string]{
+	All:     "Every day",
+	Options: widgets.Options("Saturday", "Sunday"),
+	Value:   days.Bind(),
+})
 ```
 
 ## Slider
@@ -148,8 +191,13 @@ A number on a scale. By default, it goes from 0 to 100.
 
 ```go
 volume := ui.UseState(ctx, "volume", 40.0)
-return widgets.Slider(widgets.SliderProps{Value: volume.Bind(), Min: 0, Max: 100, Step: 5,
-	Format: func(v float64) string { return fmt.Sprintf("%.0f %%", v) }})
+return widgets.Slider(widgets.SliderProps{
+	Value:  volume.Bind(),
+	Min:    0,
+	Max:    100,
+	Step:   5,
+	Format: func(v float64) string { return fmt.Sprintf("%.0f %%", v) },
+})
 ```
 
 `OnChange` is called while the user drags, and `OnCommit` once at the end. Use the latter to save something. The arrow keys, Page Up, Page
@@ -164,7 +212,11 @@ A smallest and a largest value.
 
 ```go
 price := ui.UseState(ctx, "price", widgets.Range{From: 20, To: 70})
-return widgets.RangeSlider(widgets.RangeSliderProps{Value: price.Bind(), Max: 100, Format: func(v float64) string { return fmt.Sprintf("€%.0f", v) }})
+return widgets.RangeSlider(widgets.RangeSliderProps{
+	Value:  price.Bind(),
+	Max:    100,
+	Format: func(v float64) string { return fmt.Sprintf("€%.0f", v) },
+})
 ```
 
 ## Rating
@@ -192,5 +244,8 @@ for _, c := range []string{"#2563eb", "#7c3aed", "#db2777", "#ea580c", "#16a34a"
 	colors = append(colors, ui.Hex(c))
 }
 color := ui.UseState(ctx, "color", colors[0])
-return widgets.ColorSwatches(widgets.SwatchesProps{Colors: colors, Value: color.Bind()})
+return widgets.ColorSwatches(widgets.SwatchesProps{
+	Colors: colors,
+	Value:  color.Bind(),
+})
 ```

@@ -15,12 +15,19 @@ The entries of a sidebar.
 
 ```go
 page := ui.UseState(ctx, "page", "Inbox")
-return widgets.NavList(widgets.NavListProps{Value: page.Bind(), Items: []widgets.NavItem{
-	{Label: "Mail", Title: true},
-	{Label: "Inbox", Icon: icons.Inbox, Badge: "12"},
-	{Label: "Sent", Icon: icons.Send},
-	{Label: "Folders", Icon: icons.Folder, Items: []widgets.NavItem{{Label: "Work"}, {Label: "Private"}}},
-}})
+return widgets.NavList(widgets.NavListProps{
+	Value: page.Bind(),
+	Items: []widgets.NavItem{
+		{Label: "Mail", Title: true},
+		{Label: "Inbox", Icon: icons.Inbox, Badge: "12"},
+		{Label: "Sent", Icon: icons.Send},
+		{
+			Label: "Folders",
+			Icon:  icons.Folder,
+			Items: []widgets.NavItem{{Label: "Work"}, {Label: "Private"}},
+		},
+	},
+})
 ```
 
 The value is the `ID` of an entry, or its `Label` if it has none. Give IDs if labels are translated. `Compact` shows only the icons.
@@ -33,11 +40,18 @@ Several pages in the same place.
 <img src="../images/widgets/tabs.png" width="460" alt="Three tabs">
 
 ```go
-return widgets.Tabs(widgets.TabsProps{Default: "General", Items: []widgets.TabItem{
-	{Label: "General", Icon: icons.Settings, Content: widgets.Paragraph("Name and language.")},
-	{Label: "Accounts", Badge: "2", Content: widgets.Paragraph("Two accounts.")},
-	{Label: "Advanced", Content: widgets.Paragraph("Be careful here.")},
-}})
+return widgets.Tabs(widgets.TabsProps{
+	Default: "General",
+	Items: []widgets.TabItem{
+		{
+			Label:   "General",
+			Icon:    icons.Settings,
+			Content: widgets.Paragraph("Name and language."),
+		},
+		{Label: "Accounts", Badge: "2", Content: widgets.Paragraph("Two accounts.")},
+		{Label: "Advanced", Content: widgets.Paragraph("Be careful here.")},
+	},
+})
 ```
 
 Only the current page is rendered, so the state of the others is lost. `Keep` prevents that. `Vertical` puts the tabs at the left.
@@ -51,7 +65,12 @@ Only the current page is rendered, so the state of the others is lost. `Keep` pr
 open := ui.UseState(ctx, "open", []string{"main.go", "README.md", "go.mod"})
 var items []widgets.TabItem
 for _, f := range open.Get() {
-	items = append(items, widgets.TabItem{Label: f, Icon: icons.File, Closable: true, Content: widgets.Paragraph("The content of " + f)})
+	items = append(items, widgets.TabItem{
+		Label:    f,
+		Icon:     icons.File,
+		Closable: true,
+		Content:  widgets.Paragraph("The content of " + f),
+	})
 }
 return widgets.Tabs(widgets.TabsProps{
 	Items:  items,
@@ -77,8 +96,17 @@ menu.
 <img src="../images/widgets/breadcrumb.png" width="420" alt="Four entries, with a menu in the middle">
 
 ```go
-crumb := func(s string) widgets.Crumb { return widgets.Crumb{Label: s, OnClick: func() { log.Print("go to ", s) }} }
-return widgets.Breadcrumb(4, crumb("Home"), crumb("Projects"), crumb("2027"), crumb("January"), crumb("Report"))
+crumb := func(s string) widgets.Crumb {
+	return widgets.Crumb{Label: s, OnClick: func() { log.Print("go to ", s) }}
+}
+return widgets.Breadcrumb(
+	4,
+	crumb("Home"),
+	crumb("Projects"),
+	crumb("2027"),
+	crumb("January"),
+	crumb("Report"),
+)
 ```
 
 ## Pagination

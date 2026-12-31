@@ -62,9 +62,15 @@ const (
 func arc(x, y, radius, begin, end float64) []ui.Point {
 	var points []ui.Point
 	for a := begin; a < end; a += 0.05 {
-		points = append(points, ui.Point{X: x + radius*math.Cos(a), Y: y + radius*math.Sin(a)})
+		points = append(points, ui.Point{
+			X: x + radius*math.Cos(a),
+			Y: y + radius*math.Sin(a),
+		})
 	}
-	return append(points, ui.Point{X: x + radius*math.Cos(end), Y: y + radius*math.Sin(end)})
+	return append(points, ui.Point{
+		X: x + radius*math.Cos(end),
+		Y: y + radius*math.Sin(end),
+	})
 }
 
 // Dial is a knob for a value.
@@ -79,9 +85,16 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 				c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
 				c.Circle(x, y, radius-12, c.Token("surface"))
 				c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
-				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{Size: 18, Weight: ui.WeightBold, Align: ui.AlignCenter, Middle: true})
+				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
+					Size:   18,
+					Weight: ui.WeightBold,
+					Align:  ui.AlignCenter,
+					Middle: true,
+				})
 			}),
-			ui.Text(p.Label)))
+			ui.Text(p.Label),
+		),
+	)
 }
 ```
 
@@ -118,9 +131,27 @@ func App(ctx ui.Context) ui.Node {
 	treble := ui.UseState(ctx, "treble", 50.0)
 
 	return ui.Row(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
-		ui.ComponentWith(components.Dial, components.DialProps{Label: "Volume", Value: volume.Get(), OnChange: volume.Set}),
-		ui.ComponentWith(components.Dial, components.DialProps{Label: "Bass", Value: bass.Get(), OnChange: bass.Set}),
-		ui.ComponentWith(components.Dial, components.DialProps{Label: "Treble", Value: treble.Get(), OnChange: treble.Set}))
+		ui.ComponentWith(
+			components.Dial,
+			components.DialProps{
+				Label:    "Volume",
+				Value:    volume.Get(),
+				OnChange: volume.Set,
+			},
+		),
+		ui.ComponentWith(
+			components.Dial,
+			components.DialProps{Label: "Bass", Value: bass.Get(), OnChange: bass.Set},
+		),
+		ui.ComponentWith(
+			components.Dial,
+			components.DialProps{
+				Label:    "Treble",
+				Value:    treble.Get(),
+				OnChange: treble.Set,
+			},
+		),
+	)
 }
 ```
 
@@ -160,9 +191,15 @@ const (
 func arc(x, y, radius, begin, end float64) []ui.Point {
 	var points []ui.Point
 	for a := begin; a < end; a += 0.05 {
-		points = append(points, ui.Point{X: x + radius*math.Cos(a), Y: y + radius*math.Sin(a)})
+		points = append(points, ui.Point{
+			X: x + radius*math.Cos(a),
+			Y: y + radius*math.Sin(a),
+		})
 	}
-	return append(points, ui.Point{X: x + radius*math.Cos(end), Y: y + radius*math.Sin(end)})
+	return append(points, ui.Point{
+		X: x + radius*math.Cos(end),
+		Y: y + radius*math.Sin(end),
+	})
 }
 
 // Dial is a knob for a value. Drag up and down, turn the wheel, or use the arrow keys.
@@ -182,7 +219,9 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 	return ui.Scoped(ui.ScopeProps{Name: "Dial", Styles: DialStyles},
 		ui.Column(ui.StackProps{},
 			ui.Canvas(ui.BoxProps{
-				CSSClasses: []string{"knob"}, Focusable: true, Cursor: ui.CursorPointer,
+				CSSClasses: []string{"knob"},
+				Focusable:  true,
+				Cursor:     ui.CursorPointer,
 				OnPointerDown: func(e *ui.PointerEvent) {
 					drag.Current.on, drag.Current.y, drag.Current.value = true, e.WindowY, p.Value
 				},
@@ -219,9 +258,16 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 				c.Polyline(arc(x, y, radius, from, angle), 6, c.Token("primary"))
 				c.Circle(x, y, radius-12, c.Token("surface"))
 				c.Circle(x+(radius-20)*math.Cos(angle), y+(radius-20)*math.Sin(angle), 4, c.Token("primary"))
-				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{Size: 18, Weight: ui.WeightBold, Align: ui.AlignCenter, Middle: true})
+				c.Text(x, y, fmt.Sprintf("%.0f", p.Value), ui.TextOptions{
+					Size:   18,
+					Weight: ui.WeightBold,
+					Align:  ui.AlignCenter,
+					Middle: true,
+				})
 			}),
-			ui.Text(p.Label)))
+			ui.Text(p.Label),
+		),
+	)
 }
 ```
 

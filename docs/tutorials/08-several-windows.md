@@ -93,16 +93,31 @@ type NoteWindowProps struct {
 
 // NoteWindow edits a note in a window of its own.
 func NoteWindow(ctx ui.Context, p NoteWindowProps) ui.Node {
-	return ui.SubWindow(ui.WindowProps{Title: p.Title, Width: 340, Height: 260, OnClose: p.OnClose},
-		ui.ComponentWith(noteContent, p))
+	return ui.SubWindow(ui.WindowProps{
+		Title:   p.Title,
+		Width:   340,
+		Height:  260,
+		OnClose: p.OnClose,
+	},
+		ui.ComponentWith(noteContent, p),
+	)
 }
 
 func noteContent(ctx ui.Context, p NoteWindowProps) ui.Node {
 	return ui.Column(ui.StackProps{Grow: 1},
 		ui.TextArea(ui.TextAreaProps{TextFieldProps: ui.TextFieldProps{
-			CSSClasses: []string{"note"}, Value: p.Text, OnChange: p.OnChange, AutoFocus: true, Placeholder: "Write something",
+			CSSClasses:  []string{"note"},
+			Value:       p.Text,
+			OnChange:    p.OnChange,
+			AutoFocus:   true,
+			Placeholder: "Write something",
 		}}),
-		widgets.StatusBar(ui.Text(fmt.Sprint(len(strings.Fields(p.Text)), " words")), ui.Spacer(), widgets.Link("Close", p.OnClose)))
+		widgets.StatusBar(
+			ui.Text(fmt.Sprint(len(strings.Fields(p.Text)), " words")),
+			ui.Spacer(),
+			widgets.Link("Close", p.OnClose),
+		),
+	)
 }
 ```
 
@@ -144,7 +159,8 @@ func App(ctx ui.Context) ui.Node {
 	for _, n := range notes.Get() {
 		if n.Open {
 			windows = append(windows, ui.Keyed(n.ID, ui.ComponentWith(components.NoteWindow, components.NoteWindowProps{
-				Title: n.Title(), Text: n.Text,
+				Title:    n.Title(),
+				Text:     n.Text,
 				OnChange: func(s string) { update(n.ID, func(n *Note) { n.Text = s }) },
 				OnClose:  func() { update(n.ID, func(n *Note) { n.Open = false }) },
 			})))
@@ -154,18 +170,27 @@ func App(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1},
 		ui.Row(ui.StackProps{Align: ui.AlignCenter},
 			widgets.Heading(1, "Notes"), ui.Spacer(),
-			widgets.ActionButton(widgets.ActionButtonProps{Text: "New", Icon: icons.Plus, OnClick: add})),
+			widgets.ActionButton(widgets.ActionButtonProps{
+				Text:    "New",
+				Icon:    icons.Plus,
+				OnClick: add,
+			}),
+		),
 		widgets.List(widgets.ListProps[Note, int]{
 			Items: notes.Get(),
 			Key:   func(n Note) int { return n.ID },
 			Row: func(n Note) ui.Node {
-				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter}, ui.Icon(ui.IconProps{Icon: icons.File}), ui.Text(n.Title()))
+				return ui.Row(ui.StackProps{Gap: 8, Align: ui.AlignCenter},
+					ui.Icon(ui.IconProps{Icon: icons.File}),
+					ui.Text(n.Title()),
+				)
 			},
 			Mode:   widgets.SelectOne,
 			OnOpen: func(n Note) { update(n.ID, func(n *Note) { n.Open = true }) },
 		}),
 		widgets.Caption("Double click a note to open it."),
-		ui.Fragment(windows...))
+		ui.Fragment(windows...),
+	)
 }
 ```
 

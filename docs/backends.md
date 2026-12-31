@@ -41,7 +41,7 @@ and [`backend/headless`](../backend/headless) shows the bookkeeping without any 
 <!-- given: func setCursor(backend.Cursor) {} -->
 
 ```go
-app.Start(host)          // once, when the window and the GPU can be used
+app.Start(host) // once, when the window and the GPU can be used
 for !closed {
 	out := app.Frame(&input)
 	if out.Changed || contentsLost {
@@ -49,9 +49,9 @@ for !closed {
 		present()
 	}
 	setCursor(out.Cursor)
-	waitForInputOrWake()   // or for the next refresh of the display
+	waitForInputOrWake() // or for the next refresh of the display
 }
-app.Stop()               // once, on every way out after Start
+app.Stop() // once, on every way out after Start
 ```
 
 - The backend owns the loop. If a library insists on callbacks, as Ebitengine does,

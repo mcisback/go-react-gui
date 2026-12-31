@@ -51,7 +51,10 @@ func newTheme(s Settings) *ui.Theme {
 
 // apply changes what can be changed without a new theme.
 func apply(t *ui.Theme, s Settings) {
-	t.SetMode(map[string]ui.ThemeMode{"light": ui.ThemeLight, "dark": ui.ThemeDark}[s.Mode])
+	t.SetMode(map[string]ui.ThemeMode{
+		"light": ui.ThemeLight,
+		"dark":  ui.ThemeDark,
+	}[s.Mode])
 	t.SetDensity(s.Density)
 	t.SetReducedMotion(s.Still)
 	if s.Accent == "" {
@@ -77,7 +80,11 @@ type ChoiceProps struct {
 func Choice(ctx ui.Context, p ChoiceProps) ui.Node {
 	var buttons []ui.Node
 	for _, o := range p.Options {
-		props := ui.ButtonProps{Variant: ui.Ghost, Text: o, OnClick: func() { p.OnPick(o) }}
+		props := ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    o,
+			OnClick: func() { p.OnPick(o) },
+		}
 		if o == p.Value {
 			props.State = ui.StateSelected
 		}
@@ -88,7 +95,12 @@ func Choice(ctx ui.Context, p ChoiceProps) ui.Node {
 				fill = ui.Hex(o)
 			}
 			buttons = append(buttons, ui.ButtonWith(props, ui.Box(ui.BoxProps{Style: ui.Style{
-				Width: ui.Px(14), Height: ui.Px(14), BorderRadius: 7, BorderWidth: 1, BorderColor: ui.Hex("#888"), Background: fill,
+				Width:        ui.Px(14),
+				Height:       ui.Px(14),
+				BorderRadius: 7,
+				BorderWidth:  1,
+				BorderColor:  ui.Hex("#888"),
+				Background:   fill,
 			}})))
 			continue
 		}
@@ -99,7 +111,9 @@ func Choice(ctx ui.Context, p ChoiceProps) ui.Node {
 
 func card(title string, children ...ui.Node) ui.Node {
 	return ui.Column(ui.StackProps{CSSClasses: class("card")},
-		append([]ui.Node{ui.TextWith(ui.TextProps{CSSClasses: class("heading")}, title)}, children...)...)
+		append([]ui.Node{
+			ui.TextWith(ui.TextProps{CSSClasses: class("heading")}, title),
+		}, children...)...)
 }
 
 func Elements(ctx ui.Context) ui.Node {
@@ -111,36 +125,61 @@ func Elements(ctx ui.Context) ui.Node {
 	}
 	var radios []ui.Node
 	for i, l := range []string{"Small", "Medium", "Large"} {
-		radios = append(radios, ui.Radio(ui.RadioProps{Label: l, Checked: choice.Get() == i, OnSelect: func() { choice.Set(i) }}))
+		radios = append(radios, ui.Radio(ui.RadioProps{
+			Label:    l,
+			Checked:  choice.Get() == i,
+			OnSelect: func() { choice.Set(i) },
+		}))
 	}
 	return ui.Fragment(
 		card("Buttons",
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")}, button(ui.Primary, "Primary"), button(ui.Secondary, "Secondary"),
 				button(ui.Outlined, "Outline"), button(ui.Ghost, "Ghost"), button(ui.Link, "Link")),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")}, button(ui.Success, "Success"), button(ui.Warning, "Warning"),
-				button(ui.Danger, "Danger"), ui.ButtonWith(ui.ButtonProps{Text: "Disabled", Disabled: true}))),
+				button(ui.Danger, "Danger"), ui.ButtonWith(ui.ButtonProps{
+					Text:     "Disabled",
+					Disabled: true,
+				}))),
 		ui.Row(ui.StackProps{CSSClasses: class("columns")},
 			card("Controls",
-				ui.Checkbox(ui.CheckProps{Label: "Checked", Checked: check.Get(), OnChange: check.Set}),
+				ui.Checkbox(ui.CheckProps{
+					Label:    "Checked",
+					Checked:  check.Get(),
+					OnChange: check.Set,
+				}),
 				ui.Checkbox(ui.CheckProps{Label: "Some of them", Indeterminate: true}),
 				ui.Checkbox(ui.CheckProps{Label: "Disabled", Disabled: true}),
-				ui.Switch(ui.CheckProps{Label: "Switch", Checked: on.Get(), OnChange: on.Set})),
+				ui.Switch(ui.CheckProps{
+					Label:    "Switch",
+					Checked:  on.Get(),
+					OnChange: on.Set,
+				})),
 			card("Choice", radios...),
 			card("Text",
 				ui.TextWith(ui.TextProps{CSSClasses: class("title")}, "Title"),
 				ui.Text("Normal text that wraps when there is not enough room for it."),
-				ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")}, "Muted and small"),
-				ui.TextWith(ui.TextProps{CSSClasses: class("code")}, "monospace"))),
+				ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")},
+					"Muted and small",
+				),
+				ui.TextWith(ui.TextProps{CSSClasses: class("code")}, "monospace")),
+		),
 		ui.Row(ui.StackProps{CSSClasses: class("columns")},
-			ui.Column(ui.StackProps{CSSClasses: class("alert", "info"), Grow: 1}, ui.Text("An information.")),
-			ui.Column(ui.StackProps{CSSClasses: class("alert", "danger"), Grow: 1}, ui.Text("Something went wrong."))),
+			ui.Column(ui.StackProps{CSSClasses: class("alert", "info"), Grow: 1},
+				ui.Text("An information."),
+			),
+			ui.Column(ui.StackProps{CSSClasses: class("alert", "danger"), Grow: 1},
+				ui.Text("Something went wrong."),
+			),
+		),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
 			badge("Neutral"), badge("Primary", "primary"), badge("Success", "success"), badge("Warning", "warning"), badge("Danger", "danger")),
 	)
 }
 
 func badge(label string, classes ...string) ui.Node {
-	return ui.Row(ui.StackProps{CSSClasses: append(class("badge"), classes...)}, ui.Text(label))
+	return ui.Row(ui.StackProps{CSSClasses: append(class("badge"), classes...)},
+		ui.Text(label),
+	)
 }
 
 func Effects(ctx ui.Context) ui.Node {
@@ -152,35 +191,70 @@ func Effects(ctx ui.Context) ui.Node {
 	return ui.Fragment(
 		card("Gradient, transparency and blur",
 			ui.Box(ui.BoxProps{CSSClasses: class("stage")},
-				ui.Box(ui.BoxProps{CSSClasses: class("glass")}, ui.Text("backdrop-filter")),
+				ui.Box(ui.BoxProps{CSSClasses: class("glass")},
+					ui.Text("backdrop-filter"),
+				),
 				ui.TextWith(ui.TextProps{CSSClasses: class("blurred")}, "filter: blur"),
-				ui.Row(ui.StackProps{CSSClasses: class("group")}, dot(), dot("front")))),
+				ui.Row(ui.StackProps{CSSClasses: class("group")}, dot(), dot("front")),
+			)),
 		card("Glass above stripes",
-			ui.Box(ui.BoxProps{CSSClasses: class("stage")}, ui.Row(ui.StackProps{CSSClasses: class("stripes")}, stripes...),
-				ui.Box(ui.BoxProps{CSSClasses: class("glass"), Style: ui.Style{Margin: ui.Edges{Left: -520}}}, ui.Text("Glass")))),
+			ui.Box(ui.BoxProps{CSSClasses: class("stage")}, ui.Row(ui.StackProps{
+				CSSClasses: class("stripes"),
+			}, stripes...),
+				ui.Box(ui.BoxProps{
+					CSSClasses: class("glass"),
+					Style:      ui.Style{Margin: ui.Edges{Left: -520}},
+				},
+					ui.Text("Glass"),
+				),
+			)),
 		card("Shadows",
 			ui.Row(ui.StackProps{Gap: 24, Style: ui.Style{Padding: ui.Insets(8)}},
-				shadow("0 1 3", ui.Shadow{Color: ui.RGBA(0, 0, 0, 60), OffsetY: 1, Blur: 3}),
-				shadow("0 6 16", ui.Shadow{Color: ui.RGBA(0, 0, 0, 70), OffsetY: 6, Blur: 16}),
-				shadow("0 0 20", ui.Shadow{Color: ui.RGBA(124, 58, 237, 160), Blur: 20}))),
+				shadow("0 1 3", ui.Shadow{
+					Color:   ui.RGBA(0, 0, 0, 60),
+					OffsetY: 1,
+					Blur:    3,
+				}),
+				shadow("0 6 16", ui.Shadow{
+					Color:   ui.RGBA(0, 0, 0, 70),
+					OffsetY: 6,
+					Blur:    16,
+				}),
+				shadow("0 0 20", ui.Shadow{Color: ui.RGBA(124, 58, 237, 160), Blur: 20}),
+			)),
 	)
 }
 
 func shadow(label string, s ui.Shadow) ui.Node {
-	return ui.Box(ui.BoxProps{CSSClasses: class("lift"), Style: ui.Style{Shadow: s}}, ui.Text(label))
+	return ui.Box(ui.BoxProps{CSSClasses: class("lift"), Style: ui.Style{Shadow: s}},
+		ui.Text(label),
+	)
 }
 
 func Animations(ctx ui.Context) ui.Node {
 	shown := ui.UseState(ctx, "shown", 1)
 	var items []ui.Node
 	for i := range shown.Get() {
-		items = append(items, ui.Keyed(i, ui.Row(ui.StackProps{CSSClasses: class("badge", "primary", "appear")}, ui.Text(fmt.Sprint("Item ", i+1)))))
+		items = append(items, ui.Keyed(
+			i,
+			ui.Row(ui.StackProps{CSSClasses: class("badge", "primary", "appear")},
+				ui.Text(fmt.Sprint("Item ", i+1)),
+			),
+		))
 	}
 	return ui.Fragment(
-		card("Transitions", ui.Row(ui.StackProps{Gap: 16, Style: ui.Style{Padding: ui.Insets(8)}},
+		card("Transitions", ui.Row(ui.StackProps{
+			Gap:   16,
+			Style: ui.Style{Padding: ui.Insets(8)},
+		},
 			ui.Box(ui.BoxProps{CSSClasses: class("lift")}, ui.Text("Hover me")),
-			ui.Box(ui.BoxProps{CSSClasses: class("lift")}, ui.Text("And me")))),
-		card("Keyframes", ui.Row(ui.StackProps{Gap: 24, Align: ui.AlignCenter, Style: ui.Style{Padding: ui.Insets(8)}},
+			ui.Box(ui.BoxProps{CSSClasses: class("lift")}, ui.Text("And me")),
+		)),
+		card("Keyframes", ui.Row(ui.StackProps{
+			Gap:   24,
+			Align: ui.AlignCenter,
+			Style: ui.Style{Padding: ui.Insets(8)},
+		},
 			ui.Box(ui.BoxProps{CSSClasses: class("spin")}), ui.Box(ui.BoxProps{CSSClasses: class("pulse")}))),
 		card("Appearing elements",
 			ui.Button("Add", func() { shown.Update(func(n int) int { return n%6 + 1 }) }),
@@ -193,9 +267,18 @@ func Components(ctx ui.Context) ui.Node {
 	return card("A component with its own stylesheet",
 		ui.Text("LoginButton brings its own look. The switch \"Override\" on the left replaces parts of it with styles of this application."),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-			ui.ComponentWith(components.LoginButton, components.LoginButtonProps{Label: "Login", OnClick: func() { clicks.Set(clicks.Get() + 1) }}),
-			ui.Button("Ordinary button", nil)),
-		ui.TextWith(ui.TextProps{CSSClasses: class("muted")}, fmt.Sprintf("Clicked %d times", clicks.Get())))
+			ui.ComponentWith(
+				components.LoginButton,
+				components.LoginButtonProps{
+					Label:   "Login",
+					OnClick: func() { clicks.Set(clicks.Get() + 1) },
+				},
+			),
+			ui.Button("Ordinary button", nil),
+		),
+		ui.TextWith(ui.TextProps{CSSClasses: class("muted")},
+			fmt.Sprintf("Clicked %d times", clicks.Get()),
+		))
 }
 
 type ShellProps struct {
@@ -209,7 +292,11 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 	change := func(fn func(*Settings)) {
 		p.Settings.Update(func(s Settings) Settings { fn(&s); return s })
 	}
-	small := func(t string) ui.Node { return ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")}, t) }
+	small := func(t string) ui.Node {
+		return ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")},
+			t,
+		)
+	}
 
 	nav := []ui.Node{}
 	for i, t := range themes.All() {
@@ -217,24 +304,58 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		if i == s.Theme {
 			st = ui.StateSelected
 		}
-		nav = append(nav, ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: t.Name, State: st, OnClick: func() { change(func(s *Settings) { s.Theme = i }) }}))
+		nav = append(nav, ui.ButtonWith(ui.ButtonProps{
+			Variant: ui.Ghost,
+			Text:    t.Name,
+			State:   st,
+			OnClick: func() { change(func(s *Settings) { s.Theme = i }) },
+		}))
 	}
 	nav = append(nav, ui.Spacer(),
-		ui.Checkbox(ui.CheckProps{Label: "Override", Checked: s.Override, OnChange: func(v bool) { change(func(s *Settings) { s.Override = v }) }}),
-		ui.Checkbox(ui.CheckProps{Label: "Reduced motion", Checked: s.Still, OnChange: func(v bool) { change(func(s *Settings) { s.Still = v }) }}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    "Override",
+			Checked:  s.Override,
+			OnChange: func(v bool) { change(func(s *Settings) { s.Override = v }) },
+		}),
+		ui.Checkbox(ui.CheckProps{
+			Label:    "Reduced motion",
+			Checked:  s.Still,
+			OnChange: func(v bool) { change(func(s *Settings) { s.Still = v }) },
+		}),
 		small("Backend: "+p.Backend))
 
-	page := map[string]func(ui.Context) ui.Node{"Elements": Elements, "Effects": Effects, "Animations": Animations, "Components": Components}[p.Page.Get()]
+	page := map[string]func(ui.Context) ui.Node{
+		"Elements":   Elements,
+		"Effects":    Effects,
+		"Animations": Animations,
+		"Components": Components,
+	}[p.Page.Get()]
 	return ui.Box(ui.BoxProps{CSSClasses: class("page")},
 		ui.Column(ui.StackProps{CSSClasses: class("sidebar")}, nav...),
 		ui.Column(ui.StackProps{CSSClasses: class("content")},
 			ui.Row(ui.StackProps{CSSClasses: class("toolbar")},
-				ui.ComponentWith(Choice, ChoiceProps{pages, p.Page.Get(), p.Page.Set}), ui.Spacer(),
-				ui.ComponentWith(Choice, ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }})),
+				ui.ComponentWith(
+					Choice,
+					ChoiceProps{pages, p.Page.Get(), p.Page.Set},
+				), ui.Spacer(),
+				ui.ComponentWith(
+					Choice,
+					ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }},
+				),
+			),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-				ui.ComponentWith(Choice, ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }}), ui.Spacer(),
-				ui.ComponentWith(Choice, ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }})),
-			ui.Keyed(p.Page.Get(), ui.Component(page))))
+				ui.ComponentWith(
+					Choice,
+					ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }},
+				), ui.Spacer(),
+				ui.ComponentWith(
+					Choice,
+					ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }},
+				),
+			),
+			ui.Keyed(p.Page.Get(), ui.Component(page)),
+		),
+	)
 }
 
 func main() {
@@ -271,9 +392,20 @@ func main() {
 			return newTheme(s)
 		}, ui.On(s.Theme, s.Override))
 		ui.UseEffect(ctx, "apply", func() func() { apply(t, s); return nil }, ui.On(s))
-		return ui.ThemeProvider(t, ui.ComponentWith(Shell, ShellProps{settings, current, b.Name()}))
+		return ui.ThemeProvider(
+			t,
+			ui.ComponentWith(Shell, ShellProps{settings, current, b.Name()}),
+		)
 	}
-	err := ui.Run(ui.WindowOptions{Title: "Showcase", Width: *width, Height: 800, Theme: first, Backend: b}, app)
+	err := ui.Run(ui.WindowOptions{
+		Title:   "Showcase",
+		Width:   *width,
+		Height:  800,
+		Theme:   first,
+		Backend: b,
+	},
+		app,
+	)
 	if err != nil {
 		log.Fatal(err)
 	}

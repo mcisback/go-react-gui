@@ -39,7 +39,8 @@ Components control the window that shows them through `UseWindow`:
 window := ui.UseWindow(ctx)
 return ui.Row(ui.StackProps{Gap: 8},
 	ui.Button("Fullscreen", func() { window.SetFullscreen(!window.Fullscreen()) }),
-	ui.Button("Quit", window.Close))
+	ui.Button("Quit", window.Close),
+)
 ```
 
 There are `SetTitle`, `Size`, `SetSize`, `Position`, `SetPosition`, `Fullscreen`, `SetFullscreen`,
@@ -95,7 +96,10 @@ A `SubWindow` is open for as long as it is rendered. This needs a backend with t
 var settings ui.Node
 if settingsOpen.Get() {
 	settings = ui.SubWindow(ui.WindowProps{
-		Title: "Settings", Width: 420, Height: 300, Modal: true,
+		Title:   "Settings",
+		Width:   420,
+		Height:  300,
+		Modal:   true,
 		OnClose: func() { settingsOpen.Set(false) },
 	}, ui.Component(Settings))
 }
@@ -115,12 +119,20 @@ backend.
 var menu ui.Node
 if menuOpen.Get() {
 	menu = ui.Popup(ui.PopupProps{
-		CSSClasses: []string{"menu"}, Gap: 4, OnDismiss: func() { menuOpen.Set(false) },
+		CSSClasses: []string{"menu"},
+		Gap:        4,
+		OnDismiss:  func() { menuOpen.Set(false) },
 	},
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Rename"}),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}))
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Delete"}),
+	)
 }
-return ui.ButtonWith(ui.ButtonProps{Text: "More", OnClick: func() { menuOpen.Set(true) }}, menu)
+return ui.ButtonWith(ui.ButtonProps{
+	Text:    "More",
+	OnClick: func() { menuOpen.Set(true) },
+},
+	menu,
+)
 ```
 
 | `PopupProps` | |
@@ -151,7 +163,9 @@ window := ui.UseWindow(ctx)
 
 confirm := func() {
 	window.ShowMessage(ui.MessageDialog{
-		Kind: ui.DialogWarning, Title: "Delete everything?", Text: "This cannot be undone.",
+		Kind:    ui.DialogWarning,
+		Title:   "Delete everything?",
+		Text:    "This cannot be undone.",
 		Buttons: []string{"Cancel", "Delete"},
 	}, func(button int, err error) {
 		if err == nil && button == 1 {
@@ -162,7 +176,8 @@ confirm := func() {
 
 open := func() {
 	window.ShowFileDialog(ui.FileDialog{
-		Mode: ui.FileOpen, Filters: []ui.FileFilter{{Name: "Text", Extensions: []string{"txt", "md"}}},
+		Mode:    ui.FileOpen,
+		Filters: []ui.FileFilter{{Name: "Text", Extensions: []string{"txt", "md"}}},
 	}, func(paths []string, err error) {
 		switch {
 		case err != nil:

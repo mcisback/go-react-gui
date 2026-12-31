@@ -46,13 +46,23 @@ func Clock(ctx ui.Context, p ClockProps) ui.Node {
 	}, ui.On(interval))
 
 	return ui.Row(
-		ui.StackProps{Gap: 12, Align: ui.AlignCenter, Style: ui.Style{
-			Padding: ui.InsetsXY(16, 10), Background: theme.Colors.Surface, BorderRadius: theme.Radius,
-		}},
+		ui.StackProps{
+			Gap:   12,
+			Align: ui.AlignCenter,
+			Style: ui.Style{
+				Padding:      ui.InsetsXY(16, 10),
+				Background:   theme.Colors.Surface,
+				BorderRadius: theme.Radius,
+			},
+		},
 		ui.Text(fmt.Sprintf("Clock %d", p.ID)),
 		ui.Spacer(),
-		ui.StyledText(ui.TextStyle{Family: ui.FamilyMonospace}, fmt.Sprintf("%d ticks", ticks.Get())),
-		ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: p.OnRemove}, ui.Text("Remove")),
+		ui.StyledText(ui.TextStyle{Family: ui.FamilyMonospace},
+			fmt.Sprintf("%d ticks", ticks.Get()),
+		),
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Secondary, OnClick: p.OnRemove},
+			ui.Text("Remove"),
+		),
 	)
 }
 
@@ -121,7 +131,9 @@ func App(ctx ui.Context) ui.Node {
 }
 
 func main() {
-	if err := ui.Run(ui.WindowOptions{Title: "Lifecycle", Width: 480, Height: 420}, App); err != nil {
+	if err := ui.Run(ui.WindowOptions{Title: "Lifecycle", Width: 480, Height: 420},
+		App,
+	); err != nil {
 		log.Fatal(err)
 	}
 }

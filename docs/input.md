@@ -26,7 +26,8 @@ return ui.Box(ui.BoxProps{OnClick: func(*ui.PointerEvent) { log.Print("card") }}
 	ui.Box(ui.BoxProps{OnClick: func(e *ui.PointerEvent) {
 		log.Print("only the inner box")
 		e.StopPropagation()
-	}}, ui.Text("Click")))
+	}}, ui.Text("Click")),
+)
 ```
 
 Built-in controls stop the clicks that they handle, so a button in a clickable card does not
@@ -89,17 +90,20 @@ is already at the end.
 keyboard: `ui.KeyQ` is the key labeled A on a French one. Never derive text from keys.
 
 ```go
-return ui.Box(ui.BoxProps{Focusable: true, OnKeyDown: func(e *ui.KeyEvent) {
-	switch {
-	case e.Key == ui.KeyDelete && !e.Repeat:
-		log.Print("delete")
-	case e.Key == ui.KeyS && e.Mods.Primary():
-		save()
-	default:
-		return // not ours: others may want it
-	}
-	e.StopPropagation()
-}}, content)
+return ui.Box(ui.BoxProps{
+	Focusable: true,
+	OnKeyDown: func(e *ui.KeyEvent) {
+		switch {
+		case e.Key == ui.KeyDelete && !e.Repeat:
+			log.Print("delete")
+		case e.Key == ui.KeyS && e.Mods.Primary():
+			save()
+		default:
+			return // not ours: others may want it
+		}
+		e.StopPropagation()
+	},
+}, content)
 ```
 
 `e.Mods.Primary()` is the usual modifier for shortcuts: ⌘ on macOS and Ctrl elsewhere.
@@ -137,11 +141,16 @@ func SearchBar(ctx ui.Context) ui.Node {
 	text := ui.UseState(ctx, "text", "")
 	field := ui.UseFocus(ctx, "field")
 	return ui.Row(ui.StackProps{Gap: 8},
-		ui.TextField(ui.TextFieldProps{Value: text.Get(), OnChange: text.Set, Handle: field}),
+		ui.TextField(ui.TextFieldProps{
+			Value:    text.Get(),
+			OnChange: text.Set,
+			Handle:   field,
+		}),
 		ui.Button("Clear", func() {
 			text.Set("")
 			field.Focus()
-		}))
+		}),
+	)
 }
 ```
 
@@ -154,20 +163,23 @@ should have the focus when it appears, set `AutoFocus`.
 that no handler at the focus stopped, wherever the focus is, and even if there is none:
 
 ```go
-return ui.Box(ui.BoxProps{Style: ui.Style{Grow: 1}, OnShortcut: func(e *ui.KeyEvent) {
-	if !e.Mods.Primary() {
-		return
-	}
-	switch e.Key {
-	case ui.KeyS:
-		save()
-	case ui.KeyZ:
-		undo()
-	default:
-		return
-	}
-	e.StopPropagation()
-}}, content)
+return ui.Box(ui.BoxProps{
+	Style: ui.Style{Grow: 1},
+	OnShortcut: func(e *ui.KeyEvent) {
+		if !e.Mods.Primary() {
+			return
+		}
+		switch e.Key {
+		case ui.KeyS:
+			save()
+		case ui.KeyZ:
+			undo()
+		default:
+			return
+		}
+		e.StopPropagation()
+	},
+}, content)
 ```
 
 Inner boxes are asked before outer ones. A text field keeps its own keys: Ctrl+Z reaches the
