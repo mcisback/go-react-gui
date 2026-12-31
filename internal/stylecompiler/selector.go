@@ -11,6 +11,7 @@ var states = map[string]style.State{
 	"hover": style.Hover, "active": style.Active, "focus": style.Focus, "focus-visible": style.FocusVisible,
 	"focus-within": style.FocusWithin, "disabled": style.Disabled, "checked": style.Checked, "selected": style.Selected,
 	"indeterminate": style.Indeterminate, "invalid": style.Invalid, "read-only": style.ReadOnly,
+	"dragging": style.Dragging, "drop-ready": style.DropReady, "drop-over": style.DropOver,
 }
 
 type problem struct {

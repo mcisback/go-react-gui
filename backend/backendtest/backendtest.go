@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"strings"
 	"time"
 
@@ -266,6 +267,15 @@ func (p *probe) window() (bool, error) {
 	p.host.SetPosition(x, y)
 	if p.host.Fullscreen() {
 		return true, errors.New("the window starts in fullscreen mode")
+	}
+	if f, ok := p.host.(backend.WindowFinder); ok {
+		// A backend that cannot know this returns nil.
+		if h, x, y := f.WindowAt(30, 20); h != nil && (h != p.host || math.Abs(x-30) > 1 || math.Abs(y-20) > 1) {
+			return true, fmt.Errorf("30, 20 of the window is said to be %v, %v of %v", x, y, h)
+		}
+		if h, _, _ := f.WindowAt(1e6, 1e6); h != nil {
+			return true, errors.New("a window is found far outside of the screen")
+		}
 	}
 	if d := p.host.Display(); d.Scale <= 0 || d.Width <= 0 || d.Height <= 0 {
 		return true, fmt.Errorf("implausible display %+v", d)

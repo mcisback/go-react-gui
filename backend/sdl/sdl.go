@@ -58,6 +58,7 @@ func (b *Backend) Capabilities() backend.Capabilities {
 		WindowTransparency: true,
 		SystemAppearance:   true,
 		Clipboard:          true,
+		FileDrop:           true,
 		MaxTextureSize:     maxTextureSize,
 	}
 }
@@ -70,6 +71,7 @@ type loop struct {
 	settled time.Time // when that is the case
 
 	mouse     *window // under the pointer
+	secret    bool    // the system does not tell where windows are
 	cursor    backend.Cursor
 	cursors   [cursorCount]uintptr
 	focusLost bool
@@ -120,7 +122,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	}
 	defer api.Quit()
 
-	l := &loop{interval: time.Second / 60, cursor: backend.CursorDefault}
+	l := &loop{interval: time.Second / 60, cursor: backend.CursorDefault, secret: api.GetCurrentVideoDriver() == "wayland"}
 	l.icon.start(o.Icon)
 	defer l.icon.native.free()
 	defer func() {
@@ -284,6 +286,25 @@ func (l *loop) handle(e *event) {
 			}
 			w.add(backend.Event{Kind: backend.EventPointerButton, Button: button, Down: down})
 		}
+	case evDropPosition:
+		w.dropX, w.dropY = e.f32(20)/w.unit, e.f32(24)/w.unit
+		w.add(backend.Event{Kind: backend.EventDragOver, X: w.dropX, Y: w.dropY})
+	case evDropFile:
+		if s := goString(e.ptr(40)); s != "" {
+			w.dropped = append(w.dropped, s)
+		}
+	case evDropComplete:
+		// SDL also reports this when the user leaves the window without dropping anything, or
+		// drops something that is not a file.
+		if len(w.dropped) == 0 {
+			w.add(backend.Event{Kind: backend.EventDragLeave})
+			break
+		}
+		for _, s := range w.dropped {
+			w.add(backend.Event{Kind: backend.EventDropFile, Text: s})
+		}
+		w.dropped = nil
+		w.add(backend.Event{Kind: backend.EventDrop, X: w.dropX, Y: w.dropY})
 	case evMouseWheel:
 		// SDL counts notches, up and right being positive.
 		const unit = 40
@@ -327,6 +348,7 @@ func modifiers(m uint16) (out backend.Modifiers) {
 var systemCursors = [cursorCount]int32{
 	backend.CursorDefault: 0, backend.CursorPointer: 11, backend.CursorText: 1, backend.CursorCrosshair: 3,
 	backend.CursorNotAllowed: 10, backend.CursorResizeHorizontal: 7, backend.CursorResizeVertical: 8,
+	backend.CursorMove: 9,
 }
 
 func (l *loop) setCursor(c backend.Cursor) {

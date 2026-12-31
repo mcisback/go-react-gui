@@ -19,6 +19,10 @@ type pointerState struct {
 	captor  int // index of the button that captured the pointer, or -1
 	held    bool
 
+	// grabbed is what the user drags after moving a little from gx, gy.
+	grabbed *Node
+	gx, gy  float64
+
 	clicks  int // in quick succession at the same place
 	clicked time.Time
 	cx, cy  float64
@@ -145,7 +149,10 @@ func (s *Scene) PointerDown(b backend.MouseButton) {
 		p.clicks = 1
 	}
 	p.clicked, p.cx, p.cy = now, p.x, p.y
-	bubble(s, p.pressed[b], &PointerEvent{Button: b, Clicks: p.clicks}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
+	reached := bubble(s, p.pressed[b], &PointerEvent{Button: b, Clicks: p.clicks}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
+	if b == backend.ButtonPrimary {
+		p.grabbed, p.gx, p.gy = draggable(reached), p.x, p.y
+	}
 }
 
 // PointerUp handles a button release. A click is delivered to the boxes that
@@ -158,6 +165,7 @@ func (s *Scene) PointerUp(b backend.MouseButton) {
 		p.held = false
 	}
 	if b == backend.ButtonPrimary {
+		p.grabbed = nil
 		for _, n := range pressed {
 			n.pressed = false
 			n.setState(style.Active, false)
@@ -171,8 +179,10 @@ func (s *Scene) PointerUp(b backend.MouseButton) {
 }
 
 // Scroll handles a turn of the mouse wheel or a scroll gesture.
-func (s *Scene) Scroll(dx, dy float64) {
-	bubble(s, s.pointer.path, &ScrollEvent{DX: dx, DY: dy},
+func (s *Scene) Scroll(dx, dy float64) { s.scroll(s.pointer.path, dx, dy) }
+
+func (s *Scene) scroll(path []*Node, dx, dy float64) {
+	bubble(s, path, &ScrollEvent{DX: dx, DY: dy},
 		func(b *BoxProps) func(*ScrollEvent) { return b.OnScroll })
 }
 
@@ -180,6 +190,9 @@ func (s *Scene) Scroll(dx, dy float64) {
 func (s *Scene) forget(n *Node) {
 	if s.focus.node == n {
 		s.focus = focusState{}
+	}
+	if s.pointer.grabbed == n {
+		s.pointer.grabbed = nil
 	}
 	is := func(o *Node) bool { return o == n }
 	for i := range s.pointer.pressed {

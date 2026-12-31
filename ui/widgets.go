@@ -58,6 +58,13 @@ type BoxProps struct {
 	// for shortcuts of the whole window. Inner boxes come first.
 	OnShortcut func(*KeyEvent)
 
+	// Drag lets the user drag the box; see Drag. The primary button has to be pressed on it and
+	// moved a little. Boxes inside that follow the pointer themselves with OnPointerMove, such as
+	// sliders and text fields, keep it.
+	Drag *DragSource
+	// Drop accepts what the user drags; see Drop and DropFiles.
+	Drop *DropTarget
+
 	// Handle lets the component focus the box; see UseFocus.
 	Handle *FocusHandle
 
@@ -110,6 +117,8 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnBlur:         p.OnBlur,
 		OnShortcut:     p.OnShortcut,
 		Handle:         p.Handle,
+		Drag:           p.Drag,
+		Drop:           p.Drop,
 		Scroller:       p.scroller,
 		Follow:         p.follow,
 		Stick:          p.stick,

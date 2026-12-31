@@ -36,7 +36,20 @@ func (s *Scene) Paint(c *Canvas, x, y float64) {
 		// Another scene was painted before and may have left its clip.
 		c.add(backend.Command{Kind: backend.KindClip, Rect: bounds})
 	}
-	in := inherited{clip: bounds, opacity: 1}
+	p.scene(s, x, y, bounds)
+}
+
+// PaintAbove draws the scene above others that were painted before. Its shadow may reach beyond it, up
+// to the edges of the window.
+func (s *Scene) PaintAbove(c *Canvas, x, y float64, window geom.Rect) {
+	s.paintDirty = false
+	c.add(backend.Command{Kind: backend.KindClip, Rect: window})
+	p := painter{canvas: c, host: s.host}
+	p.scene(s, x, y, window)
+}
+
+func (p *painter) scene(s *Scene, x, y float64, clip geom.Rect) {
+	in := inherited{clip: clip, opacity: 1}
 	if s.Root.shown != nil {
 		in.color = s.Root.shown.Text.Color
 	}

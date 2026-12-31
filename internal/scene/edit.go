@@ -95,7 +95,8 @@ func (e *Editor) IndexAtPointer() int {
 		return 0
 	}
 	n := e.node
-	p := n.Scene().positionIn(n)
+	at := &n.Scene().pointer
+	p := positionIn(n, at.x, at.y)
 	l, runes := n.editLayout(e.host.text)
 	line := 0
 	if n.text.Edit.Multi && l.LineHeight > 0 {

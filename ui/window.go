@@ -323,6 +323,7 @@ func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilit
 		ErrorNode:    errorNode,
 		Main:         main,
 		Context:      &scene.Context{Theme: theme},
+		Preview:      func(content Node) Node { return Box(BoxProps{Name: "dragpreview"}, content) },
 		Root: Box(BoxProps{Name: "window"},
 			windowContext.Provide(Window{main}, ThemeProvider(theme, Component(app)))),
 	})

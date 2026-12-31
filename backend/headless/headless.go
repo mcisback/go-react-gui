@@ -52,7 +52,7 @@ func (b *Backend) Capabilities() backend.Capabilities {
 	if b.Limit != nil {
 		return *b.Limit
 	}
-	return backend.Capabilities{Clipboard: true, MultiWindow: true, Popups: true, Dialogs: true, Layers: true, SystemAppearance: true}
+	return backend.Capabilities{Clipboard: true, FileDrop: true, MultiWindow: true, Popups: true, Dialogs: true, Layers: true, SystemAppearance: true}
 }
 
 // Run implements backend.Backend.
@@ -113,6 +113,7 @@ var (
 	_ backend.Host         = (*Window)(nil)
 	_ backend.Clipboard    = (*Window)(nil)
 	_ backend.WindowOpener = (*Window)(nil)
+	_ backend.WindowFinder = (*Window)(nil)
 	_ backend.Dialogs      = (*Window)(nil)
 	_ backend.TextInput    = (*Window)(nil)
 )
@@ -238,6 +239,35 @@ func (w *Window) Move(x, y float64) {
 // Button presses or releases the primary mouse button.
 func (w *Window) Button(down bool) {
 	w.Frame(backend.Event{Kind: backend.EventPointerButton, Down: down})
+}
+
+// Drag presses the primary button at one position, moves the pointer to another and releases the
+// button there.
+func (w *Window) Drag(fromX, fromY, toX, toY float64) {
+	w.Move(fromX, fromY)
+	w.Button(true)
+	for i := 1.0; i <= 4; i++ {
+		w.Move(fromX+(toX-fromX)*i/4, fromY+(toY-fromY)*i/4)
+	}
+	w.Button(false)
+}
+
+// DragTo drags the first line of text that equals from to the one that equals to. It panics if one of
+// them is missing.
+func (w *Window) DragTo(from, to string) {
+	a, b := w.Find(from), w.Find(to)
+	w.Drag(a.X+1, a.Y+a.H/2, b.X+1, b.Y+b.H/2)
+}
+
+// DropFiles simulates that the user drags files from another application over the window and drops
+// them at a position.
+func (w *Window) DropFiles(x, y float64, paths ...string) {
+	w.Frame(backend.Event{Kind: backend.EventDragOver, X: x, Y: y})
+	var events []backend.Event
+	for _, p := range paths {
+		events = append(events, backend.Event{Kind: backend.EventDropFile, Text: p})
+	}
+	w.Frame(append(events, backend.Event{Kind: backend.EventDrop, X: x, Y: y})...)
 }
 
 // ClickAt clicks a position.
@@ -370,6 +400,56 @@ func (w *Window) OpenWindow(o backend.WindowOptions, app backend.Application) er
 	child.parent = w
 	w.pending = append(w.pending, child)
 	return nil
+}
+
+// place returns the position on the simulated display.
+func (w *Window) place() (x, y float64) {
+	x, y = float64(w.x), float64(w.y)
+	if w.Options.Popup && w.parent != nil {
+		px, py := w.parent.place()
+		x, y = x+px, y+py
+	}
+	return x, y
+}
+
+// WindowAt implements backend.WindowFinder. The window itself is in front of all others, except for
+// popups.
+func (w *Window) WindowAt(x, y float64) (backend.Host, float64, float64) {
+	root := w
+	for root.parent != nil {
+		root = root.parent
+	}
+	var all []*Window
+	var visit func(*Window)
+	visit = func(o *Window) {
+		all = append(all, o)
+		for _, c := range o.Windows {
+			visit(c)
+		}
+	}
+	visit(root)
+	slices.Reverse(all)
+	slices.SortStableFunc(all, func(a, b *Window) int {
+		rank := func(o *Window) int {
+			switch {
+			case o.Options.Popup:
+				return 0
+			case o == w:
+				return 1
+			}
+			return 2
+		}
+		return rank(a) - rank(b)
+	})
+	ox, oy := w.place()
+	for _, o := range all {
+		px, py := o.place()
+		hx, hy := ox+x-px, oy+y-py
+		if !o.closed && !o.Options.Passive && hx >= 0 && hy >= 0 && hx < o.in.Width && hy < o.in.Height {
+			return o, hx, hy
+		}
+	}
+	return nil, 0, 0
 }
 
 // ShowMessage implements backend.Dialogs.

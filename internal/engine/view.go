@@ -242,6 +242,9 @@ func (v *View) place(p *scene.PortalProps) {
 
 // close is called when the portal was removed.
 func (v *View) close() {
+	if d := v.engine.drag; d != nil && d.from == v {
+		d.finish(false) // its end would never be reported
+	}
 	if v.native {
 		if v.host != nil {
 			v.host.CloseWindow()
@@ -267,6 +270,9 @@ func (v *View) Start(h backend.Host) {
 // Stop implements backend.Application.
 func (v *View) Stop() {
 	if v == v.engine.main {
+		if d := v.engine.drag; d != nil {
+			d.finish(false)
+		}
 		v.engine.runtime.Close()
 	}
 	v.canvas.Close()
@@ -303,6 +309,7 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 		// on an interface that an earlier event already replaced.
 		e.update()
 	}
+	e.drag.frame(v, now)
 
 	overlays := v.overlays()
 	changed := v.scene.Dirty()
@@ -320,6 +327,7 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 				_, x, y := o.surface()
 				o.scene.Paint(v.canvas, x, y)
 			}
+			e.drag.paint(v)
 		})
 	}
 	v.updateTextInput()
@@ -331,6 +339,9 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 	cursor := v.scene.Cursor()
 	if v.last != nil && v.last != v {
 		cursor = v.last.scene.Cursor()
+	}
+	if d := e.drag; d != nil && !d.External {
+		cursor = d.cursor()
 	}
 	return backend.Output{Commands: v.canvas.Commands, Changed: changed, Cursor: cursor}
 }
@@ -369,7 +380,13 @@ func (v *View) handle(ev *backend.Event) {
 		return
 	case backend.EventFocusLost:
 		v.engine.nodes.ForgetKeys()
+		if d := v.engine.drag; d != nil && !d.External {
+			d.finish(false)
+		}
 		v.engine.dismiss(func(p *View) bool { return p.window() == v.window() })
+		return
+	}
+	if v.handleDrag(ev) {
 		return
 	}
 	if v.blocked() {
@@ -422,11 +439,15 @@ func (v *View) movePointer() {
 	if t == nil {
 		t = v.under()
 	}
+	_, x, y := t.surface()
+	if n := t.scene.Grabbed(v.px-x, v.py-y); n != nil && v.engine.beginDrag(v, t, n) {
+		v.target, v.last = nil, nil
+		return
+	}
 	if v.last != nil && v.last != t {
 		v.last.scene.PointerMove(outside, outside)
 	}
 	v.last = t
-	_, x, y := t.surface()
 	t.scene.PointerMove(v.px-x, v.py-y)
 }
 

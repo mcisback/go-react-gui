@@ -118,6 +118,8 @@ type BoxProps struct {
 	Stick      *Scroller // stays at the left edge of the visible area
 	Draw       func(*Painter)
 	Handle     *FocusHandle // lets the owner focus the box
+	Drag       *DragSource  // lets the user drag the box
+	Drop       *DropTarget  // accepts what the user drags
 }
 
 // TextProps are the props of a run of text. Zero values are taken from the stylesheets.
@@ -272,7 +274,9 @@ type Host struct {
 	follow    *Node                   // whose caret has to become visible
 	themes    map[*style.Theme]uint64 // in use, with the version seen last
 	system    style.Mode
-	styles    int // changes when all styles have to be computed again
+	styles    int     // changes when all styles have to be computed again
+	targets   []*Node // with a DropTarget
+	drag      *Drag   // in progress
 }
 
 var _ runtime.Host = (*Host)(nil)
@@ -291,6 +295,7 @@ type Scene struct {
 	paintDirty  bool
 	scrollStale bool // a Scroller has to move
 	hoverStale  bool // the nodes under the pointer may have changed
+	moves       int  // counts the changes of the layout and of what is scrolled
 	pointer     pointerState
 	focus       focusState
 	animator
@@ -312,6 +317,9 @@ func (h *Host) Create(kind string, props, context any) runtime.HostNode {
 		n.box = p
 		n.setMeta(&p.Meta, "box")
 		h.bindBox(n)
+		if p.Drop != nil {
+			h.bindTarget(n)
+		}
 	case *TextProps:
 		n.text = p
 		n.setMeta(&p.Meta, "text")
@@ -402,6 +410,9 @@ func (h *Host) Update(hn runtime.HostNode, props any) {
 		o := n.box
 		n.box = p
 		h.bindBox(n)
+		if (o.Drop == nil) != (p.Drop == nil) {
+			h.bindTarget(n)
+		}
 		n.updateMeta(&o.Meta, &p.Meta, "box")
 		if o.Draw != nil || p.Draw != nil {
 			n.repaint() // functions cannot be compared
@@ -516,6 +527,9 @@ func (h *Host) Remove(hn runtime.HostNode) {
 		s := n.box.Stick
 		s.stuck = slices.DeleteFunc(s.stuck, func(o *Node) bool { return o == n })
 	}
+	if n.box != nil && n.box.Drop != nil {
+		h.targets = slices.DeleteFunc(h.targets, func(o *Node) bool { return o == n })
+	}
 	if n.image != nil {
 		h.images.release(n.image.Bitmap)
 	}
@@ -555,10 +569,12 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 		layout.Compute(&s.Root.Layout, s.w, s.h)
 		s.placeScrolled()
 		s.paintDirty = true
+		s.moves++
 		s.hoverStale = true // content may have moved under a resting pointer
 	}
 	if s.scrollStale {
 		s.scrollStale, s.hoverStale = false, true
+		s.moves++
 		s.placeScrolled()
 	}
 	s.revealCaret()

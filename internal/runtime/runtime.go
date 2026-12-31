@@ -123,6 +123,9 @@ type Config struct {
 	Wake func()
 	// Context is the host context of the root.
 	Context any
+	// Within makes the tree a continuation of another one, from which its components get the
+	// contexts. Context is then not used.
+	Within *Instance
 }
 
 // New mounts root, which must be a primitive.
@@ -132,13 +135,30 @@ func New(c Config, root Node) *Runtime {
 		byKey: map[any]*Instance{},
 	}
 	r.rootContext = c.Context
-	r.root = r.mount(nil, root, nil, 0)
+	r.root = r.mount(c.Within, root, nil, 0)
 	r.commit()
 	return r
 }
 
 // Root returns the host node of the root.
 func (r *Runtime) Root() HostNode { return r.root.host }
+
+// Find returns the instance of a host node, or nil. It searches the whole tree.
+func (r *Runtime) Find(n HostNode) *Instance {
+	var visit func(i *Instance) *Instance
+	visit = func(i *Instance) *Instance {
+		if i.host == n {
+			return i
+		}
+		for _, c := range i.children {
+			if found := visit(c); found != nil {
+				return found
+			}
+		}
+		return nil
+	}
+	return visit(r.root)
+}
 
 // Evaluations returns how many times components were evaluated so far.
 func (r *Runtime) Evaluations() uint64 { return r.evals }

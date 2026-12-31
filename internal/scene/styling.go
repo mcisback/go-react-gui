@@ -37,7 +37,7 @@ func (n *Node) setMeta(m *Meta, name string) {
 	if n.el.Name == "" {
 		n.el.Name = name
 	}
-	const own = style.Hover | style.Active | style.Focus | style.FocusVisible | style.FocusWithin | style.Disabled
+	const own = style.Hover | style.Active | style.Focus | style.FocusVisible | style.FocusWithin | style.Disabled | style.Dragging | style.DropReady | style.DropOver
 	n.el.State = n.el.State&own | m.State&^own
 	if n.box != nil && n.box.Disabled {
 		n.el.State |= style.Disabled

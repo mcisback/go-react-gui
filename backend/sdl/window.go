@@ -41,6 +41,9 @@ type window struct {
 	x, y   float64 // pointer
 	held   uint8   // mouse buttons
 
+	dropX, dropY float64  // where files of another application are
+	dropped      []string // files so far
+
 	pixelW, pixelH int32
 	scale          float64 // physical pixels per logical unit
 	unit           float64 // SDL's window coordinates per logical unit
@@ -68,6 +71,7 @@ type texture struct {
 var (
 	_ backend.Host         = (*window)(nil)
 	_ backend.WindowOpener = (*window)(nil)
+	_ backend.WindowFinder = (*window)(nil)
 	_ backend.Dialogs      = (*window)(nil)
 	_ backend.Clipboard    = (*window)(nil)
 	_ backend.TextInput    = (*window)(nil)
@@ -495,6 +499,54 @@ func (w *window) origin() (x, y int32) {
 	var r rect
 	api.GetDisplayBounds(api.GetDisplayForWindow(w.ptr), &r)
 	return r.x, r.y
+}
+
+// place returns the position of the window on the desktop, in SDL's coordinates.
+func (w *window) place() (x, y float64) {
+	for ; w != nil; w = w.parent {
+		var wx, wy int32
+		api.GetWindowPosition(w.ptr, &wx, &wy)
+		x, y = x+float64(wx), y+float64(wy)
+		if !w.options.Popup {
+			break
+		}
+	}
+	return x, y
+}
+
+// WindowAt implements backend.WindowFinder.
+func (w *window) WindowAt(x, y float64) (backend.Host, float64, float64) {
+	if w.loop.secret {
+		return nil, 0, 0
+	}
+	ox, oy := w.place()
+	at := func(o *window) (float64, float64, bool) {
+		if o.closing || o.options.Passive || api.GetWindowFlags(o.ptr)&(windowHidden|windowMinimized) != 0 {
+			return 0, 0, false
+		}
+		px, py := o.place()
+		var ww, wh int32
+		api.GetWindowSize(o.ptr, &ww, &wh)
+		hx, hy := ox+x*w.unit-px, oy+y*w.unit-py
+		return hx / o.unit, hy / o.unit, hx >= 0 && hy >= 0 && hx < float64(ww) && hy < float64(wh)
+	}
+	// Popups are above everything. Of the others, this window has just been clicked, so it is in
+	// front. Nothing tells the order of the rest; those opened last are the best guess.
+	for _, popup := range []bool{true, false} {
+		if !popup {
+			if hx, hy, ok := at(w); ok {
+				return w, hx, hy
+			}
+		}
+		for _, o := range slices.Backward(w.loop.windows) {
+			if o.options.Popup == popup {
+				if hx, hy, ok := at(o); ok {
+					return o, hx, hy
+				}
+			}
+		}
+	}
+	return nil, 0, 0
 }
 
 // Position implements backend.Window.

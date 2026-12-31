@@ -120,6 +120,7 @@ const (
 	CursorNotAllowed       = backend.CursorNotAllowed
 	CursorResizeHorizontal = backend.CursorResizeHorizontal
 	CursorResizeVertical   = backend.CursorResizeVertical
+	CursorMove             = backend.CursorMove
 )
 
 // Gradient is a linear gradient. The zero Gradient means "not set".

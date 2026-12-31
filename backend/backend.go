@@ -44,7 +44,7 @@ type Output struct {
 
 // Host is what a running backend offers to the application: one window and the
 // resources for drawing into it. It may additionally implement Clipboard, Capturer,
-// WindowOpener, Dialogs and TextInput.
+// WindowOpener, WindowFinder, Dialogs and TextInput.
 type Host interface {
 	Textures
 	Window
@@ -99,6 +99,15 @@ type WindowOpener interface {
 	// its own Application on the same UI thread. Its Start is called after the
 	// current frame.
 	OpenWindow(WindowOptions, Application) error
+}
+
+// WindowFinder is implemented by a Host that knows where the windows of the application are, so that
+// the user can drag something from one to another.
+type WindowFinder interface {
+	// WindowAt returns the topmost window of the application at a position of this one, which may
+	// be outside of it, and the position there. It returns nil if there is none, or if the system
+	// keeps secret where windows are. Popups that are Passive do not count.
+	WindowAt(x, y float64) (h Host, hx, hy float64)
 }
 
 // Dialogs is implemented by a Host whose backend reports the Dialogs capability.
@@ -234,6 +243,7 @@ type Capabilities struct {
 	SystemAppearance   bool // Input.Appearance is reported
 	CustomShaders      bool
 	Clipboard          bool // the Host is a Clipboard
+	FileDrop           bool // files dropped by other applications are reported
 	TextComposition    bool // text input through input method editors
 	MaxTextureSize     int  // longest side of a texture in pixels; 0 means no limit
 }

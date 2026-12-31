@@ -1,6 +1,8 @@
 package ebitengine
 
 import (
+	"io/fs"
+	"path"
 	"runtime"
 	"slices"
 	"time"
@@ -69,6 +71,12 @@ func (in *input) poll(scale float64, now time.Time) []backend.Event {
 			in.add(backend.Event{Kind: backend.EventPointerButton, Button: m.button, Down: down})
 		}
 	}
+	if paths := droppedFiles(ebiten.DroppedFiles()); len(paths) > 0 {
+		for _, p := range paths {
+			in.add(backend.Event{Kind: backend.EventDropFile, Text: p})
+		}
+		in.add(backend.Event{Kind: backend.EventDrop, X: x, Y: y})
+	}
 	if dx, dy := ebiten.Wheel(); dx != 0 || dy != 0 {
 		in.add(backend.Event{Kind: backend.EventScroll, DX: -dx * scrollUnit(), DY: -dy * scrollUnit()})
 	}
@@ -77,6 +85,37 @@ func (in *input) poll(scale float64, now time.Time) []backend.Event {
 		in.events = insertText(in.events, string(in.runes))
 	}
 	return in.events
+}
+
+// droppedFiles returns the paths of the files and folders that the user dropped on the window.
+//
+// Ebitengine puts them into a file system that begins at the folder which contains all of them. If they
+// come from several folders, for example from the results of a search, it also contains the folders
+// between, which were not dropped themselves. Those are made up, so the system knows nothing about them.
+func droppedFiles(dropped fs.FS) (paths []string) {
+	if dropped == nil {
+		return nil
+	}
+	var visit func(folder string)
+	visit = func(folder string) {
+		entries, _ := fs.ReadDir(dropped, folder)
+		for _, e := range entries {
+			file, ok := e.(ebiten.AbsPather)
+			if !ok {
+				continue
+			}
+			name := path.Join(folder, e.Name())
+			if e.IsDir() {
+				if info, err := fs.Stat(dropped, name); err == nil && info.Sys() == nil {
+					visit(name)
+					continue
+				}
+			}
+			paths = append(paths, file.AbsPath())
+		}
+	}
+	visit(".")
+	return paths
 }
 
 // insertText adds entered text to the events of a frame. Ebitengine does not tell in which

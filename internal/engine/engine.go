@@ -32,6 +32,8 @@ type Config struct {
 	Context *scene.Context
 	// Main will refer to the main window.
 	Main *Handle
+	// Preview wraps what follows the pointer while the user drags something, in a box.
+	Preview func(content runtime.Node) runtime.Node
 }
 
 // Engine owns the component tree and all views.
@@ -44,6 +46,7 @@ type Engine struct {
 	main    *View
 	system  backend.Appearance
 	views   []*View // of the portals, in the order of their creation
+	drag    *drag   // nil unless the user drags something
 }
 
 // New returns the application for the main window. The components are mounted when
@@ -137,6 +140,7 @@ func (e *Engine) syncViews() {
 		v.refresh()
 		v.scene.UpdateLayout()
 	}
+	e.drag.update()
 }
 
 // animate advances the animations of all windows, so that they stay in step.

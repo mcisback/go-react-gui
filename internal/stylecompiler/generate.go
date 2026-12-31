@@ -32,7 +32,7 @@ var constants = map[reflect.Type][]string{
 	reflect.TypeFor[style.Layer](): {"LayerTheme", "LayerApp"},
 }
 
-var stateNames = []string{"Hover", "Active", "Focus", "FocusVisible", "FocusWithin", "Disabled", "Checked", "Selected", "Indeterminate", "Invalid", "ReadOnly"}
+var stateNames = []string{"Hover", "Active", "Focus", "FocusVisible", "FocusWithin", "Disabled", "Checked", "Selected", "Indeterminate", "Invalid", "ReadOnly", "Dragging", "DropReady", "DropOver"}
 
 // propIdent returns the name of the constant for a property.
 func propIdent(p style.Prop) string {

@@ -136,12 +136,7 @@ func (s *Scene) focusPath() (path []*Node) {
 // moves the focus, and Enter and Space click the focused box. It reports whether
 // a handler stopped the event.
 func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (stopped bool) {
-	s.host.mods = mods
-	if !down {
-		s.host.mods &^= modifierOf(k)
-	} else {
-		s.host.mods |= modifierOf(k)
-	}
+	s.host.NoteKey(k, down, mods)
 	e := &KeyEvent{Key: k, Mods: mods, Repeat: repeat}
 	if !down {
 		bubble(s, s.focusPath(), e, func(b *BoxProps) func(*KeyEvent) { return b.OnKeyUp })
@@ -218,6 +213,14 @@ func modifierOf(k backend.Key) backend.Modifiers {
 		return backend.ModMeta
 	}
 	return 0
+}
+
+// NoteKey keeps in mind which modifiers are held.
+func (h *Host) NoteKey(k backend.Key, down bool, mods backend.Modifiers) {
+	h.mods = mods | modifierOf(k)
+	if !down {
+		h.mods = mods &^ modifierOf(k)
+	}
 }
 
 // ForgetKeys notes that key events may have been missed.

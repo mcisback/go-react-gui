@@ -93,3 +93,14 @@ scroll::part(thumb) {
   border-radius: 3px;
   background-color: var(--muted-foreground);
 }
+
+// Dragging. The outline is inside, so that nothing around it cuts it off.
+:dragging { opacity: 0.45; }
+:drop-over { outline: 2px solid var(--ring, currentColor); outline-offset: -2px; }
+
+dragpreview {
+  padding: 6px 10px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 6px;
+  background-color: var(--background);
+}

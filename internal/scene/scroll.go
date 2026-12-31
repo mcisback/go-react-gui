@@ -88,6 +88,7 @@ func (s *Scroller) Set(x, y float64) bool {
 	s.place()
 	if sc := s.node.Scene(); sc != nil {
 		sc.paintDirty, sc.hoverStale = true, true
+		sc.moves++
 	}
 	return true
 }

@@ -1312,6 +1312,85 @@ var DefaultStyles = &style.Sheet{Name: "default.scss", Rules: []style.Rule{
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--danger-text", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--danger"}}}},
 	}},
+	{Selectors: []style.Selector{{{Name: "list", Part: "dropline"}}, {{Name: "tree", Part: "dropline"}}, {{Name: "datagrid", Part: "dropline"}}, {{Name: "sortable", Part: "dropline"}}}, Decls: []style.Decl{
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--primary", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+	}},
+	{Selectors: []style.Selector{{{Name: "tree", Part: "row", PartClasses: []string{"into"}}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface-hover"}}}},
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: -2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "sortable"}}}, Decls: []style.Decl{
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 24}},
+	}},
+	{Selectors: []style.Selector{{{Name: "sortable", States: style.DropOver}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindNumber}},
+	}},
+	{Selectors: []style.Selector{{{Name: "sortable", Part: "item"}}}, Decls: []style.Decl{
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "sortable", Part: "item", PartStates: style.FocusVisible}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: 2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "dragpreview"}}}, Decls: []style.Decl{
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
+		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 6, Blur: 20, Color: style.Value{Kind: style.KindToken, Str: "--shadow-color", More: &style.More{Fallback: &style.Value{Kind: style.KindColor, RGBA: 0x00000033}}}}}}}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop"}}}, Decls: []style.Decl{
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.JustifyContent, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 4}},
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 20}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 20}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 20}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 20}},
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindToken, Str: "--radius"}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", States: style.FocusVisible}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: 2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", States: style.Hover}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", States: style.DropReady}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", States: style.DropOver}}}, Decls: []style.Decl{
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--primary"}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--surface-hover"}}}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", States: style.Disabled}}}, Decls: []style.Decl{
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.45}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 5}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", Part: "icon"}}}, Decls: []style.Decl{
+		{Prop: style.MarginBottom, Value: style.Value{Kind: style.KindPx, Num: 4}},
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", Part: "text"}}}, Decls: []style.Decl{
+		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
+		{Prop: style.TextAlign, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", Part: "hint"}}}, Decls: []style.Decl{
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.9}},
+		{Prop: style.TextAlign, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "filedrop", Part: "problem"}}}, Decls: []style.Decl{
+		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--danger-text", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--danger"}}}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.9}},
+		{Prop: style.TextAlign, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+	}},
 	{Selectors: []style.Selector{{{Name: "chart"}}, {{Name: "pie"}}, {{Name: "heatmap"}}}, Decls: []style.Decl{
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 4}},
@@ -1535,6 +1614,24 @@ var DefaultStyles = &style.Sheet{Name: "default.scss", Rules: []style.Rule{
 		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 3}},
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--muted-foreground"}},
+	}},
+	{Selectors: []style.Selector{{{States: style.Dragging}}}, Decls: []style.Decl{
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.45}},
+	}},
+	{Selectors: []style.Selector{{{States: style.DropOver}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: -2}},
+	}},
+	{Selectors: []style.Selector{{{Name: "dragpreview"}}}, Decls: []style.Decl{
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},
 	}},
 	{Selectors: []style.Selector{{{Name: "window"}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--background"}},

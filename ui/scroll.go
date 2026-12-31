@@ -41,6 +41,12 @@ func (h *ScrollHandle) View() (width, height float64) { return h.s.View() }
 // ScrollTo scrolls to a position, or as far as possible. It reports whether anything moved.
 func (h *ScrollHandle) ScrollTo(x, y float64) bool { return h.s.Set(x, y) }
 
+// ContentAt converts a position in the window, such as WindowX and WindowY of an event, to one in
+// the content, of which only a part is visible.
+func (h *ScrollHandle) ContentAt(windowX, windowY float64) (x, y float64) {
+	return h.s.Contents(windowX, windowY)
+}
+
 // Reveal scrolls as little as necessary to show the content from one height to another. That
 // happens after the next update, so it also works for something that was just added.
 func (h *ScrollHandle) Reveal(from, to float64) { h.s.Reveal(from, to) }

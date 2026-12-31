@@ -53,14 +53,15 @@ type TextEvent struct {
 func (p *propagation) locate(*Scene, *Node) {}
 
 func (e *PointerEvent) locate(s *Scene, n *Node) {
-	e.position = s.positionIn(n)
+	e.position = positionIn(n, s.pointer.x, s.pointer.y)
 	e.Mods = s.host.mods
 	e.Width, e.Height = n.Layout.Rect.W, n.Layout.Rect.H
 }
-func (e *ScrollEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) }
+func (e *ScrollEvent) locate(s *Scene, n *Node) { e.position = positionIn(n, s.pointer.x, s.pointer.y) }
 
-func (s *Scene) positionIn(n *Node) position {
-	p := position{WindowX: s.pointer.x, WindowY: s.pointer.y}
+// positionIn describes a position in the window as seen from a node.
+func positionIn(n *Node, x, y float64) position {
+	p := position{WindowX: x, WindowY: y}
 	var path []*Node
 	for ; n != nil; n = n.parent {
 		path = append(path, n)
@@ -78,15 +79,17 @@ type event interface {
 	isStopped() bool
 }
 
-// bubble delivers an event to a node and the ones around it, innermost first.
-func bubble[E event](s *Scene, path []*Node, e E, handler func(*BoxProps) func(E)) {
-	for _, n := range path {
+// bubble delivers an event to a node and the ones around it, innermost first. It returns those
+// that it reached.
+func bubble[E event](s *Scene, path []*Node, e E, handler func(*BoxProps) func(E)) (reached []*Node) {
+	for i, n := range path {
 		call(s, n, e, handler)
 		// A disabled box swallows events instead of passing them on.
 		if e.isStopped() || (n.box != nil && n.box.Disabled) {
-			return
+			return path[:i+1]
 		}
 	}
+	return path
 }
 
 func call[E event](s *Scene, n *Node, e E, handler func(*BoxProps) func(E)) {

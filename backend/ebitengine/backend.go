@@ -50,6 +50,7 @@ func (b *Backend) Capabilities() backend.Capabilities {
 		WindowTransparency: true,
 		SystemAppearance:   true,
 		Clipboard:          true,
+		FileDrop:           true,
 		MaxTextureSize:     maxTextureSize,
 	}
 }
@@ -236,6 +237,7 @@ var cursors = [...]ebiten.CursorShapeType{
 	backend.CursorNotAllowed:       ebiten.CursorShapeNotAllowed,
 	backend.CursorResizeHorizontal: ebiten.CursorShapeEWResize,
 	backend.CursorResizeVertical:   ebiten.CursorShapeNSResize,
+	backend.CursorMove:             ebiten.CursorShapeMove,
 }
 
 // quietFrames is how long the window keeps its regular frame rate after the

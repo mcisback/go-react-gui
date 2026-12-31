@@ -673,6 +673,7 @@ var keywords = map[style.Prop]map[string]float32{
 		"text": float32(backend.CursorText), "crosshair": float32(backend.CursorCrosshair), "not-allowed": float32(backend.CursorNotAllowed),
 		"ew-resize": float32(backend.CursorResizeHorizontal), "col-resize": float32(backend.CursorResizeHorizontal),
 		"ns-resize": float32(backend.CursorResizeVertical), "row-resize": float32(backend.CursorResizeVertical),
+		"move": float32(backend.CursorMove),
 	},
 }
 

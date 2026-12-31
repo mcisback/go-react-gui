@@ -52,6 +52,17 @@ const (
 	// EventFocusLost: none of the application's windows has the keyboard focus
 	// anymore.
 	EventFocusLost
+	// EventDragOver: the user drags files of another application over the window. The
+	// pointer is at X, Y. What the files are is not known yet.
+	EventDragOver
+	// EventDragLeave: these files are not over the window anymore, and were not dropped.
+	EventDragLeave
+	// EventDropFile: Text is the path of a file or folder that was dropped on the window. For
+	// several of them, there are several events. EventDrop follows.
+	EventDropFile
+	// EventDrop: the files of the events before were dropped at X, Y. Some backends report
+	// this without an EventDragOver before.
+	EventDrop
 )
 
 // Event is one input event. It is a plain value, so that a frame's events fit
@@ -112,6 +123,7 @@ const (
 	CursorNotAllowed
 	CursorResizeHorizontal
 	CursorResizeVertical
+	CursorMove // something is being dragged
 )
 
 // Key is a key identified by its position on a US keyboard, whatever the active

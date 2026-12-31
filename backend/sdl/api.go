@@ -59,12 +59,16 @@ const (
 	evMouseDown           = 0x401
 	evMouseUp             = 0x402
 	evMouseWheel          = 0x403
+	evDropFile            = 0x1000
+	evDropComplete        = 0x1003
+	evDropPosition        = 0x1004
 	evRenderTargetsReset  = 0x2000
 	evRenderDeviceReset   = 0x2001
 	evRenderDeviceLost    = 0x2002
 	evUser                = 0x8000
 	windowFullscreen      = 0x1
 	windowHidden          = 0x8
+	windowMinimized       = 0x40
 	windowResizable       = 0x20
 	windowHighDensity     = 0x2000
 	windowTooltip         = 0x40000
@@ -85,7 +89,7 @@ const (
 	messageInfo           = 0x40
 	messageButtonDefault  = 1
 	messageButtonEscape   = 2
-	cursorCount           = 8
+	cursorCount           = 9
 	hintNoSignalHandlers  = "SDL_NO_SIGNAL_HANDLERS"
 	hintActivateShown     = "SDL_WINDOW_ACTIVATE_WHEN_SHOWN"
 	hintForceRaise        = "SDL_FORCE_RAISEWINDOW" // Windows
@@ -165,6 +169,7 @@ var api struct {
 	GetWindowPosition        func(w windowPtr, x, y *int32) bool
 	SetWindowFullscreen      func(w windowPtr, on bool) bool
 	GetWindowFlags           func(w windowPtr) uint64
+	GetCurrentVideoDriver    func() string
 	SetWindowParent          func(w, parent windowPtr) bool
 	SetWindowModal           func(w windowPtr, on bool) bool
 	GetWindowDisplayScale    func(w windowPtr) float32
@@ -244,6 +249,7 @@ func functions() map[string]any {
 		"GetWindowPosition":        &api.GetWindowPosition,
 		"SetWindowFullscreen":      &api.SetWindowFullscreen,
 		"GetWindowFlags":           &api.GetWindowFlags,
+		"GetCurrentVideoDriver":    &api.GetCurrentVideoDriver,
 		"SetWindowParent":          &api.SetWindowParent,
 		"SetWindowModal":           &api.SetWindowModal,
 		"GetWindowDisplayScale":    &api.GetWindowDisplayScale,

@@ -69,6 +69,9 @@ const (
 	Indeterminate
 	Invalid
 	ReadOnly
+	Dragging  // the user drags it
+	DropReady // what the user drags can be dropped here
+	DropOver  // and it is over this element
 )
 
 // Media is a media query list; it holds if any of its queries does.
