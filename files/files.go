@@ -339,7 +339,12 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 					return ""
 				}
 				return FormatSize(e.Size)
-			}, Compare: folders(widgets.By(func(e Entry) int64 { return e.Size }))},
+			}, Compare: folders(widgets.By(func(e Entry) int64 {
+				if e.Folder {
+					return 0 // the size that some systems report says nothing about the content
+				}
+				return e.Size
+			}))},
 			{Title: "Kind", Width: 90, Value: kindOf, Compare: folders(widgets.By(kindOf))},
 			{Title: "Modified", Width: 150, Value: func(e Entry) string { return e.Modified.Format("2006-01-02 15:04") }, Compare: folders(func(a, b Entry) int { return a.Modified.Compare(b.Modified) })},
 		},

@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -219,4 +220,19 @@ func TestFormatSize(t *testing.T) {
 			t.Errorf("%d is %q, want %q", n, got, want)
 		}
 	}
+}
+
+func TestFoldersAreNotSortedBySize(t *testing.T) {
+	// macOS reports different sizes for folders, Linux usually the same.
+	read := func(string) ([]Entry, error) {
+		return []Entry{{Path: "/a", Name: "a", Folder: true, Size: 300}, {Path: "/b", Name: "b", Folder: true, Size: 100}, {Path: "/c.x", Name: "c.x", Size: 9}, {Path: "/d.x", Name: "d.x", Size: 5}}, nil
+	}
+	run(t, func(ctx ui.Context) ui.Node { return Explorer(ExplorerProps{Default: "/", Read: read}) }, func(w window) {
+		w.waits("4 items")
+		w.Click("Size")
+		w.Frame()
+		if y := []float64{w.Find("a").Y, w.Find("b").Y, w.Find("d.x").Y, w.Find("c.x").Y}; !slices.IsSorted(y) {
+			t.Errorf("wrong order: %q", w.Text())
+		}
+	})
 }
