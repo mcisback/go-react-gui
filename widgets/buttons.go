@@ -111,7 +111,11 @@ func copyButton(ctx ui.Context, p CopyButtonProps) ui.Node {
 	if n > 0 {
 		i = icons.Check
 	}
-	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Classes: []string{"icon-button"}, OnClick: func() {
+	var classes []string
+	if p.Label == "" {
+		classes = []string{"icon-button"} // a square
+	}
+	return ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Classes: classes, OnClick: func() {
 		if window.WriteClipboard(p.Text) == nil {
 			copied.Set(n + 1)
 		}

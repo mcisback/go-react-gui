@@ -64,7 +64,7 @@ func preview(ctx ui.Context, e Entry) ui.Node {
 	case !c.done:
 		body = widgets.SkeletonText(5)
 	case c.err != nil:
-		body = widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Text: message(c.err)})
+		body = widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Text: message(c.err, "file")})
 	case c.picture != nil:
 		size := c.picture.Img.Bounds().Size()
 		// Large pictures get the available width, small ones keep their size.

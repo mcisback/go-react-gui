@@ -78,7 +78,7 @@ func (n *Node) lines(st *scratch, c Constraint) ([]geom.Rect, geom.Size) {
 				w = column*float64(span) + gap*float64(span-1)
 			} else {
 				cc, lim := n.childConstraint(ch, Constraint{W: c.W, H: inf}, knownW, inf)
-				if b, ok := ch.Style.Basis.resolve(knownW); ok {
+				if b, ok := ch.Style.basis(true).resolve(knownW); ok {
 					w = clamp(b, lim.minW, lim.maxW)
 				} else {
 					w = clamp(ch.measure(st, cc).W, lim.minW, lim.maxW)
@@ -87,7 +87,7 @@ func (n *Node) lines(st *scratch, c Constraint) ([]geom.Rect, geom.Size) {
 				if last > first && used+gap+w > c.W+0.01 {
 					break
 				}
-				grow += ch.Style.Grow
+				grow += ch.Style.grow(true)
 			}
 			if last > first {
 				used += gap
@@ -98,7 +98,7 @@ func (n *Node) lines(st *scratch, c Constraint) ([]geom.Rect, geom.Size) {
 		if free := c.W - used; columns <= 0 && grow > 0 && free > 0 && c.ExactW {
 			shift := 0.0
 			for i := first; i < last; i++ {
-				extra := free * kids[i].Style.Grow / grow
+				extra := free * kids[i].Style.grow(true) / grow
 				rects[i].X += shift
 				rects[i].W += extra
 				shift += extra

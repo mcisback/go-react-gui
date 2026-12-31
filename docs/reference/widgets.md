@@ -445,7 +445,7 @@ EmptyState explains why there is nothing to see, and what to do. Its name in sty
 func ErrorText(s string) ui.Node
 ```
 
-ErrorText shows a problem next to where it occurred. Its class is "error".
+ErrorText shows a problem next to where it occurred, and nothing if s is empty. Its class is "error".
 
 ### Field
 

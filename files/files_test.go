@@ -236,3 +236,10 @@ func TestFoldersAreNotSortedBySize(t *testing.T) {
 		}
 	})
 }
+
+func TestPreviewOfMissingFile(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "gone.txt")
+	run(t, func(ctx ui.Context) ui.Node { return Preview(Entry{Path: missing, Name: "gone.txt"}) }, func(w window) {
+		w.waits("This file does not exist anymore.")
+	})
+}

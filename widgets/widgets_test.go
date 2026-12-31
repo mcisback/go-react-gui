@@ -991,3 +991,45 @@ func TestLongBreadcrumbShowsItsEnd(t *testing.T) {
 		}
 	})
 }
+
+// Themes let collections fill the free space, with "flex: 1 1 0". A height given in Go has priority.
+func TestExplicitHeight(t *testing.T) {
+	grid := func(style ui.Style) ui.Node {
+		return DataGrid(DataGridProps[string, string]{
+			Rows: []string{"first", "second"}, Key: func(s string) string { return s }, Style: style,
+			Columns: []Column[string]{{Title: "Text", Value: func(s string) string { return s }}},
+		})
+	}
+	for _, grow := range []float64{0, 1} {
+		run(t, func(ctx ui.Context) ui.Node {
+			return ui.Column(ui.StackProps{Grow: grow}, grid(ui.Style{Height: ui.Px(120)}), ui.Text("below"))
+		}, func(w window) {
+			w.sees("grid", "Text|first|second|below")
+			if y := w.Find("below").Y; y < 118 || y > 130 {
+				t.Errorf("grow %v: the grid ends at %v", grow, y)
+			}
+		})
+	}
+	// The width in a column, or an own Grow, change nothing about filling the space.
+	for _, style := range []ui.Style{{Width: ui.Px(300)}, {Height: ui.Px(120), Grow: 1}} {
+		run(t, func(ctx ui.Context) ui.Node {
+			return ui.Column(ui.StackProps{Grow: 1}, grid(style), ui.Text("below"))
+		}, func(w window) {
+			if y := w.Find("below").Y; y < 500 {
+				t.Errorf("%+v: the grid ends at %v", style, y)
+			}
+		})
+	}
+}
+
+func TestSmallThings(t *testing.T) {
+	run(t, func(ctx ui.Context) ui.Node {
+		return page(ErrorText(""), CopyButton(CopyButtonProps{Text: "x", Label: "Copy the link"}))
+	}, func(w window) {
+		w.sees("label", "Copy the link")
+		// On one line, and without a gap for the empty text above.
+		if r := w.Find("Copy the link"); r.H > 25 || r.Y > 40 {
+			t.Errorf("label at %v", r)
+		}
+	})
+}

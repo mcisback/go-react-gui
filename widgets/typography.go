@@ -19,8 +19,14 @@ func Caption(s string) ui.Node { return text("small muted", s) }
 // Label shows the title of a control. Its class is "label".
 func Label(s string) ui.Node { return text("label", s) }
 
-// ErrorText shows a problem next to where it occurred. Its class is "error".
-func ErrorText(s string) ui.Node { return text("error small", s) }
+// ErrorText shows a problem next to where it occurred, and nothing if s is empty. Its class is
+// "error".
+func ErrorText(s string) ui.Node {
+	if s == "" {
+		return nil
+	}
+	return text("error small", s)
+}
 
 // Truncated shows at most some lines of a text, with an ellipsis if there is more.
 func Truncated(s string, lines int) ui.Node {

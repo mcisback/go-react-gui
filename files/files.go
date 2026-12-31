@@ -112,13 +112,13 @@ func kindOf(e Entry) string {
 	return "File"
 }
 
-// message explains an error without the technical details.
-func message(err error) string {
+// message explains an error about a "file" or "folder" without the technical details.
+func message(err error, what string) string {
 	switch {
 	case errors.Is(err, fs.ErrPermission):
-		return "You are not allowed to see this folder."
+		return "You are not allowed to see this " + what + "."
 	case errors.Is(err, fs.ErrNotExist):
-		return "This folder does not exist anymore."
+		return "This " + what + " does not exist anymore."
 	}
 	return err.Error()
 }
@@ -364,7 +364,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	grid.Empty = widgets.EmptyState(empty)
 	if r.err != nil {
 		grid.Rows = nil
-		grid.Empty = widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.AlertTriangle, Title: "The folder cannot be shown", Text: message(r.err),
+		grid.Empty = widgets.EmptyState(widgets.EmptyStateProps{Icon: icons.AlertTriangle, Title: "The folder cannot be shown", Text: message(r.err, "folder"),
 			Action: ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Text: "Try again", OnClick: refresh})})
 	}
 	status := fmt.Sprint(len(grid.Rows), " items")

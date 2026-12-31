@@ -340,6 +340,9 @@ func mergeLayout(a, b layout.Style) layout.Style {
 	set(&a.Bottom, b.Bottom)
 	set(&a.Left, b.Left)
 	set(&a.ScrollX, b.ScrollX)
+	var none layout.Dimension
+	a.Set.Width, a.Set.Height = b.Width != none, b.Height != none
+	a.Set.Basis, a.Set.Grow = b.Basis != none, b.Grow != 0
 	return a
 }
 

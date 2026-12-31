@@ -3,6 +3,7 @@ package charts
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/mcisback/go-react-gui/ui"
 )
@@ -208,7 +209,13 @@ func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 	}
 	format := p.Format
 	if format == nil {
-		format = func(v float64) string { return FormatNumber(v, (hi-lo)/1000) }
+		step := 1.0 // for whole numbers
+		for _, row := range p.Values {
+			if slices.ContainsFunc(row, func(v float64) bool { return v == v && v != math.Trunc(v) }) {
+				step = (hi - lo) / 1000
+			}
+		}
+		format = func(v float64) string { return FormatNumber(v, step) }
 	}
 	find := func(x, y float64) [2]int {
 		r := plot.Current

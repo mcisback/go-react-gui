@@ -273,3 +273,17 @@ func BenchmarkMillionValues(b *testing.B) {
 		})
 	}
 }
+
+func TestHeatmapNumbers(t *testing.T) {
+	for want, values := range map[string][][]float64{"a|b|c|1|20": {{1, 20, math.NaN()}}, "a|b|c|1.50|20.00": {{1.5, 20, math.NaN()}}} {
+		run(t, func(ctx ui.Context) ui.Node {
+			return Heatmap(HeatmapProps{Rows: []string{"r"}, Columns: []string{"a", "b", "c"}, Values: values, Numbers: true, Style: ui.Style{Height: ui.Px(200)}})
+		}, func(w *headless.Window) {
+			for _, part := range strings.Split(want, "|") {
+				if !strings.Contains("|"+w.Text()+"|", "|"+part+"|") {
+					t.Errorf("%q is missing: %q", part, w.Text())
+				}
+			}
+		})
+	}
+}

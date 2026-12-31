@@ -81,6 +81,10 @@ return ui.Row(ui.StackProps{Gap: 16},
 **Missing space** is taken only from children with `Shrink`. The default is 0, so buttons never
 collapse. Text is the exception: in a row it gives way and wraps.
 
+**A size given in Go** in the direction of the parent, such as `Style: ui.Style{Height: ui.Px(200)}` in a column, is exactly that
+size. Stylesheets, also those of the themes, then do not make the element larger or smaller. Lists and tables, for example, normally
+fill the free space.
+
 What still does not fit is drawn beyond the edge, unless the box has `Clip: true`.
 
 ## Alignment

@@ -115,6 +115,9 @@ type Style struct {
 	Basis  Dimension // main-axis size before growing and shrinking
 	Grow   float64
 	Shrink float64
+	// Set tells which of the values above were given for this element itself. Its Width or Height
+	// has priority over a Basis and Grow that come from a stylesheet for all elements of the kind.
+	Set struct{ Width, Height, Basis, Grow bool }
 
 	// Wrap starts another line when a Row is full. Columns arranges the children in a
 	// grid with columns of equal width instead, and MinColumn in as many of them as fit
@@ -289,6 +292,23 @@ func (n *Node) contentSize(st *scratch, c Constraint) geom.Size {
 	return axes(row, main, cross)
 }
 
+// sized reports whether the element itself has a size along the direction of its parent.
+func (s *Style) sized(row bool) bool { return row && s.Set.Width || !row && s.Set.Height }
+
+func (s *Style) basis(row bool) Dimension {
+	if s.sized(row) && !s.Set.Basis {
+		return Dimension{}
+	}
+	return s.Basis
+}
+
+func (s *Style) grow(row bool) float64 {
+	if s.sized(row) && !s.Set.Grow {
+		return 0
+	}
+	return s.Grow
+}
+
 func (n *Node) gaps(count int) float64 { return n.Style.Gap * float64(max(0, count-1)) }
 
 // axes builds a Size from main- and cross-axis lengths.
@@ -354,7 +374,7 @@ func (n *Node) flex(st *scratch, c Constraint) []item {
 			it.minMain, it.maxMain = lim.minH, lim.maxH
 		}
 		knownMain, _ := split(row, geom.Size{W: knownW, H: knownH})
-		if b, ok := ch.Style.Basis.resolve(knownMain); ok {
+		if b, ok := ch.Style.basis(row).resolve(knownMain); ok {
 			it.basis = b
 		} else {
 			it.basis, _ = split(row, ch.measure(st, cc))
@@ -423,6 +443,7 @@ func (n *Node) childConstraint(ch *Node, c Constraint, knownW, knownH float64) (
 // distribute grows or shrinks items to fill avail, honoring minimum and maximum
 // sizes. Items that hit a limit are frozen and the rest is redistributed.
 func (n *Node) distribute(kids []*Node, items []item, avail float64) {
+	row := n.Style.Direction == Row
 	used := n.gaps(len(items))
 	for i := range items {
 		used += items[i].main + items[i].marginMain
@@ -430,7 +451,7 @@ func (n *Node) distribute(kids []*Node, items []item, avail float64) {
 	grow := used < avail
 	weight := func(i int) float64 {
 		if grow {
-			return kids[i].Style.Grow
+			return kids[i].Style.grow(row)
 		}
 		return kids[i].Style.Shrink * items[i].basis
 	}
@@ -452,7 +473,7 @@ func (n *Node) distribute(kids []*Node, items []item, avail float64) {
 			free -= it.basis
 			weights += weight(i)
 			if grow {
-				factors += kids[i].Style.Grow
+				factors += kids[i].Style.grow(row)
 			} else {
 				factors += kids[i].Style.Shrink
 			}
