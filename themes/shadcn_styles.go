@@ -336,7 +336,7 @@ var ShadcnStyles = &style.Sheet{Name: "shadcn.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Name: "drawer", Classes: []string{"left"}}}}, Decls: []style.Decl{
 		{Prop: style.AnimationProp, Value: style.Value{Kind: style.KindAnimation, More: &style.More{Animations: []style.Animation{{Name: "from-left", Duration: 180, Easing: style.Easing{X2: 0.58, Y2: 1}, Iterations: 1}}}}},
 	}},
-	{Selectors: []style.Selector{{{Classes: []string{"body"}}}}, Decls: []style.Decl{
+	{Selectors: []style.Selector{{{Name: "drawer"}, {Classes: []string{"body"}}}}, Decls: []style.Decl{
 		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
 		{Prop: style.FlexShrink, Value: style.Value{Kind: style.KindNumber, Num: 1}},
 		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
@@ -765,9 +765,6 @@ var ShadcnStyles = &style.Sheet{Name: "shadcn.scss", Rules: []style.Rule{
 	}},
 	{Selectors: []style.Selector{{{Classes: []string{"stat"}, Part: "change", PartClasses: []string{"danger"}}}}, Decls: []style.Decl{
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--danger-text", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--danger"}}}},
-	}},
-	{Selectors: []style.Selector{{{Classes: []string{"success"}}}, {{Classes: []string{"danger"}}}}, Decls: []style.Decl{
-		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 2}},
 	}},
 	{Selectors: []style.Selector{{{Name: "groupbox"}}}, Decls: []style.Decl{
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
@@ -1314,9 +1311,6 @@ var ShadcnStyles = &style.Sheet{Name: "shadcn.scss", Rules: []style.Rule{
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--danger-text", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--danger"}}}},
-	}},
-	{Selectors: []style.Selector{{{Classes: []string{"panel"}}}}, Decls: []style.Decl{
-		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
 	}},
 	{Selectors: []style.Selector{{{Name: "chart"}}, {{Name: "pie"}}, {{Name: "heatmap"}}}, Decls: []style.Decl{
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 10}},

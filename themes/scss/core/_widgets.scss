@@ -143,7 +143,7 @@ drawer.right { animation: from-right 180ms ease-out; }
 drawer.left { animation: from-left 180ms ease-out; }
 @keyframes from-right { from { transform: translateX(60px); opacity: 0; } }
 @keyframes from-left { from { transform: translateX(-60px); opacity: 0; } }
-.body { flex: 1 1 0; }
+drawer .body { flex: 1 1 0; }
 
 popup.popover, popup.card {
   gap: 10px;
@@ -285,7 +285,6 @@ contextmenu { flex-grow: 1; }
 .stat::part(label), .stat::part(note), .stat::part(icon) { color: var(--muted-foreground); }
 .stat::part(value) { font-size: 1.7em; font-weight: 700; }
 .stat::part(change) { @include row(2px); font-weight: 600; font-size: 0.9em; &.success { color: var(--success-text, var(--foreground)); } &.danger { color: var(--danger-text, var(--danger)); } }
-.success, .danger { gap: 2px; }
 groupbox { gap: 6px; }
 groupbox::part(title) { font-weight: 600; }
 groupbox::part(body) { gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); }
@@ -417,7 +416,6 @@ datagrid::part(frozenrow) { flex-direction: row; align-items: stretch; &:selecte
 datagrid::part(cell) { flex-direction: row; align-items: center; padding: 0 10px; &:selected { background-color: var(--selected, var(--surface-hover)); } &.editing { background-color: var(--background); } }
 datagrid:focus-within::part(cell).current { outline: 1px solid var(--ring, currentColor); outline-offset: -1px; }
 datagrid::part(problem) { padding: 6px 10px; color: var(--danger-text, var(--danger)); }
-.panel { background-color: var(--card, var(--background)); }
 
 // Charts
 chart, pie, heatmap { gap: 10px; border-radius: 4px; @include ring(3px); }
