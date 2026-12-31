@@ -74,3 +74,9 @@ func TestAspectAndScrollX(t *testing.T) {
 	checkAll(t, "aspect", Style{}, 160, 500, []*Node{sized(1, 1, func(s *Style) { s.Aspect = 16.0 / 9 })}, geom.Rect{W: 160, H: 90})
 	checkAll(t, "scroll x", Style{ScrollX: true}, 100, 100, []*Node{sized(300, 10)}, geom.Rect{W: 300, H: 10})
 }
+
+func TestFit(t *testing.T) {
+	fit := func(s *Style) { s.Fit = true }
+	checkAll(t, "column", Style{}, 100, 50, []*Node{sized(20, 10, fit)}, geom.Rect{W: 20, H: 10})
+	checkAll(t, "row", Style{Direction: Row, Align: AlignCenter}, 100, 50, []*Node{sized(20, 10, fit)}, geom.Rect{Y: 20, W: 20, H: 10})
+}

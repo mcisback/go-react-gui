@@ -24,6 +24,8 @@ type PointerEvent struct {
 	position
 	Button        backend.MouseButton // for down, up and click
 	Width, Height float64             // size of the box whose handler is running
+	Mods          backend.Modifiers   // held, as far as the window knows
+	Clicks        int                 // for down: 2 for a double click, 3 for a triple click
 }
 
 // ScrollEvent describes a turn of the mouse wheel or a scroll gesture. DX and DY
@@ -52,6 +54,7 @@ func (p *propagation) locate(*Scene, *Node) {}
 
 func (e *PointerEvent) locate(s *Scene, n *Node) {
 	e.position = s.positionIn(n)
+	e.Mods = s.host.mods
 	e.Width, e.Height = n.Layout.Rect.W, n.Layout.Rect.H
 }
 func (e *ScrollEvent) locate(s *Scene, n *Node) { e.position = s.positionIn(n) }

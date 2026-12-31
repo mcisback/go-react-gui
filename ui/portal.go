@@ -95,6 +95,8 @@ type PopupProps struct {
 	// Persistent popups, such as notifications, react to the pointer, but leave the
 	// keyboard to the window and stay when the user clicks elsewhere.
 	Persistent bool
+	// Attached popups, such as submenus, stay when the user clicks into what they belong to.
+	Attached bool
 	// Inside draws the popup in the window even if the backend can do otherwise. Use it
 	// for what covers the window.
 	Inside bool
@@ -114,6 +116,6 @@ func Popup(p PopupProps, children ...Node) Node {
 	return runtime.Primitive(scene.PortalKind, &scene.PortalProps{
 		Mode: scene.PopupPortal, ID: p.ID, Classes: p.Classes, Placement: p.Placement, Gap: p.Gap,
 		MatchWidth: p.MatchWidth, Passive: p.Passive, OnClose: p.OnDismiss,
-		X: p.X, Y: p.Y, Inside: p.Inside, Persistent: p.Persistent,
+		X: p.X, Y: p.Y, Inside: p.Inside, Persistent: p.Persistent, Attached: p.Attached,
 	}, children)
 }

@@ -41,17 +41,9 @@ func (h *ScrollHandle) View() (width, height float64) { return h.s.View() }
 // ScrollTo scrolls to a position, or as far as possible. It reports whether anything moved.
 func (h *ScrollHandle) ScrollTo(x, y float64) bool { return h.s.Set(x, y) }
 
-// Reveal scrolls as little as necessary to show the content from one height to another.
-func (h *ScrollHandle) Reveal(from, to float64) {
-	x, y := h.Position()
-	_, view := h.View()
-	switch {
-	case from < y:
-		h.ScrollTo(x, from)
-	case to > y+view:
-		h.ScrollTo(x, to-view)
-	}
-}
+// Reveal scrolls as little as necessary to show the content from one height to another. That
+// happens after the next update, so it also works for something that was just added.
+func (h *ScrollHandle) Reveal(from, to float64) { h.s.Reveal(from, to) }
 
 // ScrollView shows its children from top to bottom in an area that scrolls if they do not
 // fit. Without a fixed height, it takes the free space of the Column around it. The mouse

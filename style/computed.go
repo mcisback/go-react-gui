@@ -32,6 +32,7 @@ type Computed struct {
 	Background  Color
 	Gradient    *backend.Gradient
 	BorderColor Color
+	SideColors  [4]Color // of Layout.Sides, beginning at the top, clockwise
 	Radius      float64
 	Shadows     []BoxShadow
 
@@ -92,7 +93,7 @@ func (c *Computed) setDefaults(e *Element) {
 	case "scroll":
 		l.Grow, l.Shrink = 1, 1
 	case "checkbox", "radio", "switch":
-		l.Direction, l.Align, l.AlignSelf = layout.Row, layout.AlignCenter, layout.AlignStart
+		l.Direction, l.Align, l.Fit = layout.Row, layout.AlignCenter, true
 	}
 }
 
@@ -165,6 +166,10 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 	case Gap:
 		l.Gap = length()
 	case Width:
+		if l.Fit = v.Kind == KindKeyword; l.Fit {
+			l.Width = layout.Dimension{}
+			break
+		}
 		l.Width = dimension()
 	case Height:
 		l.Height = dimension()
@@ -192,6 +197,22 @@ func (c *Computed) apply(p Prop, v Value, parent *Computed, missing func(string)
 		l.Margin.Bottom = length()
 	case MarginLeft:
 		l.Margin.Left = length()
+	case BorderTopWidth:
+		l.Sides.Top = length()
+	case BorderTopColor:
+		c.SideColors[0] = color(v)
+	case BorderRightWidth:
+		l.Sides.Right = length()
+	case BorderRightColor:
+		c.SideColors[1] = color(v)
+	case BorderBottomWidth:
+		l.Sides.Bottom = length()
+	case BorderBottomColor:
+		c.SideColors[2] = color(v)
+	case BorderLeftWidth:
+		l.Sides.Left = length()
+	case BorderLeftColor:
+		c.SideColors[3] = color(v)
 	case Position:
 		l.Absolute = v.Num == 1
 	case Top:
@@ -413,6 +434,14 @@ func lengthOf(l *layout.Style, p Prop) *float64 {
 		return &l.Border
 	case FlexGrow:
 		return &l.Grow
+	case BorderTopWidth:
+		return &l.Sides.Top
+	case BorderRightWidth:
+		return &l.Sides.Right
+	case BorderBottomWidth:
+		return &l.Sides.Bottom
+	case BorderLeftWidth:
+		return &l.Sides.Left
 	}
 	return nil
 }

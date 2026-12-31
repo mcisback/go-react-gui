@@ -3,6 +3,7 @@ package scene
 import (
 	"math"
 	"slices"
+	"time"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/style"
@@ -17,6 +18,10 @@ type pointerState struct {
 	pressed [3][]*Node
 	captor  int // index of the button that captured the pointer, or -1
 	held    bool
+
+	clicks  int // in quick succession at the same place
+	clicked time.Time
+	cx, cy  float64
 }
 
 // toLocal converts a position relative to the parent to one relative to the node,
@@ -133,7 +138,14 @@ func (s *Scene) PointerDown(b backend.MouseButton) {
 			n.setState(style.Active, n.el.State&style.Hover != 0)
 		}
 	}
-	bubble(s, p.pressed[b], &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
+	now := time.Now()
+	if b == backend.ButtonPrimary && now.Sub(p.clicked) < 400*time.Millisecond && math.Hypot(p.x-p.cx, p.y-p.cy) < 5 {
+		p.clicks++
+	} else {
+		p.clicks = 1
+	}
+	p.clicked, p.cx, p.cy = now, p.x, p.y
+	bubble(s, p.pressed[b], &PointerEvent{Button: b, Clicks: p.clicks}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
 }
 
 // PointerUp handles a button release. A click is delivered to the boxes that

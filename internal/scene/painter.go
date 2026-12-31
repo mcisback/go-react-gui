@@ -26,7 +26,9 @@ type Painter struct {
 }
 
 func (p *painter) custom(n *Node, r geom.Rect, in *inherited) {
-	c := &Painter{Width: r.W, Height: r.H, Color: in.color, p: p, n: n, r: r, in: in, pixel: 1 / p.canvas.scale}
+	// A copy, so that only boxes that draw themselves cost an allocation.
+	own := *in
+	c := &Painter{Width: r.W, Height: r.H, Color: in.color, p: p, n: n, r: r, in: &own, pixel: 1 / p.canvas.scale}
 	if m := in.matrix; m != nil {
 		c.pixel /= max(0.1, math.Sqrt(math.Abs(m.A*m.D-m.B*m.C)))
 	}
@@ -264,7 +266,7 @@ func (c *Painter) Stroke(path *Path, width float64, color backend.Color) {
 			c.strip(previous, first)
 			continue
 		}
-		if width > 2*c.pixel {
+		if half > rim {
 			c.cap(points[0], direction(points[1], points[0]), inner, outer, color, clear)
 			c.cap(points[n-1], direction(points[n-2], points[n-1]), inner, outer, color, clear)
 		}

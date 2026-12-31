@@ -131,7 +131,11 @@ func (p *parser) compound() (c style.Compound, err *problem) {
 			if n.kind != tokIdent {
 				return c, fail(n.at, "expected a class name")
 			}
-			c.Classes = append(c.Classes, n.text)
+			if c.Part != "" {
+				c.PartClasses = append(c.PartClasses, n.text)
+			} else {
+				c.Classes = append(c.Classes, n.text)
+			}
 		case t.kind == tokPunct && t.text == ":":
 			p.i++
 			if err := p.pseudo(&c); err != nil {

@@ -1,6 +1,8 @@
 // What every element needs to be usable, without any design. All built-in themes,
 // including the blank one, start from here.
 
+@use "widgets";
+
 $font-size: 14px !default;
 $line-height: 1.45 !default;
 $font-family: system-ui !default;

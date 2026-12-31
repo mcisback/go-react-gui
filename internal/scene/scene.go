@@ -193,6 +193,8 @@ type PortalProps struct {
 	// Persistent popups leave the keyboard to the window and stay when the user clicks
 	// elsewhere.
 	Persistent bool
+	// Attached popups stay when the user clicks into the popup or window that contains them.
+	Attached bool
 
 	// OnClose is called when the user wants to close the window or popup.
 	OnClose func()
@@ -264,6 +266,7 @@ type Host struct {
 	panics    func(phase string, v any)
 	scrollers []*Node
 	wanted    *Node                   // to be focused
+	mods      backend.Modifiers       // held during the last key event
 	follow    *Node                   // whose caret has to become visible
 	themes    map[*style.Theme]uint64 // in use, with the version seen last
 	system    style.Mode
@@ -281,12 +284,13 @@ func NewHost(f *text.Fonts, panics func(phase string, v any)) *Host {
 type Scene struct {
 	Root *Node
 
-	host       *Host
-	w, h       float64
-	paintDirty bool
-	hoverStale bool // the nodes under the pointer may have changed
-	pointer    pointerState
-	focus      focusState
+	host        *Host
+	w, h        float64
+	paintDirty  bool
+	scrollStale bool // a Scroller has to move
+	hoverStale  bool // the nodes under the pointer may have changed
+	pointer     pointerState
+	focus       focusState
 	animator
 }
 
@@ -546,6 +550,10 @@ func (s *Scene) UpdateLayout() (repaint bool) {
 		s.placeScrolled()
 		s.paintDirty = true
 		s.hoverStale = true // content may have moved under a resting pointer
+	}
+	if s.scrollStale {
+		s.scrollStale, s.hoverStale = false, true
+		s.placeScrolled()
 	}
 	s.revealCaret()
 	if s.hoverStale {

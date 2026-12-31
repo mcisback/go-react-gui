@@ -82,6 +82,9 @@ func focusable(n *Node) bool { return n.box != nil && n.box.Focusable && enabled
 func (s *Scene) focusFromPointer(path []*Node) {
 	i := slices.IndexFunc(path, focusable)
 	if i < 0 {
+		if s.anchor != nil {
+			return // in a dialog, the keyboard always has a place
+		}
 		s.setFocus(nil, false)
 		return
 	}
@@ -133,6 +136,12 @@ func (s *Scene) focusPath() (path []*Node) {
 // moves the focus, and Enter and Space click the focused box. It reports whether
 // a handler stopped the event.
 func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (stopped bool) {
+	s.host.mods = mods
+	if !down {
+		s.host.mods &^= modifierOf(k)
+	} else {
+		s.host.mods |= modifierOf(k)
+	}
 	e := &KeyEvent{Key: k, Mods: mods, Repeat: repeat}
 	if !down {
 		bubble(s, s.focusPath(), e, func(b *BoxProps) func(*KeyEvent) { return b.OnKeyUp })
@@ -194,3 +203,22 @@ func (s *Scene) Call(fn func()) {
 func (s *Scene) Text(t string) {
 	bubble(s, s.focusPath(), &TextEvent{Text: t}, func(b *BoxProps) func(*TextEvent) { return b.OnText })
 }
+
+// modifierOf returns the modifier that a key stands for. Backends differ in whether the
+// event of a modifier key already includes it.
+func modifierOf(k backend.Key) backend.Modifiers {
+	switch k {
+	case backend.KeyShiftLeft, backend.KeyShiftRight:
+		return backend.ModShift
+	case backend.KeyControlLeft, backend.KeyControlRight:
+		return backend.ModControl
+	case backend.KeyAltLeft, backend.KeyAltRight:
+		return backend.ModAlt
+	case backend.KeyMetaLeft, backend.KeyMetaRight:
+		return backend.ModMeta
+	}
+	return 0
+}
+
+// ForgetKeys notes that key events may have been missed.
+func (h *Host) ForgetKeys() { h.mods = 0 }

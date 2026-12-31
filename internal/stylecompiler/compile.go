@@ -251,14 +251,18 @@ func fontFamily(p *parser) (style.Value, *problem) {
 }
 
 var shorthands = map[string][]string{
-	"padding":      {"padding-top", "padding-right", "padding-bottom", "padding-left"},
-	"margin":       {"margin-top", "margin-right", "margin-bottom", "margin-left"},
-	"border":       {"border-width", "border-color"},
-	"outline":      {"outline-width", "outline-color"},
-	"background":   {"background-color", "background-image"},
-	"inset":        {"top", "right", "bottom", "left"},
-	"flex":         {"flex-grow", "flex-shrink", "flex-basis"},
-	"border-style": {},
+	"padding":       {"padding-top", "padding-right", "padding-bottom", "padding-left"},
+	"margin":        {"margin-top", "margin-right", "margin-bottom", "margin-left"},
+	"border":        {"border-width", "border-color"},
+	"border-top":    {"border-top-width", "border-top-color"},
+	"border-right":  {"border-right-width", "border-right-color"},
+	"border-bottom": {"border-bottom-width", "border-bottom-color"},
+	"border-left":   {"border-left-width", "border-left-color"},
+	"outline":       {"outline-width", "outline-color"},
+	"background":    {"background-color", "background-image"},
+	"inset":         {"top", "right", "bottom", "left"},
+	"flex":          {"flex-grow", "flex-shrink", "flex-basis"},
+	"border-style":  {},
 }
 
 func longhands(name string) []string {
@@ -326,7 +330,7 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 			out = append(out, style.Decl{Prop: style.PropByName(n), Value: sides[i]})
 		}
 		return out, nil
-	case "border", "outline":
+	case "border", "outline", "border-top", "border-right", "border-bottom", "border-left":
 		v, err := values()
 		if err != nil {
 			return nil, err
@@ -475,13 +479,16 @@ func parseDeclaration(name string, d declaration) ([]style.Decl, *problem) {
 		return one(prop, keyword(k), nil)
 	}
 	switch prop {
-	case style.BackgroundColor, style.BorderColor, style.OutlineColor, style.AccentColor, style.TextColor:
+	case style.BackgroundColor, style.BorderColor, style.OutlineColor, style.AccentColor, style.TextColor,
+		style.BorderTopColor, style.BorderRightColor, style.BorderBottomColor, style.BorderLeftColor:
 		if !isColor(v) {
 			return nil, invalid("a color")
 		}
 	case style.Width, style.Height, style.MinWidth, style.MinHeight, style.MaxWidth, style.MaxHeight, style.FlexBasis,
 		style.Top, style.Right, style.Bottom, style.Left:
-		if v.Kind == style.KindString && (v.Str == "auto" || v.Str == "none") {
+		if prop == style.Width && v.Kind == style.KindString && v.Str == "fit-content" {
+			v = keyword(1)
+		} else if v.Kind == style.KindString && (v.Str == "auto" || v.Str == "none") {
 			v = style.Value{}
 		} else if !isLength(v) && v.Kind != style.KindPercent {
 			return nil, invalid("a length, a percentage or auto")

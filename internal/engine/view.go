@@ -361,6 +361,7 @@ func (v *View) handle(ev *backend.Event) {
 		}
 		return
 	case backend.EventFocusLost:
+		v.engine.nodes.ForgetKeys()
 		v.engine.dismiss(func(p *View) bool { return p.window() == v.window() })
 		return
 	}
@@ -439,7 +440,7 @@ func (v *View) pressButton(ev *backend.Event) {
 	if v.target == nil {
 		// A press outside of a popup dismisses it and does nothing else, so that
 		// a button that toggles a popup can close it.
-		dismissed := v.engine.dismiss(func(p *View) bool { return !t.inside(p) })
+		dismissed := v.engine.dismiss(func(p *View) bool { return !t.inside(p) && !(p.parent == t && p.props().Attached) })
 		if dismissed {
 			return
 		}

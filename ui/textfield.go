@@ -367,7 +367,9 @@ func textField(ctx Context, p fieldProps) Node {
 				default:
 					l.anchor = l.caret + 1
 				}
-				l = l.clamp()
+				if l = l.clamp(); l.anchor == l.caret {
+					return // there is nothing to delete, so others may use the key
+				}
 			}
 			change(l.replace(nil), false)
 		case KeyEnter, KeyNumpadEnter:

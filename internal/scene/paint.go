@@ -53,8 +53,8 @@ func visible(r geom.Rect, in *inherited) bool {
 func contentRect(l *layout.Style, r geom.Rect) geom.Rect {
 	r = r.Inset(l.Border)
 	return geom.Rect{
-		X: r.X + l.Padding.Left, Y: r.Y + l.Padding.Top,
-		W: r.W - l.Padding.Horizontal(), H: r.H - l.Padding.Vertical(),
+		X: r.X + l.Padding.Left + l.Sides.Left, Y: r.Y + l.Padding.Top + l.Sides.Top,
+		W: r.W - l.Padding.Horizontal() - l.Sides.Horizontal(), H: r.H - l.Padding.Vertical() - l.Sides.Vertical(),
 	}
 }
 
@@ -224,6 +224,17 @@ func (p *painter) box(c *style.Computed, r geom.Rect, in *inherited) {
 		}
 		if w := c.Layout.Border; w > 0 && c.BorderColor.A > 0 {
 			p.canvas.add(backend.Command{Kind: backend.KindStroke, Rect: r, Radius: c.Radius, Width: w, Color: c.BorderColor.Fade(in.opacity)})
+		}
+	}
+	if c.Layout.Sides != (geom.Edges{}) && visible(r, in) {
+		s := &c.Layout.Sides
+		for i, side := range [...]geom.Rect{
+			{X: r.X, Y: r.Y, W: r.W, H: s.Top}, {X: r.X + r.W - s.Right, Y: r.Y, W: s.Right, H: r.H},
+			{X: r.X, Y: r.Y + r.H - s.Bottom, W: r.W, H: s.Bottom}, {X: r.X, Y: r.Y, W: s.Left, H: r.H},
+		} {
+			if color := c.SideColors[i]; !side.Empty() && color.A > 0 {
+				p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: side, Color: color.Fade(in.opacity)})
+			}
 		}
 	}
 	if c.OutlineWidth > 0 && c.OutlineColor.A > 0 {

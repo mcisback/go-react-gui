@@ -103,6 +103,10 @@ type Style struct {
 	Padding   geom.Edges
 	Margin    geom.Edges
 	Border    float64
+	// Fit keeps the width of the content in a Column that stretches its children. In a Row, it
+	// changes nothing.
+	Fit   bool
+	Sides geom.Edges // borders of single sides, in addition
 
 	Width, Height       Dimension
 	MinWidth, MinHeight Dimension
@@ -222,7 +226,8 @@ var inf = math.Inf(1)
 // inset is the space taken by padding and border on both sides of each axis.
 func (n *Node) inset() geom.Size {
 	b := 2 * n.Style.Border
-	return geom.Size{W: n.Style.Padding.Horizontal() + b, H: n.Style.Padding.Vertical() + b}
+	s := &n.Style
+	return geom.Size{W: s.Padding.Horizontal() + s.Sides.Horizontal() + b, H: s.Padding.Vertical() + s.Sides.Vertical() + b}
 }
 
 func (n *Node) measure(st *scratch, c Constraint) geom.Size {
@@ -499,6 +504,9 @@ func (n *Node) alignOf(ch *Node) Align {
 	if a == AlignAuto {
 		a = AlignStretch
 	}
+	if a == AlignStretch && ch.Style.Fit && n.Style.Direction != Row {
+		a = AlignStart
+	}
 	return a
 }
 
@@ -515,8 +523,8 @@ func (n *Node) arrange(st *scratch, w, h float64) {
 			n.arrangeAbsolute(st, ch, w, h)
 		}
 	}
-	originX := n.Style.Padding.Left + n.Style.Border
-	originY := n.Style.Padding.Top + n.Style.Border
+	originX := n.Style.Padding.Left + n.Style.Border + n.Style.Sides.Left
+	originY := n.Style.Padding.Top + n.Style.Border + n.Style.Sides.Top
 	if n.Style.Direction == Stack {
 		for _, ch := range n.flow() {
 			m := ch.Style.Margin

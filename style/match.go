@@ -146,6 +146,11 @@ func (s Selector) matches(e *Element, in *Scope) bool {
 		if e.Part != last.Part || e.State&last.PartStates != last.PartStates {
 			return false
 		}
+		for _, c := range last.PartClasses {
+			if !slices.Contains(e.Classes, c) {
+				return false
+			}
+		}
 		if e = e.owner(); e == nil || (in != nil && !e.Scope.within(in)) {
 			return false
 		}
@@ -177,7 +182,7 @@ func (c *Compound) specificity() (n int) {
 	if c.ID != "" {
 		n += 1 << 16
 	}
-	n += len(c.Classes) << 8
+	n += (len(c.Classes) + len(c.PartClasses)) << 8
 	for st := c.States | c.PartStates; st != 0; st &= st - 1 {
 		n += 1 << 8
 	}

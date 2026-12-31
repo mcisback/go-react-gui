@@ -47,10 +47,11 @@ type Compound struct {
 	// compound matched.
 	Child bool
 	// Part selects a part of the element that the other conditions describe.
-	Part       string
-	PartStates State
-	Host       bool // the root of the component that the sheet belongs to
-	Root       bool // :root, which holds the tokens of a theme
+	Part        string
+	PartStates  State
+	PartClasses []string
+	Host        bool // the root of the component that the sheet belongs to
+	Root        bool // :root, which holds the tokens of a theme
 }
 
 // State is a set of conditions that an element can be in.
@@ -260,6 +261,14 @@ const (
 	FlexWrap // 1 wrap
 	AspectRatio
 	LineClamp
+	BorderTopWidth
+	BorderRightWidth
+	BorderBottomWidth
+	BorderLeftWidth
+	BorderTopColor
+	BorderRightColor
+	BorderBottomColor
+	BorderLeftColor
 
 	propCount
 )
@@ -280,6 +289,10 @@ var names = [propCount]string{
 	FontStyle: "font-style", LineHeight: "line-height", TextAlign: "text-align", TransitionProp: "transition",
 	AnimationProp: "animation", Position: "position", Top: "top", Right: "right", Bottom: "bottom", Left: "left",
 	FlexWrap: "flex-wrap", AspectRatio: "aspect-ratio", LineClamp: "line-clamp",
+	BorderTopWidth: "border-top-width", BorderTopColor: "border-top-color",
+	BorderRightWidth: "border-right-width", BorderRightColor: "border-right-color",
+	BorderBottomWidth: "border-bottom-width", BorderBottomColor: "border-bottom-color",
+	BorderLeftWidth: "border-left-width", BorderLeftColor: "border-left-color",
 }
 
 // String returns the name of the property in CSS.

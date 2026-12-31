@@ -18,6 +18,18 @@ type Scroller struct {
 	x, y      axis
 	followers []*Node // whose content moves sideways along with this one
 	told      [4]float64
+	wanted    *[2]float64 // heights to be shown after the next layout
+}
+
+// Reveal scrolls as little as necessary to show the content from one height to another. It
+// waits for the next layout, so it also works for content that was just added.
+func (s *Scroller) Reveal(from, to float64) {
+	s.wanted = &[2]float64{from, to}
+	if s.node != nil {
+		if sc := s.node.Scene(); sc != nil {
+			sc.scrollStale, sc.paintDirty = true, true
+		}
+	}
 }
 
 type axis struct {
@@ -86,9 +98,19 @@ func (s *Scroller) place() {
 	}
 	l := &n.Layout
 	b, pad := l.Style.Border, l.Style.Padding
+	pad.Top, pad.Left = pad.Top+l.Style.Sides.Top, pad.Left+l.Style.Sides.Left
+	pad.Bottom, pad.Right = pad.Bottom+l.Style.Sides.Bottom, pad.Right+l.Style.Sides.Right
 	content := &n.children[0].Layout.Rect
 	viewW, viewH := max(0, l.Rect.W-2*b), max(0, l.Rect.H-2*b)
 
+	if w := s.wanted; w != nil {
+		s.wanted = nil
+		s.y.measure(viewH, content.H+pad.Vertical())
+		if to := w[1] + pad.Vertical(); to > s.y.at+viewH {
+			s.y.at = to - viewH
+		}
+		s.y.at = min(s.y.at, w[0])
+	}
 	thumb := &n.children[1].Layout.Rect
 	at, length := s.y.measure(viewH, content.H+pad.Vertical())
 	*thumb = geom.Rect{X: l.Rect.W - b - thumb.W - 2, Y: b + at, W: thumb.W, H: length}
@@ -102,7 +124,7 @@ func (s *Scroller) place() {
 	content.X, content.Y = b+pad.Left-s.x.at, b+pad.Top-s.y.at
 	for _, f := range s.followers {
 		if len(f.children) > 0 {
-			f.children[0].Layout.Rect.X = f.Layout.Style.Border + f.Layout.Style.Padding.Left - s.x.at
+			f.children[0].Layout.Rect.X = f.Layout.Style.Border + f.Layout.Style.Sides.Left + f.Layout.Style.Padding.Left - s.x.at
 		}
 	}
 	if now := [4]float64{s.x.at, s.y.at, viewW, viewH}; now != s.told {
