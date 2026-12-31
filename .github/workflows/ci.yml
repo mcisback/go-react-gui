@@ -148,3 +148,37 @@ jobs:
           name: icons-${{ matrix.os }}
           path: ${{ runner.temp }}/icons/*.png
           retention-days: 7
+
+  # Moves the real mouse: inside of the window, and from another application into it.
+  drag:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go build -o droptest.exe ./internal/droptest
+      - name: Another application (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool python3-gi gir1.2-gtk-3.0 libgl1 libegl1 libgles2 libgl1-mesa-dri libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1
+      - name: Drag and drop with the mouse
+        run: |
+          run=""
+          if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a -s "-screen 0 1280x900x24"'; fi
+          status=0
+          for backend in sdl ebitengine; do
+            eval "$run bash internal/droptest/check.sh ./droptest.exe $backend" || status=1
+          done
+          exit $status
