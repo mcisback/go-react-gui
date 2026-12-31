@@ -256,7 +256,9 @@ func notice(ctx ui.Context, s ui.State[Notice]) ui.Node {
 		})
 	}
 	return ui.Keyed(n.ID, ui.Row(ui.StackProps{CSSClasses: []string{"notice"}},
-		ui.Text(n.Text), ui.Spacer(), undo,
+		ui.Text(n.Text),
+		ui.Spacer(),
+		undo,
 		ui.ButtonWith(ui.ButtonProps{Variant: ui.Link, Text: "Close", OnClick: hide}),
 	))
 }
@@ -342,7 +344,10 @@ func selectBox(ctx ui.Context, p SelectProps) ui.Node {
 		CSSClasses: []string{"select"},
 		Text:       p.Prefix + label,
 		OnClick:    func() { at.Set(current); open.Set(!open.Get()) },
-	}, ui.TextWith(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"), menu)
+	},
+		ui.TextWith(ui.TextProps{CSSClasses: []string{"arrow"}}, "▼"),
+		menu,
+	)
 }
 
 // Count returns "1 task" or "3 tasks".

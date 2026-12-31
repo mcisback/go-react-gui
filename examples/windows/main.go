@@ -54,7 +54,10 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 					done()
 					item.Action()
 				},
-			}, ui.Text(item.Label), ui.Spacer()))
+			},
+				ui.Text(item.Label),
+				ui.Spacer(),
+			))
 		}
 		popup = ui.Popup(ui.PopupProps{
 			CSSClasses: []string{"menu"},
@@ -68,7 +71,10 @@ func Menu(ctx ui.Context, p MenuProps) ui.Node {
 		ui.ButtonWith(ui.ButtonProps{
 			Variant: p.Variant,
 			OnClick: func() { open.Update(func(o bool) bool { return !o }) },
-		}, ui.Text(p.Label), ui.Spacer()),
+		},
+			ui.Text(p.Label),
+			ui.Spacer(),
+		),
 		popup,
 	)
 }

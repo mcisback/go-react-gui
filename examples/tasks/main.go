@@ -118,7 +118,10 @@ func navigation(p NavProps) []ui.Node {
 			Text:    v.title(),
 			State:   st,
 			OnClick: func() { p.Navigate(v) },
-		}, ui.Spacer(), count))
+		},
+			ui.Spacer(),
+			count,
+		))
 	}
 	out := []ui.Node{label("brand", "Tasks")}
 	for _, v := range views {
@@ -223,21 +226,9 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 
 	row := func(t Task) ui.Node {
 		if t.ID == editing.Get() {
-			return ui.Keyed(
-				t.ID,
-				ui.ComponentWith(
-					TaskEditor,
-					TaskEditorProps{doc, t, today, func() { editing.Set(0) }},
-				),
-			)
+			return ui.Keyed(t.ID, ui.ComponentWith(TaskEditor, TaskEditorProps{doc, t, today, func() { editing.Set(0) }}))
 		}
-		return ui.Keyed(
-			t.ID,
-			ui.ComponentWith(
-				TaskRow,
-				TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }},
-			),
-		)
+		return ui.Keyed(t.ID, ui.ComponentWith(TaskRow, TaskRowProps{doc, t, today, view.List == "", func() { editing.Set(t.ID) }}))
 	}
 	var rows []ui.Node
 	for _, t := range open {
@@ -248,13 +239,10 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 		if p.Search.Get() != "" {
 			title, hint = "Nothing found", "No open task contains these words."
 		}
-		rows = append(rows, ui.Keyed(
-			"empty",
-			ui.Column(ui.StackProps{CSSClasses: class("empty")},
-				label("heading", title),
-				label("muted", hint),
-			),
-		))
+		rows = append(rows, ui.Keyed("empty", ui.Column(ui.StackProps{CSSClasses: class("empty")},
+			label("heading", title),
+			label("muted", hint),
+		)))
 	}
 	if len(done) > 0 {
 		text := "Show " + fmt.Sprint(len(done)) + " completed"
@@ -268,7 +256,8 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 				Variant: ui.Link,
 				Text:    text,
 				OnClick: func() { showDone.Set(!showDone.Get()) },
-			}), ui.Spacer(),
+			}),
+			ui.Spacer(),
 			ui.ButtonWith(ui.ButtonProps{
 				Variant: ui.Link,
 				Text:    "Clear",
@@ -312,7 +301,9 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 				ui.Box(ui.BoxProps{CSSClasses: class("narrow-only")},
 					ui.ComponentWith(NavMenu, p.Nav),
 				),
-				label("title", view.title()), ui.Spacer(), deleteList,
+				label("title", view.title()),
+				ui.Spacer(),
+				deleteList,
 				ui.Box(ui.BoxProps{
 					CSSClasses: class("search"),
 					OnKeyDown:  escape(func() { p.Search.Set("") }),
@@ -334,15 +325,12 @@ func TaskPage(ctx ui.Context, p TaskPageProps) ui.Node {
 					}),
 				),
 			),
-			ui.ComponentWith(
-				AddTask,
-				AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }},
-			),
+			ui.ComponentWith(AddTask, AddTaskProps{doc, view, today, p.Add, func() { p.Search.Set("") }}),
 		),
-		ui.Keyed(
-			view,
-			ui.ScrollView(ui.ScrollProps{CSSClasses: class("tasks"), Gap: 8}, rows...),
-		),
+		ui.Keyed(view, ui.ScrollView(ui.ScrollProps{
+			CSSClasses: class("tasks"),
+			Gap:        8,
+		}, rows...)),
 		doc.Notice(),
 	)
 }

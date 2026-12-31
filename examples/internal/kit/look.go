@@ -110,7 +110,10 @@ func Appearance(ctx ui.Context) ui.Node {
 			Variant: ui.Ghost,
 			State:   selected(l.Accent == a.color),
 			OnClick: func() { change(func(l *Look) { l.Accent = a.color }) },
-		}, ui.Box(dot), ui.Text(a.name)))
+		},
+			ui.Box(dot),
+			ui.Text(a.name),
+		))
 	}
 	choice := func(value string, set func(*Look, string), options ...Option) ui.Node {
 		var out []ui.Node

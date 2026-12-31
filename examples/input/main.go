@@ -30,9 +30,10 @@ func App(ctx ui.Context) ui.Node {
 			BorderWidth:  1,
 			BorderColor:  theme.Colors.Border,
 		},
-		Focus: ui.StateStyle{
-			Outline: ui.Outline{Color: theme.Colors.Accent, Width: 2},
-		},
+		Focus: ui.StateStyle{Outline: ui.Outline{
+			Color: theme.Colors.Accent,
+			Width: 2,
+		}},
 		Focusable: true,
 		Cursor:    ui.CursorText,
 		OnText:    func(e *ui.TextEvent) { text.Update(func(s string) string { return s + e.Text }) },

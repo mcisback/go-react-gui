@@ -133,13 +133,22 @@ func Elements(ctx ui.Context) ui.Node {
 	}
 	return ui.Fragment(
 		card("Buttons",
-			ui.Row(ui.StackProps{CSSClasses: class("wrap")}, button(ui.Primary, "Primary"), button(ui.Secondary, "Secondary"),
-				button(ui.Outlined, "Outline"), button(ui.Ghost, "Ghost"), button(ui.Link, "Link")),
-			ui.Row(ui.StackProps{CSSClasses: class("wrap")}, button(ui.Success, "Success"), button(ui.Warning, "Warning"),
-				button(ui.Danger, "Danger"), ui.ButtonWith(ui.ButtonProps{
+			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
+				button(ui.Primary, "Primary"),
+				button(ui.Secondary, "Secondary"),
+				button(ui.Outlined, "Outline"),
+				button(ui.Ghost, "Ghost"),
+				button(ui.Link, "Link"),
+			),
+			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
+				button(ui.Success, "Success"),
+				button(ui.Warning, "Warning"),
+				button(ui.Danger, "Danger"),
+				ui.ButtonWith(ui.ButtonProps{
 					Text:     "Disabled",
 					Disabled: true,
-				}))),
+				}),
+			)),
 		ui.Row(ui.StackProps{CSSClasses: class("columns")},
 			card("Controls",
 				ui.Checkbox(ui.CheckProps{
@@ -158,9 +167,7 @@ func Elements(ctx ui.Context) ui.Node {
 			card("Text",
 				ui.TextWith(ui.TextProps{CSSClasses: class("title")}, "Title"),
 				ui.Text("Normal text that wraps when there is not enough room for it."),
-				ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")},
-					"Muted and small",
-				),
+				ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")}, "Muted and small"),
 				ui.TextWith(ui.TextProps{CSSClasses: class("code")}, "monospace")),
 		),
 		ui.Row(ui.StackProps{CSSClasses: class("columns")},
@@ -172,7 +179,12 @@ func Elements(ctx ui.Context) ui.Node {
 			),
 		),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-			badge("Neutral"), badge("Primary", "primary"), badge("Success", "success"), badge("Warning", "warning"), badge("Danger", "danger")),
+			badge("Neutral"),
+			badge("Primary", "primary"),
+			badge("Success", "success"),
+			badge("Warning", "warning"),
+			badge("Danger", "danger"),
+		),
 	)
 }
 
@@ -198,9 +210,8 @@ func Effects(ctx ui.Context) ui.Node {
 				ui.Row(ui.StackProps{CSSClasses: class("group")}, dot(), dot("front")),
 			)),
 		card("Glass above stripes",
-			ui.Box(ui.BoxProps{CSSClasses: class("stage")}, ui.Row(ui.StackProps{
-				CSSClasses: class("stripes"),
-			}, stripes...),
+			ui.Box(ui.BoxProps{CSSClasses: class("stage")},
+				ui.Row(ui.StackProps{CSSClasses: class("stripes")}, stripes...),
 				ui.Box(ui.BoxProps{
 					CSSClasses: class("glass"),
 					Style:      ui.Style{Margin: ui.Edges{Left: -520}},
@@ -235,12 +246,11 @@ func Animations(ctx ui.Context) ui.Node {
 	shown := ui.UseState(ctx, "shown", 1)
 	var items []ui.Node
 	for i := range shown.Get() {
-		items = append(items, ui.Keyed(
-			i,
-			ui.Row(ui.StackProps{CSSClasses: class("badge", "primary", "appear")},
-				ui.Text(fmt.Sprint("Item ", i+1)),
-			),
-		))
+		items = append(items, ui.Keyed(i, ui.Row(ui.StackProps{
+			CSSClasses: class("badge", "primary", "appear"),
+		},
+			ui.Text(fmt.Sprint("Item ", i+1)),
+		)))
 	}
 	return ui.Fragment(
 		card("Transitions", ui.Row(ui.StackProps{
@@ -255,7 +265,9 @@ func Animations(ctx ui.Context) ui.Node {
 			Align: ui.AlignCenter,
 			Style: ui.Style{Padding: ui.Insets(8)},
 		},
-			ui.Box(ui.BoxProps{CSSClasses: class("spin")}), ui.Box(ui.BoxProps{CSSClasses: class("pulse")}))),
+			ui.Box(ui.BoxProps{CSSClasses: class("spin")}),
+			ui.Box(ui.BoxProps{CSSClasses: class("pulse")}),
+		)),
 		card("Appearing elements",
 			ui.Button("Add", func() { shown.Update(func(n int) int { return n%6 + 1 }) }),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")}, items...)),
@@ -267,18 +279,13 @@ func Components(ctx ui.Context) ui.Node {
 	return card("A component with its own stylesheet",
 		ui.Text("LoginButton brings its own look. The switch \"Override\" on the left replaces parts of it with styles of this application."),
 		ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-			ui.ComponentWith(
-				components.LoginButton,
-				components.LoginButtonProps{
-					Label:   "Login",
-					OnClick: func() { clicks.Set(clicks.Get() + 1) },
-				},
-			),
-			ui.Button("Ordinary button", nil),
+			ui.ComponentWith(components.LoginButton, components.LoginButtonProps{
+				Label:   "Login",
+				OnClick: func() { clicks.Set(clicks.Get() + 1) },
+			}),
+			ui.Button("Ordinary button"),
 		),
-		ui.TextWith(ui.TextProps{CSSClasses: class("muted")},
-			fmt.Sprintf("Clicked %d times", clicks.Get()),
-		))
+		ui.TextWith(ui.TextProps{CSSClasses: class("muted")}, fmt.Sprintf("Clicked %d times", clicks.Get())))
 }
 
 type ShellProps struct {
@@ -293,9 +300,7 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		p.Settings.Update(func(s Settings) Settings { fn(&s); return s })
 	}
 	small := func(t string) ui.Node {
-		return ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")},
-			t,
-		)
+		return ui.TextWith(ui.TextProps{CSSClasses: class("muted", "small")}, t)
 	}
 
 	nav := []ui.Node{}
@@ -334,24 +339,14 @@ func Shell(ctx ui.Context, p ShellProps) ui.Node {
 		ui.Column(ui.StackProps{CSSClasses: class("sidebar")}, nav...),
 		ui.Column(ui.StackProps{CSSClasses: class("content")},
 			ui.Row(ui.StackProps{CSSClasses: class("toolbar")},
-				ui.ComponentWith(
-					Choice,
-					ChoiceProps{pages, p.Page.Get(), p.Page.Set},
-				), ui.Spacer(),
-				ui.ComponentWith(
-					Choice,
-					ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }},
-				),
+				ui.ComponentWith(Choice, ChoiceProps{pages, p.Page.Get(), p.Page.Set}),
+				ui.Spacer(),
+				ui.ComponentWith(Choice, ChoiceProps{accents, s.Accent, func(v string) { change(func(s *Settings) { s.Accent = v }) }}),
 			),
 			ui.Row(ui.StackProps{CSSClasses: class("wrap")},
-				ui.ComponentWith(
-					Choice,
-					ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }},
-				), ui.Spacer(),
-				ui.ComponentWith(
-					Choice,
-					ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }},
-				),
+				ui.ComponentWith(Choice, ChoiceProps{modes, s.Mode, func(v string) { change(func(s *Settings) { s.Mode = v }) }}),
+				ui.Spacer(),
+				ui.ComponentWith(Choice, ChoiceProps{densities, s.Density, func(v string) { change(func(s *Settings) { s.Density = v }) }}),
 			),
 			ui.Keyed(p.Page.Get(), ui.Component(page)),
 		),

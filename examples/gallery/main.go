@@ -117,7 +117,8 @@ next:
 	}
 	content := ui.Column(ui.StackProps{CSSClasses: kit.Class("main")},
 		ui.Row(ui.StackProps{CSSClasses: kit.Class("gallery-head")},
-			widgets.Heading(1, title), ui.Spacer(),
+			widgets.Heading(1, title),
+			ui.Spacer(),
 			widgets.SearchInput(widgets.InputProps{
 				Value: query.Bind(),
 				Style: ui.Style{Width: ui.Px(230)},
@@ -129,13 +130,10 @@ next:
 				OnClick: open.Run,
 			}),
 		),
-		ui.Keyed(
-			title,
-			ui.ScrollView(ui.ScrollProps{
-				CSSClasses: kit.Class("gallery"),
-				Gap:        16,
-			}, cards...),
-		),
+		ui.Keyed(title, ui.ScrollView(ui.ScrollProps{
+			CSSClasses: kit.Class("gallery"),
+			Gap:        16,
+		}, cards...)),
 	)
 	if page.Get() == "Appearance" && len(words) == 0 {
 		content = ui.Column(ui.StackProps{CSSClasses: kit.Class("main")},
@@ -151,15 +149,11 @@ next:
 	}
 	return widgets.Toaster(widgets.ToasterProps{}, widgets.Shortcuts([]widgets.Command{open},
 		ui.Box(ui.BoxProps{CSSClasses: kit.Class("layout")},
-			ui.Column(ui.StackProps{
-				CSSClasses: kit.Class("sidebar"),
-			}, kit.Label("brand", "Components"),
+			ui.Column(ui.StackProps{CSSClasses: kit.Class("sidebar")},
+				kit.Label("brand", "Components"),
 				widgets.NavList(widgets.NavListProps{
 					Items: nav,
-					Value: ui.Bind(
-						page.Get(),
-						func(s string) { query.Set(""); page.Set(s) },
-					),
+					Value: ui.Bind(page.Get(), func(s string) { query.Set(""); page.Set(s) }),
 				}),
 			),
 			content,
@@ -185,9 +179,12 @@ func DemoCard(ctx ui.Context, d Demo) ui.Node {
 				Value: code.Bind(),
 			}),
 		},
-	}, ui.Column(ui.StackProps{CSSClasses: kit.Class("demo")},
-		ui.Component(d.Show),
-	), text)
+	},
+		ui.Column(ui.StackProps{CSSClasses: kit.Class("demo")},
+			ui.Component(d.Show),
+		),
+		text,
+	)
 }
 
 var options = kit.Options{

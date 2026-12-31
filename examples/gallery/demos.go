@@ -55,13 +55,16 @@ func line(children ...ui.Node) ui.Node {
 
 func Typography(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{Gap: 8, Align: ui.AlignStart},
-		widgets.Heading(1, "Heading 1"), widgets.Heading(2, "Heading 2"), widgets.Heading(3, "Heading 3"), widgets.Heading(4, "Heading 4"),
+		widgets.Heading(1, "Heading 1"),
+		widgets.Heading(2, "Heading 2"),
+		widgets.Heading(3, "Heading 3"),
+		widgets.Heading(4, "Heading 4"),
 		widgets.Paragraph("A paragraph has a little more space between its lines, which makes longer texts easier to read. It wraps to the width of what is around it."),
-		widgets.Truncated(
-			"This text is cut off after one line, however long it is: "+strings.Repeat("and it goes on ", 20),
-			1,
-		),
-		widgets.Caption("A caption"), widgets.ErrorText("Something is wrong"), widgets.Link("A link", nil))
+		widgets.Truncated("This text is cut off after one line, however long it is: "+strings.Repeat("and it goes on ", 20), 1),
+		widgets.Caption("A caption"),
+		widgets.ErrorText("Something is wrong"),
+		widgets.Link("A link", nil),
+	)
 }
 
 func CodeAndKeys(ctx ui.Context) ui.Node {
@@ -235,18 +238,21 @@ func Selects(ctx ui.Context) ui.Node {
 			Value: "apple",
 			Label: "Apple",
 			Group: "Fruit",
-		}, {
+		},
+		{
 			Value:    "pear",
 			Label:    "Pear",
 			Group:    "Fruit",
 			Disabled: true,
-		}, {Value: "plum", Label: "Plum", Group: "Fruit"},
+		},
+		{Value: "plum", Label: "Plum", Group: "Fruit"},
 		{
 			Value: "leek",
 			Label: "Leek",
 			Group: "Vegetables",
 			Hint:  "in season",
-		}, {Value: "kale", Label: "Kale", Group: "Vegetables"},
+		},
+		{Value: "kale", Label: "Kale", Group: "Vegetables"},
 	}
 	return ui.Grid(ui.GridProps{MinColumn: 230, Gap: 16},
 		widgets.Field(widgets.FieldProps{Label: "Food"},
@@ -345,9 +351,7 @@ func Dates(ctx ui.Context) ui.Node {
 				widgets.DatePicker(widgets.DatePickerProps{Min: today}),
 			),
 			widgets.Field(widgets.FieldProps{Label: "Time"},
-				widgets.TimeInput(widgets.TimeInputProps{
-					Default: 9*time.Hour + 30*time.Minute,
-				}),
+				widgets.TimeInput(widgets.TimeInputProps{Default: 9*time.Hour + 30*time.Minute}),
 			),
 			widgets.Caption(period.Get().From.Format("2 Jan")+" to "+period.Get().To.Format("2 Jan")),
 		),
@@ -392,17 +396,9 @@ func SignUp(ctx ui.Context) ui.Node {
 		},
 	})
 	name := widgets.FormField(form, "name", func(a *account) *string { return &a.Name })
-	email := widgets.FormField(
-		form,
-		"email",
-		func(a *account) *string { return &a.Email },
-	)
+	email := widgets.FormField(form, "email", func(a *account) *string { return &a.Email })
 	age := widgets.FormField(form, "age", func(a *account) *float64 { return &a.Age })
-	agreed := widgets.FormField(
-		form,
-		"agreed",
-		func(a *account) *bool { return &a.Agreed },
-	)
+	agreed := widgets.FormField(form, "agreed", func(a *account) *bool { return &a.Agreed })
 
 	return ui.Column(ui.StackProps{Gap: 14, Style: ui.Style{MaxWidth: ui.Px(420)}},
 		widgets.Input(widgets.InputProps{
@@ -458,9 +454,7 @@ func TabsDemo(ctx ui.Context) ui.Node {
 			Content:  widgets.Paragraph("The content of " + f),
 		})
 	}
-	return ui.Box(ui.BoxProps{
-		CSSClasses: kit.Class("tall"),
-	}, widgets.Tabs(widgets.TabsProps{
+	return ui.Box(ui.BoxProps{CSSClasses: kit.Class("tall")}, widgets.Tabs(widgets.TabsProps{
 		Items:  items,
 		OnMove: func(from, to int) { files.Set(widgets.Move(files.Get(), from, to)) },
 		OnClose: func(id string) {
@@ -498,11 +492,13 @@ func Navigation(ctx ui.Context) ui.Node {
 		}, widgets.NavList(widgets.NavListProps{
 			Default: "Inbox",
 			Items: []widgets.NavItem{
-				{Label: "Mail", Title: true}, {
+				{Label: "Mail", Title: true},
+				{
 					Label: "Inbox",
 					Icon:  icons.Inbox,
 					Badge: "12",
-				}, {Label: "Sent", Icon: icons.Send},
+				},
+				{Label: "Sent", Icon: icons.Send},
 				{
 					Label: "Folders",
 					Icon:  icons.Folder,
@@ -532,16 +528,20 @@ func Menus(ctx ui.Context) ui.Node {
 		Checked: wrap.Get(),
 		Run:     func() { wrap.Set(!wrap.Get()) },
 	}
-	file := []widgets.MenuItem{{Command: save}, {
-		Command: widgets.Command{Label: "Export", Icon: icons.Upload},
-		Items: widgets.Items(
-			do("As PDF", nil, widgets.Shortcut{}),
-			do("As HTML", nil, widgets.Shortcut{}),
-		),
-	},
-		widgets.Separator, {
+	file := []widgets.MenuItem{
+		{Command: save},
+		{
+			Command: widgets.Command{Label: "Export", Icon: icons.Upload},
+			Items: widgets.Items(
+				do("As PDF", nil, widgets.Shortcut{}),
+				do("As HTML", nil, widgets.Shortcut{}),
+			),
+		},
+		widgets.Separator,
+		{
 			Command: widgets.Command{Label: "Print", Icon: icons.Printer, Disabled: true},
-		}}
+		},
+	}
 	return widgets.Shortcuts([]widgets.Command{save, undo}, ui.Column(ui.StackProps{Gap: 0},
 		widgets.MenuBar([]widgets.MenuItem{
 			{Command: widgets.Command{Label: "File"}, Items: file},
@@ -629,7 +629,9 @@ func Panels(ctx ui.Context) ui.Node {
 				{
 					Title:   "And this?",
 					Content: widgets.Paragraph("Another section."),
-				}, {Title: "Not yet", Disabled: true}},
+				},
+				{Title: "Not yet", Disabled: true},
+			},
 		}),
 		ui.Column(ui.StackProps{
 			CSSClasses: kit.Class("tall surface"),
@@ -666,12 +668,14 @@ func Overlays(ctx ui.Context) ui.Node {
 				Label:     "Name",
 				Default:   "Ada",
 				AutoFocus: true,
-			}), widgets.Field(widgets.FieldProps{Label: "Role"},
+			}),
+			widgets.Field(widgets.FieldProps{Label: "Role"},
 				widgets.Select(widgets.SelectProps[string]{
 					Options: widgets.Options("Reader", "Author"),
 					Default: "Author",
 				}),
-			))
+			),
+		)
 	case "Question":
 		overlay = widgets.ConfirmDialog(widgets.ConfirmDialogProps{
 			Title:       "Delete the project?",
@@ -712,9 +716,7 @@ func Overlays(ctx ui.Context) ui.Node {
 			},
 		}),
 		widgets.Tooltip("Explains something", ui.Text("Tooltip")),
-		widgets.HoverCard(widgets.HoverCardProps{
-			Child: widgets.Avatar("Grace Hopper", 28),
-		},
+		widgets.HoverCard(widgets.HoverCardProps{Child: widgets.Avatar("Grace Hopper", 28)},
 			widgets.Heading(4, "Grace Hopper"),
 			widgets.Caption("Wrote the first compiler"),
 		), overlay)
@@ -779,10 +781,7 @@ func Progress(ctx ui.Context) ui.Node {
 			56,
 			ui.Text(fmt.Sprintf("%.0f", value.Get()*100)),
 		), widgets.Spinner(24),
-			ui.Button(
-				"More",
-				func() { value.Set(math.Mod(value.Get()+0.1, 1)) },
-			), widgets.Badge(
+			ui.Button("More", func() { value.Set(math.Mod(value.Get()+0.1, 1)) }), widgets.Badge(
 				"Neutral",
 				widgets.Neutral,
 			), widgets.Badge("New", widgets.Primary), widgets.Badge("Beta", widgets.Warning),
@@ -797,7 +796,7 @@ func Progress(ctx ui.Context) ui.Node {
 			Icon:   icons.Inbox,
 			Title:  "No messages",
 			Text:   "New messages appear here.",
-			Action: ui.Button("Write one", nil),
+			Action: ui.Button("Write one"),
 		}),
 	)
 }
@@ -872,9 +871,7 @@ func Grid(ctx ui.Context) ui.Node {
 			Value:    func(p person) string { return fmt.Sprint(p.Salary / 900) },
 			Cell: func(p person) ui.Node {
 				return ui.Column(ui.StackProps{Grow: 1},
-					widgets.ProgressBar(widgets.ProgressBarProps{
-						Value: p.Salary / 90_000,
-					}),
+					widgets.ProgressBar(widgets.ProgressBarProps{Value: p.Salary / 90_000}),
 				)
 			},
 		},
@@ -883,25 +880,28 @@ func Grid(ctx ui.Context) ui.Node {
 	return ui.Column(ui.StackProps{
 		Gap:   10,
 		Style: ui.Style{Height: ui.Px(430)},
-	}, line(widgets.ColumnMenu(
-		columns,
-		layout.Bind(),
-	)), widgets.DataGrid(widgets.DataGridProps[person, int]{
-		Columns: columns,
-		Layout:  layout.Bind(),
-		Filters: true,
-		Rows:    rows.Get(),
-		Key:     func(p person) int { return p.ID },
-		Mode:    widgets.SelectMany,
-		Menu: func(p person) []widgets.MenuItem {
-			return widgets.Items(widgets.Command{
-				Label: "Write to " + p.Name,
-				Icon:  icons.Mail,
+	},
+		line(widgets.ColumnMenu(
+			columns,
+			layout.Bind(),
+		)),
+		widgets.DataGrid(widgets.DataGridProps[person, int]{
+			Columns: columns,
+			Layout:  layout.Bind(),
+			Filters: true,
+			Rows:    rows.Get(),
+			Key:     func(p person) int { return p.ID },
+			Mode:    widgets.SelectMany,
+			Menu: func(p person) []widgets.MenuItem {
+				return widgets.Items(widgets.Command{
+					Label: "Write to " + p.Name,
+					Icon:  icons.Mail,
+				},
+					widgets.Command{Label: "Delete", Icon: icons.Trash},
+				)
 			},
-				widgets.Command{Label: "Delete", Icon: icons.Trash},
-			)
-		},
-	}))
+		}),
+	)
 }
 
 func ListAndTree(ctx ui.Context) ui.Node {
@@ -1252,11 +1252,26 @@ func GroupedGrid(ctx ui.Context) ui.Node {
 			},
 		}
 	}
-	return ui.Column(ui.StackProps{Style: ui.Style{Height: ui.Px(360)}}, widgets.DataGrid(widgets.DataGridProps[sale, int]{
-		Rows: rows, Key: func(s sale) int { return s.ID }, GroupBy: "Region", Mode: widgets.SelectCells,
+	return ui.Column(ui.StackProps{
+		Style: ui.Style{Height: ui.Px(360)},
+	}, widgets.DataGrid(widgets.DataGridProps[sale, int]{
+		Rows:    rows,
+		Key:     func(s sale) int { return s.ID },
+		GroupBy: "Region",
+		Mode:    widgets.SelectCells,
 		Columns: []widgets.Column[sale]{
-			{Title: "Region", Group: "Sale", Width: 130, Value: func(s sale) string { return s.Region }},
-			{Title: "Product", Group: "Sale", Width: 130, Value: func(s sale) string { return s.Product }},
+			{
+				Title: "Region",
+				Group: "Sale",
+				Width: 130,
+				Value: func(s sale) string { return s.Region },
+			},
+			{
+				Title: "Product",
+				Group: "Sale",
+				Width: 130,
+				Value: func(s sale) string { return s.Product },
+			},
 			number("Units", "Numbers", func(s sale) float64 { return s.Units }),
 			number("Revenue", "Numbers", func(s sale) float64 { return s.Units * s.Price }),
 			number("Returns", "Numbers", func(s sale) float64 { return s.Returns }),
@@ -1269,7 +1284,8 @@ func Files(ctx ui.Context) ui.Node {
 	folder, selected := ui.UseState(ctx, "folder", home), ui.UseState(ctx, "selected", files.Entry{})
 	toasts := widgets.UseToasts(ctx)
 	return ui.Column(ui.StackProps{Style: ui.Style{Height: ui.Px(480)}},
-		widgets.SplitView(widgets.SplitViewProps{Default: 190}, files.FolderTree(files.FolderTreeProps{Value: folder.Bind()}),
+		widgets.SplitView(widgets.SplitViewProps{Default: 190},
+			files.FolderTree(files.FolderTreeProps{Value: folder.Bind()}),
 			widgets.SplitView(widgets.SplitViewProps{Default: 220, FromEnd: true},
 				files.Explorer(files.ExplorerProps{
 					Folder: folder.Bind(),
@@ -1280,5 +1296,9 @@ func Files(ctx ui.Context) ui.Node {
 					},
 					OnOpen: func(e files.Entry) { toasts.Show(widgets.Toast{Text: "Open " + e.Name}) },
 					Style:  ui.Style{Padding: ui.InsetsXY(10, 0)},
-				}), files.Preview(selected.Get()))))
+				}),
+				files.Preview(selected.Get()),
+			),
+		),
+	)
 }
