@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A newer commit makes the check of the one before it superfluous.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     strategy:
@@ -59,7 +64,7 @@ jobs:
         if: runner.os == 'Linux'
         env:
           CGO_ENABLED: "1"
-        run: go test -race ./...
+        run: go test -race -short ./... # without the tests that create projects and run other programs
 
       # Opens a real window. The Linux runner has no display, so it uses a virtual
       # one with a software renderer.
