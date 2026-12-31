@@ -512,6 +512,16 @@ func TestQuestions(t *testing.T) {
 			t.Errorf("%s: %s", name, out)
 		}
 	}
+	// Also those in folders outside of components, with or without one of their own, and from any folder.
+	for _, args := range []string{"parts/DirButton", "forms/BackButton", "components/forms/SendButton -force", "DirButton -dir parts -force"} {
+		if out, code := fast(t, dir, "", append([]string{"make:controller"}, strings.Fields(args)...)...); code != 0 {
+			t.Errorf("%s: %s", args, out)
+		}
+	}
+	// Names of fields that the generated code or Go use.
+	if out, code := fast(t, dir, "", strings.Fields("make:form Odd c:text content:text save-button:text resetButton:bool string:text true:bool float64:number len:text -controller -style -test")...); code != 0 {
+		t.Error(out)
+	}
 	healthy(t, dir)
 
 	out, code := fast(t, filepath.Join(dir, "pages"), "", "list:components")

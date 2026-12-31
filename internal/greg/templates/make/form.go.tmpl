@@ -69,7 +69,7 @@ func {{.Name}}(ctx ui.Context{{if not .Controller}}, p {{.Name}}Props{{end}}) ui
 	resetButton := ui.ButtonWith(ui.ButtonProps{
 		Text:     "Reset",
 		Variant:  ui.Ghost,
-		Disabled: !form.Dirty(),
+		Disabled: !form.Dirty() || form.Sending(),
 		OnClick:  form.Reset,
 	})
 

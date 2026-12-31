@@ -2,6 +2,7 @@ package greg
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -157,18 +158,19 @@ func (c *cli) makeController(args []string) error {
 		return c.usagef("Name one component.")
 	}
 	named := strings.TrimSuffix(args[0], "Controller")
-	usual := "components"
-	first, _, inside := strings.Cut(filepath.ToSlash(named), "/")
-	if inside && *dir == "" {
-		if there, err := filepath.Glob(filepath.Join(c.path(first), "*.go")); err == nil && len(there) > 0 {
-			usual = first // pages/Reports is in pages, not in components/pages
-		}
-	}
-	t, err := c.target(named, usual, *dir)
+	t, err := c.target(named, "components", *dir)
 	if err != nil {
 		return err
 	}
-	view, err := c.view(t, inside || *dir != "")
+	var folders []string // where it can be; empty means anywhere
+	if sub := path.Dir(strings.TrimSuffix(filepath.ToSlash(named), ".go")); sub != "." || *dir != "" {
+		folders = []string{t.folder}
+		if *dir == "" {
+			// pages/Reports is in pages, and forms/NameInput in components/forms.
+			folders = append(folders, filepath.FromSlash(sub), filepath.Clean(c.path(sub)))
+		}
+	}
+	view, err := c.view(exported(t.name), folders)
 	if err != nil {
 		return err
 	}
@@ -200,22 +202,23 @@ func (c *cli) makeController(args []string) error {
 	return nil
 }
 
-// view finds the component for a controller, wherever it is. exact means that the user has named the folder.
-func (c *cli) view(t *place, exact bool) (found, error) {
-	name := exported(t.name)
+// view finds the component for a controller, in these folders or anywhere.
+func (c *cli) view(name string, folders []string) (found, error) {
 	all, err := scan(".")
 	if err != nil {
 		return found{}, err
 	}
 	all = slices.DeleteFunc(all, func(f found) bool {
-		folder := filepath.Dir(filepath.FromSlash(f.file))
-		return f.name != name || exact && folder != t.folder && folder != filepath.Join(t.folder, home(name))
+		in := filepath.Dir(filepath.FromSlash(f.file))
+		return f.name != name || len(folders) > 0 && !slices.ContainsFunc(folders, func(folder string) bool {
+			return in == folder || in == filepath.Join(folder, home(name))
+		})
 	})
 	switch len(all) {
 	case 0:
 		where := "in this project"
-		if exact {
-			where = "in " + filepath.ToSlash(t.folder)
+		if len(folders) > 0 {
+			where = "in " + filepath.ToSlash(folders[min(1, len(folders)-1)])
 		}
 		return found{}, fmt.Errorf("there is no component %s %s.\nTo create it together with a controller: greg make:component %[1]s -controller", name, where)
 	case 1:

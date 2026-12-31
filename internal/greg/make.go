@@ -9,6 +9,7 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -523,9 +524,9 @@ func (g *generated) parseFields(k *kind, args []string) error {
 		seen[f.Name] = true
 		var err error
 		if k.name == "form" {
-			switch f.Private {
-			case "p", "ctx", "form", "problem", "ui", "widgets", "strings", "time":
-				f.Private += "Field" // names that the generated code uses
+			used := []string{"p", "c", "ctx", "form", "problem", "content", "saveButton", "resetButton", "ui", "widgets", "strings", "time"}
+			if slices.Contains(used, f.Private) || types.Universe.Lookup(f.Private) != nil {
+				f.Private += "Field" // names that the generated code uses, and those of Go such as string and true
 			}
 			err = f.input(kind, title(name), imports)
 		} else {
