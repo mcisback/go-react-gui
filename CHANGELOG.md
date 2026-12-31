@@ -3,7 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.9.0 (2026-12-31)
+
+Forms that can fail: "Login failed" is now as easy as "Login success". The rest are corrections from a review of the last two versions.
+Applications made with 0.8.0 compile without changes.
 
 ### Added
 
@@ -11,6 +14,17 @@ may change the API; changes that break applications are listed here.
   [When it fails](docs/widgets/forms.md#when-it-fails).
 - `widgets.Problems` is an error, so `Submit` can also return it as one.
 - Controllers of forms made by greg have a method `OnFailure`, and forms without a controller a property `OnFailed`.
+- A [tutorial](docs/tutorials/15-login-form.md): a login form that greg writes, and what happens when it works or fails.
+
+### Fixed
+
+- If the user presses *Reset* while a form is being saved, the late answer does not appear in the empty form anymore. What the user changes in the meantime does not count as saved, and does
+  not get the problems of the old value. The *Reset* button of generated forms is disabled while saving.
+- `greg make:form` created code that did not compile for some names of fields, such as `content` or `string`.
+- `greg make:controller parts/Thing` finds components outside of the folder `components`.
+- `greg upgrade` also applies new names in files for other systems, such as `menu_windows.go`, and in those that are not part of `greg dev`. It names files that it cannot check, and does not
+  start the test programs of the project anymore.
+- A `Checkbox`, `Switch` or `Radio` without a function passes its clicks on, like a button.
 
 ## 0.8.0 (2026-12-31)
 
