@@ -66,7 +66,7 @@ Name the module like the place where the code will be published, if you know it 
 | `main.go` | opens the window |
 | `app.go` | the component `App`: start here |
 | `app_test.go` | a test of the whole application, which needs no display |
-| `components/`, `pages/` | its parts, depending on the template |
+| `components/`, `pages/` | its parts, depending on the template. Each component has a [folder of its own](#where-the-files-are) |
 | `styles/theme.go` | the theme |
 | `styles/app.scss` | your stylesheet; `app_styles.go` is made from it |
 | `dev.go` | applies changes of stylesheets with `greg dev`; not part of the finished application |
@@ -133,29 +133,28 @@ navigation. The text comes from the name, too: the button says *Login*. And `Del
 greg writes the file, and then tells you exactly what to do with it, with the names of *your* project:
 
 ```text
-  created  components/login_button.go
+  created  components/loginbutton/login_button.go
 
 1. Import the package in the file where you want to use it:
 
-    import "todo-app-test/components"
+    import "todo-app-test/components/loginbutton"
 
 2. Put it between the other elements of a page, window or dialog, for example in App (app.go:11):
 
     return ui.Column(ui.StackProps{Gap: 12},
         ui.Text("Something above"),
-        ui.Component(components.LoginButton), // here
+        ui.Component(loginbutton.LoginButton), // here
     )
 
-3. Decide what happens. In components/login_button.go, replace the call of log.Print:
+3. Decide what happens. In components/loginbutton/login_button.go, replace the call of log.Print:
 
     onClick      runs on a click, and on Enter or Space
 
-4. To react to the pointer, put a box around it. (For another look only, use &:hover in a stylesheet.)
+4. To react to the pointer, listen to it. (For another look only, use &:hover in a stylesheet.)
 
-    ui.Box(ui.BoxProps{
-        OnPointerEnter: func(*ui.PointerEvent) { log.Print("the pointer is here") },
-        OnPointerLeave: func(*ui.PointerEvent) { log.Print("the pointer has gone") },
-    }, ui.Component(components.LoginButton))
+    ui.Listen(ui.Listeners{
+        OnHover: func(over bool) { log.Print("the pointer is here: ", over) },
+    }, ui.Component(loginbutton.LoginButton))
 ```
 
 The file is short, and yours to change:
@@ -171,6 +170,27 @@ func LoginButton(ctx ui.Context) ui.Node {
 	return ui.ButtonWith(ui.ButtonProps{Text: "Login", OnClick: onClick})
 }
 ```
+
+In a terminal, greg asks two more questions after that: whether you want a [controller](#the-logic-in-a-file-of-its-own), and whether you want a stylesheet. Enter means no.
+
+### Where the files are
+
+Everything that belongs to a component is in a folder of its own, `components/` followed by its name:
+
+```text
+components/loginform/
+  login_form.go               what is on screen
+  login_form_controller.go    the logic, with a controller
+  login_form.scss             how it looks, with a stylesheet
+  login_form_styles.go        is made from the stylesheet
+  login_form_test.go          the test, with -test
+```
+
+In Go, each folder is a package. So you import the folder, and write its name in front: `loginform.LoginForm`. What else is in there, such as `loginform.LoggedIn`, does not get in the way of other components. To move a component to another project, copy its
+folder.
+
+**Do you prefer one folder for all of them?** With `-flat`, the files go directly into `components`, and the component is `components.LoginForm`. Both can be mixed. Components that you already have stay where they are, and greg finds them there.
+Pages are next to each other in `pages/`.
 
 ### Events and values
 
@@ -191,7 +211,7 @@ With `-props`, a button gets properties as well: `Text` and `OnClick`. Take that
 ```sh
 greg make:component --button LoginButton          # no questions: a button
 greg make:component --data-grid Users             # any name from "greg list:widgets"
-greg make:component forms/NameInput               # in the folder components/forms
+greg make:component forms/NameInput               # in components/forms/nameinput
 greg make:component PriceTag amount:float onBuy:func   # your own properties
 greg make:component -custom Dial                  # an empty one, whatever the name sounds like
 greg make:component --card UserCard -style -test  # with a stylesheet of its own, and a test
@@ -206,7 +226,8 @@ greg make:component --card UserCard -style -test  # with a stylesheet of its own
 | `-controller` | the logic goes into a file of its own; see [below](#the-logic-in-a-file-of-its-own) |
 | `-style` | a [stylesheet](styling.md#components-with-their-own-stylesheet) that belongs only to this component |
 | `-test` | a test |
-| `-yes` | accept what greg recognizes, without a question |
+| `-yes` | accept what greg recognizes, without questions |
+| `-flat` | directly into the folder, without [one of its own](#where-the-files-are) for the component |
 | `-dir folder` | another folder than `components`. A folder in the name, as in `forms/NameInput`, is one inside of it |
 | `-force` | replace existing files. Otherwise, greg never overwrites code |
 
@@ -221,12 +242,23 @@ greg make:component LoginButton -controller
 ```
 
 ```text
-  created  components/login_button.go               what is on screen
-  created  components/login_button_controller.go    what happens: a method for each event
+  created  components/loginbutton/login_button.go               what is on screen
+  created  components/loginbutton/login_button_controller.go    what happens: a method for each event
 ```
 
-That is optional, and only worth it for components with a lot of logic. In a terminal, greg asks whether you want it; Enter means no. The view then only says which method handles which event, such as `OnClick: c.Click`. For a component that you already have, `greg make:controller LoginForm` creates the second file, and shows how to connect
-it. [Controllers](controllers.md) explains everything.
+That is optional, and only worth it for components with a lot of logic. In a terminal, greg asks whether you want it; Enter means no. The view then only says which method handles which event, such as `OnClick: c.OnClick`. For a component that you already have, `greg make:controller LoginForm` finds it, creates the second file next to it, and shows how to connect
+it.
+
+At the end of the controller is a **list of all events of all elements**, each as a complete method in a comment, with its parameters. For another event, copy its line, remove the `//`, and connect it:
+
+```text
+//	func (c *LoginFormController) OnHover(over bool) {} // true when the pointer comes, false when it goes
+//	func (c *LoginFormController) OnChange(text string) {} // Input, SearchInput, TextField, TextArea, PinInput
+```
+
+Forms, dialogs, windows and pages can have a controller, too: `greg make:form Login email:email password:password -controller`. That of a form checks the values and stores them.
+
+[Controllers](controllers.md) explains everything.
 
 ## Generating other code
 
@@ -242,7 +274,7 @@ it. [Controllers](controllers.md) explains everything.
 | `greg make:theme Midnight -base macos` | a theme, based on a built-in one |
 | `greg make:test Startup` | a test of the application |
 
-`make:component` also leads to the first four of them: `ContactForm` sounds like a form. Each command shows how to use the result. `greg make page …`, with a space, does the same, and without a name, greg asks for it.
+`make:component` also leads to the first four of them: `ContactForm` sounds like a form. The first four also have `-controller`, `-style` and `-test`. Each command shows how to use the result. `greg make page …`, with a space, does the same, and without a name, greg asks for it.
 
 Types for the fields of forms are `text`, `email`, `password`, `longtext`, `number`, `bool` and `date`.
 
@@ -262,7 +294,7 @@ greg list:widgets date        # what has to do with dates
 ```text
 In this project
   App                    ui.Component(App)                       app.go:11
-  LoginButton            ui.Component(components.LoginButton)    components/login_button.go:10
+  LoginButton            ui.Component(loginbutton.LoginButton)   components/loginbutton/login_button.go:10
 ```
 
 The [widget guide](widgets/README.md) has pictures of all of them.

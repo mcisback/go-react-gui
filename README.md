@@ -156,7 +156,7 @@ All examples in the documentation are compiled by a test.
 | `greg new Notes -template sidebar` | creates a project that runs; templates `starter`, `sidebar`, `blank` |
 | `greg dev` | runs it, and applies changes while you work |
 | `greg make:component LoginButton` | creates a component. It recognizes the button in the name, asks, and tells you how to use it. That works for all ready-made components |
-| `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event |
+| `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event, next to the component in `components/loginform` |
 | `greg make:page`, `form`, `dialog`, `window`, `store` … | generates other code |
 | `greg dev -trace`, `greg events`, `greg drive` | shows what happens, who handles what, and uses the application without a window |
 | `greg list:components`, `greg list:widgets` | shows what there is, in your project and ready-made |

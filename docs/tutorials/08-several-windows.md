@@ -23,7 +23,7 @@ greg make:window Note
 greg dev
 ```
 
-`greg make:window` has made `components/note_window.go`. Have a look at it. The interesting part is `ui.SubWindow`: it is used like any other element, but shows its content in a window of its own.
+`greg make:window` has made `components/notewindow/note_window.go`. Have a look at it. The interesting part is `ui.SubWindow`: it is used like any other element, but shows its content in a window of its own.
 
 ## Step 2: a list in the main window
 
@@ -70,10 +70,10 @@ func change(notes []Note, id int, f func(*Note)) []Note {
 
 Replace the generated file with a window that shows the text of a note:
 
-<!-- file: components/note_window.go -->
+<!-- file: components/notewindow/note_window.go -->
 ```go
-// Package components contains the parts of the application.
-package components
+// Package notewindow contains a component. Each component has a folder of its own.
+package notewindow
 
 import (
 	"fmt"
@@ -135,7 +135,7 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 	"github.com/mcisback/go-react-gui/widgets"
 
-	"notes/components"
+	"notes/components/notewindow"
 )
 
 // App shows the list, and a window for every open note.
@@ -161,7 +161,7 @@ func App(ctx ui.Context) ui.Node {
 	var windows []ui.Node
 	for _, n := range notes.Get() {
 		if n.Open {
-			windows = append(windows, ui.Keyed(n.ID, ui.ComponentWith(components.NoteWindow, components.NoteWindowProps{
+			windows = append(windows, ui.Keyed(n.ID, ui.ComponentWith(notewindow.NoteWindow, notewindow.NoteWindowProps{
 				Title:    n.Title(),
 				Text:     n.Text,
 				OnChange: func(s string) { update(n.ID, func(n *Note) { n.Text = s }) },

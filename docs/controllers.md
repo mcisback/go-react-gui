@@ -6,8 +6,8 @@ When a component does a lot, it becomes a wall of code. A **controller** takes t
 
 | File | |
 | --- | --- |
-| `login_form.go` | the **view**: what is on screen, and which method handles which event |
-| `login_form_controller.go` | the **controller**: the state, and a method for each event |
+| `components/loginform/login_form.go` | the **view**: what is on screen, and which method handles which event |
+| `components/loginform/login_form_controller.go` | the **controller**: the state, and a method for each event |
 
 Nothing changes for components that you already have, and both ways can be mixed, even in the same component.
 
@@ -29,8 +29,9 @@ The [tutorial](tutorials/14-controllers.md) builds an application like that, ste
 ## Create one
 
 ```sh
-greg make:component LoginButton -controller     # a new component, with both files
-greg make:controller LoginForm                  # the logic for a component that exists
+greg make:component LoginButton -controller    # a new component, with both files
+greg make:component LoginForm -controller      # a form: the controller checks the values and stores them
+greg make:controller Search                    # the logic for a component that exists
 ```
 
 With `-test`, there is also a test. Without flags, `greg make:component` asks whether you want a controller; Enter means no. Without greg, write two files like these:
@@ -50,12 +51,12 @@ func NewCounterController() *CounterController {
 	return ui.NewController(&CounterController{})
 }
 
-func (c *CounterController) Increment() { c.Count.Set(c.Count.Get() + 1) }
+func (c *CounterController) OnIncrement() { c.Count.Set(c.Count.Get() + 1) }
 ```
 
 <!-- given: type CounterController struct { ui.Controller; Count ui.State[int] } -->
 <!-- given: func NewCounterController() *CounterController { return ui.NewController(&CounterController{}) } -->
-<!-- given: func (c *CounterController) Increment() { c.Count.Set(c.Count.Get() + 1) } -->
+<!-- given: func (c *CounterController) OnIncrement() { c.Count.Set(c.Count.Get() + 1) } -->
 
 ```go
 // counter.go
@@ -65,7 +66,7 @@ func Counter(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewCounterController)
 
 	number := ui.Text(fmt.Sprint(c.Count.Get()))
-	addButton := ui.Button("Add one", c.Increment) // without (), because it is not called now
+	addButton := ui.Button("Add one", c.OnIncrement) // without (), because it is not called now
 
 	return ui.Row(ui.StackProps{Gap: 8},
 		number,
@@ -104,12 +105,16 @@ Every property for an event takes a function, and a method is one. So a method f
 
 | Property | Method |
 | --- | --- |
-| `OnClick func()` | `func (c *X) Save()` |
-| `OnChange func(string)` | `func (c *X) Search(text string)` |
-| `OnMove func(from, to int)` | `func (c *X) Reorder(from, to int)` |
-| `OnKeyDown func(*ui.KeyEvent)` | `func (c *X) Key(e *ui.KeyEvent)` |
+| `OnClick func()` | `func (c *X) OnSave()` |
+| `OnChange func(string)` | `func (c *X) OnSearch(text string)` |
+| `OnMove func(from, to int)` | `func (c *X) OnReorder(from, to int)` |
+| `OnKeyDown func(*ui.KeyEvent)` | `func (c *X) OnKey(e *ui.KeyEvent)` |
 
 The compiler checks that, and your editor jumps from the view to the method.
+
+**Names.** Methods that handle an event begin with `On`, as in the table. greg writes them like that, and you see at once which methods the view calls. It is only a custom: any name works.
+
+**Which events are there, and what do they pass?** At the end of each controller that greg writes, there is a list of all of them, as complete methods in comments. Copy a line, remove the `//`, and connect it in the view.
 
 **To keep the methods out of the elements,** make the elements first, without a function, and connect them with `ui.Listen` where they are arranged:
 
@@ -122,7 +127,7 @@ func AddRow(ctx ui.Context) ui.Node {
 
 	return ui.Row(ui.StackProps{Gap: 8},
 		number,
-		ui.Listen(ui.Listeners{OnClick: c.Increment}, addButton),
+		ui.Listen(ui.Listeners{OnClick: c.OnIncrement}, addButton),
 	)
 }
 ```
@@ -134,14 +139,14 @@ Both ways do the same. The first one is shorter.
 <!-- given: type Task struct { ID int; Title string } -->
 <!-- given: type TasksController struct { ui.Controller; Tasks ui.State[[]Task] } -->
 <!-- given: func NewTasksController() *TasksController { return ui.NewController(&TasksController{}) } -->
-<!-- given: func (c *TasksController) Delete(id int) {} -->
+<!-- given: func (c *TasksController) OnDelete(id int) {} -->
 
 ```go
 func Tasks(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewTasksController)
 	var rows []ui.Node
 	for _, t := range c.Tasks.Get() {
-		rows = append(rows, ui.Keyed(t.ID, ui.Button("Delete "+t.Title, ui.With(c.Delete, t.ID))))
+		rows = append(rows, ui.Keyed(t.ID, ui.Button("Delete "+t.Title, ui.With(c.OnDelete, t.ID))))
 	}
 	return ui.Column(ui.StackProps{Gap: 4}, rows...)
 }
@@ -157,7 +162,7 @@ type LoggedIn struct{ User string }
 
 type FormController struct{ ui.Controller }
 
-func (c *FormController) Done() { c.Emit(LoggedIn{User: "Ada"}) }
+func (c *FormController) OnDone() { c.Emit(LoggedIn{User: "Ada"}) }
 ```
 
 A controller of a component *around* it says in `Events` what it catches:
@@ -171,10 +176,10 @@ type AppController struct {
 }
 
 func (c *AppController) Events() ui.Events {
-	return ui.Events{ui.Catch(c.LoggedIn)} // more of them with commas
+	return ui.Events{ui.Catch(c.OnLoggedIn)} // more of them with commas
 }
 
-func (c *AppController) LoggedIn(e LoggedIn) { c.User.Set(e.User) }
+func (c *AppController) OnLoggedIn(e LoggedIn) { c.User.Set(e.User) }
 ```
 
 - The event goes from the inside to the outside. **The nearest controller that catches this type gets it**, and nobody else. If it should go on, call `c.Emit(e)` again there.
@@ -197,7 +202,7 @@ type ReportController struct {
 	Busy                ui.State[bool]
 }
 
-func (c *ReportController) Load() {
+func (c *ReportController) OnLoad() {
 	c.Busy.Set(true)
 	name := c.Name.Get() // read states before, because the user may change them in the meantime
 	ui.Async(
@@ -238,13 +243,13 @@ type CardController struct {
 
 func NewCardController() *CardController { return ui.NewController(&CardController{}) }
 
-func (c *CardController) Delete() { log.Print("delete ", c.Card.ID) }
+func (c *CardController) OnDelete() { log.Print("delete ", c.Card.ID) }
 
 func CardView(ctx ui.Context, card Card) ui.Node {
 	c := ui.UseController(ctx, NewCardController)
 	c.Card = card
 
-	return ui.Row(ui.StackProps{}, ui.Text(card.Title), ui.Button("Delete", c.Delete))
+	return ui.Row(ui.StackProps{}, ui.Text(card.Title), ui.Button("Delete", c.OnDelete))
 }
 ```
 
@@ -293,12 +298,12 @@ type SaveController struct {
 
 func NewSaveController() *SaveController { return ui.NewController(&SaveController{}) }
 
-func (c *SaveController) Save()              {}
-func (c *SaveController) ShowHint(over bool) { c.Hint.Set(over) }
+func (c *SaveController) OnSave()           {}
+func (c *SaveController) OnHover(over bool) { c.Hint.Set(over) }
 
 func SaveButton(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewSaveController)
-	return ui.Listen(ui.Listeners{OnHover: c.ShowHint}, ui.Button("Save", c.Save))
+	return ui.Listen(ui.Listeners{OnHover: c.OnHover}, ui.Button("Save", c.OnSave))
 }
 ```
 
@@ -308,22 +313,22 @@ It has `OnHover`, `OnFocus`, `OnBlur` and `OnClick`, and [no influence on the la
 
 A controller works without a window. So a test calls the methods like the view would, and looks at the states:
 
-<!-- given: type LoginController struct { ui.Controller; Email, Problem ui.State[string]; Busy ui.State[bool] } -->
-<!-- given: func NewLoginController() *LoginController { return ui.NewController(&LoginController{}) } -->
-<!-- given: func (c *LoginController) Submit() {} -->
+<!-- given: type LoginFormController struct { ui.Controller; Email, Problem ui.State[string]; Busy ui.State[bool] } -->
+<!-- given: func NewLoginFormController() *LoginFormController { return ui.NewController(&LoginFormController{}) } -->
+<!-- given: func (c *LoginFormController) OnSubmit() {} -->
 <!-- given: type LoggedIn struct{ User string } -->
 
 ```go
 func TestLogin(t *testing.T) {
-	c := NewLoginController()
+	c := NewLoginFormController()
 	c.Email.Set("ada")
-	c.Submit()
+	c.OnSubmit()
 	if c.Problem.Get() == "" {
 		t.Error("a wrong address was accepted")
 	}
 
 	c.Email.Set("ada@example.com")
-	c.Submit()
+	c.OnSubmit()
 	if sent := c.Sent(); len(sent) != 1 || sent[0] != (LoggedIn{"ada"}) {
 		t.Errorf("sent %v", sent)
 	}

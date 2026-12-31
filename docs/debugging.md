@@ -22,20 +22,20 @@ greg dev -trace
 Use the application as usual. For each thing that you do, the terminal shows which function handled it, what that changed, and which line did it:
 
 ```text
-20:22:10.954  input   click button "Log in"                                       App > LoginForm
-              call      LoginController.Submit (OnClick)
-              state       LoginController.Busy false → true                       login_form_controller.go:40 LoginController.Submit
-              async       LoginController.Submit.func1: started                   login_form_controller.go:43 LoginController.Submit
+20:22:10.954  input   click button "Log in"                             App > LoginForm
+              call      LoginFormController.OnSubmit (OnClick)
+              state       LoginFormController.Busy false → true         components/loginform/login_form_controller.go:42 LoginFormController.OnSubmit
+              async       LoginFormController.OnSubmit.func1: started   components/loginform/login_form_controller.go:45 LoginFormController.OnSubmit
               render    LoginForm
-              async         LoginController.Submit.func1 after 612 ms: done
-              call            LoginController.finished (done)
-              state             LoginController.Busy true → false                 login_form_controller.go:47 LoginController.finished
-              emit              LoggedIn {User:"ada"}: caught by AppController.LoggedIn
-              state               AppController.User "" → "ada"                   app_controller.go:21 AppController.LoggedIn
+              async         LoginFormController.OnSubmit.func1 after 612 ms: done
+              call            LoginFormController.finished (done)
+              state             LoginFormController.Busy true → false   components/loginform/login_form_controller.go:54 LoginFormController.finished
+              emit              LoggedIn {User:"ada"}: caught by AppController.OnLoggedIn
+              state               AppController.User "" → "ada"         app_controller.go:21 AppController.OnLoggedIn
               render    App
 ```
 
-Most editors open the file with a click on `login_form_controller.go:40`. It works with every application, with and without [controllers](controllers.md). Without greg:
+Most editors open the file with a click on `login_form_controller.go:42`. It works with every application, with and without [controllers](controllers.md). Without greg:
 
 ```sh
 GOREACTGUI_TRACE=text go run .
@@ -90,12 +90,13 @@ greg events
 ```
 
 ```text
-LoginController for LoginForm  login_form_controller.go:14
-  CheckEmail         OnBlur of widgets.Input                        login_form.go:13
-                     LoginController.Submit                         login_form_controller.go:37
-  Submit             OnSubmit of widgets.Input                      login_form.go:14
-                     OnClick of widgets.ActionButton                login_form.go:16
-  → LoggedIn         caught by AppController.LoggedIn               login_form_controller.go:52
+LoginFormController for LoginForm  components/loginform/login_form_controller.go:14
+  OnEmailBlur        OnBlur of widgets.Input                        components/loginform/login_form.go:17
+                     LoginFormController.OnSubmit                   components/loginform/login_form_controller.go:39
+  OnSubmit           OnSubmit of widgets.Input                      components/loginform/login_form.go:24
+                     OnClick of widgets.ActionButton                components/loginform/login_form.go:30
+  finished           LoginFormController.OnSubmit                   components/loginform/login_form_controller.go:48
+  → LoggedIn         caught by AppController.OnLoggedIn             components/loginform/login_form_controller.go:59
 ```
 
 It reads the code, so the application does not have to run. It also finds what does not fit together: an event that nobody catches, one that is caught but never sent, a method that nothing uses. `greg events -check` shows only that,
@@ -166,7 +167,7 @@ Everything also exists as JSON:
 | `greg events -json` | all controllers, events and problems |
 
 ```json
-{"n":31,"cause":30,"time":"2026-12-31T20:22:10.954Z","kind":"state","name":"LoginController.Busy","from":"false","to":"true","by":"LoginController.Submit","at":"login_form_controller.go:40"}
+{"n":31,"cause":30,"time":"2026-12-31T20:22:10.954Z","kind":"state","name":"LoginFormController.Busy","from":"false","to":"true","by":"LoginFormController.OnSubmit","at":"components/loginform/login_form_controller.go:42"}
 ```
 
 `cause` is the `n` of the record that led to this one, so the records form a tree. The [reference](reference/ui.md#tracerecord) lists all fields. In Go, `WindowOptions.Trace` receives them.

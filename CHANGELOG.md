@@ -12,6 +12,10 @@ Code that is easier to read. One property has a new name, and `greg upgrade` cha
 - **`Classes` is called `CSSClasses` now**, in all properties of elements: `ui.StackProps{CSSClasses: []string{"counter"}}`. The old name did not say what kind of
   classes it means. This breaks code that uses it. Install the new greg, and run `greg upgrade` in your project: it changes the name at exactly the places that do not compile anymore,
   and says in which files. Without greg, replace `Classes:` with `CSSClasses:`. Stylesheets stay as they are.
+- **Each component that greg creates has a folder of its own:** `components/loginform` contains `login_form.go`, and also `login_form_controller.go` and `login_form.scss` if you want them. The component is `loginform.LoginForm`
+  instead of `components.LoginForm`. Components that exist stay where they are. For the former way, use `-flat`.
+- Methods of generated controllers are called like the event: `OnClick` instead of `Click`. Your own code can use any names, as before.
+- Traces show `LoginForm` instead of `loginform.LoginForm` if the package only repeats the name.
 - A control without a function passes its clicks on to what is around it. Before, it swallowed them.
 - greg generates code with one property and one child per line, and names for functions and elements. So do the templates of `greg new`, the
   documentation, the tutorials and the examples. It is a suggestion: [Names for functions and elements](docs/components.md#names-for-functions-and-elements)
@@ -19,12 +23,19 @@ Code that is easier to read. One property has a new name, and `greg upgrade` cha
 
 ### Added
 
+- `greg make:form`, `make:dialog`, `make:window` and `make:page` have `-controller`, `-style` and `-test`, and ask like `make:component`. The controller of a form checks the
+  values and stores them.
+- At the end of each generated controller is a list of all events of all elements, as complete methods in comments, to copy from.
+- `greg make:component` asks whether you want a stylesheet. `-flat` puts the files directly into `components`.
 - `ui.Button("Add")` works without a function, and with several: `ui.Button("Save", save, closeDialog)`.
 - `ui.Listeners.OnClick`, for clicks on elements that do not handle them themselves. `ui.Listen` can connect a button that was made without a function.
 - If something does not compile because of the new name, `greg dev`, `greg run` and `greg build` say what to do.
 
 ### Fixed
 
+- `greg make:component LoginForm -controller` created no controller, without saying so, and neither did other names that sound like a form, a dialog or a window. In a terminal, greg did not even ask.
+- For a form, pressing Enter at the question about its fields was an error. Now it takes usual ones, such as `email` and `password` for `LoginForm`.
+- `greg make:controller` finds the component wherever it is, and says so if there is none.
 - An installed greg that is older than the project hid what the project can do: `greg` listed its own, older commands, and newer ones such as `make:controller` did not
   exist. Now the version of the project answers, and greg says that the installed one is older. `greg upgrade` asks whether to update it, too.
 - `greg upgrade` without a version does not replace a development version by an older release anymore. `greg upgrade latest` still does.

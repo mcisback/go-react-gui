@@ -167,12 +167,17 @@ Create a component, from any ready-made one or empty.
 
   greg make:component LoginButton             recognizes the button, and asks you
   greg make:component --button LoginButton    a button, without questions
-  greg make:component forms/NameInput         in the folder components/forms
+  greg make:component LoginForm -controller   with its logic in a file of its own
+  greg make:component forms/NameInput         in components/forms/nameinput
   greg make:component PriceTag amount:float   your own component with properties
 
 greg guesses from the name which ready-made component you want: LoginButton is a button,
 NoteTextArea a text area. It always asks first. If you say no, you can choose from all of them,
-or begin with an empty component. "greg list:widgets" shows what there is.
+or begin with an empty component. "greg list:widgets" shows what there is. Then it asks whether
+you want a controller and a stylesheet.
+
+Each component gets a folder of its own, which is also its package: LoginButton is in
+components/loginbutton, and is used as loginbutton.LoginButton.
 
 Properties are given as name:type. Types: string, int, float, bool, time, func, node
 
@@ -185,7 +190,8 @@ flags:
   -props         text and events become properties, so that the page decides about them
   -style         with a stylesheet of its own
   -test          with a test
-  -yes           accept the guess without asking
+  -yes           accept the guess, and ask nothing
+  -flat          directly into the folder, without one of its own for the component
   -dir folder    where to put it; the default is components
   -force         replace existing files
 ```
@@ -197,16 +203,18 @@ usage: greg make:controller [dir/]<Component> [flags]
 
 Generate the logic for a component, in a file of its own.
 
-  greg make:controller LoginForm          for the component LoginForm in components
+  greg make:controller LoginForm          for the component LoginForm, wherever it is
   greg make:controller pages/Reports      for something in another folder
 
 A controller holds the state of a component and has a method for each event, in a file of its
 own. The component is then only the view. For a new component, "greg make:component LoginForm
 -controller" creates both and connects them.
 
+At the end of the file is a list of all events of all elements, as methods to copy from.
+
 flags:
   -test          with a test of the logic, which needs no window
-  -dir folder    where the component is; the default is components
+  -dir folder    where the component is, if there are several with this name
   -force         replace existing files
 ```
 
@@ -219,6 +227,11 @@ Generate a page.
 
   greg make:page Reports
 
+
+In a terminal, greg asks whether you want a controller and a stylesheet; -yes prevents questions.
+
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
+  -style         with a stylesheet of its own
   -test          with a test
   -dir folder    where to put it; the default is pages
   -force         replace existing files
@@ -234,6 +247,12 @@ Generate a dialog.
   greg make:dialog Rename
 
 
+In a terminal, greg asks whether you want a controller and a stylesheet; -yes prevents questions.
+
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
+  -style         with a stylesheet of its own
+  -test          with a test
+  -flat          directly into the folder, without one of its own for the component
   -dir folder    where to put it; the default is components
   -force         replace existing files
 ```
@@ -248,6 +267,12 @@ Generate a second window.
   greg make:window Preferences
 
 
+In a terminal, greg asks whether you want a controller and a stylesheet; -yes prevents questions.
+
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
+  -style         with a stylesheet of its own
+  -test          with a test
+  -flat          directly into the folder, without one of its own for the component
   -dir folder    where to put it; the default is components
   -force         replace existing files
 ```
@@ -265,6 +290,12 @@ Fields are given as name:type. Types: text, email, password, longtext, number, b
 
 It generates a type for the values, the form, and a function that checks the values.
 
+In a terminal, greg asks whether you want a controller and a stylesheet; -yes prevents questions.
+
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
+  -style         with a stylesheet of its own
+  -test          with a test
+  -flat          directly into the folder, without one of its own for the component
   -dir folder    where to put it; the default is components
   -force         replace existing files
 ```

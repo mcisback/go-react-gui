@@ -27,16 +27,16 @@ greg make:component Dial value:float onChange:func -custom -style
 greg dev
 ```
 
-`-custom` means that you want an empty component. Otherwise, greg would ask whether you mean a `Gauge`, because that looks like a dial. There are three new files in `components`: `dial.go`, its stylesheet `dial.scss`, and `dial_styles.go`, which is made from it.
+`-custom` means that you want an empty component. Otherwise, greg would ask whether you mean a `Gauge`, because that looks like a dial. There are three new files in `components/dial`: `dial.go`, its stylesheet `dial.scss`, and `dial_styles.go`, which is made from it.
 
 ## Step 2: draw it
 
-`ui.Canvas` is a box that you paint yourself. It calls your function with a `*ui.Painter` whenever the window is drawn. Replace `components/dial.go`:
+`ui.Canvas` is a box that you paint yourself. It calls your function with a `*ui.Painter` whenever the window is drawn. Replace `components/dial/dial.go`:
 
-<!-- file: components/dial.go -->
+<!-- file: components/dial/dial.go -->
 ```go
-// Package components contains the parts of the application.
-package components
+// Package dial contains a component. Each component has a folder of its own.
+package dial
 
 import (
 	"fmt"
@@ -102,9 +102,9 @@ func Dial(ctx ui.Context, p DialProps) ui.Node {
 - An arc is a line with many points. The mathematics is that of a circle: the cosine for x, the sine for y.
 - **`c.Token("primary")`** is a color of the theme. The dial fits every theme, light or dark, without further work.
 
-The size comes from the stylesheet. Replace `components/dial.scss`:
+The size comes from the stylesheet. Replace `components/dial/dial.scss`:
 
-<!-- file: components/dial.scss -->
+<!-- file: components/dial/dial.scss -->
 ```scss
 // :host is the outermost element of the component.
 :host { align-items: center; gap: 6px; width: 110px; }
@@ -121,7 +121,7 @@ package main
 import (
 	"github.com/mcisback/go-react-gui/ui"
 
-	"mixer/components"
+	"mixer/components/dial"
 )
 
 // App is the whole content of the window.
@@ -130,17 +130,17 @@ func App(ctx ui.Context) ui.Node {
 	bass := ui.UseState(ctx, "bass", 35.0)
 	treble := ui.UseState(ctx, "treble", 50.0)
 
-	volumeDial := ui.ComponentWith(components.Dial, components.DialProps{
+	volumeDial := ui.ComponentWith(dial.Dial, dial.DialProps{
 		Label:    "Volume",
 		Value:    volume.Get(),
 		OnChange: volume.Set,
 	})
-	bassDial := ui.ComponentWith(components.Dial, components.DialProps{
+	bassDial := ui.ComponentWith(dial.Dial, dial.DialProps{
 		Label:    "Bass",
 		Value:    bass.Get(),
 		OnChange: bass.Set,
 	})
-	trebleDial := ui.ComponentWith(components.Dial, components.DialProps{
+	trebleDial := ui.ComponentWith(dial.Dial, dial.DialProps{
 		Label:    "Treble",
 		Value:    treble.Get(),
 		OnChange: treble.Set,
@@ -161,10 +161,10 @@ func App(ctx ui.Context) ui.Node {
 Now it has to react. A canvas has the same properties as every box: `OnPointerDown`, `OnPointerMove`, `OnScroll`, `OnKeyDown`. The dial does **not** change its value itself. It calculates the new one and calls `OnChange`; what happens then is the decision of
 the one who uses it.
 
-<!-- file: components/dial.go -->
+<!-- file: components/dial/dial.go -->
 ```go
-// Package components contains the parts of the application.
-package components
+// Package dial contains a component. Each component has a folder of its own.
+package dial
 
 import (
 	"fmt"
@@ -283,7 +283,7 @@ Two ideas deserve attention:
 
 Press Tab: the dial works, but nobody sees where the focus is. That is a job for the stylesheet:
 
-<!-- file: components/dial.scss -->
+<!-- file: components/dial/dial.scss -->
 ```scss
 // :host is the outermost element of the component.
 :host { align-items: center; gap: 6px; width: 110px; }

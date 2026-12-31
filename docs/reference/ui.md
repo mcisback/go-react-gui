@@ -1260,7 +1260,7 @@ Events are what a controller catches:
 
 ```go
 func (c *BoardController) Events() ui.Events {
-	return ui.Events{ui.Catch(c.CardMoved), ui.Catch(c.CardDeleted)}
+	return ui.Events{ui.Catch(c.OnCardMoved), ui.Catch(c.OnCardDeleted)}
 }
 ```
 

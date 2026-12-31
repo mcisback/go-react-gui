@@ -23,20 +23,20 @@ cd Members
 greg make:component LoginForm -custom -controller
 ```
 
-greg has made two files, and tells you how to use them:
+greg has made a folder for the component with two files, and tells you how to use them:
 
-- `components/login_form.go` is the **view**: what is on screen.
-- `components/login_form_controller.go` is the **controller**: what happens.
+- `components/loginform/login_form.go` is the **view**: what is on screen.
+- `components/loginform/login_form_controller.go` is the **controller**: what happens.
 
-Look at both. The example counts clicks. The view says `c.Click`, and the controller has a method `Click`. That is the whole idea.
+Look at both. The example counts clicks. The view says `c.OnClick`, and the controller has a method `OnClick`. That is the whole idea. At the end of the controller, there is a list with every event that exists, to copy from.
 
 ## Step 2: the view
 
 Replace the view with a form:
 
-<!-- file: components/login_form.go -->
+<!-- file: components/loginform/login_form.go -->
 ```go
-package components
+package loginform
 
 import (
 	"github.com/mcisback/go-react-gui/ui"
@@ -51,19 +51,19 @@ func LoginForm(ctx ui.Context) ui.Node {
 		Label:  "Email",
 		Value:  c.Email.Bind(),
 		Error:  c.EmailError.Get(),
-		OnBlur: c.CheckEmail,
+		OnBlur: c.OnEmailBlur,
 	})
 	passwordField := widgets.Input(widgets.InputProps{
 		Label:    "Password",
 		Password: true,
 		Value:    c.Password.Bind(),
-		OnSubmit: c.Submit,
+		OnSubmit: c.OnSubmit,
 	})
 	problem := widgets.ErrorText(c.Problem.Get())
 	loginButton := widgets.ActionButton(widgets.ActionButtonProps{
 		Text:    "Log in",
 		Loading: c.Busy.Get(),
-		OnClick: c.Submit,
+		OnClick: c.OnSubmit,
 	})
 
 	return ui.Column(ui.StackProps{Gap: 12},
@@ -75,13 +75,13 @@ func LoginForm(ctx ui.Context) ui.Node {
 }
 ```
 
-There is no logic in it, only names: the email comes from `c.Email`, leaving the field calls `c.CheckEmail`, and both Enter and the button call `c.Submit`. Somebody who only wants to change how it looks finds everything here.
+There is no logic in it, only names: the email comes from `c.Email`, leaving the field calls `c.OnEmailBlur`, and both Enter and the button call `c.OnSubmit`. Somebody who only wants to change how it looks finds everything here.
 
 ## Step 3: the logic
 
-<!-- file: components/login_form_controller.go -->
+<!-- file: components/loginform/login_form_controller.go -->
 ```go
-package components
+package loginform
 
 import (
 	"context"
@@ -111,8 +111,8 @@ func NewLoginFormController() *LoginFormController {
 	return ui.NewController(&LoginFormController{Ask: ask})
 }
 
-// CheckEmail runs when the user leaves the field.
-func (c *LoginFormController) CheckEmail() {
+// OnEmailBlur runs when the user leaves the field.
+func (c *LoginFormController) OnEmailBlur() {
 	if strings.Contains(c.Email.Get(), "@") {
 		c.EmailError.Set("")
 	} else {
@@ -120,9 +120,9 @@ func (c *LoginFormController) CheckEmail() {
 	}
 }
 
-// Submit runs on a click on the button, and on Enter.
-func (c *LoginFormController) Submit() {
-	if c.CheckEmail(); c.EmailError.Get() != "" || c.Busy.Get() {
+// OnSubmit runs on a click on the button, and on Enter.
+func (c *LoginFormController) OnSubmit() {
+	if c.OnEmailBlur(); c.EmailError.Get() != "" || c.Busy.Get() {
 		return
 	}
 	c.Busy.Set(true)
@@ -161,7 +161,7 @@ func ask(ctx context.Context, email, password string) (string, error) {
 Read it from top to bottom, it tells a story:
 
 - **The fields** are what can change. A `ui.State` is like `ui.UseState`: when it changes, the view is evaluated again.
-- **`Submit`** checks first. Then it asks the server with **`ui.Async`**, which does it in the background, so the window does not freeze. When the answer is there, it calls `finished`.
+- **`OnSubmit`** checks first. Then it asks the server with **`ui.Async`**, which does it in the background, so the window does not freeze. When the answer is there, it calls `finished`.
 - **`finished`** shows the error, or sends an event: `c.Emit(LoggedIn{user})`. The form does not know who is interested in that. It only says what has happened.
 
 <!-- check: code -->
@@ -177,7 +177,7 @@ package main
 import (
 	"github.com/mcisback/go-react-gui/ui"
 
-	"members/components"
+	"members/components/loginform"
 )
 
 // AppController knows who has logged in.
@@ -191,14 +191,14 @@ func NewAppController() *AppController { return ui.NewController(&AppController{
 
 // Events returns what it catches from the components inside.
 func (c *AppController) Events() ui.Events {
-	return ui.Events{ui.Catch(c.LoggedIn)}
+	return ui.Events{ui.Catch(c.OnLoggedIn)}
 }
 
-// LoggedIn is called when the form has sent this event.
-func (c *AppController) LoggedIn(e components.LoggedIn) { c.User.Set(e.User) }
+// OnLoggedIn is called when the form has sent this event.
+func (c *AppController) OnLoggedIn(e loginform.LoggedIn) { c.User.Set(e.User) }
 
-// LogOut runs on a click on the button.
-func (c *AppController) LogOut() { c.User.Set("") }
+// OnLogOut runs on a click on the button.
+func (c *AppController) OnLogOut() { c.User.Set("") }
 ```
 
 <!-- file: app.go -->
@@ -209,25 +209,25 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 	"github.com/mcisback/go-react-gui/widgets"
 
-	"members/components"
+	"members/components/loginform"
 )
 
 // App shows the form, or who has logged in.
 func App(ctx ui.Context) ui.Node {
 	c := ui.UseController(ctx, NewAppController)
 
-	content := ui.Component(components.LoginForm)
+	content := ui.Component(loginform.LoginForm)
 	if user := c.User.Get(); user != "" {
 		content = ui.Fragment(
 			widgets.Heading(2, "Hello "+user),
-			ui.Button("Log out", c.LogOut),
+			ui.Button("Log out", c.OnLogOut),
 		)
 	}
 	return ui.Column(ui.StackProps{CSSClasses: []string{"app"}, Grow: 1}, content)
 }
 ```
 
-`Events` lists what the controller catches. `ui.Catch(c.LoggedIn)` means: when an event of this type arrives, call this method. The type of its parameter says which one.
+`Events` lists what the controller catches. `ui.Catch(c.OnLoggedIn)` means: when an event of this type arrives, call this method. The type of its parameter says which one.
 
 Start it with `greg dev`. Enter an address and a wrong password, then `secret`.
 
@@ -246,9 +246,9 @@ Log in again, and look at the terminal. For each click, you see the method that 
 Now make a mistake on purpose. Change `Events` in `app_controller.go`, so that it returns `nil`, save, and log in. The form does nothing. But the terminal says exactly why:
 
 ```text
-nobody catches the event LoggedIn, which LoginFormController.finished sent at components/login_form_controller.go:61.
+nobody catches the event LoggedIn, which LoginFormController.finished sent at components/loginform/login_form_controller.go:61.
   Around it, from the inside to the outside: AppController, which catches nothing.
-  To handle it, add ui.Catch(c.LoggedIn) to Events() of one of them.
+  To handle it, add ui.Catch(c.OnLoggedIn) to Events() of one of them.
 ```
 
 `greg events -check` finds the same without starting anything. Undo the change.
@@ -265,9 +265,9 @@ greg drive 'fill "Email" "ada@example.com"' 'fill "Password" "secret"' 'click "L
 
 The controller does not need a window. So a test can call its methods, and look at the result:
 
-<!-- file: components/login_form_controller_test.go -->
+<!-- file: components/loginform/login_form_controller_test.go -->
 ```go
-package components
+package loginform
 
 import (
 	"context"
@@ -280,19 +280,19 @@ func TestLoginFormController(t *testing.T) {
 	answer := errors.New("no connection")
 	c.Ask = func(ctx context.Context, email, password string) (string, error) { return "ada", answer }
 
-	c.Submit()
+	c.OnSubmit()
 	if c.EmailError.Get() == "" {
 		t.Error("an empty address was accepted")
 	}
 
 	c.Email.Set("ada@example.com")
-	c.Submit()
+	c.OnSubmit()
 	if c.Problem.Get() != "no connection" || c.Busy.Get() {
 		t.Errorf("problem %q, busy %v", c.Problem.Get(), c.Busy.Get())
 	}
 
 	answer = nil
-	c.Submit()
+	c.OnSubmit()
 	if sent := c.Sent(); len(sent) != 1 || sent[0] != (LoggedIn{"ada"}) {
 		t.Errorf("sent %v", sent)
 	}
@@ -353,7 +353,7 @@ greg test
 ## If something does not work
 
 - **`the controller is not complete`**: use `ui.NewController(&LoginFormController{…})` where you create it, not only `&LoginFormController{…}`.
-- **`cannot use c.Submit() … as func() value`**: write `c.Submit` without the parentheses in the view. With them, it would be called immediately.
+- **`cannot use c.OnSubmit() … as func() value`**: write `c.OnSubmit` without the parentheses in the view. With them, it would be called immediately.
 - **The field does not change while you type.** Is it `Value: c.Email.Bind()`, and is `Email` a `ui.State[string]`?
 - **Nobody catches the event.** The one who catches it must be *around* the one who sends it, in a component that contains the other.
 

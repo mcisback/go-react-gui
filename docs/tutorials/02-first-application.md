@@ -261,12 +261,12 @@ greg can create the file. Use a second terminal, and go to the folder of the pro
 greg make:component Counter title:string goal:int
 ```
 
-It has made `components/counter.go`. The type `CounterProps` lists the **properties**, called *props*: what can be different each time. Replace the file with this:
+It has made `components/counter/counter.go`. The type `CounterProps` lists the **properties**, called *props*: what can be different each time. Replace the file with this:
 
-<!-- file: components/counter.go -->
+<!-- file: components/counter/counter.go -->
 ```go
-// Package components contains the parts of the application.
-package components
+// Package counter contains a component. Each component has a folder of its own.
+package counter
 
 import (
 	"fmt"
@@ -321,16 +321,16 @@ package main
 import (
 	"github.com/mcisback/go-react-gui/ui"
 
-	"water/components"
+	"water/components/counter"
 )
 
 // App is the whole content of the window.
 func App(ctx ui.Context) ui.Node {
-	water := ui.ComponentWith(components.Counter, components.CounterProps{
+	water := ui.ComponentWith(counter.Counter, counter.CounterProps{
 		Title: "Water",
 		Goal:  8,
 	})
-	coffee := ui.ComponentWith(components.Counter, components.CounterProps{
+	coffee := ui.ComponentWith(counter.Counter, counter.CounterProps{
 		Title: "Coffee",
 		Goal:  3,
 	})
@@ -359,7 +359,7 @@ It asks whether you want a button, writes the file, and tells you which lines to
 
 Two things to notice:
 
-- `"water/components"` is the name of your module, `water`, followed by the folder. The name of the module is in the first line of `go.mod`.
+- `"water/components/counter"` is the name of your module, `water`, followed by the folder. Its last part, `counter`, is how you write it in the code: `counter.Counter` is the component `Counter` from there. The name of the module is in the first line of `go.mod`.
 - Go only lets other packages use what begins with a **capital letter**. That is why it is `Counter` and `Title`.
 
 ## Step 7: a test
