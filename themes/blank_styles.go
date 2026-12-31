@@ -1375,6 +1375,7 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	}},
 	{Selectors: []style.Selector{{{Name: "pie"}}}, Decls: []style.Decl{
 		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.FlexWrap, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
 		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 20}},
 	}},

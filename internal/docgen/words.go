@@ -256,11 +256,19 @@ var specific = map[string]string{
 	"Named.Name":              "The name of the variable, such as `Search`.",
 	"Named.Icon":              "The icon.",
 
+	"PointerEvent.WindowX": "The position in the window, from the left.",
+	"PointerEvent.WindowY": "The position in the window, from the top.",
+	"ScrollEvent.WindowX":  "The position in the window, from the left.",
+	"ScrollEvent.WindowY":  "The position in the window, from the top.",
+
 	// headless
-	"Files.Done":   "Answers the dialog, with no paths if the user canceled.",
-	"Message.Done": "Answers the dialog with the number of the button, or -1.",
-	"Window.Title": "The current title of the window.",
-	"Window.Files": "The file dialogs that are open.",
+	"Files.Mode":    "Which kind of dialog it is.",
+	"Files.Filters": "The types of files that the user can choose from.",
+	"Message.Kind":  "Which kind of message it is.",
+	"Files.Done":    "Answers the dialog, with no paths if the user canceled.",
+	"Message.Done":  "Answers the dialog with the number of the button, or -1.",
+	"Window.Title":  "The current title of the window.",
+	"Window.Files":  "The file dialogs that are open.",
 	// values
 	"const.Primary": "The main action. In package `widgets`: the accent color.", "const.Secondary": "Another action.", "const.Ghost": "Without a background, for less important actions.",
 	"const.Danger": "Something that destroys or failed.", "const.Success": "Something that went well.", "const.Warning": "Something to be careful with.",

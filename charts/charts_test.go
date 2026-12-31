@@ -294,3 +294,18 @@ func TestZeroIsNotNegative(t *testing.T) {
 		t.Errorf("the first tick is %s", got)
 	}
 }
+
+// Without enough room, the legend of a pie moves below it.
+func TestNarrowPie(t *testing.T) {
+	for width, below := range map[float64]bool{260: true, 600: false} {
+		run(t, func(ctx ui.Context) ui.Node {
+			return ui.Column(ui.StackProps{Align: ui.AlignStart}, ui.Column(ui.StackProps{Style: ui.Style{Width: ui.Px(width)}},
+				Pie(PieProps{Slices: []Slice{{Label: "Long name", Value: 75}, {Label: "B", Value: 25}}}), ui.Text("end")))
+		}, func(w *headless.Window) {
+			r := w.Find("Long name")
+			if (r.Y > 200) != below || r.X+r.W > width || w.Find("end").Y < r.Y {
+				t.Errorf("width %v: legend at %v, end at %v", width, r, w.Find("end"))
+			}
+		})
+	}
+}
