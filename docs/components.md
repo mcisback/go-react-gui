@@ -247,6 +247,8 @@ If it needs several ids, derive them: `id + "/open"`.
 Hooks may be called in conditions and loops and in any order, since ids identify them. They must
 be called while the component is evaluated, not in handlers, effects or goroutines.
 
+**For a component with a lot of logic,** a [controller](controllers.md) is often better than a hook: it has a file of its own, with a method for each event.
+
 ## Goroutines
 
 Components, effects and handlers all run on one goroutine, the **UI thread**. What takes longer

@@ -3,6 +3,29 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- [Controllers](docs/controllers.md): the logic of a component in a file of its own, with a method for each event. `ui.Controller`, `ui.UseController`,
+  `ui.NewController` and `ui.StateOf`. Everything that exists stays as it is.
+- Events between components: `Emit` sends a value of your own type, and the nearest controller around it with `ui.Catch` handles it. If nobody
+  does, the error says what to add.
+- `ui.Async` for work in the background, `ui.With` for handlers with a value, and `ui.Listen`, which tells for any element when the
+  pointer or the focus comes and goes.
+- `greg make:component -controller` and `greg make:controller`.
+- [Finding mistakes](docs/debugging.md): `greg dev -trace` shows each click, the function that handled it, and what that changed at which line, for
+  people or as JSON. Without greg, the environment variable `GOREACTGUI_TRACE` does it, or `WindowOptions.Trace`. Passwords are left out.
+- `greg events` shows which controller handles, sends and catches what, and finds what does not fit together.
+- `greg drive` uses an application without a window, for scripts and coding agents. New projects contain an `AGENTS.md`.
+- The headless backend has `Outline`, which describes what is on screen, and `Locate`.
+- `TextFieldProps.Secret`, and names for keys: `Key.String`, `Key.Printable` and `backend.KeyByName`.
+- An example, `examples/login`, and a [tutorial](docs/tutorials/14-controllers.md).
+
+### Changed
+
+- A panic in a handler is reported with the element and the components around it: `event handler OnClick of button "Save"`.
+
 ## 0.6.0 (2026-12-31)
 
 Drag and drop: rows, cards, tree entries, and files from other applications. Applications made with 0.5.0 compile without

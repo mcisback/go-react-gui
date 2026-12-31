@@ -4,7 +4,7 @@ Everything in a window is arranged by containers. This page shows them all; [Lay
 about.
 
 - [Column and Row](#column-and-row) · [Spacer and Divider](#spacer-and-divider) · [Wrap](#wrap) · [Grid](#grid) ·
-  [Stack](#stack) · [Box](#box)
+  [Stack](#stack) · [Box](#box) · [Listen](#listen)
 - [ScrollView](#scrollview) · [VirtualList](#virtuallist) · [SplitView](#splitview)
 - [Card](#card) · [StatCard](#statcard) · [GroupBox](#groupbox) · [DescriptionList](#descriptionlist) · [Avatar](#avatar)
 - [Collapsible](#collapsible) · [Accordion](#accordion)
@@ -114,6 +114,30 @@ return ui.Box(ui.BoxProps{
 
 [Input and focus](../input.md) explains all handlers, and [Drawing and your own controls](drawing.md#your-own-control) makes a complete
 control from boxes. All options: [`Box`](../reference/ui.md#box), [`Style`](../reference/ui.md#style).
+
+## Listen
+
+Tells when the pointer is over something, or when it has the keyboard focus, for elements that have no property for that:
+
+```go
+hint := ui.UseState(ctx, "hint", "")
+return ui.Column(ui.StackProps{Gap: 8},
+	ui.Listen(ui.Listeners{
+		OnHover: func(over bool) { // true when it comes, false when it goes
+			if over {
+				hint.Set("Keeps everything as it is now")
+			} else {
+				hint.Set("")
+			}
+		},
+		OnFocus: func() { log.Print("the keyboard is here") },
+		OnBlur:  func() { log.Print("and gone again") },
+	}, ui.Button("Save", save)),
+	ui.Text(hint.Get()))
+```
+
+It is no container of its own: layout and styles are as if it was not there. With several elements inside, moving from one to the other changes nothing. For a different *look*, `:hover` and `:focus-within` in a [stylesheet](../styling.md#selectors) are simpler, and for a
+hint, there is a [`Tooltip`](overlays.md#tooltip). All options: [`Listeners`](../reference/ui.md#listeners).
 
 ## ScrollView
 

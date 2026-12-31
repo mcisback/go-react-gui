@@ -426,3 +426,5 @@ More is in [Drag and drop](../drag-and-drop.md).
 - Add a field for new cards below each column.
 - Let the user undo deleting a card, with a [message](../widgets/overlays.md#toaster-and-usetoasts).
 - A version with all of this is in [`examples/board`](../../examples/board/main.go).
+
+Next: [Keep it tidy](14-controllers.md), with the logic in files of its own.

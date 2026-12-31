@@ -22,6 +22,7 @@ step, and shows the whole code, so you can copy it. A program follows all of the
 | 11 | [A file manager](11-file-manager.md) | folders, previews, renaming and deleting |
 | 12 | [Publishing](12-publishing.md) | an icon, packages for macOS, Windows and Linux, automatic builds |
 | 13 | [A board with cards](13-board.md) | drag and drop: cards, a trash can, files from the computer |
+| 14 | [Keep it tidy: controllers](14-controllers.md) | the logic in a file of its own, events between components, finding mistakes |
 
 There is one more, [without greg](../getting-started.md): a shopping list made with nothing but Go, which shows what greg does for you.
 

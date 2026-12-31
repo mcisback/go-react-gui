@@ -8,8 +8,10 @@ it, and makes packages that can be installed.
 - [What a project consists of](#what-a-project-consists-of)
 - [Working on it: greg dev](#working-on-it-greg-dev)
 - [Creating components](#creating-components)
+- [The logic in a file of its own](#the-logic-in-a-file-of-its-own)
 - [Generating other code](#generating-other-code)
 - [What components are there?](#what-components-are-there)
+- [Finding mistakes](#finding-mistakes)
 - [Building and packaging](#building-and-packaging)
 - [Questions, and scripts without them](#questions-and-scripts-without-them)
 - [All commands](#all-commands)
@@ -201,6 +203,7 @@ greg make:component --card UserCard -style -test  # with a stylesheet of its own
 | `-widget name` | the same, if the name comes from a variable in a script |
 | `-custom` | begin with an empty component |
 | `-props` | text and events become properties |
+| `-controller` | the logic goes into a file of its own; see [below](#the-logic-in-a-file-of-its-own) |
 | `-style` | a [stylesheet](styling.md#components-with-their-own-stylesheet) that belongs only to this component |
 | `-test` | a test |
 | `-yes` | accept what greg recognizes, without a question |
@@ -210,6 +213,20 @@ greg make:component --card UserCard -style -test  # with a stylesheet of its own
 Types for your own properties are `string`, `int`, `float`, `bool`, `time`, `func` and `node`.
 
 **Component or widget?** There is no difference. A widget is a component that is ready-made. That is why there is only `make:component`.
+
+## The logic in a file of its own
+
+```sh
+greg make:component LoginButton -controller
+```
+
+```text
+  created  components/login_button.go               what is on screen
+  created  components/login_button_controller.go    what happens: a method for each event
+```
+
+In a terminal, greg asks whether you want that. The view then only says which method handles which event, such as `OnClick: c.Click`. For a component that you already have, `greg make:controller LoginForm` creates the second file, and shows how to connect
+it. [Controllers](controllers.md) explains everything.
 
 ## Generating other code
 
@@ -249,6 +266,17 @@ In this project
 ```
 
 The [widget guide](widgets/README.md) has pictures of all of them.
+
+## Finding mistakes
+
+```sh
+greg dev -trace                              # shows what happens while you use the application
+greg events                                  # shows which controller handles, sends and catches what
+greg events -check                           # only what does not fit together, for CI
+greg drive 'click "Save"' 'wait "Saved"'     # uses it without a window, for scripts and agents
+```
+
+[Finding mistakes](debugging.md) shows how to read the output, and answers questions such as "I click, and nothing happens".
 
 ## Building and packaging
 
@@ -298,7 +326,9 @@ Without a terminal, such as in a script or in CI, greg never asks. `make:compone
 | `greg build` | compiles it to a single file |
 | `greg package` | makes an application to install |
 | `greg make:component <Name>` | [creates a component](#creating-components) from a ready-made one, or an empty one |
+| `greg make:controller <Component>` | [moves the logic](#the-logic-in-a-file-of-its-own) of a component into a file of its own |
 | `greg make:…` | [generates other code](#generating-other-code) |
+| `greg events`, `greg drive` | [find mistakes](#finding-mistakes) |
 | `greg list:components`, `greg list:widgets` | [show what there is](#what-components-are-there) |
 | `greg styles build`, `validate`, `watch` | compile or check stylesheets, see [Styling](styling.md#compiling-stylesheets) |
 | `greg themes` | lists the built-in themes |

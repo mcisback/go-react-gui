@@ -51,6 +51,8 @@ begin with "//go:build dev" are only part of the application here. Arguments aft
 the application.
 
 flags:
+  -trace       show what happens while you use it: clicks, the functions that handle them, and
+               what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   more tags for go build
 ```
 
@@ -65,6 +67,8 @@ Compiles the stylesheets and starts the application once. Arguments after -- are
 application: greg run -- -verbose
 
 flags:
+  -trace       show what happens while you use it: clicks, the functions that handle them, and
+               what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   for go build
 ```
 
@@ -177,11 +181,32 @@ flags:
                  "greg list:widgets" work, with or without hyphens
   -widget name   the same, for scripts
   -custom        an empty component, without questions
+  -controller    with a controller: the logic is in a file of its own, with a method for each event
   -props         text and events become properties, so that the page decides about them
   -style         with a stylesheet of its own
   -test          with a test
   -yes           accept the guess without asking
   -dir folder    where to put it; the default is components
+  -force         replace existing files
+```
+
+### greg make:controller
+
+```text
+usage: greg make:controller [dir/]<Component> [flags]
+
+Generate the logic for a component, in a file of its own.
+
+  greg make:controller LoginForm          for the component LoginForm in components
+  greg make:controller pages/Reports      for something in another folder
+
+A controller holds the state of a component and has a method for each event, in a file of its
+own. The component is then only the view. For a new component, "greg make:component LoginForm
+-controller" creates both and connects them.
+
+flags:
+  -test          with a test of the logic, which needs no window
+  -dir folder    where the component is; the default is components
   -force         replace existing files
 ```
 
@@ -312,6 +337,63 @@ Generate a test for the whole application.
 
   -dir folder    where to put it; the default is .
   -force         replace existing files
+```
+
+## Finding mistakes
+
+### greg events
+
+```text
+usage: greg events [words] [flags]
+
+Show which controller handles which event, and what is wrong there.
+
+  greg events            all controllers of the project
+  greg events login      only those that have to do with it
+  greg events -check     only the problems; the exit code is 1 if there are any
+
+For each controller, it shows its component, its methods with the elements whose events they
+handle, and the events that it sends and catches. It finds events that nobody catches, and methods
+that nothing uses. It only reads the code, so the application does not have to run or compile.
+
+flags:
+  -check    only problems, for CI
+  -json     for programs
+```
+
+### greg drive
+
+```text
+usage: greg drive [commands] [flags]
+
+Use the application without a window, for agents and scripts.
+
+  greg drive                                   shows what is on screen at the beginning
+  greg drive 'click "Log in"' 'wait "Hello"'   does this, and shows what is there then
+  greg drive - < commands.txt                  one command per line, also from the keyboard
+
+It starts the application without a window, so it also works where there is no screen. For each
+command, it shows what happened: which function handled it, what that changed, and at which line.
+
+commands:
+  screen                          what is on screen, with captions, values and states
+  click "Save"                    also: double, right, hover. It finds captions, labels and texts
+  fill "Email" "ada@example.com"  replaces the text in a field
+  type "text"                     enters text where the focus is
+  key Ctrl+S                      also: Enter, Tab, Escape, Left, F2, Shift+Tab, Primary+Z
+  drag "One" to "Two"             drop "/tmp/a.png" on "Drop files here"
+  wait "Saved" 5                  waits until it appears, at most 5 seconds; gone, until it is gone
+  choose "/tmp/a.png"             answers a dialog of the system, for files or with buttons
+  size 800 600                    of the window
+
+The application gets an empty home folder, so your own data is safe. The exit code is 1 if a command
+fails.
+
+flags:
+  -json          lines of JSON, for programs
+  -home folder   use this home folder, and keep it
+  -own-data      use your own home folder. Commands then change your real data
+  -tags list     more tags for go build
 ```
 
 ## What there is

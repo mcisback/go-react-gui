@@ -85,6 +85,9 @@ if a, b := w.Find("Name"), w.Find("Email"); b.Y <= a.Y {
 }
 ```
 
+`w.Outline()` returns an indented list of what is on screen, with captions, values and states such as `(focused)`. It is good for messages: `t.Errorf("not saved:\n%s", w.Outline())`. To see what happened before a
+test failed, set `Trace: ui.TraceText(t.Output())`; see [Finding mistakes](debugging.md#in-tests). The logic of [controllers](controllers.md#test-the-logic) can be tested without any window.
+
 Text that is fully transparent or outside of the visible area does not count as visible.
 
 ## Time and animations

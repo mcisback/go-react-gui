@@ -8,13 +8,13 @@ The core: basic elements, hooks, windows, styles in Go and events.
 import "github.com/mcisback/go-react-gui/ui"
 ```
 
-**Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWith`](#componentwith) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
+**Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWith`](#componentwith) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Listen`](#listen) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
 
-**Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
+**Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseController`](#usecontroller) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
-**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Bind`](#bind) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`ThemeColor`](#themecolor)
+**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
 
-**Types:** [`Align`](#align) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
+**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
 ## Components
 
@@ -250,6 +250,18 @@ func Keyed[K comparable](key K, n Node) Node
 
 Keyed gives a node an identity that does not depend on its position. Use it for the items of lists that can be reordered, inserted into or filtered. Keys must be unique among siblings.
 
+### Listen
+
+```go
+func Listen(l Listeners, children ...Node) Node
+```
+
+Listen reports events of any elements, also of those that have no properties for them. It has no influence on layout and styles.
+
+```go
+ui.Listen(ui.Listeners{OnHover: c.ShowHint}, ui.Button("Save", c.Save))
+```
+
 ### Memo
 
 ```go
@@ -465,6 +477,7 @@ TextField is a line of text that the user can edit, with selection, clipboard an
 | `OnFocus` | `func()` | Is called when the element gets the keyboard focus. |
 | `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
 | `Password` | `bool` | Password shows dots instead of the text and does not let it be copied. |
+| `Secret` | `bool` | Secret keeps what the user types out of traces, as Password does, but shows the text. |
 | `ReadOnly` | `bool` | ReadOnly lets the user select and copy the text, but not change it. |
 | `Prefix` | [`Node`](#node) | Prefix and Suffix are shown inside the field, for example icons or buttons. |
 | `Suffix` | [`Node`](#node) | Prefix and Suffix are shown inside the field, for example icons or buttons. |
@@ -570,6 +583,21 @@ func UseContext[T any](ctx Context, c *ContextValue[T]) T
 
 UseContext returns the value from the nearest provider.
 
+### UseController
+
+```go
+func UseController[C any](ctx Context, create func() *C) *C
+```
+
+UseController returns the controller of the component. create makes it when the component appears. From then on, the component always gets the same one.
+
+To give it something from the properties of the component, assign that afterwards:
+
+```go
+c := ui.UseController(ctx, NewCardController)
+c.Card = p.Card
+```
+
 ### UseEffect
 
 ```go
@@ -660,6 +688,23 @@ func Always() Deps
 
 Always changes with every evaluation.
 
+### Async
+
+```go
+func Async[T any](c Based, work func(context.Context) (T, error), done func(T, error)) (cancel func())
+```
+
+Async runs work in the background, and then done on the UI thread with what it returned. The window stays usable in the meantime.
+
+```go
+c.Busy.Set(true)
+ui.Async(c, func(ctx context.Context) (string, error) { return login(ctx, email, password) }, c.loggedIn)
+```
+
+Read states before, not in work, because the user may change them in the meantime. If the component disappears, or cancel is called, the context ends and done is not called anymore. So keep cancel to replace work that is going on, such as a search for an earlier text. A panic in work becomes an error.
+
+Without a component, as in tests, work and done run before Async returns.
+
 ### Bind
 
 ```go
@@ -667,6 +712,14 @@ func Bind[T any](value T, set func(T)) Binding[T]
 ```
 
 Bind makes a Binding from a value and a function that receives changes. The control keeps showing the value until the application passes another one. set may be nil.
+
+### Catch
+
+```go
+func Catch[E any](fn func(E)) Catcher
+```
+
+Catch handles the events of the type that fn takes.
 
 ### DarkTheme
 
@@ -774,6 +827,14 @@ func NewContext[T any](name string, fallback T) *ContextValue[T]
 
 NewContext declares a context. The fallback is used where there is no provider; the name appears in diagnostics.
 
+### NewController
+
+```go
+func NewController[C any](c *C) *C
+```
+
+NewController completes a controller, so that it can be used: states that are not set begin with the zero value. Call it in the function that creates the controller. Without a component, as in tests, everything works as usual, but immediately; see Async and Controller.Sent.
+
 ### NewTheme
 
 ```go
@@ -854,6 +915,14 @@ func Run(o WindowOptions, app func(Context) Node) error
 
 Run opens a window that shows the given component and blocks until it is closed. It must be called from the main goroutine.
 
+### StateOf
+
+```go
+func StateOf[T any](v T) State[T]
+```
+
+StateOf returns a state that begins with a value, for a field of a controller. Fields that begin with the zero value do not need it.
+
 ### ThemeColor
 
 ```go
@@ -861,6 +930,38 @@ func ThemeColor(ctx Context, name string) (c Color, ok bool)
 ```
 
 ThemeColor returns a color token of the theme that applies to the component, by its name in stylesheets without the dashes, such as "primary". ok is false if there is none.
+
+### TraceJSON
+
+```go
+func TraceJSON(w io.Writer) func(TraceRecord)
+```
+
+TraceJSON returns a function for WindowOptions.Trace that writes each record as a line of JSON, for programs.
+
+### TraceText
+
+```go
+func TraceText(w io.Writer) func(TraceRecord)
+```
+
+TraceText returns a function for WindowOptions.Trace that writes the records for people, each below what caused it.
+
+```go
+err := ui.Run(ui.WindowOptions{Trace: ui.TraceText(os.Stderr)}, App)
+```
+
+### With
+
+```go
+func With[A any](fn func(A), value A) func()
+```
+
+With makes a handler that passes a value on, for example in lists:
+
+```go
+ui.Button("Delete", ui.With(c.Delete, task.ID))
+```
 
 ## Types
 
@@ -870,6 +971,16 @@ Align positions children across the direction of their container.
 
 ```go
 type Align uint8
+```
+
+### Based
+
+Based is implemented by everything that embeds Controller.
+
+```go
+type Based interface {
+    // contains filtered or unexported methods
+}
 ```
 
 ### Binding
@@ -919,6 +1030,10 @@ Capabilities describes what the backend supports.
 | `FileDrop` | `bool` | Files dropped by other applications are reported |
 | `TextComposition` | `bool` | Text input through input method editors |
 | `MaxTextureSize` | `int` | Longest side of a texture in pixels; 0 means no limit |
+
+### Catcher
+
+Catcher handles one type of event. Catch returns it.
 
 ### Color
 
@@ -988,6 +1103,40 @@ var CurrentUser = ui.NewContext("user", User{})
 | Method | |
 | --- | --- |
 | `Provide(value T, children ...Node) Node` | Provide sets the value for the given children and everything below them. Components that use the context are evaluated again when the value changes. |
+
+### Controller
+
+Controller is embedded in the controllers of an application. A controller holds the state of a component and has a method for each event, in a file of its own. The component is then only the view: it says what is on screen, and which method handles which event.
+
+```go
+type CounterController struct {
+	ui.Controller
+	Count ui.State[int]
+}
+
+func NewCounterController() *CounterController { return ui.NewController(&CounterController{}) }
+
+func (c *CounterController) Increment() { c.Count.Set(c.Count.Get() + 1) }
+
+func Counter(ctx ui.Context) ui.Node {
+	c := ui.UseController(ctx, NewCounterController)
+	return ui.Button(fmt.Sprint(c.Count.Get()), c.Increment)
+}
+```
+
+A state with the tag \`trace:"-"\`, or a name such as Password or Token, does not show its value in traces.
+
+Methods are ordinary functions, so they fit into every property for events. A controller can also have these methods:
+
+  - Events() ui.Events returns what it catches from the components inside of its own; see Emit.
+  - Mounted() is called when the component has appeared, and Removed() when it is gone.
+
+| Method | |
+| --- | --- |
+| `Context() context.Context` | Context ends when the component is removed. Pass it to what takes long, such as requests to a server. For most cases, Async is simpler. |
+| `Emit(event any)` | Emit sends an event to the controllers around the component. An event is a value of a type of your own, and says what has happened: type CardDeleted struct{ ID int } c.Emit(CardDeleted{c.Card.ID}) The nearest controller that catches this type handles it, before Emit returns; see Events. If it should go further, that one can emit it again. If nobody catches it, that is reported as an error. Emit has to be called on the UI thread, as in all handlers. |
+| `Sent() []any` | Sent returns the events that a controller without a component has emitted, for tests: c := NewLoginController() c.Submit() if !reflect.DeepEqual(c.Sent(), []any{LoggedIn{"ada"}}) { … } |
+| `Window() Window` | Window returns the window that shows the component. Without a component, its methods do nothing. |
 
 ### Cursor
 
@@ -1092,6 +1241,20 @@ Edges holds one length per side.
 | `Horizontal() float64` | Horizontal returns the sum of the left and right values. |
 | `Vertical() float64` | Vertical returns the sum of the top and bottom values. |
 
+### Events
+
+Events are what a controller catches:
+
+```go
+func (c *BoardController) Events() ui.Events {
+	return ui.Events{ui.Catch(c.CardMoved), ui.Catch(c.CardDeleted)}
+}
+```
+
+```go
+type Events []Catcher
+```
+
 ### FileDialog
 
 FileDialog is a native dialog for choosing files or folders.
@@ -1157,6 +1320,11 @@ Key is a key identified by its position on a US keyboard.
 type Key uint16
 ```
 
+| Method | |
+| --- | --- |
+| `Printable() bool` | Printable reports whether the key usually enters a character. |
+| `String() string` | String returns the name of the key, such as "A", "Enter" or "Left". |
+
 ### KeyEvent
 
 KeyEvent describes a key going down or up. StopPropagation also prevents the default action of the key, such as Tab moving the focus.
@@ -1170,6 +1338,16 @@ KeyEvent describes a key going down or up. StopPropagation also prevents the def
 | Method | |
 | --- | --- |
 | `StopPropagation()` | StopPropagation keeps the event from reaching the enclosing boxes. For keys, it also prevents the default action. |
+
+### Listeners
+
+Listeners are for Listen.
+
+| Property | Type | |
+| --- | --- | --- |
+| `OnHover` | `func(over bool)` | OnHover is called with true when the pointer comes over one of the elements, and with false when it is over none of them anymore. |
+| `OnFocus` | `func()` | OnFocus is called when one of the elements gets the keyboard focus, and OnBlur when none has it anymore. |
+| `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
 
 ### MessageDialog
 
@@ -1561,6 +1739,28 @@ Tokens are the most important tokens of a theme, for use in Go code. Stylesheets
 | `Spacing` | `float64` | --spacing: base unit of distances |
 | `Dark` | `bool` | Whether the theme is dark at the moment. |
 
+### TraceRecord
+
+TraceRecord is one thing that happened in an application: something that the user did, a function that was called because of it, a state that changed, an event of a controller, and so on. Its Cause is the number of the record that led to it, so the records form a tree. WindowOptions.Trace receives them.
+
+| Property | Type | |
+| --- | --- | --- |
+| `N` | `int` | Counts the records |
+| `Cause` | `int` | The N of what led to it, or 0 |
+| `Time` | `time.Time` | Time is when it happened. |
+| `Kind` | `string` | Input, call, state, emit, async, render, mounted, removed or error |
+| `Name` | `string` | Name is what the user did, such as "click" or "key Enter", or the name of the function, state, event or controller. |
+| `Target` | `string` | Target is the element concerned, such as button "Log in". |
+| `Path` | `string` | Path are the components of the application around it: App > LoginForm. |
+| `Prop` | `string` | Prop is the property that led to a call, such as OnClick. |
+| `From` | `string` | From and To are the old and the new value of a state. Value is that of an event. |
+| `To` | `string` | The end. |
+| `Value` | `string` | The current value. Without it, the component keeps the value itself, starting with `Default`. |
+| `By` | `string` | By is the function of the application that did it. |
+| `At` | `string` | At is the file and line where it did that. |
+| `Note` | `string` | Note says more in words, for example who caught an event. |
+| `Took` | `float64` | Took is how long work in the background took, in milliseconds. |
+
 ### Typography
 
 Typography holds the text settings of a theme.
@@ -1631,6 +1831,7 @@ WindowOptions configures the application window.
 | `ID` | `string` | ID identifies the application to the desktop, such as "com.example.notes". Linux uses it to find the menu entry that belongs to a window. "greg package" sets it. |
 | `Backend` | `backend.Backend` | Backend opens the window and draws. nil means the default: SDL, or Ebitengine on systems for which the SDL library is not included. |
 | `OnError` | `func(error)` | OnError receives panics of components, effects and event handlers as well as usage errors, on the UI thread. A component that failed shows an error message in its place until it is evaluated successfully; the rest of the application keeps running. By default errors go to the log. |
+| `Trace` | `func(TraceRecord)` | Trace receives everything that happens: what the user does, which functions handle it, and what that changes. It is for finding mistakes; see TraceText and TraceJSON. Passwords and other secrets are left out if their names say so. It is called on any goroutine, but never at the same time, and must not change states. If it is nil, the environment variable GOREACTGUI_TRACE decides. |
 
 ## Constants and variables
 
@@ -1725,6 +1926,10 @@ Modes of a FileDialog.
 FamilyMonospace is the built-in fixed-width font family. The built-in sans-serif family has the empty name.
 
 `FamilyMonospace`
+
+TraceVariable is the environment variable that traces any application without changing it. It is set to "text" or "json", which go to the standard error output, or to the name of a file, which gets lines of JSON.
+
+`TraceVariable`
 
 ErrUnsupported is returned for operations that the backend does not support.
 

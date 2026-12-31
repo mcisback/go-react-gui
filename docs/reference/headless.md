@@ -106,9 +106,11 @@ Window drives an application and records its output.
 | `Find(s string) geom.Rect` | Find returns the bounds of the first line of text that equals s. It panics if there is none. |
 | `Frame(events ...backend.Event) (changed bool)` | Frame runs one frame with the given events and reports whether the application drew something new. Afterwards it also runs frames of the other windows that were opened or woken. |
 | `Fullscreen() bool` | Fullscreen implements backend.Window. |
+| `Locate(text string) (x, y float64, ok bool)` | Locate returns the middle of the element that people would call by a text: a button with this caption, a field with this label, or else the text itself. It prefers what matches exactly, but also finds a part of a caption. |
 | `LoseTextures()` | LoseTextures simulates a reset of the GPU before the next frame. |
 | `Move(x, y float64)` | Move moves the pointer. |
 | `OpenWindow(o backend.WindowOptions, app backend.Application) error` | OpenWindow implements backend.WindowOpener. |
+| `Outline() string` | Outline describes what is on screen as an indented list: controls with their captions, values and states, and all texts. In contrast to Text, it shows what belongs together, what is selected or disabled, and where the keyboard is. It is for finding out why a test fails, and for programs that use an application. |
 | `Position() (x, y int)` | Position implements backend.Window. |
 | `Press(k backend.Key, mods backend.Modifiers)` | Press presses and releases a key, while the given modifiers are held. Afterwards they are not. |
 | `ReadClipboard() (string, error)` | ReadClipboard implements backend.Clipboard. |

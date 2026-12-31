@@ -129,6 +129,8 @@ Also: [Install everything](docs/tutorials/01-install.md), [a file manager](docs/
 | [greg](docs/greg.md) | The command line tool |
 | [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
+| [Controllers](docs/controllers.md) | The logic of a component in a file of its own, and events between components |
+| [Finding mistakes](docs/debugging.md) | What happened, who handled it, and what that changed: for people and for agents |
 | [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
 | [Drag and drop](docs/drag-and-drop.md) | Lists, boards, trees, files from other applications |
 | [Windows, popups and dialogs](docs/windows.md) | Also the clipboard, and what backends support |
@@ -146,7 +148,9 @@ All examples in the documentation are compiled by a test.
 | `greg new Notes -template sidebar` | creates a project that runs; templates `starter`, `sidebar`, `blank` |
 | `greg dev` | runs it, and applies changes while you work |
 | `greg make:component LoginButton` | creates a component. It recognizes the button in the name, asks, and tells you how to use it. That works for all ready-made components |
+| `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event |
 | `greg make:page`, `form`, `dialog`, `window`, `store` … | generates other code |
+| `greg dev -trace`, `greg events`, `greg drive` | shows what happens, who handles what, and uses the application without a window |
 | `greg list:components`, `greg list:widgets` | shows what there is, in your project and ready-made |
 | `greg test`, `greg build` | runs the tests; compiles to a single file |
 | `greg package -target macos,windows,linux` | makes applications with an icon, for any system on any system |
@@ -164,6 +168,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/tasks` | **A complete task manager:** lists, search, editing, undo, keyboard, saving, all themes |
 | `go run ./examples/budget` | **A complete expense tracker:** charts, form with validation, budgets, all themes |
 | `go run ./examples/board` | **A board with cards:** drag and drop, also of files |
+| `go run ./examples/login` | **Controllers:** the logic in files of its own, events, a slow server |
 | `go run ./examples/gallery` | **All components,** live, with search and the source of each example |
 | `go run ./examples/showcase` | Themes and effects |
 | `go run ./examples/shopping` | The result of [Getting started without greg](docs/getting-started.md) |
