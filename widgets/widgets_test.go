@@ -1256,3 +1256,24 @@ func TestHoverCard(t *testing.T) {
 		}
 	}
 }
+
+// The shadow of a message reaches beyond it. It must not be cut off where the message ends.
+func TestShadowOfPopup(t *testing.T) {
+	var toasts Toasts
+	run(t, func(ctx ui.Context) ui.Node {
+		return Toaster(ui.Component(func(ctx ui.Context) ui.Node {
+			toasts = UseToasts(ctx)
+			return ui.Text("app")
+		}))
+	}, func(w window) {
+		toasts.Show(Toast{Title: "Saved"})
+		w.Advance(time.Second)
+		clips := w.Commands(backend.KindClip)
+		if len(clips) == 0 {
+			t.Fatal("the popup is not drawn above the window")
+		}
+		if last := clips[len(clips)-1].Rect; last.X > 0 || last.Y > 0 || last.W < 600 || last.H < 400 {
+			t.Errorf("the message is cut off at %v", last)
+		}
+	})
+}

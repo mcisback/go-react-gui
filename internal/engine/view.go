@@ -331,7 +331,8 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 			v.scene.Paint(v.canvas, 0, 0)
 			for _, o := range overlays {
 				_, x, y := o.surface()
-				o.scene.Paint(v.canvas, x, y)
+				// Shadows reach beyond the popup.
+				o.scene.PaintAbove(v.canvas, x, y, geom.Rect{W: v.w, H: v.h})
 			}
 			e.drag.paint(v)
 		})
