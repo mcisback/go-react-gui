@@ -11,7 +11,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/appicon"
 )
 
-// packagedID is the identifier of a packaged application. "goreactgui package" sets it with the
+// packagedID is the identifier of a packaged application. "greg package" sets it with the
 // linker.
 var packagedID string
 

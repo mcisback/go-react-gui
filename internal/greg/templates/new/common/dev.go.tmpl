@@ -1,0 +1,18 @@
+//go:build dev
+
+package main
+
+import (
+	"github.com/mcisback/go-react-gui/devstyles"
+	"github.com/mcisback/go-react-gui/ui"
+
+	"{{.Module}}/styles"
+)
+
+// This file is only part of the application with "greg dev". It applies changes of stylesheets
+// while the application runs. Add yours here if you have more.
+func init() {
+	devstyles.Watch(styles.Theme, map[string]*ui.Stylesheet{
+		"styles/app.scss": styles.AppStyles,
+	}, func(error) {}) // greg reports mistakes
+}

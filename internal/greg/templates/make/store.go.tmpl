@@ -1,0 +1,34 @@
+package {{.Package}}
+
+import "github.com/mcisback/go-react-gui/ui"
+
+// {{.Name}} is data that several parts of the application share. Treat it as unchangeable: Update
+// it with a changed copy.
+type {{.Name}} struct {
+	Count int
+}
+
+// {{.Name}}Store gives access to the {{.Name}}. It can be used from any goroutine.
+type {{.Name}}Store struct {
+	value  {{.Name}}
+	update func(func({{.Name}}) {{.Name}})
+}
+
+// Get returns the value at the time of UseContext.
+func (s {{.Name}}Store) Get() {{.Name}} { return s.value }
+
+// Update changes the value. Every component that uses it is evaluated again.
+func (s {{.Name}}Store) Update(change func({{.Name}}) {{.Name}}) { s.update(change) }
+
+var {{.Private}}Context = ui.NewContext("{{.Kebab}}", {{.Name}}Store{update: func(func({{.Name}}) {{.Name}}) {
+	panic("Use{{.Name}} was called outside of Provide{{.Name}}")
+}})
+
+// Provide{{.Name}} is a hook that keeps the {{.Name}} and gives everything in children access to it.
+func Provide{{.Name}}(ctx ui.Context, children ...ui.Node) ui.Node {
+	state := ui.UseState(ctx, "{{.Kebab}}", {{.Name}}{})
+	return {{.Private}}Context.Provide({{.Name}}Store{state.Get(), state.Update}, children...)
+}
+
+// Use{{.Name}} returns the {{.Name}} of the nearest Provide{{.Name}}.
+func Use{{.Name}}(ctx ui.Context) {{.Name}}Store { return ui.UseContext(ctx, {{.Private}}Context) }

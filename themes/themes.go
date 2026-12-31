@@ -11,7 +11,7 @@ package themes
 
 import "github.com/mcisback/go-react-gui/style"
 
-//go:generate go run ../cmd/goreactgui styles build .
+//go:generate go run ../greg styles build .
 
 func theme(name string, sheet *style.Sheet) *style.Theme { return style.NewTheme(name, sheet) }
 

@@ -1,0 +1,13 @@
+package {{.Package}}
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+// {{.Name}} is a page.
+func {{.Name}}(ctx ui.Context) ui.Node {
+	return ui.Column(ui.StackProps{Classes: []string{"page"}, Gap: 16},
+		widgets.Heading(1, "{{.Title}}"),
+		widgets.Paragraph("The content of the page."))
+}

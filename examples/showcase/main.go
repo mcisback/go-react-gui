@@ -20,7 +20,7 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 )
 
-//go:generate go run ../../cmd/goreactgui styles build showcase.scss login-override.scss
+//go:generate go run ../../greg styles build showcase.scss login-override.scss
 
 // Settings are the parts of a theme that the user can choose.
 type Settings struct {

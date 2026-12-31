@@ -23,7 +23,7 @@ func TestDefaults(t *testing.T) {
 		{"example.com/notes/cmd/Editor_App", "Editor App", "com.example.notes.cmd.editor-app"},
 		{"shopping", "Shopping", "local.shopping"},
 	} {
-		if name, id := nameOf(c.path), idOf(c.path); name != c.name || id != c.id || !idPattern.MatchString(id) {
+		if name, id := nameOf(c.path), IDOf(c.path); name != c.name || id != c.id || !idPattern.MatchString(id) {
 			t.Errorf("%s: %q, %q", c.path, name, id)
 		}
 	}

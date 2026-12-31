@@ -21,7 +21,7 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 )
 
-//go:generate go run ../../../cmd/goreactgui styles build kit.scss
+//go:generate go run ../../../greg styles build kit.scss
 
 // Options describe an application.
 type Options struct {

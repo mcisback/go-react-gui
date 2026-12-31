@@ -16,7 +16,7 @@ import (
 	"github.com/mcisback/go-react-gui/widgets"
 )
 
-//go:generate go run ../../cmd/goreactgui styles build .
+//go:generate go run ../../greg styles build .
 
 //go:embed demos.go
 var source string

@@ -1,0 +1,22 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/ui"
+
+	"{{.Module}}/styles"
+)
+
+// The headless backend runs the whole application without a window.
+func TestApp(t *testing.T) {
+	b := headless.New(func(w *headless.Window) {
+		if got := w.Text(); got != "Hello from {{.Title}}" {
+			t.Errorf("got %q", got)
+		}
+	})
+	if err := ui.Run(ui.WindowOptions{Backend: b, Theme: styles.Theme}, App); err != nil {
+		t.Fatal(err)
+	}
+}

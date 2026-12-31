@@ -1,0 +1,24 @@
+// Package components contains the parts of the application.
+package components
+
+import (
+	"strconv"
+
+	"github.com/mcisback/go-react-gui/ui"
+)
+
+// CounterProps configures a Counter.
+type CounterProps struct {
+	Label string
+	Step  int
+}
+
+// Counter counts how often its button was clicked.
+func Counter(ctx ui.Context, p CounterProps) ui.Node {
+	count := ui.UseState(ctx, "count", 0)
+	return ui.Row(ui.StackProps{Classes: []string{"counter"}},
+		ui.Text(p.Label+": "+strconv.Itoa(count.Get())),
+		ui.Spacer(),
+		ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Reset", OnClick: func() { count.Set(0) }}),
+		ui.Button("Add", func() { count.Update(func(n int) int { return n + p.Step }) }))
+}

@@ -133,7 +133,7 @@ func prepare(o Options) (*app, error) {
 		a.program = cmp.Or(words(nameOf(importPath)), "app")
 	}
 	if a.ID == "" {
-		a.ID = idOf(importPath)
+		a.ID = IDOf(importPath)
 	}
 	if !idPattern.MatchString(a.ID) {
 		return nil, fmt.Errorf("the identifier %q must look like com.example.notes, with letters, digits and hyphens", a.ID)
@@ -172,8 +172,8 @@ func nameOf(importPath string) string {
 	return strings.Join(parts, " ")
 }
 
-// idOf returns the identifier for an import path: github.com/me/notes is com.github.me.notes.
-func idOf(importPath string) string {
+// IDOf returns the identifier for an import path: github.com/me/notes is com.github.me.notes.
+func IDOf(importPath string) string {
 	parts := strings.Split(importPath, "/")
 	if last := len(parts) - 1; last > 0 && majorPattern.MatchString(parts[last]) {
 		parts = parts[:last]

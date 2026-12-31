@@ -1,0 +1,23 @@
+package {{.Package}}
+
+import (
+	"testing"
+
+	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/ui"
+)
+
+func Test{{.Name}}(t *testing.T) {
+	b := headless.New(func(w *headless.Window) {
+		// w.Click("Save"), w.Type("text") and w.Press(ui.KeyEnter, 0) use the component.
+		if got := w.Text(); got == "" {
+			t.Error("nothing is visible")
+		}
+	})
+	err := ui.Run(ui.WindowOptions{Backend: b}, func(ctx ui.Context) ui.Node {
+		return {{.Call}}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,28 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/ui"
+
+	"{{.Module}}/styles"
+)
+
+// The headless backend runs the whole application without a window.
+func TestApp(t *testing.T) {
+	b := headless.New(func(w *headless.Window) {
+		w.Type("Ada") // the field has the focus
+		w.Click("Add")
+		w.Click("Add")
+		for _, want := range []string{"Hello, Ada", "Clicks: 2"} {
+			if !strings.Contains(w.Text(), want) {
+				t.Errorf("%q is missing: %q", want, w.Text())
+			}
+		}
+	})
+	if err := ui.Run(ui.WindowOptions{Backend: b, Theme: styles.Theme}, App); err != nil {
+		t.Fatal(err)
+	}
+}

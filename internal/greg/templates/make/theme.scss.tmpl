@@ -1,0 +1,8 @@
+// The theme {{.Title}}, based on "{{.Base}}". Everything after @use is added to it.
+
+@use "goreactgui/themes/{{.Base}}" with (
+  {{.Accent}}: #7c3aed{{if .Radius}},
+  {{.Radius}}: 8px{{end}}
+);
+
+// button { font-weight: 600; }

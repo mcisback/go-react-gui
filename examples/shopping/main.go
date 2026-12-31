@@ -10,7 +10,7 @@ import (
 	"github.com/mcisback/go-react-gui/ui"
 )
 
-//go:generate go run ../../cmd/goreactgui styles build .
+//go:generate go run ../../greg styles build .
 
 type Item struct {
 	ID   int

@@ -1,0 +1,68 @@
+package {{.Package}}
+
+import (
+{{- range .Imports}}
+	"{{.}}"
+{{- end}}
+
+	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+// {{.Data}} contains the values of {{.Article}} {{.Name}}.
+type {{.Data}} struct {
+{{- range .Fields}}
+	{{.Name}} {{.Type}}
+{{- end}}
+}
+
+// {{.Name}}Props configures {{.Article}} {{.Name}}.
+type {{.Name}}Props struct {
+	Initial {{.Data}}
+	// Save stores the values. It runs on a goroutine of its own, so it may take its time.
+	Save func({{.Data}}) error
+	// OnSaved is called after Save returned without an error.
+	OnSaved func({{.Data}})
+}
+
+// {{.Name}} lets the user enter {{.Article2}} {{.Data}}.
+func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
+	form := widgets.UseForm(ctx, "form", widgets.FormOptions[{{.Data}}]{
+		Initial:  p.Initial,
+		Validate: validate{{.Data}},
+		Submit: func(v {{.Data}}) (widgets.Problems, error) {
+			if p.Save == nil {
+				return nil, nil
+			}
+			return nil, p.Save(v)
+		},
+		OnSuccess: p.OnSaved,
+	})
+{{- range .Fields}}
+	{{.Private}} := widgets.FormField(form, "{{.Key}}", func(v *{{$.Data}}) *{{.Type}} { return &v.{{.Name}} })
+{{- end}}
+
+	var problem ui.Node // of Save
+	if s := form.Problem(); s != "" {
+		problem = widgets.ErrorText(s)
+	}
+	return ui.Column(ui.StackProps{Classes: []string{"{{.Kebab}}"}, Gap: 14},
+{{- range .Fields}}
+		{{.Show}},
+{{- end}}
+		problem,
+		ui.Row(ui.StackProps{Gap: 8},
+			widgets.ActionButton(widgets.ActionButtonProps{Text: "Save", Loading: form.Sending(), OnClick: form.Submit}),
+			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Reset", Disabled: !form.Dirty(), OnClick: form.Reset})))
+}
+
+// validate{{.Data}} says what is wrong with the values. The keys are the names given to FormField.
+func validate{{.Data}}(v {{.Data}}) widgets.Problems {
+	p := widgets.Problems{}
+{{- range .Fields}}{{if .Check}}
+	if {{.Check}} {
+		p["{{.Key}}"] = "{{.Problem}}"
+	}
+{{- end}}{{end}}
+	return p
+}

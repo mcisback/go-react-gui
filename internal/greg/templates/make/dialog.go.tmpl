@@ -1,0 +1,30 @@
+package {{.Package}}
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+// {{.Name}}Props configures {{.Article}} {{.Name}}.
+type {{.Name}}Props struct {
+	OnConfirm func()
+	OnClose   func() // the user wants to leave; stop rendering the dialog
+}
+
+// {{.Name}} is open for as long as it is rendered.
+func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
+	confirm := func() {
+		if p.OnConfirm != nil {
+			p.OnConfirm()
+		}
+		p.OnClose()
+	}
+	return widgets.Dialog(widgets.DialogProps{
+		Title: "{{.Title}}", OnClose: p.OnClose,
+		Footer: []ui.Node{
+			ui.ButtonWith(ui.ButtonProps{Variant: ui.Ghost, Text: "Cancel", OnClick: p.OnClose}),
+			ui.Button("OK", confirm),
+		},
+	},
+		widgets.Paragraph("The content of the dialog."))
+}

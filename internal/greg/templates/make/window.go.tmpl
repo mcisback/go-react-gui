@@ -1,0 +1,24 @@
+package {{.Package}}
+
+import (
+	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+)
+
+// {{.Name}}Props configures {{.Article}} {{.Name}}.
+type {{.Name}}Props struct {
+	OnClose func() // the user wants to close the window; stop rendering it
+}
+
+// {{.Name}} is a window of its own, which is open for as long as it is rendered.
+func {{.Name}}(ctx ui.Context, p {{.Name}}Props) ui.Node {
+	return ui.SubWindow(ui.WindowProps{Title: "{{.Title}}", Width: 480, Height: 320, OnClose: p.OnClose},
+		ui.ComponentWith({{.Private}}Content, p))
+}
+
+func {{.Private}}Content(ctx ui.Context, p {{.Name}}Props) ui.Node {
+	return ui.Column(ui.StackProps{Grow: 1, Gap: 12, Padding: 20},
+		widgets.Paragraph("The content of the window."),
+		ui.Spacer(),
+		ui.Button("Close", p.OnClose))
+}

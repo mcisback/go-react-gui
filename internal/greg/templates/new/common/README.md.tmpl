@@ -1,0 +1,28 @@
+# {{.Title}}
+
+A desktop application made with [GoReactGUI](https://github.com/mcisback/go-react-gui).
+
+```sh
+greg dev       # start it, and apply changes while you work
+greg test      # run the tests
+greg package   # make an application to install, in the folder dist
+```
+
+If you do not have the tool yet: `go install github.com/mcisback/go-react-gui/greg@latest`. With only Go,
+`go run .` starts the application, too.
+
+| | |
+| --- | --- |
+| `main.go` | opens the window |
+| `app.go` | the application: start here |
+{{- if eq .Template "sidebar"}}
+| `pages/` | the pages of the sidebar |
+{{- else if eq .Template "starter"}}
+| `components/` | its parts |
+{{- end}}
+| `styles/` | the theme and the stylesheet; the `*_styles.go` files are made from the `.scss` files |
+| `icon.png` | the icon; replace it with `greg icon my-icon.png` |
+| `greg.json` | name, identifier and version for packages |
+
+`greg make:component`, `greg make:page`, `greg make:form` and others generate code to start from. `greg help`
+shows everything.

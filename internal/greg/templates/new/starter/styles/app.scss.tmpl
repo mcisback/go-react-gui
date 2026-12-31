@@ -1,0 +1,21 @@
+// Tokens such as --surface belong to the theme, and fit its light and its dark mode.
+
+.app {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: var(--surface);
+}
+
+.welcome { width: 100%; max-width: 460px; }
+
+.counter {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  transition: background-color 150ms ease;
+
+  &:hover { background-color: var(--selected); }
+}

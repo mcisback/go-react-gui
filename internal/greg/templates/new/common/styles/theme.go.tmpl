@@ -1,0 +1,8 @@
+// Package styles contains the look of the application.
+package styles
+
+import "github.com/mcisback/go-react-gui/themes"
+
+// Theme is a built-in theme with the rules of app.scss, which is compiled to AppStyles.
+// "greg themes" lists the others.
+var Theme = themes.{{.Theme}}.Extend(AppStyles)

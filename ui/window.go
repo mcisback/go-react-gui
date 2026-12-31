@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"slices"
 
 	"github.com/mcisback/go-react-gui/backend"
@@ -41,11 +42,11 @@ type WindowOptions struct {
 
 	// Icon is a PNG or JPEG file with the icon of the application, best with 1024 × 1024 pixels.
 	// It is shown in the Dock, in the task bar and by the windows. nil means the logo of
-	// GoReactGUI, or the icon of the package if the application was made with "goreactgui package".
+	// GoReactGUI, or the icon of the package if the application was made with "greg package".
 	// On macOS, an image without transparent corners gets the usual shape.
 	Icon []byte
 	// ID identifies the application to the desktop, such as "com.example.notes". Linux uses it to
-	// find the menu entry that belongs to a window. "goreactgui package" sets it.
+	// find the menu entry that belongs to a window. "greg package" sets it.
 	ID string
 
 	// Backend opens the window and draws. nil means the default: SDL, or
@@ -250,6 +251,10 @@ func (w Window) ShowFileDialog(f FileDialog, done func(paths []string, err error
 	d.ShowFileDialog(f, func(paths []string, err error) { v.Dispatch(func() { done(paths, err) }) })
 }
 
+// restarted reports whether "greg dev" started the application again after a change. Then it
+// must not take the focus from the editor.
+func restarted() bool { return os.Getenv("GREG_RESTARTED") != "" }
+
 // Run opens a window that shows the given component and blocks until it is
 // closed. It must be called from the main goroutine.
 func Run(o WindowOptions, app func(Context) Node) error {
@@ -277,7 +282,7 @@ func Run(o WindowOptions, app func(Context) Node) error {
 		Icon: icon, ID: cmp.Or(o.ID, packagedID),
 		Title: o.Title, Width: o.Width, Height: o.Height,
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, FixedSize: o.FixedSize,
-		Transparent: o.Transparent, BehindCurrentWindows: o.BehindCurrentWindows,
+		Transparent: o.Transparent, BehindCurrentWindows: o.BehindCurrentWindows || restarted(),
 	}, newApplication(o, app, b.Capabilities(), loaded))
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)

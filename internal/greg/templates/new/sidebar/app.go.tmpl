@@ -1,0 +1,40 @@
+package main
+
+import (
+	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
+
+	"{{.Module}}/pages"
+)
+
+// navigation lists the pages. Make another one with: greg make:page Reports
+var navigation = []struct {
+	Label string
+	Icon  *icons.Icon
+	Show  func(ui.Context) ui.Node
+}{
+	{"Home", icons.Home, pages.Home},
+	{"Settings", icons.Settings, pages.Settings},
+}
+
+// App shows the sidebar and the current page.
+func App(ctx ui.Context) ui.Node {
+	current := ui.UseState(ctx, "page", navigation[0].Label)
+
+	var items []widgets.NavItem
+	var page ui.Node
+	for _, n := range navigation {
+		items = append(items, widgets.NavItem{Label: n.Label, Icon: n.Icon})
+		if n.Label == current.Get() {
+			page = ui.Keyed(n.Label, ui.Component(n.Show))
+		}
+	}
+	// Components show messages with widgets.UseToasts.
+	return widgets.Toaster(widgets.ToasterProps{},
+		ui.Row(ui.StackProps{Classes: []string{"layout"}, Grow: 1},
+			ui.Column(ui.StackProps{Classes: []string{"navigation"}},
+				ui.TextWith(ui.TextProps{Classes: []string{"brand"}}, "{{.Title}}"),
+				widgets.NavList(widgets.NavListProps{Items: items, Value: current.Bind()})),
+			ui.ScrollView(ui.ScrollProps{Classes: []string{"content"}}, page)))
+}

@@ -1,0 +1,10 @@
+package {{.Package}}
+
+import "github.com/mcisback/go-react-gui/ui"
+
+// {{.Name}} is a hook: components call it while they are evaluated. The id tells several uses in
+// the same component apart.
+func {{.Name}}(ctx ui.Context, id string, initial bool) (on bool, toggle func()) {
+	state := ui.UseState(ctx, id, initial)
+	return state.Get(), func() { state.Update(func(v bool) bool { return !v }) }
+}

@@ -1,0 +1,29 @@
+// {{.Title}} is made with GoReactGUI.
+package main
+
+import (
+	_ "embed"
+	"log"
+
+	"github.com/mcisback/go-react-gui/ui"
+
+	"{{.Module}}/styles"
+)
+
+// icon is shown in the Dock and in the task bar. Replace it with: greg icon my-icon.png
+//
+//go:embed icon.png
+var icon []byte
+
+func main() {
+	err := ui.Run(ui.WindowOptions{
+		Title: "{{.Title}}",
+		Width: 900, Height: 640,
+		MinWidth: 480, MinHeight: 360,
+		Theme: styles.Theme,
+		Icon:  icon,
+	}, App)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
