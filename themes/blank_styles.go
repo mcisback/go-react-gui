@@ -1239,6 +1239,89 @@ var BlankStyles = &style.Sheet{Name: "blank.scss", Rules: []style.Rule{
 	{Selectors: []style.Selector{{{Classes: []string{"panel"}}}}, Decls: []style.Decl{
 		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
 	}},
+	{Selectors: []style.Selector{{{Name: "chart"}}, {{Name: "pie"}}, {{Name: "heatmap"}}}, Decls: []style.Decl{
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 4}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", States: style.FocusVisible}}, {{Name: "pie", States: style.FocusVisible}}, {{Name: "heatmap", States: style.FocusVisible}}}, Decls: []style.Decl{
+		{Prop: style.OutlineWidth, Value: style.Value{Kind: style.KindPx, Num: 2}},
+		{Prop: style.OutlineColor, Value: style.Value{Kind: style.KindToken, Str: "--ring", More: &style.More{Fallback: &style.Value{Kind: style.KindCurrent}}}},
+		{Prop: style.OutlineOffset, Value: style.Value{Kind: style.KindPx, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart"}}}, Decls: []style.Decl{
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 160}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "title"}}, {{Name: "pie", Part: "title"}}, {{Name: "heatmap", Part: "title"}}}, Decls: []style.Decl{
+		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 600}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "plot"}}}, Decls: []style.Decl{
+		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexShrink, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 120}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.85}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "legend"}}, {{Name: "pie", Part: "legend"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.FlexWrap, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "entry"}}, {{Name: "pie", Part: "entry"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.92}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 2}},
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 0.4}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "entry", PartStates: style.Checked}}, {{Name: "pie", Part: "entry", PartStates: style.Checked}}}, Decls: []style.Decl{
+		{Prop: style.Opacity, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "mark"}}, {{Name: "pie", Part: "mark"}}}, Decls: []style.Decl{
+		{Prop: style.Width, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 3}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "tip"}}, {{Name: "pie", Part: "tip"}}, {{Name: "heatmap", Part: "tip"}}}, Decls: []style.Decl{
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 7}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 7}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 10}},
+		{Prop: style.BorderWidth, Value: style.Value{Kind: style.KindPx, Num: 1}},
+		{Prop: style.BorderColor, Value: style.Value{Kind: style.KindToken, Str: "--border"}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--card", More: &style.More{Fallback: &style.Value{Kind: style.KindToken, Str: "--background"}}}},
+		{Prop: style.ShadowProp, Value: style.Value{Kind: style.KindShadows, More: &style.More{Shadows: []style.Shadow{{Y: 4, Blur: 14, Color: style.Value{Kind: style.KindToken, Str: "--shadow-color", More: &style.More{Fallback: &style.Value{Kind: style.KindColor, RGBA: 0x00000033}}}}}}}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.92}},
+	}},
+	{Selectors: []style.Selector{{{Name: "chart", Part: "tiprow"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 7}},
+	}},
+	{Selectors: []style.Selector{{{Name: "pie"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 20}},
+	}},
+	{Selectors: []style.Selector{{{Name: "pie", Part: "plot"}}}, Decls: []style.Decl{
+		{Prop: style.Width, Value: style.Value{Kind: style.KindPx, Num: 200}},
+		{Prop: style.Height, Value: style.Value{Kind: style.KindPx, Num: 200}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 1.5}},
+		{Prop: style.FontWeight, Value: style.Value{Kind: style.KindNumber, Num: 700}},
+	}},
+	{Selectors: []style.Selector{{{Name: "pie", Part: "legend"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 5}},
+	}},
+	{Selectors: []style.Selector{{{Name: "heatmap", Part: "plot"}}}, Decls: []style.Decl{
+		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexShrink, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.FlexBasis, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 100}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindEm, Num: 0.85}},
+	}},
 	{Selectors: []style.Selector{{{Root: true}}}, Decls: []style.Decl{
 		{Prop: style.TextColor, Value: style.Value{Kind: style.KindToken, Str: "--foreground"}},
 		{Prop: style.FontFamily, Value: style.Value{Kind: style.KindString}},

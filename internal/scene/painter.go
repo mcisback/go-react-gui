@@ -244,6 +244,23 @@ func (c *Painter) Stroke(path *Path, width float64, color backend.Color) {
 			if i == n-1 && !s.closed {
 				out = in
 			}
+			if in.X*out.X+in.Y*out.Y < 0 && i > 0 {
+				// At a sharp turn, the edges of the two lines would cross. Both end here
+				// instead, with a round corner.
+				nx, ny := -in.Y, in.X
+				row := [4]uint32{
+					c.vertex(pt.X+nx*outer, pt.Y+ny*outer, clear), c.vertex(pt.X+nx*inner, pt.Y+ny*inner, color),
+					c.vertex(pt.X-nx*inner, pt.Y-ny*inner, color), c.vertex(pt.X-nx*outer, pt.Y-ny*outer, clear),
+				}
+				c.strip(previous, row)
+				c.disc(pt, inner, outer, color, clear)
+				nx, ny = -out.Y, out.X
+				previous = [4]uint32{
+					c.vertex(pt.X+nx*outer, pt.Y+ny*outer, clear), c.vertex(pt.X+nx*inner, pt.Y+ny*inner, color),
+					c.vertex(pt.X-nx*inner, pt.Y-ny*inner, color), c.vertex(pt.X-nx*outer, pt.Y-ny*outer, clear),
+				}
+				continue
+			}
 			nx, ny := -(in.Y+out.Y)/2, (in.X+out.X)/2
 			if l := nx*nx + ny*ny; l > 1e-6 {
 				k := min(1/l, 6) // of a mitered corner, but not endless

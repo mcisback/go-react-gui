@@ -109,6 +109,15 @@ func UseTheme(ctx Context) Tokens {
 	return Tokens{}
 }
 
+// ThemeColor returns a color token of the theme that applies to the component, by its name in
+// stylesheets without the dashes, such as "primary". ok is false if there is none.
+func ThemeColor(ctx Context, name string) (c Color, ok bool) {
+	if v := UseContext(ctx, themeContext); v != nil {
+		c, _, ok = v.theme.Token(name)
+	}
+	return c, ok
+}
+
 type themeProviderProps struct {
 	theme    *Theme
 	children []Node

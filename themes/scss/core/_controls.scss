@@ -52,6 +52,16 @@ $focus-offset: 2px !default;
   --warning-foreground: #{$warning-foreground};
   --info-foreground: #{$info-foreground};
 
+  // Colors of charts: distinguishable next to each other, also for most color-blind people.
+  --chart-1: #{if($dark, #60a5fa, #2563eb)};
+  --chart-2: #{if($dark, #fb923c, #ea580c)};
+  --chart-3: #{if($dark, #2dd4bf, #0d9488)};
+  --chart-4: #{if($dark, #f472b6, #be185d)};
+  --chart-5: #{if($dark, #facc15, #ca8a04)};
+  --chart-6: #{if($dark, #a78bfa, #6d28d9)};
+  --chart-7: #{if($dark, #a3e635, #4d7c0f)};
+  --chart-8: #{if($dark, #94a3b8, #64748b)};
+
   --ring: #{$ring};
   --selected: #{if($selection, $selection, rgba($primary, if($dark, 0.24, 0.12)))};
   --shadow-color: #{rgba(#000, if($dark, 0.45, 0.14))};
