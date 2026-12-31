@@ -41,6 +41,15 @@ def memory(pids):
     return total * 1024 / 1e6
 
 
+def kill(app):
+    for pid in reversed(family(app.pid)):
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+    app.wait()
+
+
 def size(path):
     files = [path] if os.path.isfile(path) else [os.path.join(d, f) for d, _, names in os.walk(path) for f in names]
     return sum(os.path.getsize(f) for f in files if not os.path.islink(f)) / 1e6
@@ -63,19 +72,22 @@ try:
         for run in range(runs):
             begin = time.time_ns()
             app = subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            starts.append(float(subprocess.run([folder + "/visible", str(begin)], env=env, capture_output=True, text=True, check=True).stdout))
-            if run >= runs - 3:
-                time.sleep(5)
-                pids = family(app.pid)
-                used.append(memory(pids))
-                count = len(pids)
-            for pid in reversed(family(app.pid)):
-                try:
-                    os.kill(pid, 9)
-                except OSError:
-                    pass
-            app.wait()
+            try:
+                shown = subprocess.run([folder + "/visible", str(begin)], env=env, capture_output=True, text=True)
+                if shown.returncode != 0:
+                    break
+                starts.append(float(shown.stdout))
+                if run >= runs - 3:
+                    time.sleep(5)
+                    pids = family(app.pid)
+                    used.append(memory(pids))
+                    count = len(pids)
+            finally:
+                kill(app)
             time.sleep(0.5)
+        if len(starts) < runs:
+            print(f"{name:12}  its window did not appear: {shown.stderr.strip()}", flush=True)
+            continue
         print(f"{name:12}{shipped:7.1f} MB{statistics.median(starts[1:]):7.0f} ms{statistics.median(used):7.0f} MB  {count}", flush=True)
 finally:
     server.kill()
