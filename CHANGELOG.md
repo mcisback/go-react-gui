@@ -14,13 +14,24 @@ may change the API; changes that break applications are listed here.
 - **Glass that bends light:** `backdrop-filter: blur(4px) refract(18px)`. It needs no shaders and works with both backends.
 - `border-image: linear-gradient(…)` colors a border, also around its corners.
 - The class `window-background` covers the window with the background of the current theme, for applications that change their theme with a `ThemeProvider`.
-- Search fields have the class `search`, so that a theme can give them another shape.
+- `SearchInput` has the class `search`, so that a theme can give it another shape: `.search input { … }`.
 - The README compares GoReactGUI with Electron, Tauri, Wails and Fyne, with measured numbers. `benchmarks/comparison` contains the applications and the scripts, to repeat it.
+
+### Changed
+
+- Colored buttons with white text become darker under the pointer in dark mode, too, instead of lighter, because their text was hard to read.
+- If a theme of your own changes only the main color of Shadcn or Windows 11, dark mode uses it, too. `$dark-primary` and `$dark-accent` still set another one.
+- `border` in a stylesheet also removes a `border-image`, as in CSS.
 
 ### Fixed
 
-- Shadows do not shine through translucent elements anymore, and do not make `backdrop-filter` darker.
+- `theme.SetColor("primary", …)` changes hovered and pressed buttons, too. They kept the old color in every theme.
+- `theme.SetHighContrast(true)` gives all buttons, fields and cards a clear border. Many themes hid it.
+- In the theme Blank, error messages, the star of required fields, progress bars and links were invisible.
+- Text that was hard to read: warnings in light mode, links and outlined buttons of Bootstrap in dark mode, green buttons of macOS, and the label of a reference line in charts.
+- Shadows do not shine through translucent elements anymore, and do not make `backdrop-filter` darker. The blur appears and disappears gradually together with its element.
 - In the showcase, the window kept the background of the first theme when another one was chosen.
+- The script that measures the comparison left an application running if its window did not appear, and stopped.
 
 ## 0.10.0 (2026-12-31)
 

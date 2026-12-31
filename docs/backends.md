@@ -77,6 +77,11 @@ app.Stop() // once, on every way out after Start
   with fonts.
 - Shapes name the same texture, whose top-left corner is white, so that shapes and text
   can be drawn together. Backends may ignore that.
+- `KindStroke` and `KindFill` can have a `Gradient`.
+- `KindHole` stands directly before a `KindShadow` and is the shape in which that shadow is not drawn, because the element
+  above it is translucent. A backend that skips it draws the shadow there, too.
+- `KindBackdrop` blurs what is behind an element, and bends it like a lens in a rim as wide as `Bend`. `mesh.Compositor`
+  does both.
 - `KindMesh` is a list of triangles with a color per corner. Custom drawing, icons and curves use it.
 - Skip commands of an unknown `Kind`; later versions may add some.
 

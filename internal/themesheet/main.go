@@ -145,6 +145,7 @@ func main() {
 	name := flag.String("theme", "Default", "the name of the theme, as in themes.All")
 	mode := flag.String("mode", "light", "light or dark")
 	page := flag.String("page", "sheet", "sheet or more")
+	contrast := flag.Bool("contrast", false, "with high contrast")
 	flag.Parse()
 	app := sheet
 	if *page == "more" {
@@ -154,7 +155,7 @@ func main() {
 		if !strings.EqualFold(t.Name, *name) {
 			continue
 		}
-		theme := t.New().SetMode(ui.ThemeLight)
+		theme := t.New().SetMode(ui.ThemeLight).SetHighContrast(*contrast)
 		if *mode == "dark" {
 			theme.SetMode(ui.ThemeDark)
 		}

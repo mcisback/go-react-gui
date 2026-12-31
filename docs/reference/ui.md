@@ -1786,7 +1786,7 @@ Theme is the appearance of an application. Package themes contains ready-made on
 | `ResetToken(token string) *Theme` | ResetToken undoes SetColor and SetLength. |
 | `Root(w Window) *Computed` | Root returns the style that the outermost element inherits: the defaults and the tokens of :root. |
 | `SameMedia(a, b Window) bool` | SameMedia reports whether a change of the window leaves all media queries as they are, so that no style has to be computed again. |
-| `SetColor(token string, c Color) *Theme` | SetColor changes a color token such as "primary", in light and dark mode. |
+| `SetColor(token string, c Color) *Theme` | SetColor changes a color token such as "primary", in light and dark mode. Its shades for hovered and pressed controls, such as "primary-hover" and "primary-active", follow it unless they are set, too. |
 | `SetDensity(d string) *Theme` | SetDensity selects a class of :root, by which the built-in themes adjust the size of controls: "compact", "comfortable", which is the default, or "spacious". |
 | `SetHighContrast(on bool) *Theme` | SetHighContrast activates the rules for "prefers-contrast: more". |
 | `SetLength(token string, v float64) *Theme` | SetLength changes a token such as "radius" to a length in logical units. |

@@ -133,14 +133,17 @@ Write for people who have never seen the framework: short sentences, code that c
 ## Adding a theme
 
 1. Copy the folder of a similar one in `themes/scss`. Start with its variables; most themes need few
-   rules beyond that.
+   rules beyond that. End it with `@include finish;`, which contains what holds in every theme: plain and invalid fields,
+   and high contrast. Colors that belong to the main color follow it with `follow()` from `core/_accent.scss`, so that
+   somebody who changes only the main color gets it everywhere, in dark mode, too.
 2. Add an entry file such as `themes/mytheme.scss`, a function in `themes/themes.go` and a line in
    `All`.
 3. Run `go generate ./themes`, not an installed `greg`, because the tool contains the sources
    of the themes.
-4. `go test ./internal/stylecompiler ./ui ./examples/...` checks that all tokens are there, that
-   text has enough contrast, and that nothing overflows.
-5. Look at it in light and dark mode: `go run ./examples/showcase -theme mytheme -mode dark`.
+4. `go test ./internal/stylecompiler ./internal/greg ./ui ./examples/...` checks that all tokens are there, that nothing
+   overflows, and that every text of the gallery is readable: also under the pointer, after a click and in menus.
+5. Look at it in light and dark mode, and with high contrast: `go run ./internal/themesheet -theme "My Theme" -mode dark -contrast`,
+   and with `-page more` for menus and dialogs.
 6. Add it to `builtinThemes` in `internal/greg/make.go` and to `docs/themes.md`, and make its picture: `go run ./internal/docshots themes mytheme`.
 
 Do not copy logos, icons or fonts of other products.

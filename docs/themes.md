@@ -19,7 +19,7 @@ func main() {
 - **In a project made with greg,** the theme is in `styles/theme.go`. For a new one, `greg new` asks which theme you want, or you say it: `greg new Notes -theme adwaita`. `greg themes` lists all names.
 - **Let the user choose:** `themes.All()` returns the names and functions of all of them, and `theme.SetMode(ui.ThemeDark)` switches to dark mode at any time.
 - **Another color:** `theme.SetColor("primary", ui.Hex("#7c3aed"))`, or a stylesheet that extends the theme, as in [Writing a theme](styling.md#writing-a-theme). `greg make:theme Mine -base material3` creates one. Below, *Sass* is what to put
-  after `goreactgui/themes/`, with the variable for the main color. `$radius` changes the corners; in Bootstrap, it is `$border-radius`.
+  after `goreactgui/themes/`, with the variable for the main color. Everything that belongs to the main color follows it, in dark mode, too. `$radius` changes the corners; in Bootstrap, it is `$border-radius`.
 - **To try all of them,** start the gallery: `go run ./examples/gallery -theme "Material 3" -mode dark`.
 
 ## Default
@@ -84,7 +84,7 @@ macOS since version 26: capsules, large round corners, groups without lines, swi
 
 <img src="images/themes/macos-tahoe.png" width="900" alt="An application with the theme macOS Tahoe, in light and dark mode">
 
-`themes.MacOSTahoe()` · Sass: `macos-tahoe` with `$accent` and, for dark mode, `$accent-dark`
+`themes.MacOSTahoe()` · Sass: `macos-tahoe` with `$accent` and, for dark mode, `$dark-accent`
 
 - **The side bar** reaches the edges of the window, as in macOS 27. If you prefer the floating one of macOS 26, give it two classes: `CSSClasses: []string{"sidebar", "floating"}`.
 - **In compact density,** controls are rounded rectangles instead of capsules, as small controls are in macOS.
@@ -97,9 +97,9 @@ Panes of thick glass above a colorful background. They bend the light at their e
 
 <img src="images/themes/liquid-glass.png" width="900" alt="An application with the theme Liquid Glass, in light and dark mode">
 
-`themes.LiquidGlass()` · Sass: `liquid-glass` with `$accent` and, for dark mode, `$accent-dark`
+`themes.LiquidGlass()` · Sass: `liquid-glass` with `$accent` and, for dark mode, `$dark-accent`
 
-- **Another background:** set `$wallpaper` and `$wallpaper-dark` to a gradient, or put a picture behind your content. The glass is most visible above something with details, for example a tool bar above a list that scrolls.
+- **Another background:** set `$wallpaper` and `$dark-wallpaper` to a gradient, or put a picture behind your content. The glass is most visible above something with details, for example a tool bar above a list that scrolls.
 - **The glass itself:** `$blur` is how milky it is, `$refraction` how wide the rim is that bends light.
 - **Your own panes:** `backdrop-filter: blur(14px) refract(18px)` works in every theme, see [effects](styling.md#effects).
 - **For better legibility,** `theme.SetHighContrast(true)` makes the panes opaque.
@@ -144,7 +144,7 @@ GitHub's design system: quiet gray buttons, green for the one that creates somet
 
 <img src="images/themes/primer.png" width="900" alt="An application with the theme Primer, in light and dark mode">
 
-`themes.Primer()` · Sass: `primer` with `$accent`, and `$button` for the green
+`themes.Primer()` · Sass: `primer` with `$accent`. With another one, the green button follows it; `$button` sets it on its own
 
 ## Bootstrap 4 Blue
 

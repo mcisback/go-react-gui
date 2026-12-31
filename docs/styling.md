@@ -47,7 +47,7 @@ losing state, focus or position:
 
 ```go
 theme.SetMode(ui.ThemeDark)                  // or ThemeLight, or ThemeSystem, the default
-theme.SetColor("primary", ui.Hex("#7c3aed")) // changes a token
+theme.SetColor("primary", ui.Hex("#7c3aed")) // changes a token, and the shades when hovered and pressed
 theme.SetLength("radius", 2)
 theme.SetDensity("compact")  // or "comfortable", "spacious"
 theme.SetReducedMotion(true) // no transitions
@@ -87,7 +87,8 @@ theme := ui.NewTheme("mine", ThemeStyles)
 ```
 
 Commit the generated file. To add rules to a theme without extending it in Sass, use
-`themes.Shadcn().Extend(ThemeStyles)`. For a design from scratch, start from
+`themes.Shadcn().Extend(ThemeStyles)`. If you change only the main
+color, as above, everything that belongs to it follows, also in dark mode. For a design from scratch, start from
 `goreactgui/themes/blank`. The variables of each theme are at the beginning of its file in
 [`themes/scss`](../themes/scss).
 
@@ -110,13 +111,14 @@ All built-in themes define `--background`, `--foreground`, `--surface`, `--card`
 `--muted-foreground`, `--ring`, `--selected`, `--shadow-color`, `--radius`, `--spacing`,
 `--font-size`, `--control-height`, `--control-padding` and `--card-padding`. The colors
 `primary`, `secondary`, `danger`, `success`, `warning` and `info` have variants with
-`-foreground`, `-hover` and `-active`. (The blank theme has only those that `ui.UseTheme` needs.)
+`-foreground`, `-hover` and `-active`; `-text` is the color for text on a normal background, and `--link` that of links. (The blank theme has only those that `ui.UseTheme` needs.)
 Tokens can also be set for other selectors and then apply to everything inside.
 
 ### Classes of the built-in themes
 
 `card`, `alert` and `badge` (with `primary`, `danger`, `success`, `warning`, `info`), `toolbar`,
-`sidebar`, `title`, `heading`, `muted`, `small`, `code`, and for popups `menu` and `tooltip`.
+`sidebar`, `title`, `heading`, `muted`, `small`, `code`, `search` for the field of a `SearchInput` (style its input with `.search input`), `window-background` to cover the
+window in a [ThemeProvider](recipes.md), and for popups `menu` and `tooltip`.
 
 ## Styling elements
 
