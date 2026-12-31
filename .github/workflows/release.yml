@@ -1,0 +1,27 @@
+# Adds greg for all systems to a release when it is published.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  greg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Build
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
+        run: bash greg/release.sh "$VERSION" "$RUNNER_TEMP/greg"
+      - name: Add to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: gh release upload "$VERSION" "$RUNNER_TEMP"/greg/*

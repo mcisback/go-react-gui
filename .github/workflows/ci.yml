@@ -36,7 +36,7 @@ jobs:
           if grep -E "ebiten/|backend/sdl" <<< "$deps"; then exit 1; fi
 
       - name: Generated stylesheets are up to date
-        run: go run ./cmd/goreactgui styles build --check themes examples
+        run: go run ./greg styles build -check themes examples
 
       # In an application, packages are found through its own go.mod. What works in this
       # repository can fail there.
@@ -49,8 +49,8 @@ jobs:
           go mod init shopping
           go mod edit -replace "github.com/mcisback/go-react-gui=$(cygpath -m "$repo" 2>/dev/null || echo "$repo")"
           go get github.com/mcisback/go-react-gui/ui
-          go get -tool github.com/mcisback/go-react-gui/cmd/goreactgui
-          go tool goreactgui styles build .
+          go get -tool github.com/mcisback/go-react-gui/greg
+          go tool greg styles build
           go vet .
           go test .
           go build -o shopping.exe .
@@ -102,6 +102,18 @@ jobs:
         if: runner.os != 'Linux'
         timeout-minutes: 5
         run: bash internal/icontest/check.sh "$RUNNER_TEMP/icons"
+
+      - name: greg dev with a real window (Windows, macOS)
+        if: runner.os != 'Linux'
+        timeout-minutes: 5
+        run: bash internal/greg/check.sh "$RUNNER_TEMP/icons"
+
+      - name: Programs for downloads
+        if: runner.os == 'Linux'
+        run: |
+          bash greg/release.sh v0.0.0-test "$RUNNER_TEMP/greg"
+          tar xzf "$RUNNER_TEMP/greg/greg-linux-amd64.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/greg/../greg-linux-amd64/greg" version | grep "greg v0.0.0-test"
 
       - name: Screenshots of the icons
         if: always() && runner.os != 'Linux'
