@@ -28,7 +28,11 @@ func (c *{{.Name}}Controller) Validate(v {{.Data}}) widgets.Problems {
 }
 
 // OnSubmit stores the values when they are right, in a file or on a server. It runs in the background, so it may take
-// its time. The form shows an error that it returns, and Problems next to the fields.
+// its time. If it does not work, return an error, and the form shows its text:
+//
+//	return nil, errors.New("{{.Failure}}")
+//
+// Problems appear next to the fields: return widgets.Problems{"{{(index .Fields 0).Key}}": "…"}, nil
 func (c *{{.Name}}Controller) OnSubmit(v {{.Data}}) (widgets.Problems, error) {
 	log.Print("{{.Name}}: submit")
 	return nil, nil
@@ -37,4 +41,10 @@ func (c *{{.Name}}Controller) OnSubmit(v {{.Data}}) (widgets.Problems, error) {
 // OnSuccess runs after OnSubmit has returned without an error.
 func (c *{{.Name}}Controller) OnSuccess(v {{.Data}}) {
 	log.Print("{{.Name}}: success")
+}
+
+// OnFailure runs after OnSubmit has returned an error or Problems. The form shows them already. This is for everything
+// else, such as a message, or an event for the components around it.
+func (c *{{.Name}}Controller) OnFailure(v {{.Data}}, err error) {
+	log.Print("{{.Name}}: failure: ", err)
 }

@@ -76,6 +76,7 @@ type generated struct {
 	Sheet                       string // the variable with the styles
 	Call                        string // code that renders it
 	Base, Accent, Radius        string // of themes
+	Failure                     string // an example of an error of a form
 }
 
 type field struct {
@@ -128,8 +129,9 @@ var kinds = []*kind{
 	Initial: %s{}, // what is in the fields at the beginning
 	Save: func(v %[2]s) error { log.Print("save"); return nil },
 	OnSaved: func(v %[2]s) { log.Print("saved") },
+	OnFailed: func(v %[2]s, err error) { log.Print("not saved: ", err) },
 })`, g.place(), data)
-			s.reports = []event{{"Saved", "", "after Save has returned without an error, for example to close a dialog"}}
+			s.reports = []event{{"Saved", "", "after Save has returned without an error, for example to close a dialog"}, {"Failed", "", "after Save has returned an error, which the form shows already"}}
 			s.extra = "Save stores the values, in a file or on a server. It may take its time.\nWhat it returns as an error is shown in the form."
 			return s
 		}},
@@ -300,6 +302,9 @@ func (c *cli) generate(k *kind, t *place, fields []string, with extras, base str
 	g.Style, g.Controller = with.style, with.controller
 	if k.suffix != "" {
 		g.Data, g.Title, g.Article2 = data, title(data), article(data)
+	}
+	if g.Failure = "Saving failed"; strings.Contains(usualFields(name), "password") {
+		g.Failure = data + " failed" // Login failed
 	}
 	if k.name == "style" {
 		g.Import = filepath.ToSlash(t.folder)

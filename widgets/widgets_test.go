@@ -649,6 +649,110 @@ func TestForm(t *testing.T) {
 	})
 }
 
+// How the last attempt to submit has ended.
+func TestFormResult(t *testing.T) {
+	type login struct{ Name string }
+	var offline = errors.New("offline")
+	var answer func() (Problems, error)
+	var form Form[login]
+	var calls []string
+	var last error
+	visible := ui.StateOf(true)
+	run(t, func(ctx ui.Context) ui.Node {
+		show := ui.UseState(ctx, "show", true)
+		visible = show
+		if !show.Get() {
+			return ui.Text("gone")
+		}
+		return ui.Component(func(ctx ui.Context) ui.Node {
+			form = UseForm(ctx, "form", FormOptions[login]{
+				Validate: func(l login) Problems {
+					if l.Name == "" {
+						return Problems{"name": "missing"}
+					}
+					return nil
+				},
+				Submit:    func(login) (Problems, error) { return answer() },
+				OnSuccess: func(l login) { calls = append(calls, "success "+l.Name) },
+				OnFailure: func(l login, err error) { calls, last = append(calls, "failure "+l.Name), err },
+			})
+			name := FormField(form, "name", func(l *login) *string { return &l.Name })
+			return page(Input(InputProps{Value: name.Value, Error: name.Error, AutoFocus: true}),
+				when(form.Failed(), ui.Text("Login failed")), when(form.Succeeded(), ui.Text("Welcome")), ErrorText(form.Problem()))
+		})
+	}, func(w window) {
+		submit := func(p Problems, err error) {
+			t.Helper()
+			calls, last = nil, nil
+			started := make(chan bool)
+			answer = func() (Problems, error) { started <- true; return p, err }
+			form.Submit()
+			if form.Failed() || form.Succeeded() {
+				t.Error("there is a result while it is running")
+			}
+			<-started
+			for i := 0; form.Sending() && i < 400; i++ {
+				time.Sleep(time.Millisecond)
+				w.Frame()
+			}
+			w.Frame()
+		}
+		has := func(what string, failed, succeeded bool, call string) {
+			t.Helper()
+			if form.Failed() != failed || form.Succeeded() != succeeded || strings.Join(calls, ",") != call {
+				t.Errorf("%s: failed %v, succeeded %v, calls %q", what, form.Failed(), form.Succeeded(), calls)
+			}
+		}
+		form.Submit()
+		w.Frame()
+		has("nothing was submitted", false, false, "")
+
+		w.Type("ada")
+		submit(nil, offline)
+		has("an error", true, false, "failure ada")
+		if last != offline {
+			t.Errorf("OnFailure got %v", last)
+		}
+		w.sees("an error", "ada|Login failed|offline")
+		w.Type("2")
+		has("it stays until the next attempt", true, false, "failure ada")
+
+		submit(Problems{"name": "taken", "": "no"}, nil)
+		var p Problems
+		if has("problems", true, false, "failure ada2"); !errors.As(last, &p) || p["name"] != "taken" || last.Error() != "no; name: taken" {
+			t.Errorf("OnFailure got %v", last)
+		}
+		w.sees("problems", "ada2|taken|Login failed|no")
+		submit(nil, fmt.Errorf("server: %w", Problems{"name": "too short"}))
+		has("problems as an error", true, false, "failure ada2")
+		w.sees("problems as an error", "ada2|too short|Login failed")
+
+		submit(nil, nil)
+		has("success", false, true, "success ada2")
+		w.sees("success", "ada2|Welcome")
+		w.Type("3")
+		w.sees("changed after that", "ada23")
+		submit(nil, nil)
+		form.Reset()
+		w.sees("reset", "")
+
+		// Nobody is told anything if the form has disappeared in the meantime.
+		w.Type("eve")
+		calls = nil
+		gate := make(chan bool)
+		answer = func() (Problems, error) { <-gate; return nil, offline }
+		form.Submit()
+		visible.Set(false)
+		w.Frame()
+		gate <- true
+		time.Sleep(20 * time.Millisecond)
+		w.Frame()
+		if len(calls) != 0 {
+			t.Errorf("calls %v", calls)
+		}
+	})
+}
+
 func TestList(t *testing.T) {
 	var chosen Selection[int]
 	var opened []int

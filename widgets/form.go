@@ -1,7 +1,10 @@
 package widgets
 
 import (
+	"errors"
+	"maps"
 	"slices"
+	"strings"
 
 	"github.com/mcisback/go-react-gui/ui"
 )
@@ -9,6 +12,19 @@ import (
 // Problems are the mistakes in a form, by the names of the fields. The name "" is for the form
 // as a whole.
 type Problems map[string]string
+
+// Error makes Problems an error, for FormOptions.OnFailure. It lists all of them.
+func (p Problems) Error() string {
+	var all []string
+	for _, name := range slices.Sorted(maps.Keys(p)) {
+		if name == "" {
+			all = append(all, p[name])
+		} else {
+			all = append(all, name+": "+p[name])
+		}
+	}
+	return strings.Join(all, "; ")
+}
 
 // FormOptions configures UseForm.
 type FormOptions[T any] struct {
@@ -21,6 +37,10 @@ type FormOptions[T any] struct {
 	Submit func(T) (Problems, error)
 	// OnSuccess is called on the UI thread after Submit returned without problems.
 	OnSuccess func(T)
+	// OnFailure is called on the UI thread after Submit returned an error or problems, with exactly that
+	// error or with the Problems. The form shows them anyway; this is for everything else, such as a message
+	// or emptying a password. It is not called if Validate finds something, because then nothing was submitted.
+	OnFailure func(T, error)
 }
 
 type formState[T any] struct {
@@ -29,8 +49,17 @@ type formState[T any] struct {
 	changed  bool
 	tried    bool // to submit
 	sending  bool
+	result   result
 	problems Problems // from Submit
 }
+
+// result is how the last attempt to submit has ended. It is empty if there was none, or if it is still running.
+type result string
+
+const (
+	succeeded result = "succeeded"
+	failed    result = "failed"
+)
 
 // Form manages the values of a form: which fields were touched, what is wrong, and whether it
 // is being submitted. The values have your own type; there are no maps and no reflection.
@@ -73,6 +102,18 @@ func (f Form[T]) Dirty() bool { return f.state.Get().changed }
 
 // Sending reports whether Submit is running.
 func (f Form[T]) Sending() bool { return f.state.Get().sending }
+
+// Failed reports whether the last attempt to submit has failed: Submit returned an error or problems. It ends with the
+// next attempt, or with Reset.
+//
+//	if form.Failed() {
+//		message = widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "Login failed", Text: form.Problem()})
+//	}
+func (f Form[T]) Failed() bool { return f.state.Get().result == failed }
+
+// Succeeded reports whether the last attempt to submit has worked. It ends when the user changes something, with the
+// next attempt, or with Reset.
+func (f Form[T]) Succeeded() bool { return f.state.Get().result == succeeded }
 
 func (f Form[T]) check() Problems {
 	if f.options.Validate == nil {
@@ -124,17 +165,31 @@ func (f Form[T]) Submit() {
 		return
 	}
 	bad := len(f.check()) > 0
-	f.state.Update(func(s formState[T]) formState[T] { s.tried, s.sending, s.problems = true, !bad, nil; return s })
+	f.state.Update(func(s formState[T]) formState[T] {
+		s.tried, s.sending, s.result, s.problems = true, !bad, "", nil
+		return s
+	})
 	if bad {
 		return
 	}
 	done := func(p Problems, err error) {
-		if err != nil {
-			p = Problems{"": err.Error()}
+		end := succeeded
+		switch {
+		case err != nil:
+			if !errors.As(err, &p) { // Problems are an error, too
+				p = Problems{"": err.Error()}
+			}
+			end = failed
+		case len(p) > 0:
+			err, end = p, failed
 		}
-		f.state.Update(func(s formState[T]) formState[T] { s.sending, s.problems = false, p; return s })
-		if len(p) == 0 && f.alive.Current && f.options.OnSuccess != nil {
+		f.state.Update(func(s formState[T]) formState[T] { s.sending, s.result, s.problems = false, end, p; return s })
+		switch {
+		case !f.alive.Current:
+		case end == succeeded && f.options.OnSuccess != nil:
 			f.options.OnSuccess(s.values)
+		case end == failed && f.options.OnFailure != nil:
+			f.options.OnFailure(s.values, err)
 		}
 	}
 	if f.options.Submit == nil {
@@ -173,6 +228,9 @@ func FormField[T, V any](f Form[T], name string, at func(*T) *V) FieldState[V] {
 			f.state.Update(func(s formState[T]) formState[T] {
 				*at(&s.values) = v
 				s.changed = true
+				if s.result == succeeded {
+					s.result = "" // these values are not submitted yet
+				}
 				if s.problems[name] != "" {
 					// What the server said was about the old value.
 					rest := Problems{}

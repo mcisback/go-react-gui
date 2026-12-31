@@ -61,6 +61,10 @@ var allEvents = []struct {
 		{"OnMove(keys []string, to widgets.TreePlace[string])", "Tree", "widgets.TreeProps[string]"},
 		{"OnDrop(e *ui.DropEvent, to widgets.TreePlace[string])", "Tree", "widgets.TreeProps[string]"},
 	}},
+	{"Forms, with widgets.UseForm; string stands for the type of the values", []listed{
+		{"OnSuccess(values string)", "after Submit has worked", "widgets.FormOptions[string]"},
+		{"OnFailure(values string, err error)", "after Submit has returned an error or Problems", "widgets.FormOptions[string]"},
+	}},
 	{"Navigation, dialogs and messages", []listed{
 		{"OnChange(id string)", "Tabs, NavList", "widgets.TabsProps widgets.NavListProps"},
 		{"OnClose(id string)", "Tabs", "widgets.TabsProps"},

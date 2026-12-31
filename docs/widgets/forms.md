@@ -4,7 +4,7 @@ A form collects values, checks them, and saves them. `widgets.UseForm` takes car
 while saving, and what the server says.
 
 - [A complete form](#a-complete-form) · [How it works](#how-it-works) · [Fields of other types](#fields-of-other-types) ·
-  [Checking](#checking) · [Saving](#saving)
+  [Checking](#checking) · [Saving](#saving) · [When it fails](#when-it-fails)
 
 **The quick way:** let greg write the form.
 
@@ -109,6 +109,8 @@ they had a chance to enter it.
 | `Dirty()` | something differs from `Initial` |
 | `Valid()` | nothing is wrong |
 | `Sending()` | `Submit` is running |
+| `Failed()` | the last attempt has failed, until the next one |
+| `Succeeded()` | the last attempt has worked, until the user changes something |
 | `Problem()` | the error that your `Submit` returned, as text |
 | `Problems()` | everything that is wrong, for example for a list above the form |
 
@@ -152,7 +154,72 @@ true, and further attempts are ignored.
 - Return an `error` if saving has failed. `Problem()` shows it.
 - Return `widgets.Problems` for what only a server knows: `widgets.Problems{"name": "This name is taken"}`. The message appears at the field, and
   disappears when the user changes it.
-- `OnSuccess` runs on the UI thread afterwards, so it can change states, close a dialog or show a message.
+- `OnSuccess` runs on the UI thread afterwards, so it can change states, close a dialog or show a message. `OnFailure` does the same if it did not work.
+
+## When it fails
+
+**The shortest way** to show "Login failed": return it from `Submit`, and place `widgets.ErrorText(form.Problem())` in the form. Forms that greg writes have that already.
+
+<!-- given: type Login struct { Email, Password string } -->
+<!-- given: func logIn(v Login) error { return nil } -->
+
+```go
+func submit(v Login) (widgets.Problems, error) {
+	if err := logIn(v); err != nil {
+		return nil, errors.New("Login failed")
+	}
+	return nil, nil
+}
+```
+
+The text appears after the attempt, and disappears with the next one.
+
+**For another look,** ask the form how it went. `Failed` and `Succeeded` are false before the first attempt and while one is running:
+
+<!-- given: var fields, loginButton ui.Node -->
+<!-- given: var form widgets.Form[Login] -->
+
+```go
+var message ui.Node
+switch {
+case form.Failed():
+	message = widgets.Alert(widgets.AlertProps{
+		Tone:  widgets.Danger,
+		Title: "Login failed",
+		Text:  form.Problem(),
+	})
+case form.Succeeded():
+	message = widgets.Alert(widgets.AlertProps{Tone: widgets.Success, Title: "Welcome!"})
+}
+
+return ui.Column(ui.StackProps{Gap: 12},
+	message,
+	fields,
+	loginButton,
+)
+```
+
+**To do something,** such as showing a message in the corner or counting the attempts, use `OnFailure`. It gets the values and the error:
+
+```go
+func LoginForm(ctx ui.Context) ui.Node {
+	toasts := widgets.UseToasts(ctx)
+
+	failed := func(v Login, err error) {
+		toasts.Show(widgets.Toast{Tone: widgets.Danger, Title: "Login failed", Text: err.Error()})
+	}
+
+	form := widgets.UseForm(ctx, "login", widgets.FormOptions[Login]{
+		Submit:    func(v Login) (widgets.Problems, error) { return nil, logIn(v) },
+		OnFailure: failed,
+	})
+	return ui.Button("Log in", form.Submit)
+}
+```
+
+- The error is exactly the one that `Submit` returned, so `errors.Is` can tell "wrong password" and "no connection" apart. If `Submit` returned `Problems`, it is those.
+- `OnFailure` is not called if `Validate` finds something. Nothing was submitted then, and the messages are at the fields.
+- With a [controller](../controllers.md), `OnSubmit`, `OnSuccess` and `OnFailure` are its methods: `greg make:component LoginForm -controller`. To tell the application, send an event there: `c.Emit(LoginFailed{})`.
 
 A form in a dialog, with a table and a file, is in the [tutorial about contacts](../tutorials/04-contacts.md). All options:
 [`FormOptions`](../reference/widgets.md#formoptions), [`Form`](../reference/widgets.md#form).

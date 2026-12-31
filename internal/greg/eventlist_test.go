@@ -49,13 +49,11 @@ func TestAllEvents(t *testing.T) {
 			})
 		}
 	}
-	// They belong to the application or to the generator for forms, not to a component.
-	for _, other := range []string{"ui.WindowOptions.OnError", "widgets.FormOptions.OnSuccess"} {
-		if !missing[other] {
-			t.Errorf("%s does not exist", other)
-		}
-		delete(missing, other)
+	const other = "ui.WindowOptions.OnError" // belongs to the application, not to a component
+	if !missing[other] {
+		t.Errorf("%s does not exist", other)
 	}
+	delete(missing, other)
 
 	// What people get, without the // and with different names.
 	list := eventList("C", "view.go")

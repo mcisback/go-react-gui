@@ -51,6 +51,7 @@ func methodsOf(kind string) []event {
 			{"Validate", "", "after every change, and says what is wrong with the values"},
 			{"OnSubmit", "", "when the values are right and the user saves them; stores them, in the background"},
 			{"OnSuccess", "", "after OnSubmit has returned without an error"},
+			{"OnFailure", "", "after OnSubmit has returned an error, which the form shows already"},
 		}
 	case "dialog":
 		return []event{{"OnConfirm", "", "when the user agrees with OK"}}

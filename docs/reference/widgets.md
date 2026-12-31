@@ -1449,12 +1449,14 @@ Form manages the values of a form: which fields were touched, what is wrong, and
 | Method | |
 | --- | --- |
 | `Dirty() bool` | Dirty reports whether the user has changed anything since the last Reset. |
+| `Failed() bool` | Failed reports whether the last attempt to submit has failed: Submit returned an error or problems. It ends with the next attempt, or with Reset. if form.Failed() { message = widgets.Alert(widgets.AlertProps{Tone: widgets.Danger, Title: "Login failed", Text: form.Problem()}) } |
 | `Problem() string` | Problem returns what to show for the form as a whole. |
 | `Problems() (names []string, all Problems)` | Problems returns everything that is wrong, for a summary. It is empty before the first attempt to submit. |
 | `Reset()` | Reset returns to the initial values and forgets all problems. |
 | `Sending() bool` | Sending reports whether Submit is running. |
 | `Set(v T)` | Set changes the values from outside, for example after loading them. |
 | `Submit()` | Submit checks the values and, if nothing is wrong, calls FormOptions.Submit. It does nothing while that is still running. |
+| `Succeeded() bool` | Succeeded reports whether the last attempt to submit has worked. It ends when the user changes something, with the next attempt, or with Reset. |
 | `Valid() bool` | Valid reports whether Validate finds nothing wrong. |
 | `Values() T` | Values returns the current values. |
 
@@ -1468,6 +1470,7 @@ FormOptions configures UseForm.
 | `Validate` | `func(T) Problems` | Validate returns what is wrong with the values, or nil. It can compare fields with each other, and is called often, so it must be fast. |
 | `Submit` | `func(T) (Problems, error)` | Submit saves the values. It runs on a goroutine of its own, so it may take its time and also check what only a server knows. Its problems are shown like those of Validate. |
 | `OnSuccess` | `func(T)` | OnSuccess is called on the UI thread after Submit returned without problems. |
+| `OnFailure` | `func(T, error)` | OnFailure is called on the UI thread after Submit returned an error or problems, with exactly that error or with the Problems. The form shows them anyway; this is for everything else, such as a message or emptying a password. It is not called if Validate finds something, because then nothing was submitted. |
 
 ### GridLayout
 
@@ -1523,6 +1526,10 @@ Problems are the mistakes in a form, by the names of the fields. The name "" is 
 ```go
 type Problems map[string]string
 ```
+
+| Method | |
+| --- | --- |
+| `Error() string` | Error makes Problems an error, for FormOptions.OnFailure. It lists all of them. |
 
 ### Range
 

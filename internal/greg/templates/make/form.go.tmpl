@@ -24,6 +24,8 @@ type {{.Name}}Props struct {
 	Save func({{.Data}}) error
 	// OnSaved is called after Save returned without an error.
 	OnSaved func({{.Data}})
+	// OnFailed is called after Save returned an error. The form shows it already.
+	OnFailed func({{.Data}}, error)
 }
 {{end}}
 // {{.Name}} lets the user enter {{.Article2}} {{.Data}}.
@@ -35,6 +37,7 @@ func {{.Name}}(ctx ui.Context{{if not .Controller}}, p {{.Name}}Props{{end}}) ui
 		Validate:  c.Validate,
 		Submit:    c.OnSubmit,
 		OnSuccess: c.OnSuccess,
+		OnFailure: c.OnFailure,
 	})
 {{- else}}
 	form := widgets.UseForm(ctx, "form", widgets.FormOptions[{{.Data}}]{
@@ -47,6 +50,7 @@ func {{.Name}}(ctx ui.Context{{if not .Controller}}, p {{.Name}}Props{{end}}) ui
 			return nil, p.Save(v)
 		},
 		OnSuccess: p.OnSaved,
+		OnFailure: p.OnFailed,
 	})
 {{- end}}
 {{- range .Fields}}

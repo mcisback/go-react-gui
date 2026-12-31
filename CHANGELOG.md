@@ -3,6 +3,15 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- Forms tell when it did not work: `FormOptions.OnFailure` gets the values and the error, and `form.Failed()` and `form.Succeeded()` say how the last attempt has ended. See
+  [When it fails](docs/widgets/forms.md#when-it-fails).
+- `widgets.Problems` is an error, so `Submit` can also return it as one.
+- Controllers of forms made by greg have a method `OnFailure`, and forms without a controller a property `OnFailed`.
+
 ## 0.8.0 (2026-12-31)
 
 Code that is easier to read, a folder for each component, and controllers for forms, dialogs, windows and pages. One property has a new
