@@ -7,6 +7,8 @@ may change the API; changes that break applications are listed here.
 
 ### Added
 
+- **Eight themes:** `themes.Material3`, `Material3Expressive`, `Adwaita` (GNOME), `Breeze` (KDE Plasma), `Carbon` (IBM), `AntDesign`, `Mantine` and `Primer` (GitHub), in light and dark mode. `greg new` offers them, and
+  `greg make:theme -base` can extend them. [Built-in themes](docs/themes.md) shows a picture of every theme.
 - The README compares GoReactGUI with Electron, Tauri, Wails and Fyne, with measured numbers. `benchmarks/comparison` contains the applications and the scripts, to repeat it.
 
 ## 0.10.0 (2026-12-31)

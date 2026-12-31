@@ -141,6 +141,7 @@ Write for people who have never seen the framework: short sentences, code that c
 4. `go test ./internal/stylecompiler ./ui ./examples/...` checks that all tokens are there, that
    text has enough contrast, and that nothing overflows.
 5. Look at it in light and dark mode: `go run ./examples/showcase -theme mytheme -mode dark`.
+6. Add it to `builtinThemes` in `internal/greg/make.go` and to `docs/themes.md`, and make its picture: `go run ./internal/docshots themes mytheme`.
 
 Do not copy logos, icons or fonts of other products.
 

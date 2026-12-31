@@ -36,7 +36,7 @@ greg dev
   there are no outdated closures.
 - **More than 100 components are ready:** inputs, forms, menus, dialogs, tables with 100,000 rows, trees, calendars, charts with a million values, a file explorer. All of them can be used with the keyboard.
   [See them all](docs/widgets/README.md).
-- **It looks good.** Themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11, light and dark, and your own in SCSS, with transitions, shadows, gradients and blur.
+- **It looks good.** [14 themes](docs/themes.md), light and dark: Material 3 and its expressive variant, macOS, Windows 11, GNOME, KDE, Shadcn, Carbon, Ant Design, Mantine, Primer, Bootstrap, Bulma. Or your own in SCSS, with transitions, shadows, gradients and blur.
 - **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginForm` writes the first version for you, with fields, checks, and a controller for the logic if you want one. Then it explains how to use it.
 - **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
 - **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
@@ -56,7 +56,7 @@ work. Fyne stays in Go, but it needs a C compiler, and you update the widgets yo
 | Applications for all three systems from one computer | **`greg package -target macos,windows,linux`** | yes, with Electron Packager | Windows from elsewhere only ["as a last resort"](https://v2.tauri.app/distribute/windows-installer/) | [with Docker](https://v3.wails.io/guides/build/cross-platform) for macOS and Linux | [with a C compiler for each system](https://docs.fyne.io/started/cross-compiling/), or Docker |
 | The interface | **follows the state, as in React** | follows the state with a web framework of your choice | as with Electron | as with Electron | you change widgets, or bind data to them |
 | Components | **100+ included: forms, data grid, charts, dates, file explorer, command palette** | you choose web libraries, and combine them | as with Electron | as with Electron | included: forms, lists, table, tree; no charts |
-| Look | **SCSS with live changes, and themes in the style of Shadcn, Bootstrap, Bulma, macOS and Windows 11** | CSS | CSS | CSS | a theme in Go |
+| Look | **SCSS with live changes, and [14 themes](docs/themes.md), from Material 3 to macOS, Windows 11, GNOME and KDE** | CSS | CSS | CSS | a theme in Go |
 
 ### The same application, measured
 
@@ -200,6 +200,7 @@ that works or fails, and [publishing](docs/tutorials/12-publishing.md) with an i
 | **Topics** | |
 | [greg](docs/greg.md) | The command line tool |
 | [Layout](docs/layout.md) | Sizes, space, scrolling, typical arrangements |
+| [Built-in themes](docs/themes.md) | A picture of each one, in light and dark mode |
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
 | [Controllers](docs/controllers.md) | The logic of a component in a file of its own, and events between components |
 | [Finding mistakes](docs/debugging.md) | What happened, who handled it, and what that changed: for people and for agents |
@@ -715,10 +716,10 @@ More: [Widget guide](docs/widgets/README.md), [Input and focus](docs/input.md).
 
 ### Themes and stylesheets
 
-![The same application in four of the built-in themes](docs/images/themes.png)
+![The same application in twelve of the built-in themes: Default, macOS, Windows 11, Material 3, Material 3 Expressive, Adwaita, Breeze, Carbon, Ant Design, Mantine, Primer and Bulma](docs/images/themes.png)
 
 ```go
-var theme = themes.Shadcn()
+var theme = themes.Material3() // or Adwaita, Carbon, MacOS …
 
 func main() {
 	ui.Run(ui.WindowOptions{Title: "App", Theme: theme}, App)
@@ -765,7 +766,7 @@ ui.BoxWithProps(ui.BoxProps{
 
 ![Gradients, translucent layers and blur](docs/images/effects.png)
 
-More: [Styling](docs/styling.md).
+More: [all built-in themes](docs/themes.md), [Styling](docs/styling.md).
 
 ### Windows and menus
 

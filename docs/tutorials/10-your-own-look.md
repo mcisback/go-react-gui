@@ -92,7 +92,7 @@ func App(ctx ui.Context) ui.Node {
 greg themes
 ```
 
-lists what there is: Shadcn, Bootstrap 4, Bulma, macOS, Windows 11 and others. The theme is chosen in `styles/theme.go`. Try `themes.Windows11()` or `themes.MacOS()` instead of `themes.Default()`:
+lists what there is: Shadcn, Material 3, GNOME, KDE, macOS, Windows 11, Carbon, Ant Design and others. [Here](../themes.md) is a picture of each one. The theme is chosen in `styles/theme.go`. Try `themes.Windows11()` or `themes.MacOS()` instead of `themes.Default()`:
 
 <!-- file: styles/theme.go -->
 ```go

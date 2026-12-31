@@ -9,6 +9,7 @@
 //
 //	go run ./internal/docshots widgets [name ...]
 //	go run ./internal/docshots tutorials [name ...]
+//	go run ./internal/docshots themes [name ...]
 package main
 
 import (
@@ -26,6 +27,7 @@ import (
 	"time"
 
 	"github.com/mcisback/go-react-gui/internal/tutorial"
+	"github.com/mcisback/go-react-gui/themes"
 )
 
 type shot = tutorial.Shot
@@ -49,10 +51,14 @@ var (
 
 func main() {
 	log.SetFlags(0)
-	if len(os.Args) < 2 || os.Args[1] != "widgets" && os.Args[1] != "tutorials" {
-		log.Fatal("usage: go run ./internal/docshots widgets|tutorials [name ...]")
+	if len(os.Args) < 2 || !slices.Contains([]string{"widgets", "tutorials", "themes"}, os.Args[1]) {
+		log.Fatal("usage: go run ./internal/docshots widgets|tutorials|themes [name ...]")
 	}
 	only = os.Args[2:]
+	if os.Args[1] == "themes" {
+		themePictures()
+		return
+	}
 	pages, err := filepath.Glob("docs/" + os.Args[1] + "/*.md")
 	if err != nil || len(pages) == 0 {
 		log.Fatal("run it in the root of the repository")
@@ -105,6 +111,77 @@ func main() {
 	}
 	close(queue)
 	wait.Wait()
+	finish(temp)
+}
+
+// themePictures shows each built-in theme in light and dark mode for docs/themes.md, and some of them together for the
+// README.
+func themePictures() {
+	temp, err := os.MkdirTemp("", "docshots-")
+	if err != nil {
+		log.Fatal(err)
+	}
+	binary := filepath.Join(temp, "sheet")
+	if out, err := exec.Command("go", "build", "-o", binary, "./internal/themesheet").CombinedOutput(); err != nil {
+		log.Fatalf("%v\n%s", err, out)
+	}
+	const folder = "docs/images/themes/"
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		log.Fatal(err)
+	}
+	fileOf := func(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }
+	convert := func(args ...string) {
+		// Few colors are enough for an interface, and make small files.
+		if out, err := exec.Command("convert", append(args[:len(args)-1:len(args)-1], "-strip", "+dither", "-colors", "255", "PNG8:"+args[len(args)-1])...).CombinedOutput(); err != nil {
+			problem("%v %s", err, out)
+		}
+	}
+	displays := make(chan int, 6)
+	for i := range cap(displays) {
+		displays <- 500 + i
+	}
+	var wait sync.WaitGroup
+	for _, t := range themes.All() {
+		if !wanted(fileOf(t.Name)) {
+			continue
+		}
+		wait.Add(1)
+		go func() {
+			defer wait.Done()
+			display := <-displays
+			defer func() { displays <- display }()
+			for _, mode := range []string{"light", "dark"} {
+				if err := take(display, "themes", shot{Name: fileOf(t.Name) + "-" + mode, Width: "860", Height: "600"}, nil, binary, "-theme", t.Name, "-mode", mode); err != nil {
+					problem("%s: %v", t.Name, err)
+					return
+				}
+			}
+		}()
+	}
+	wait.Wait()
+	if len(only) == 0 {
+		args := []string{}
+		for i, name := range []string{
+			"default-light", "macos-light", "windows-11-dark", "material-3-light", "material-3-expressive-dark", "adwaita-light",
+			"breeze-light", "carbon-dark", "ant-design-light", "mantine-dark", "primer-light", "bulma-light",
+		} {
+			if i%3 == 0 {
+				args = append(args, "(")
+			}
+			args = append(args, folder+name+".png")
+			if i%3 == 2 {
+				args = append(args, "+append", ")")
+			}
+		}
+		convert(append(args, "-append", "-resize", "1500x", "docs/images/themes.png")...)
+	}
+	for _, t := range themes.All() {
+		if name := folder + fileOf(t.Name); wanted(fileOf(t.Name)) {
+			convert(name+"-light.png", name+"-dark.png", "+append", "-resize", "1500x", name+".png")
+			os.Remove(name + "-light.png")
+			os.Remove(name + "-dark.png")
+		}
+	}
 	finish(temp)
 }
 
@@ -360,7 +437,7 @@ func take(display int, folder string, s shot, more []string, binary string, args
 	run("", "xdotool", "mousemove", "1990", "1490")
 	time.Sleep(1300 * time.Millisecond)
 	first := "" // the main window
-	if folder == "tutorials" {
+	if folder != "widgets" {
 		// Without a window manager, the window has to be placed and to get the keyboard.
 		script := `for w in $(xdotool search --onlyvisible --name .); do xdotool windowmove $w 0 0; xdotool windowfocus $w; done`
 		if err := run("", "sh", "-c", script); err != nil {

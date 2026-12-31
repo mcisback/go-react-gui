@@ -34,8 +34,12 @@ func main() {
 | `themes.Shadcn()`, `themes.ShadcnPalette(themes.Slate)` | minimal; palettes `Zinc`, `Neutral`, `Slate`, `Stone` |
 | `themes.Bootstrap4Blue()` | in the spirit of Bootstrap 4 |
 | `themes.Bulma()` | in the spirit of Bulma |
-| `themes.MacOS()`, `themes.Windows11()` | original designs in the style of these systems |
+| `themes.Material3()`, `themes.Material3Expressive()` | in the style of Material Design 3 |
+| `themes.MacOS()`, `themes.Windows11()`, `themes.Adwaita()`, `themes.Breeze()` | original designs in the style of macOS, Windows 11, GNOME and KDE Plasma |
+| `themes.Carbon()`, `themes.AntDesign()`, `themes.Mantine()`, `themes.Primer()` | in the style of these design systems, by IBM, Ant Group, Mantine and GitHub |
 | `themes.Blank()` | working elements without a design |
+
+[Built-in themes](themes.md) shows a picture of each one.
 
 A theme can be changed at any time and from any goroutine. All windows follow, without
 losing state, focus or position:

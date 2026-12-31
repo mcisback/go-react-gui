@@ -8,11 +8,19 @@ The built-in themes. See [Styling](../styling.md).
 import "github.com/mcisback/go-react-gui/themes"
 ```
 
-**Functions:** [`All`](#all) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Bulma`](#bulma) · [`Default`](#default) · [`MacOS`](#macos) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
+**Functions:** [`Adwaita`](#adwaita) · [`All`](#all) · [`AntDesign`](#antdesign) · [`Blank`](#blank) · [`Bootstrap4Blue`](#bootstrap4blue) · [`Breeze`](#breeze) · [`Bulma`](#bulma) · [`Carbon`](#carbon) · [`Default`](#default) · [`MacOS`](#macos) · [`Mantine`](#mantine) · [`Material3`](#material3) · [`Material3Expressive`](#material3expressive) · [`Primer`](#primer) · [`Shadcn`](#shadcn) · [`ShadcnPalette`](#shadcnpalette) · [`Windows11`](#windows11)
 
 **Types:** [`Palette`](#palette)
 
 ## Functions
+
+### Adwaita
+
+```go
+func Adwaita() *style.Theme
+```
+
+Adwaita returns a theme in the style of GNOME with GTK 4 and libadwaita. On other systems it looks the same.
 
 ### All
 
@@ -24,6 +32,14 @@ func All() []struct {
 ```
 
 All lists the built-in themes by name, for example for a selection in the settings.
+
+### AntDesign
+
+```go
+func AntDesign() *style.Theme
+```
+
+AntDesign returns a theme in the style of Ant Design.
 
 ### Blank
 
@@ -41,6 +57,14 @@ func Bootstrap4Blue() *style.Theme
 
 Bootstrap4Blue returns a desktop theme in the spirit of Bootstrap 4.
 
+### Breeze
+
+```go
+func Breeze() *style.Theme
+```
+
+Breeze returns a theme in the style of KDE Plasma. On other systems it looks the same.
+
 ### Bulma
 
 ```go
@@ -48,6 +72,14 @@ func Bulma() *style.Theme
 ```
 
 Bulma returns a desktop theme in the spirit of Bulma.
+
+### Carbon
+
+```go
+func Carbon() *style.Theme
+```
+
+Carbon returns a theme in the style of IBM's Carbon Design System: strict, without round corners.
 
 ### Default
 
@@ -64,6 +96,38 @@ func MacOS() *style.Theme
 ```
 
 MacOS returns a theme in the style of macOS. On other systems it looks the same.
+
+### Mantine
+
+```go
+func Mantine() *style.Theme
+```
+
+Mantine returns a theme in the style of Mantine.
+
+### Material3
+
+```go
+func Material3() *style.Theme
+```
+
+Material3 returns a theme in the style of Material Design 3: tonal surfaces, and pills as buttons.
+
+### Material3Expressive
+
+```go
+func Material3Expressive() *style.Theme
+```
+
+Material3Expressive returns a larger, rounder and livelier theme in the style of Material Design 3 Expressive. Buttons change their shape while they are pressed.
+
+### Primer
+
+```go
+func Primer() *style.Theme
+```
+
+Primer returns a theme in the style of Primer, the design system of GitHub.
 
 ### Shadcn
 
@@ -108,6 +172,14 @@ type Palette uint8
 
 ## Constants and variables
 
+AdwaitaStyles is the compiled form of adwaita.scss.
+
+`AdwaitaStyles`
+
+AntDesignStyles is the compiled form of ant-design.scss.
+
+`AntDesignStyles`
+
 BlankStyles is the compiled form of blank.scss.
 
 `BlankStyles`
@@ -116,9 +188,17 @@ Bootstrap4BlueStyles is the compiled form of bootstrap4-blue.scss.
 
 `Bootstrap4BlueStyles`
 
+BreezeStyles is the compiled form of breeze.scss.
+
+`BreezeStyles`
+
 BulmaStyles is the compiled form of bulma.scss.
 
 `BulmaStyles`
+
+CarbonStyles is the compiled form of carbon.scss.
+
+`CarbonStyles`
 
 DefaultStyles is the compiled form of default.scss.
 
@@ -127,6 +207,22 @@ DefaultStyles is the compiled form of default.scss.
 MacosStyles is the compiled form of macos.scss.
 
 `MacosStyles`
+
+MantineStyles is the compiled form of mantine.scss.
+
+`MantineStyles`
+
+Material3ExpressiveStyles is the compiled form of material3-expressive.scss.
+
+`Material3ExpressiveStyles`
+
+Material3Styles is the compiled form of material3.scss.
+
+`Material3Styles`
+
+PrimerStyles is the compiled form of primer.scss.
+
+`PrimerStyles`
 
 ShadcnNeutralStyles is the compiled form of shadcn-neutral.scss.
 

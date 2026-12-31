@@ -22,6 +22,7 @@
 - [Finding mistakes](debugging.md): watch what happens; also for coding agents
 - [greg](greg.md): the command line tool, and what to do without it
 - [Layout](layout.md): sizes, space and scrolling
+- [Built-in themes](themes.md): a picture of each one
 - [Styling](styling.md): themes, SCSS, animations and effects
 - [Input and focus](input.md): pointer, keyboard, shortcuts and text
 - [Drag and drop](drag-and-drop.md): lists, boards, trees, and files from other applications
