@@ -23,6 +23,8 @@
 | --- | --- |
 | `Title`, `Width`, `Height` | the size is that of the content, in logical units; by default 800 × 600 |
 | `MinWidth`, `MinHeight`, `FixedSize` | limits for the user |
+| `Icon` | a PNG or JPEG file, see [Icon and packaging](packaging.md) |
+| `ID` | tells the desktop on Linux which menu entry belongs to the window, see [Linux](packaging.md#linux) |
 | `Theme` | see [Styling](styling.md#using-a-theme) |
 | `BehindCurrentWindows` | opens the window without taking the focus, see [below](#in-front-or-behind-other-windows) |
 | `Transparent` | the desktop shines through where nothing is opaque |

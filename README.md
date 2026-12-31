@@ -26,6 +26,7 @@ single file for Windows, macOS or Linux.
   the keyboard.
 - **Charts:** lines, areas, bars, points, candles, pies and heat maps, with a million values if necessary.
 - **Icons and free drawing** with lines, curves and areas.
+- **Packages with an icon** for macOS, Windows and Linux, made with one command on any system.
 - **Themes in SCSS:** Shadcn, Bootstrap 4, Bulma, macOS and Windows 11 styles, each light and dark,
   and your own. Stylesheets are compiled to Go, and components can have private ones.
 - **Effects on the GPU:** transitions, keyframes, shadows, gradients, blur.
@@ -119,6 +120,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
 | [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
 | [Windows, popups and dialogs](docs/windows.md) | Also the clipboard and what backends support |
+| [Icon and packaging](docs/packaging.md) | An application for the Dock, the Explorer and menus |
 | [Testing](docs/testing.md) | Components and whole applications without a display |
 | [Recipes](docs/recipes.md) | Loading, saving, undo, forms, dropdowns, messages |
 | [Troubleshooting](docs/troubleshooting.md) | Messages and surprises, with their causes |
@@ -450,6 +452,7 @@ style property or a theme.
 - [ ] More use on real Windows, macOS and Linux desktops
 - [x] Component library: forms, menus, dialogs, dates, data grid, tree
 - [x] Charts, file explorer
+- [x] Application icons, packages for macOS, Windows and Linux
 - [ ] Drag and drop, docking, code editor
 - [ ] Input methods with a preview in the text
 - [ ] Accessibility

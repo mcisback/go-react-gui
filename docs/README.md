@@ -15,6 +15,7 @@
 - [Styling](styling.md): themes, SCSS, animations and effects
 - [Input and focus](input.md): pointer, keyboard, shortcuts and text
 - [Windows, popups and dialogs](windows.md): also the clipboard and what backends support
+- [Icon and packaging](packaging.md): an application for the Dock, the Explorer and menus
 - [Testing](testing.md): components and whole applications without a display
 
 **When you need something specific**

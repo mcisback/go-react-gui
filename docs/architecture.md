@@ -31,7 +31,7 @@ widgets                         ready-made components, made with the public func
 charts, files                   charts, and components for looking at folders
 icons                           icons as paths
 themes                          the built-in themes; sources in themes/scss
-cmd/goreactgui                  compiles SCSS with internal/stylecompiler
+cmd/goreactgui                  compiles SCSS with internal/stylecompiler; packages with internal/packager
 geom                            points, sizes and rectangles
 ```
 

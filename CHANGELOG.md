@@ -8,6 +8,11 @@ may change the API; changes that break applications are listed here.
 ### Added
 
 - `BehindCurrentWindows` in `WindowOptions` and `WindowProps` opens a window without taking the focus.
+- Icons for applications: `Icon` in `WindowOptions` sets that of the Dock, the task bar and the windows. The default
+  is the logo of GoReactGUI.
+- `goreactgui package` makes an application that can be installed, with its icon: `.app` for macOS, `.exe` for
+  Windows, and a folder with a menu entry for Linux. See [Icon and packaging](docs/packaging.md).
+- `ID` in `WindowOptions` identifies the application to the desktop.
 
 ### Fixed
 

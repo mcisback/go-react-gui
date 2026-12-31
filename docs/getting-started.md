@@ -324,6 +324,14 @@ GOOS=darwin GOARCH=arm64 go build -o shopping-mac .
 
 `-H=windowsgui` prevents Windows from opening a console next to the application.
 
+For an application with an icon that can be installed, such as `Shopping.app`, there is a tool:
+
+```sh
+go tool goreactgui package -name "Shopping"
+```
+
+See [Icon and packaging](packaging.md).
+
 When you give the application to others, include [the licenses](../THIRD_PARTY_LICENSES.md) of the
 software that it contains.
 
