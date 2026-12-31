@@ -1,0 +1,295 @@
+package widgets
+
+import (
+	"slices"
+
+	"github.com/mcisback/go-react-gui/ui"
+)
+
+// SelectionMode says how many rows can be selected.
+type SelectionMode uint8
+
+// Selection modes.
+const (
+	SelectNone SelectionMode = iota
+	SelectOne
+	// SelectMany selects several rows with Ctrl or ⌘ and Shift, as in a file manager.
+	SelectMany
+)
+
+// Selection is a set of selected rows, by their keys.
+type Selection[K comparable] struct {
+	keys map[K]bool
+}
+
+// NewSelection returns a selection of some keys.
+func NewSelection[K comparable](keys ...K) Selection[K] {
+	s := Selection[K]{map[K]bool{}}
+	for _, k := range keys {
+		s.keys[k] = true
+	}
+	return s
+}
+
+// Has reports whether a key is selected.
+func (s Selection[K]) Has(k K) bool { return s.keys[k] }
+
+// Len returns the number of selected keys.
+func (s Selection[K]) Len() int { return len(s.keys) }
+
+// Keys returns the selected keys in no particular order.
+func (s Selection[K]) Keys() []K {
+	out := make([]K, 0, len(s.keys))
+	for k := range s.keys {
+		out = append(out, k)
+	}
+	return out
+}
+
+// With returns the selection with a key added or removed.
+func (s Selection[K]) With(k K, on bool) Selection[K] {
+	next := make(map[K]bool, len(s.keys)+1)
+	for o := range s.keys {
+		next[o] = true
+	}
+	if on {
+		next[k] = true
+	} else {
+		delete(next, k)
+	}
+	return Selection[K]{next}
+}
+
+// rowSelector contains what lists, grids and trees have in common: a current row and a
+// selection, changed with the pointer and the keyboard.
+type rowSelector[K comparable] struct {
+	mode    SelectionMode
+	count   int
+	height  float64
+	key     func(int) K
+	skip    func(int) bool
+	value   ui.Binding[Selection[K]]
+	at      ui.State[int]
+	anchor  *ui.Ref[int]
+	handle  *ui.ScrollHandle
+	confirm func(int) // Enter and double click
+}
+
+func useRows[K comparable](ctx ui.Context, r rowSelector[K]) rowSelector[K] {
+	r.at = ui.UseState(ctx, "row", -1)
+	r.anchor = ui.UseRef(ctx, "anchor", 0)
+	if r.handle == nil {
+		r.handle = ui.UseScroll(ctx, "row scroll")
+	}
+	return r
+}
+
+func (r *rowSelector[K]) moveTo(i int, mods ui.Modifiers) {
+	r.at.Set(i)
+	r.handle.Reveal(float64(i)*r.height, float64(i+1)*r.height)
+	if r.mode != SelectNone && !(r.mode == SelectMany && mods.Primary()) {
+		r.choose(i, mods.Has(ui.ModShift), false)
+	}
+}
+
+func (r *rowSelector[K]) choose(i int, span, toggle bool) {
+	if i < 0 || i >= r.count || r.skip != nil && r.skip(i) {
+		return
+	}
+	switch {
+	case r.mode == SelectNone:
+	case r.mode == SelectMany && span:
+		next := NewSelection[K]()
+		for j := min(i, r.anchor.Current); j <= max(i, r.anchor.Current) && j < r.count; j++ {
+			if r.skip == nil || !r.skip(j) {
+				next.keys[r.key(j)] = true
+			}
+		}
+		r.value.Set(next)
+	case r.mode == SelectMany && toggle:
+		k := r.key(i)
+		r.value.Set(r.value.Get().With(k, !r.value.Get().Has(k)))
+		r.anchor.Current = i
+	default:
+		r.anchor.Current = i
+		if s := r.value.Get(); s.Len() != 1 || !s.Has(r.key(i)) {
+			r.value.Set(NewSelection(r.key(i)))
+		}
+	}
+}
+
+func (r *rowSelector[K]) pointer(i int, e *ui.PointerEvent) {
+	r.at.Set(i)
+	r.choose(i, e.Mods.Has(ui.ModShift), e.Mods.Primary())
+	if e.Clicks == 2 && r.confirm != nil {
+		r.confirm(i)
+	}
+}
+
+// keyDown handles the keys for moving and selecting. It reports whether it did.
+func (r *rowSelector[K]) keyDown(e *ui.KeyEvent) bool {
+	now := min(r.at.Get(), r.count-1)
+	_, view := r.handle.View()
+	if i, ok := step(e, now, r.count, max(1, int(view/r.height)-1), r.skip); ok {
+		if r.count > 0 {
+			r.moveTo(i, e.Mods)
+		}
+		return true
+	}
+	switch {
+	case e.Key == ui.KeyA && e.Mods.Primary() && r.mode == SelectMany:
+		all := NewSelection[K]()
+		for i := range r.count {
+			if r.skip == nil || !r.skip(i) {
+				all.keys[r.key(i)] = true
+			}
+		}
+		r.value.Set(all)
+	case e.Key == ui.KeySpace && now >= 0:
+		r.choose(now, false, r.mode == SelectMany)
+	case (e.Key == ui.KeyEnter || e.Key == ui.KeyNumpadEnter) && now >= 0 && r.confirm != nil:
+		r.confirm(now)
+	default:
+		return false
+	}
+	return true
+}
+
+// ListProps configures a List.
+type ListProps[T any, K comparable] struct {
+	ID      string
+	Classes []string
+	Items   []T
+	Key     func(T) K // identifies an item
+	// Row returns the content of a row.
+	Row       func(T) ui.Node
+	RowHeight float64 // 0 means 36
+	Disabled  func(T) bool
+
+	Mode      SelectionMode
+	Selection ui.Binding[Selection[K]]
+	OnSelect  func(Selection[K])
+	// OnOpen is called for Enter and double clicks.
+	OnOpen func(T)
+	// Menu returns the context menu of an item.
+	Menu func(T) []MenuItem
+	// OnMove lets the user reorder the list by dragging, or with Alt and the arrow keys. It
+	// receives the old and the new index.
+	OnMove func(from, to int)
+
+	Loading bool
+	Empty   ui.Node // shown if there are no items
+	Handle  *ui.ScrollHandle
+	Style   ui.Style
+}
+
+// List shows any number of items below each other; only the visible ones are evaluated. The
+// arrow keys, Page Up and Page Down, Home and End move, with Shift they select several, and
+// Space selects one. Its name in stylesheets is "list"; its part is row, which can be :selected,
+// and has the class "current" where the keyboard is.
+func List[T any, K comparable](p ListProps[T, K]) ui.Node { return ui.ComponentWith(list[T, K], p) }
+
+func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
+	if p.RowHeight == 0 {
+		p.RowHeight = 36
+	}
+	drag := ui.UseRef(ctx, "drag", -1)
+	r := useRows(ctx, rowSelector[K]{
+		mode: p.Mode, count: len(p.Items), height: p.RowHeight, handle: p.Handle, key: func(i int) K { return p.Key(p.Items[i]) },
+		value: ui.UseBinding(ctx, "selection", p.Selection, Selection[K]{}, p.OnSelect),
+	})
+	if p.Disabled != nil {
+		r.skip = func(i int) bool { return p.Disabled(p.Items[i]) }
+	}
+	if p.OnOpen != nil {
+		r.confirm = func(i int) { p.OnOpen(p.Items[i]) }
+	}
+	move := func(from, to int) {
+		if to >= 0 && to < len(p.Items) && from != to {
+			r.at.Set(to)
+			p.OnMove(from, to)
+			r.handle.Reveal(float64(to)*p.RowHeight, float64(to+1)*p.RowHeight)
+		}
+	}
+	var content ui.Node
+	switch {
+	case p.Loading:
+		content = ui.Box(ui.BoxProps{Style: ui.Style{Padding: ui.Insets(12)}}, SkeletonText(4))
+	case len(p.Items) == 0 && p.Empty != nil:
+		content = p.Empty
+	default:
+		content = ui.VirtualList(ui.VirtualListProps{
+			Count: len(p.Items), RowHeight: p.RowHeight, Handle: r.handle, Key: func(i int) any { return p.Key(p.Items[i]) },
+			Row: func(i int) ui.Node {
+				item := p.Items[i]
+				b := ui.BoxProps{
+					Part: "row", State: selected(r.value.Get().Has(p.Key(item))), Disabled: r.skip != nil && r.skip(i),
+					OnPointerDown: func(e *ui.PointerEvent) {
+						if e.Button == ui.ButtonPrimary {
+							r.pointer(i, e)
+							drag.Current = i
+						} else if !r.value.Get().Has(p.Key(item)) {
+							r.at.Set(i)
+							r.choose(i, false, false)
+						}
+					},
+					OnPointerUp: func(*ui.PointerEvent) { drag.Current = -1 },
+				}
+				if i == r.at.Get() {
+					b.Classes = []string{"current"}
+				}
+				if p.OnMove != nil {
+					b.OnPointerMove = func(e *ui.PointerEvent) {
+						// The row stays under the pointer, however far it went.
+						if d := int(rowsAway(e.Y, p.RowHeight)); drag.Current == i && d != 0 {
+							to := max(0, min(len(p.Items)-1, i+d))
+							drag.Current = to
+							move(i, to)
+						}
+					}
+				}
+				row := ui.Box(b, p.Row(item))
+				if p.Menu != nil {
+					return ContextMenu(p.Menu(item), row)
+				}
+				return row
+			},
+		})
+	}
+	return ui.Box(ui.BoxProps{
+		Name: "list", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style,
+		OnFocus: func() {
+			if r.at.Get() < 0 && len(p.Items) > 0 {
+				r.at.Set(0)
+			}
+		},
+		OnKeyDown: func(e *ui.KeyEvent) {
+			if now := r.at.Get(); p.OnMove != nil && e.Mods.Has(ui.ModAlt) && now >= 0 && (e.Key == ui.KeyArrowUp || e.Key == ui.KeyArrowDown) {
+				d := 1
+				if e.Key == ui.KeyArrowUp {
+					d = -1
+				}
+				move(now, now+d)
+				e.StopPropagation()
+				return
+			}
+			if r.keyDown(e) {
+				e.StopPropagation()
+			}
+		},
+	}, content)
+}
+
+// rowsAway returns how many rows a position is above or below a row.
+func rowsAway(y, height float64) float64 {
+	if y < 0 {
+		return -1 + float64(int(y/height))
+	}
+	return float64(int(y / height))
+}
+
+// Move returns the items with one of them at another place, for ListProps.OnMove.
+func Move[T any](items []T, from, to int) []T {
+	out := slices.Delete(slices.Clone(items), from, from+1)
+	return slices.Insert(out, to, items[from])
+}
