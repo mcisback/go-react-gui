@@ -3,16 +3,26 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.3.0 (2026-12-31)
+
+Icons and packages for applications, and windows that open in front. Applications made with 0.2.0 compile without
+changes. Still a preview: hardly used by hand yet.
 
 ### Added
 
 - `BehindCurrentWindows` in `WindowOptions` and `WindowProps` opens a window without taking the focus.
+  On Windows it can still be visible above the others, and on Linux the window manager decides.
 - Icons for applications: `Icon` in `WindowOptions` sets that of the Dock, the task bar and the windows. The default
   is the logo of GoReactGUI.
 - `goreactgui package` makes an application that can be installed, with its icon: `.app` for macOS, `.exe` for
   Windows, and a folder with a menu entry for Linux. See [Icon and packaging](docs/packaging.md).
 - `ID` in `WindowOptions` identifies the application to the desktop.
+
+### Changed
+
+- Applications without an icon of their own now show the logo of GoReactGUI instead of a general symbol.
+- For backends: `WindowOptions` has the new fields `Icon`, `ID` and `BehindCurrentWindows`. Backends that ignore them
+  still work.
 
 ### Fixed
 
