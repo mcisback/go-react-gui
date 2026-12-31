@@ -43,6 +43,7 @@ func main() {
 		search(*look, *whole)
 		return
 	}
+	begin := time.Now()
 	o := ui.WindowOptions{Title: "Icon test", Width: 400, Height: 200}
 	if *name == "ebitengine" {
 		o.Backend = ebitengine.New()
@@ -56,6 +57,7 @@ func main() {
 	if err := ui.Run(o, func(ctx ui.Context) ui.Node {
 		window := ui.UseWindow(ctx)
 		ui.UseEffect(ctx, "end", func() func() {
+			fmt.Printf("%s: the application runs after %d ms\n", *name, time.Since(begin).Milliseconds())
 			t := time.AfterFunc(time.Duration(*seconds)*time.Second, func() { ui.Dispatch(ctx, window.Close) })
 			return func() { t.Stop() }
 		}, ui.Once())

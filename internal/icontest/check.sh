@@ -54,14 +54,33 @@ SWIFT
 esac
 "$test" -look file.png -whole || failed=1
 
-for backend in sdl ebitengine; do
-	"$test" -backend $backend -icon icon.png -seconds 9 & pid=$!
-	sleep 6; screenshot "running-$backend.png"; wait $pid
-	"$test" -look "running-$backend.png" || failed=1
+# visible takes screenshots until the icon is there, and says how long that took. A machine that is busy may need a
+# while to open the first window, so one picture after a fixed time proves nothing.
+visible() {
+	local begin=$SECONDS result
+	while sleep 1; screenshot "$1"; ! result=$("$test" -look "$1"); do
+		if [ $((SECONDS - begin)) -ge 25 ]; then echo "$result"; return 1; fi
+	done
+	echo "$result, after $((SECONDS - begin)) s"
+}
+# gone waits until the icon of the program before has disappeared, so that it is not mistaken for the next one. The Dock
+# may keep it.
+gone() {
+	for _ in 1 2 3 4 5; do
+		screenshot gone.png; "$test" -look gone.png >/dev/null || break
+		sleep 1
+	done
+	rm -f gone.png
+}
+
+for run in sdl ebitengine sdl-again sdl-once-more; do
+	"$test" -backend "${run%%-*}" -icon icon.png -seconds 60 & pid=$!
+	visible "running-$run.png" || failed=1
+	kill $pid || true; wait $pid || true
+	gone
 done
 "$test" -seconds 7 & pid=$!
 sleep 5; screenshot default.png; wait $pid
 start
-sleep 7; screenshot packaged.png
-"$test" -look packaged.png || failed=1
+visible packaged.png || failed=1
 exit $failed
