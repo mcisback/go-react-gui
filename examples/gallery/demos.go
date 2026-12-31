@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -43,6 +44,7 @@ var demos = []Demo{
 	{"Collections", "DataGrid, ColumnMenu", "Grid", "100,000 rows. Sort, filter, drag titles and the lines between them, edit with F2, copy with Ctrl+C.", Grid},
 	{"Collections", "DataGrid: groups and cells", "GroupedGrid", "Groups with subtotals. Select cells by dragging or with Shift, and copy them.", GroupedGrid},
 	{"Collections", "List, Tree", "ListAndTree", "Drag the rows of the list, or use Alt and the arrow keys.", ListAndTree},
+	{"Collections", "Sortable, Drag and Drop", "DragAndDrop", "Drag cards and rows between the columns, or a file from your computer into the area.", DragAndDrop},
 	{"Files", "Explorer, FolderTree, Preview", "Files", "Reads your disk in the background. Nothing can be changed here.", Files},
 	{"Drawing", "Canvas, Icon, Sparkline", "Drawing", "Free drawing with lines, curves, areas and text.", Drawing},
 }
@@ -419,6 +421,33 @@ func ListAndTree(ctx ui.Context) ui.Node {
 				return icons.Folder
 			},
 		}))
+}
+
+func DragAndDrop(ctx ui.Context) ui.Node {
+	left, right := ui.UseState(ctx, "left", []string{"A card", "Another one", "A third one"}), ui.UseState(ctx, "right", []string{"A row", "Another row"})
+	dropped := ui.UseState(ctx, "dropped", "")
+	take := func(from ui.State[[]string]) func([]string) {
+		return func(items []string) {
+			from.Set(slices.DeleteFunc(slices.Clone(from.Get()), func(s string) bool { return slices.Contains(items, s) }))
+		}
+	}
+	add := func(to ui.State[[]string]) func(*ui.DropEvent, int) {
+		return func(e *ui.DropEvent, at int) { to.Set(slices.Insert(slices.Clone(to.Get()), at, e.Data.([]string)...)) }
+	}
+	key := func(s string) string { return s }
+	return ui.Row(ui.StackProps{Gap: 16, Style: ui.Style{Height: ui.Px(260)}},
+		ui.Column(ui.StackProps{Grow: 1}, widgets.Sortable(widgets.SortableProps[string, string]{
+			Items: left.Get(), Key: key, Item: func(s string) ui.Node { return widgets.Card(widgets.CardProps{}, ui.Text(s)) },
+			OnMove: func(from, to int) { left.Set(widgets.Move(left.Get(), from, to)) }, Drag: true, OnTaken: take(left), OnDrop: add(left),
+			Empty: widgets.Caption("Drop something here"), Style: ui.Style{Grow: 1},
+		})),
+		widgets.List(widgets.ListProps[string, string]{
+			Items: right.Get(), Key: key, Row: func(s string) ui.Node { return ui.Text(s) }, Mode: widgets.SelectMany,
+			OnMove: func(from, to int) { right.Set(widgets.Move(right.Get(), from, to)) }, Drag: true, OnTaken: take(right), OnDrop: add(right),
+		}),
+		ui.Column(ui.StackProps{Gap: 8, Grow: 1},
+			widgets.FileDrop(widgets.FileDropProps{Multiple: true, OnFiles: func(paths []string) { dropped.Set(strings.Join(paths, "\n")) }, Style: ui.Style{Grow: 1}}),
+			widgets.Caption(dropped.Get())))
 }
 
 func Drawing(ctx ui.Context) ui.Node {

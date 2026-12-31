@@ -1,0 +1,42 @@
+.board { flex: 1 1 0; padding: 16px 20px 20px; gap: 14px; }
+.head { align-items: center; .brand { padding: 0; } }
+
+.columns { flex: 1 1 0; gap: 14px; align-items: stretch; }
+.lane {
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: var(--surface);
+
+  .lanehead { padding: 0 2px; align-items: center; gap: 8px; }
+  .nothing { padding: 16px 0; text-align: center; }
+}
+.cards { flex: 1 1 0; }
+.cards::part(content) { padding: 2px; }
+
+.card { gap: 8px; padding: 10px 6px 10px 12px; cursor: move; }
+.line { align-items: flex-start; gap: 4px; .name { flex: 1 1 0; padding: 3px 0; } }
+.file { align-items: center; gap: 4px; max-width: 150px; color: var(--muted-foreground); font-size: 0.86em; }
+
+// Everything that takes a card shows it while one is dragged.
+.trash {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  transition: height 160ms ease-out;
+
+  &:drop-ready { height: 64px; border-color: var(--danger); color: var(--danger-text, var(--danger)); }
+  &:drop-over { background-color: var(--danger); color: var(--danger-foreground); outline-width: 0; }
+}
+
+@media (max-width: 720px) {
+  .columns { gap: 8px; }
+  .lane { padding: 8px; }
+}
