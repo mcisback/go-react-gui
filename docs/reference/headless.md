@@ -52,7 +52,10 @@ Files is an open file dialog.
 
 | Property | Type | |
 | --- | --- | --- |
-| `FileDialog` | `backend.FileDialog` | Everything that this type has. |
+| `Mode` | `FileDialogMode` | Which kind of dialog it is. |
+| `Path` | `string` | Initial folder or file |
+| `Multiple` | `bool` | Allow choosing several, except for FileSave |
+| `Filters` | `[]FileFilter` | The types of files that the user can choose from. |
 | `Done` | `func(paths []string, err error)` | Answers the dialog, with no paths if the user canceled. |
 
 ### Message
@@ -61,7 +64,10 @@ Message is an open message dialog.
 
 | Property | Type | |
 | --- | --- | --- |
-| `MessageDialog` | `backend.MessageDialog` | Everything that this type has. |
+| `Kind` | `DialogKind` | Which kind of message it is. |
+| `Title` | `string` | The title. |
+| `Text` | `string` | The text. |
+| `Buttons` | `[]string` | None means a single "OK"; the first is the default |
 | `Done` | `func(button int, err error)` | Answers the dialog with the number of the button, or -1. |
 
 ### Window

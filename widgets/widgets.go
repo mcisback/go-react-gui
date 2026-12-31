@@ -14,7 +14,7 @@
 //     there, and its parts.
 //   - Functions are called on the UI thread.
 //
-// docs/components-catalog.md lists all components and how mature they are.
+// docs/widgets shows all components with pictures and examples.
 package widgets
 
 import (

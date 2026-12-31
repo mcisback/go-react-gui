@@ -1418,7 +1418,7 @@ MenuItem is a row of a menu: a Command, a submenu if it has Items, or a line.
 
 | Property | Type | |
 | --- | --- | --- |
-| `Command` | [`Command`](#command) | Everything that this type has. |
+| `Command` | [`Command`](#command) | All properties of `Command`. Write them as `Command: ui.Command{…}`. |
 | `Items` | [`[]MenuItem`](#menuitem) | The entries of a submenu. |
 | `Separator` | `bool` | A line instead of an entry. `widgets.Separator` is one. |
 

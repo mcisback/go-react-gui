@@ -10,7 +10,7 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Components:** [`Box`](#box) · [`Button`](#button) · [`ButtonWith`](#buttonwith) · [`Canvas`](#canvas) · [`Checkbox`](#checkbox) · [`Column`](#column) · [`Component`](#component) · [`ComponentWith`](#componentwith) · [`Divider`](#divider) · [`Fragment`](#fragment) · [`Grid`](#grid) · [`Icon`](#icon) · [`Image`](#image) · [`Keyed`](#keyed) · [`Memo`](#memo) · [`Popup`](#popup) · [`Radio`](#radio) · [`Row`](#row) · [`Scoped`](#scoped) · [`ScrollView`](#scrollview) · [`Spacer`](#spacer) · [`Stack`](#stack) · [`StyledText`](#styledtext) · [`SubWindow`](#subwindow) · [`Switch`](#switch) · [`Text`](#text) · [`TextArea`](#textarea) · [`TextField`](#textfield) · [`TextWith`](#textwith) · [`ThemeProvider`](#themeprovider) · [`VerticalDivider`](#verticaldivider) · [`VirtualList`](#virtuallist) · [`Wrap`](#wrap)
 
-**Hooks:** [`UseBinding`](#usebinding) · [`UseContext`](#usecontext) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
+**Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
 **Functions:** [`Always`](#always) · [`Bind`](#bind) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`ThemeColor`](#themecolor)
 
@@ -438,7 +438,7 @@ TextArea is a text of several lines that the user can edit. Long lines wrap. Ent
 
 | Property | Type | |
 | --- | --- | --- |
-| `TextFieldProps` | `TextFieldProps` | Everything that this type has. |
+| `TextFieldProps` | [`TextFieldProps`](#textfield) | All properties of `TextFieldProps`. Write them as `TextFieldProps: ui.TextFieldProps{…}`. |
 | `Rows` | `int` | Rows is the height in lines; 0 means 4. With AutoGrow, the area gets higher with each line break, up to MaxRows if that is set. |
 | `MaxRows` | `int` | Rows is the height in lines; 0 means 4. With AutoGrow, the area gets higher with each line break, up to MaxRows if that is set. |
 | `AutoGrow` | `bool` | The height follows the text, instead of scrolling. |
@@ -549,6 +549,16 @@ func UseBinding[T any](ctx Context, id string, b Binding[T], initial T, changed 
 ```
 
 UseBinding is for the implementation of controls. It returns b if it was given, and otherwise a binding to a state of the component that begins with initial. In both cases, changed, which may be nil, is called for changes that the control makes.
+
+### UseCloseRequest
+
+```go
+func UseCloseRequest(ctx Context, id string, ask func() (close bool))
+```
+
+UseCloseRequest lets a component decide what happens when the user wants to close the main window or quit the application, for example because something was not saved. ask is called on the UI thread. If it returns false, the window stays open, and the component can show a question. Window.Close closes the window without asking.
+
+It works while the component is part of the tree. If several components use it, all of them have to agree. Other windows have WindowProps.OnClose for this purpose.
 
 ### UseContext
 
@@ -1175,6 +1185,10 @@ PointerEvent describes a mouse event. While a button is held, all events go to t
 
 | Property | Type | |
 | --- | --- | --- |
+| `X` | `float64` | Relative to the box whose handler is running |
+| `Y` | `float64` | Relative to the box whose handler is running |
+| `WindowX` | `float64` | The position in the window, from the left. |
+| `WindowY` | `float64` | The position in the window, from the top. |
 | `Button` | `backend.MouseButton` | For down, up and click |
 | `Width` | `float64` | Size of the box whose handler is running |
 | `Height` | `float64` | Size of the box whose handler is running |
@@ -1217,6 +1231,10 @@ ScrollEvent describes a turn of the mouse wheel or a scroll gesture.
 
 | Property | Type | |
 | --- | --- | --- |
+| `X` | `float64` | Relative to the box whose handler is running |
+| `Y` | `float64` | Relative to the box whose handler is running |
+| `WindowX` | `float64` | The position in the window, from the left. |
+| `WindowY` | `float64` | The position in the window, from the top. |
 | `DX` | `float64` | How far to the right, in logical units. |
 | `DY` | `float64` | How far down, in logical units. |
 
