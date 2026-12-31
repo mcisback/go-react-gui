@@ -16,6 +16,7 @@ may change the API; changes that break applications are listed here.
 - greg uses [gum](https://github.com/charmbracelet/gum) for questions, and installs it for the current user if it is missing. Without a name, `greg new`
   and `greg make:…` ask for it.
 - A folder in the name: `greg make:component forms/NameInput`.
+- greg says so when a project uses an older greg than the installed one, and how to change that.
 
 ## 0.4.0 (2026-12-31)
 

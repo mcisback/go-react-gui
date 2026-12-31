@@ -130,6 +130,29 @@ func TestQuestionTexts(t *testing.T) {
 	}
 }
 
+func TestHandover(t *testing.T) {
+	const between, later = "v0.4.1-0.20261231173956-093ca8a66d30", "v0.4.1-0.20270102000000-000000000000"
+	order := []string{"v0.3.0", "v0.4.0", between, later, "v0.4.1", "v0.10.0", "v1.0.0"}
+	for i, a := range order {
+		for j, b := range order {
+			if newer(a, b) != (i > j) {
+				t.Errorf("newer(%s, %s) is %v", a, b, i <= j)
+			}
+		}
+	}
+	if newer("", "v0.4.0") || newer("v0.4.0", "") || newer("(devel)", "v0.4.0") {
+		t.Error("an unknown version is newer")
+	}
+	if s := handover(&project{framework: "v0.4.0"}, between); !strings.Contains(s, "uses greg v0.4.0") || !strings.Contains(s, "greg upgrade "+between) {
+		t.Error(s)
+	}
+	for _, p := range []*project{{framework: between}, {framework: "v0.5.0"}, {framework: "v0.4.0", replaced: true}} {
+		if s := handover(p, between); s != "" {
+			t.Errorf("%+v: %s", p, s)
+		}
+	}
+}
+
 func TestTargets(t *testing.T) {
 	for name, want := range map[string]string{
 		"macos": "darwin/universal", "macos-silicon": "darwin/arm64", "macOS-ARM64": "darwin/arm64", "darwin/amd64": "darwin/amd64", "macos_x86_64": "darwin/amd64",

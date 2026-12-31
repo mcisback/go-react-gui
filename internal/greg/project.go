@@ -10,6 +10,8 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -228,6 +230,9 @@ func (c *cli) pinned(cmd *command, args []string) error {
 	if err != nil || !p.tool || p.module == framework || !p.replaced && p.framework == published() {
 		return nil // the command reports errors
 	}
+	if text := handover(p, published()); text != "" {
+		fmt.Fprintf(c.errs, "%s\n\n", c.paint(c.errs, bold, text)) // not in the output, which a program may read
+	}
 	leaveWorkspace(p.root)
 	tool := exec.Command("go", append([]string{"tool", toolPath}, args...)...)
 	tool.Env = append(os.Environ(), delegated+"=1")
@@ -235,6 +240,44 @@ func (c *cli) pinned(cmd *command, args []string) error {
 		return err
 	}
 	return errDone
+}
+
+// handover returns what to tell the user if the greg of the project is older than the installed one,
+// and so does not know everything that they may expect.
+func handover(p *project, installed string) string {
+	if p.replaced || !newer(installed, p.framework) {
+		return ""
+	}
+	return fmt.Sprintf("This project uses greg %s, which is older than the installed %s.\nTo use the new one here, too: greg upgrade %[2]s", p.framework, installed)
+}
+
+// newer reports whether version a comes after b. Both look like v1.2.3 or v1.2.3-pre.
+func newer(a, b string) bool {
+	parse := func(v string) (n [3]int, pre string, ok bool) {
+		core, pre, _ := strings.Cut(strings.TrimPrefix(v, "v"), "-")
+		parts := strings.Split(core, ".")
+		if len(parts) != 3 {
+			return n, "", false
+		}
+		for i, part := range parts {
+			var err error
+			if n[i], err = strconv.Atoi(part); err != nil {
+				return n, "", false
+			}
+		}
+		return n, pre, true
+	}
+	x, xPre, ok := parse(a)
+	y, yPre, ok2 := parse(b)
+	switch {
+	case !ok || !ok2:
+		return false
+	case x != y:
+		return slices.Compare(x[:], y[:]) > 0
+	case xPre == "" || yPre == "":
+		return xPre == "" && yPre != "" // a release comes after everything that leads to it
+	}
+	return xPre > yPre // times, in versions between releases
 }
 
 // path returns the path from the folder of the project to a file that the user named from
