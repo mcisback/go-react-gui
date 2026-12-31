@@ -74,6 +74,7 @@ type rowSelector[K comparable] struct {
 	value   ui.Binding[Selection[K]]
 	at      ui.State[int]
 	anchor  *ui.Ref[int]
+	later   *ui.Ref[int] // to be selected when the button is released, or -1
 	handle  *ui.ScrollHandle
 	confirm func(int) // Enter and double click
 }
@@ -81,6 +82,7 @@ type rowSelector[K comparable] struct {
 func useRows[K comparable](ctx ui.Context, r rowSelector[K]) rowSelector[K] {
 	r.at = ui.UseState(ctx, "row", -1)
 	r.anchor = ui.UseRef(ctx, "anchor", 0)
+	r.later = ui.UseRef(ctx, "later", -1)
 	if r.handle == nil {
 		r.handle = ui.UseScroll(ctx, "row scroll")
 	}
@@ -121,12 +123,26 @@ func (r *rowSelector[K]) choose(i int, span, toggle bool) {
 	}
 }
 
-func (r *rowSelector[K]) pointer(i int, e *ui.PointerEvent) {
+// pointer handles a press. If the row can be dragged and is one of several selected ones, the others
+// stay selected until released decides otherwise.
+func (r *rowSelector[K]) pointer(i int, e *ui.PointerEvent, draggable bool) {
 	r.at.Set(i)
+	if r.later.Current = -1; draggable && e.Mods == 0 && r.value.Get().Len() > 1 && r.value.Get().Has(r.key(i)) {
+		r.later.Current = i
+		return
+	}
 	r.choose(i, e.Mods.Has(ui.ModShift), e.Mods.Primary())
 	if e.Clicks == 2 && r.confirm != nil {
 		r.confirm(i)
 	}
+}
+
+// released handles a click, which does not happen if the row was dragged.
+func (r *rowSelector[K]) released(i int) {
+	if r.later.Current == i {
+		r.choose(i, false, false)
+	}
+	r.later.Current = -1
 }
 
 // keyDown handles the keys for moving and selecting. It reports whether it did.
@@ -176,9 +192,23 @@ type ListProps[T any, K comparable] struct {
 	OnOpen func(T)
 	// Menu returns the context menu of an item.
 	Menu func(T) []MenuItem
-	// OnMove lets the user reorder the list by dragging, or with Alt and the arrow keys. It
-	// receives the old and the new index.
+	// OnMove lets the user change the order by dragging, or with Alt and the arrow keys. It
+	// receives the old and the new index; see Move. If several rows are selected, it is called for
+	// each of them.
 	OnMove func(from, to int)
+	// Drag lets the user drag rows to other places. What arrives there is a []T with the selected
+	// items, or the one under the pointer.
+	Drag bool
+	// OnTaken is called when another place took items that were dragged there, to remove them here.
+	// It is not called if the user wanted a copy.
+	OnTaken func(items []T)
+	// OnDrop is called when something from elsewhere is dropped, with the index at which it belongs.
+	OnDrop func(e *ui.DropEvent, at int)
+	// Accept says what OnDrop takes. By default, that is a []T, so rows of other lists.
+	Accept func(e *ui.DropEvent) bool
+	// RowDrop lets a row itself accept something, such as a folder that takes files. It returns nil
+	// for rows that do not.
+	RowDrop func(T) *ui.DropTarget
 
 	Loading bool
 	Empty   ui.Node // shown if there are no items
@@ -188,15 +218,15 @@ type ListProps[T any, K comparable] struct {
 
 // List shows any number of items below each other; only the visible ones are evaluated. The
 // arrow keys, Page Up and Page Down, Home and End move, with Shift they select several, and
-// Space selects one. Its name in stylesheets is "list"; its part is row, which can be :selected,
-// and has the class "current" where the keyboard is.
+// Space selects one. Its name in stylesheets is "list"; its parts are row, which can be :selected,
+// and has the class "current" where the keyboard is, and dropline, which shows where something
+// would be inserted.
 func List[T any, K comparable](p ListProps[T, K]) ui.Node { return ui.ComponentWith(list[T, K], p) }
 
 func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 	if p.RowHeight == 0 {
 		p.RowHeight = 36
 	}
-	drag := ui.UseRef(ctx, "drag", -1)
 	r := useRows(ctx, rowSelector[K]{
 		mode: p.Mode, count: len(p.Items), height: p.RowHeight, handle: p.Handle, key: func(i int) K { return p.Key(p.Items[i]) },
 		value: ui.UseBinding(ctx, "selection", p.Selection, Selection[K]{}, p.OnSelect),
@@ -206,6 +236,17 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 	}
 	if p.OnOpen != nil {
 		r.confirm = func(i int) { p.OnOpen(p.Items[i]) }
+	}
+	d := useRowDrag(ctx, rowDrag[T]{
+		count: len(p.Items), height: p.RowHeight, handle: r.handle, item: func(i int) T { return p.Items[i] },
+		fixed: r.skip, chosen: func(i int) bool { return r.value.Get().Has(p.Key(p.Items[i])) }, show: func(i int) ui.Node { return p.Row(p.Items[i]) },
+		out: p.Drag, onMove: p.OnMove, accept: p.Accept, onDrop: p.OnDrop, onTaken: p.OnTaken,
+	})
+	if p.OnMove != nil {
+		d.onMove = func(from, to int) {
+			r.at.Set(to)
+			p.OnMove(from, to)
+		}
 	}
 	move := func(from, to int) {
 		if to >= 0 && to < len(p.Items) && from != to {
@@ -226,32 +267,24 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 			Row: func(i int) ui.Node {
 				item := p.Items[i]
 				b := ui.BoxProps{
-					Part: "row", State: selected(r.value.Get().Has(p.Key(item))), Disabled: r.skip != nil && r.skip(i),
+					Part: "row", State: selected(r.value.Get().Has(p.Key(item))), Disabled: r.skip != nil && r.skip(i), Drag: d.source(i),
 					OnPointerDown: func(e *ui.PointerEvent) {
 						if e.Button == ui.ButtonPrimary {
-							r.pointer(i, e)
-							drag.Current = i
+							r.pointer(i, e, p.Drag || p.OnMove != nil)
 						} else if !r.value.Get().Has(p.Key(item)) {
 							r.at.Set(i)
 							r.choose(i, false, false)
 						}
 					},
-					OnPointerUp: func(*ui.PointerEvent) { drag.Current = -1 },
+					OnClick: func(*ui.PointerEvent) { r.released(i) },
 				}
 				if i == r.at.Get() {
 					b.Classes = []string{"current"}
 				}
-				if p.OnMove != nil {
-					b.OnPointerMove = func(e *ui.PointerEvent) {
-						// The row stays under the pointer, however far it went.
-						if d := int(rowsAway(e.Y, p.RowHeight)); drag.Current == i && d != 0 {
-							to := max(0, min(len(p.Items)-1, i+d))
-							drag.Current = to
-							move(i, to)
-						}
-					}
+				if p.RowDrop != nil {
+					b.Drop = p.RowDrop(item)
 				}
-				row := ui.Box(b, p.Row(item))
+				row := ui.Box(b, p.Row(item), d.line(i))
 				if p.Menu != nil {
 					return ContextMenu(p.Menu(item), row)
 				}
@@ -260,7 +293,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 		})
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "list", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style,
+		Name: "list", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Style: p.Style, Drop: d.target(),
 		OnFocus: func() {
 			if r.at.Get() < 0 && len(p.Items) > 0 {
 				r.at.Set(0)
@@ -281,14 +314,6 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 			}
 		},
 	}, content)
-}
-
-// rowsAway returns how many rows a position is above or below a row.
-func rowsAway(y, height float64) float64 {
-	if y < 0 {
-		return -1 + float64(int(y/height))
-	}
-	return float64(int(y / height))
 }
 
 // Move returns the items with one of them at another place, for ListProps.OnMove.

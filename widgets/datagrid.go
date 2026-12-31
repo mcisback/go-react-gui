@@ -97,6 +97,25 @@ type DataGridProps[T any, K comparable] struct {
 	OnOpen    func(T) // Enter and double click on cells that cannot be edited
 	Menu      func(T) []MenuItem
 
+	// OnMove lets the user change the order of the rows by dragging them. It receives the old and
+	// the new index in Rows; see Move. It has no effect while the grid is sorted, filtered or grouped,
+	// because then the place says nothing about the order.
+	OnMove func(from, to int)
+	// Drag lets the user drag rows to other places. What arrives there is a []T with the selected
+	// rows, or the one under the pointer. Neither works with SelectCells, where dragging selects.
+	Drag bool
+	// OnTaken is called when another place took rows that were dragged there, to remove them here. It
+	// is not called if the user wanted a copy.
+	OnTaken func(rows []T)
+	// OnDrop is called when something from elsewhere is dropped, with the index in Rows at which it
+	// belongs. While the grid is sorted, filtered or grouped, that is the end.
+	OnDrop func(e *ui.DropEvent, at int)
+	// Accept says what OnDrop takes. By default, that is a []T, so rows of other lists.
+	Accept func(e *ui.DropEvent) bool
+	// RowDrop lets a row itself accept something, such as a folder that takes files. It returns nil
+	// for rows that do not.
+	RowDrop func(T) *ui.DropTarget
+
 	Handle    *ui.FocusHandle // see ui.UseFocus
 	RowHeight float64         // 0 means 34
 	Loading   bool
@@ -112,7 +131,7 @@ type DataGridProps[T any, K comparable] struct {
 // spreadsheet.
 //
 // Its name in stylesheets is "datagrid"; its parts are header, heads, column, filters, filter, row,
-// group, frozen, cell, summary and resizer. The current cell has the class "current".
+// group, frozen, cell, summary, resizer and dropline. The current cell has the class "current".
 func DataGrid[T any, K comparable](p DataGridProps[T, K]) ui.Node {
 	return ui.ComponentWith(dataGrid[T, K], p)
 }
@@ -260,6 +279,30 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			p.OnOpen(row(i))
 		}
 	}
+	// The place of a row means something only if the grid shows them in the order of the data.
+	plain := sort.Get() == Sorting{} && filterState == "" && p.GroupBy == ""
+	d := useRowDrag(ctx, rowDrag[T]{
+		count: len(lines), height: p.RowHeight, handle: r.handle, item: row, fixed: r.skip,
+		chosen: func(i int) bool { return r.value.Get().Has(p.Key(row(i))) },
+		show: func(i int) ui.Node {
+			if c := columns[0]; c.Cell != nil {
+				return c.Cell(row(i))
+			}
+			return ui.TextWith(ui.TextProps{MaxLines: 1}, columns[0].Value(row(i)))
+		},
+		out: p.Drag, accept: p.Accept, onDrop: p.OnDrop, onTaken: p.OnTaken,
+	})
+	if p.Mode == SelectCells || len(columns) == 0 {
+		d.out = false
+	} else if plain {
+		d.onMove = p.OnMove
+	}
+	drop := d.target()
+	if !plain {
+		drop = d.targetAt(func(*ui.DropEvent) int { return len(p.Rows) })
+	}
+	draggable := d.out || d.onMove != nil
+
 	// inRange reports whether a cell is in the selected rectangle.
 	inRange := func(i, j int) bool {
 		a := corner.Get()
@@ -556,16 +599,27 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			class = "odd"
 		}
 		on := selected(r.value.Get().Has(p.Key(t)))
-		n := ui.Box(ui.BoxProps{Part: "row", Classes: classes(class, nil), State: on, OnPointerDown: func(e *ui.PointerEvent) {
+		b := ui.BoxProps{Part: "row", Classes: classes(class, nil), State: on, OnPointerDown: func(e *ui.PointerEvent) {
 			if e.Button == ui.ButtonPrimary {
 				if edit.row != i {
-					r.pointer(i, e)
+					r.pointer(i, e, draggable)
 				}
 			} else if !r.value.Get().Has(p.Key(t)) {
 				r.at.Set(i)
 				r.choose(i, false, false)
 			}
-		}}, split(cells, false, on))
+		}}
+		if draggable && edit.row != i {
+			b.Drag, b.OnClick = d.source(i), func(*ui.PointerEvent) { r.released(i) }
+		}
+		if p.RowDrop != nil {
+			b.Drop = p.RowDrop(t)
+		}
+		var line ui.Node
+		if plain {
+			line = d.line(i)
+		}
+		n := ui.Box(b, split(cells, false, on), line)
 		if p.Menu != nil {
 			return ContextMenu(p.Menu(t), n)
 		}
@@ -612,7 +666,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		summary = across("summary", cells)
 	}
 	return ui.Box(ui.BoxProps{
-		Name: "datagrid", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Handle: grid, Style: p.Style,
+		Name: "datagrid", ID: p.ID, Classes: p.Classes, Composite: true, Focusable: true, Handle: grid, Style: p.Style, Drop: drop,
 		OnFocus: func() {
 			if r.at.Get() >= 0 {
 				return

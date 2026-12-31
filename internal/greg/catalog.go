@@ -290,6 +290,16 @@ var catalog = []*widget{
 	Label: func(key string) string { return key[strings.LastIndex(key, "/")+1:] },
 	Mode:  widgets.SelectOne, OnOpen: {{on "Open"}}, Style: ui.Style{Height: ui.Px(200)},
 })`},
+	{name: "Sortable", pkg: "widgets", group: "Lists, trees and tables", page: "collections.md#sortable", about: "items of any size that the user can drag into another order", words: "sortable,sortable list,board,kanban,kanban board,cards,column,drag and drop,list", events: []event{{"Order", "func(items []string)", "when the user has changed the order; receives all of them"}},
+		setup: "items := ui.UseState(ctx, \"items\", []string{\"First\", \"Second\", \"Third\"}) // your data\n",
+		code: `widgets.Sortable(widgets.SortableProps[string, string]{
+	Items: items.Get(), Key: func(s string) string { return s },
+	Item: func(s string) ui.Node { return widgets.Card(widgets.CardProps{}, ui.Text(s)) },
+	OnMove: func(from, to int) {
+		items.Set(widgets.Move(items.Get(), from, to))
+		{{call "Order" "items.Get()"}}
+	},
+})`},
 	{name: "DataGrid", pkg: "widgets", group: "Lists, trees and tables", page: "collections.md#datagrid", about: "a table that sorts, filters and selects", words: "data grid,datagrid,table,data table,spreadsheet,grid", events: []event{{"Open", "func(row [2]string)", "on Enter or a double click on a row"}},
 		setup: "rows := [][2]string{{open}}\"Ada Lovelace\", \"London\"}, {\"Grace Hopper\", \"New York\"{{close}} // your data; usually a type of your own\n",
 		code: `widgets.DataGrid(widgets.DataGridProps[[2]string, string]{
@@ -322,6 +332,8 @@ var catalog = []*widget{
 	{name: "PathBreadcrumb", pkg: "files", group: "Files and folders", page: "files.md#pathbreadcrumb", about: "the way to a folder", words: "path,folder path,breadcrumb", props: []prop{{"Path", "string", "of the folder"}}, events: []event{{"Select", "func(folder string)", "on a click on a part of the path"}},
 		setup: "visit := func(folder string) { {{call \"Select\" \"folder\"}} }\n", code: `files.PathBreadcrumb(p.Path, "/", visit)`},
 	{name: "Preview", pkg: "files", group: "Files and folders", page: "files.md#preview", about: "the content of a file", words: "preview,file preview,viewer,file viewer", props: []prop{{"File", "files.Entry", "the file"}}, code: `files.Preview(p.File)`},
+	{name: "FileDrop", pkg: "widgets", group: "Files and folders", page: "files.md#filedrop", about: "an area for files from the computer", words: "file drop,drop zone,dropzone,drop area,file upload,upload,uploader,file input,file picker,file chooser,import,attachments", events: []event{{"Files", "func(paths []string)", "when the user has dropped or chosen files"}},
+		code: `widgets.FileDrop(widgets.FileDropProps{Text: "Drop files here, or click", Multiple: true, OnFiles: {{on "Files"}}})`},
 
 	// Drawing
 	{name: "Canvas", pkg: "ui", group: "Drawing", page: "drawing.md#canvas", about: "an area that you paint yourself", words: "canvas,drawing,painting,game,visualization,animation", events: []event{{"Click", "func(*ui.PointerEvent)", "on a click; e.X and e.Y are the position"}},
