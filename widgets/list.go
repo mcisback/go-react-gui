@@ -3,6 +3,7 @@ package widgets
 import (
 	"slices"
 
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -235,7 +236,7 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 		r.skip = func(i int) bool { return p.Disabled(p.Items[i]) }
 	}
 	if p.OnOpen != nil {
-		r.confirm = func(i int) { p.OnOpen(p.Items[i]) }
+		r.confirm = func(i int) { trace.Called("OnOpen", p.OnOpen)(p.Items[i]) }
 	}
 	d := useRowDrag(ctx, rowDrag[T]{
 		count: len(p.Items), height: p.RowHeight, handle: r.handle, item: func(i int) T { return p.Items[i] },
@@ -245,13 +246,13 @@ func list[T any, K comparable](ctx ui.Context, p ListProps[T, K]) ui.Node {
 	if p.OnMove != nil {
 		d.onMove = func(from, to int) {
 			r.at.Set(to)
-			p.OnMove(from, to)
+			trace.Called("OnMove", p.OnMove)(from, to)
 		}
 	}
 	move := func(from, to int) {
 		if to >= 0 && to < len(p.Items) && from != to {
 			r.at.Set(to)
-			p.OnMove(from, to)
+			trace.Called("OnMove", p.OnMove)(from, to)
 			r.handle.Reveal(float64(to)*p.RowHeight, float64(to+1)*p.RowHeight)
 		}
 	}

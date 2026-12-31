@@ -17,6 +17,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/style"
 )
 
@@ -30,6 +31,8 @@ type Config struct {
 	Root runtime.Node
 	// Context belongs to Root.
 	Context *scene.Context
+	// Trace receives everything that happens. It can be nil.
+	Trace func(trace.Record)
 	// Main will refer to the main window.
 	Main *Handle
 	// Preview wraps what follows the pointer while the user drags something, in a box.
@@ -47,15 +50,19 @@ type Engine struct {
 	system  backend.Appearance
 	views   []*View // of the portals, in the order of their creation
 	drag    *drag   // nil unless the user drags something
+	tracer  *trace.Tracer
 }
 
 // New returns the application for the main window. The components are mounted when
 // the backend starts it.
 func New(c Config) backend.Application {
 	e := &Engine{config: c}
-	e.nodes = scene.NewHost(c.Fonts, func(phase string, v any) {
-		c.Report(&runtime.ComponentError{Phase: phase, Value: v, Stack: debug.Stack()})
+	e.nodes = scene.NewHost(c.Fonts, func(phase, path string, v any) {
+		c.Report(&runtime.ComponentError{Phase: phase, Path: path, Value: v, Stack: debug.Stack()})
 	})
+	e.tracer = trace.New(c.Trace)
+	e.nodes.Trace = e.tracer
+	e.nodes.Where = func(n *scene.Node) string { return e.runtime.Find(n).Path() }
 	e.main = &View{engine: e, native: true}
 	c.Main.view = e.main
 	return e.main
@@ -64,7 +71,7 @@ func New(c Config) backend.Application {
 // start mounts the components.
 func (e *Engine) start(h backend.Host) {
 	e.runtime = runtime.New(runtime.Config{
-		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake, Context: e.config.Context,
+		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake, Context: e.config.Context, Trace: e.tracer,
 	}, e.config.Root)
 	e.main.scene = e.nodes.NewScene(e.runtime.Root().(*scene.Node))
 }

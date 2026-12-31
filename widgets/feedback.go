@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -55,7 +56,7 @@ func Chip(p ChipProps) ui.Node {
 	b := ui.BoxProps{Name: "chip", Classes: p.Classes, State: selected(p.Selected)}
 	if p.OnClick != nil {
 		b.Focusable, b.Cursor = true, ui.CursorPointer
-		b.OnClick = func(e *ui.PointerEvent) { e.StopPropagation(); p.OnClick() }
+		b.OnClick = func(e *ui.PointerEvent) { e.StopPropagation(); trace.Called("OnClick", p.OnClick)() }
 	}
 	return ui.Box(b, icon(p.Icon, 12), ui.Text(p.Text), when(p.OnRemove != nil, closeButton(p.OnRemove)))
 }
@@ -267,7 +268,7 @@ func toaster(ctx ui.Context, p toasterProps) ui.Node {
 			if s.Action != "" {
 				action = ui.ButtonWith(ui.ButtonProps{Variant: ui.Outlined, Classes: []string{"sm"}, Text: s.Action, OnClick: func() {
 					t.Dismiss(s.id)
-					call(s.OnAction)
+					call("OnAction", s.OnAction)
 				}})
 			}
 			var mark ui.Node

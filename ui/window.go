@@ -58,6 +58,12 @@ type WindowOptions struct {
 	// error message in its place until it is evaluated successfully; the rest
 	// of the application keeps running. By default errors go to the log.
 	OnError func(error)
+
+	// Trace receives everything that happens: what the user does, which functions handle it, and what
+	// that changes. It is for finding mistakes; see TraceText and TraceJSON. Passwords and other secrets are
+	// left out if their names say so. It is called on any goroutine, but never at the same time, and must not
+	// change states. If it is nil, the environment variable GOREACTGUI_TRACE decides.
+	Trace func(TraceRecord)
 }
 
 // ComponentError is a panic in application code called by the framework.
@@ -289,6 +295,11 @@ func Run(o WindowOptions, app func(Context) Node) error {
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)
 	}
+	if o.Trace == nil {
+		if o.Trace, err = traceFromEnvironment(); err != nil {
+			return fmt.Errorf("ui: %w", err)
+		}
+	}
 	icon, err := applicationIcon(o.Icon)
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)
@@ -321,6 +332,7 @@ func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilit
 		Fonts:        f,
 		Report:       report,
 		ErrorNode:    errorNode,
+		Trace:        o.Trace,
 		Main:         main,
 		Context:      &scene.Context{Theme: theme},
 		Preview:      func(content Node) Node { return Box(BoxProps{Name: "dragpreview"}, content) },

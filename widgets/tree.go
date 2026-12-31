@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -119,7 +120,7 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 		if r := rows[i]; r.branch && r.open != on {
 			open.Set(open.Get().With(r.key, on))
 			if p.OnToggle != nil {
-				p.OnToggle(r.key, on)
+				trace.Called("OnToggle", p.OnToggle)(r.key, on)
 			}
 		}
 	}
@@ -130,7 +131,7 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 			if rows[i].branch {
 				toggle(i, !rows[i].open)
 			} else if p.OnOpen != nil {
-				p.OnOpen(rows[i].key)
+				trace.Called("OnOpen", p.OnOpen)(rows[i].key)
 			}
 		},
 	})
@@ -369,7 +370,7 @@ func (d *treeDrag[K]) source(i int, show func() ui.Node) *ui.DragSource {
 			was := d.drag.Current
 			d.drag.Current = dragged[K]{}
 			if r == ui.DropMoved && !was.landed && d.p.OnTaken != nil {
-				d.p.OnTaken(was.items)
+				trace.Called("OnTaken", d.p.OnTaken)(was.items)
 			}
 		},
 	}
@@ -530,12 +531,12 @@ func (d *treeDrag[K]) target() *ui.DropTarget {
 			m, _ := d.find(e)
 			keys := d.drag.Current.items
 			if keys == nil {
-				d.p.OnDrop(e, m.place)
+				trace.Called("OnDrop", d.p.OnDrop)(e, m.place)
 				return
 			}
 			d.drag.Current.landed = true
 			if !d.unchanged(m.place) {
-				d.p.OnMove(keys, m.place)
+				trace.Called("OnMove", d.p.OnMove)(keys, m.place)
 			}
 		},
 	}
@@ -587,6 +588,6 @@ func (d *treeDrag[K]) step(row int, down bool) int {
 		for to--; d.rows[to].depth > d.rows[row].depth; to-- {
 		}
 	}
-	d.p.OnMove(keys, place)
+	trace.Called("OnMove", d.p.OnMove)(keys, place)
 	return to
 }

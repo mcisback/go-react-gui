@@ -13,6 +13,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/layout"
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/style"
 )
 
@@ -111,6 +112,11 @@ type BoxProps struct {
 	OnText         func(*TextEvent)
 	OnFocus        func()
 	OnBlur         func()
+	OnFocusWithin  func(focused bool) // the box or something inside
+	// Contents makes the box invisible for layout and styles: its children belong to the box around it.
+	Contents bool
+	// Secret keeps what the user types out of traces.
+	Secret bool
 	// OnShortcut receives keys that no box around the focus wanted.
 	OnShortcut func(*KeyEvent)
 	Scroller   *Scroller // makes the box scroll
@@ -251,7 +257,12 @@ func (n *Node) Bounds() geom.Rect {
 }
 
 // Anchor returns the box around a portal.
-func (n *Node) Anchor() *Node { return n.parent }
+func (n *Node) Anchor() *Node {
+	if n.parent == nil {
+		return nil
+	}
+	return n.parent.holder()
+}
 
 func (n *Node) repaint() {
 	if s := n.Scene(); s != nil {
@@ -267,7 +278,7 @@ type Host struct {
 
 	text      *text.Engine
 	images    images
-	panics    func(phase string, v any)
+	panics    func(phase, path string, v any)
 	scrollers []*Node
 	wanted    *Node                   // to be focused
 	mods      backend.Modifiers       // held during the last key event
@@ -277,12 +288,17 @@ type Host struct {
 	styles    int     // changes when all styles have to be computed again
 	targets   []*Node // with a DropTarget
 	drag      *Drag   // in progress
+
+	// Trace reports what the user does. It can be nil.
+	Trace *trace.Tracer
+	// Where returns the components around a node.
+	Where func(n *Node) string
 }
 
 var _ runtime.Host = (*Host)(nil)
 
 // NewHost returns a Host. panics receives panics of event handlers.
-func NewHost(f *text.Fonts, panics func(phase string, v any)) *Host {
+func NewHost(f *text.Fonts, panics func(phase, path string, v any)) *Host {
 	return &Host{text: text.NewEngine(f), images: images{users: map[*Bitmap]int{}}, panics: panics, themes: map[*style.Theme]uint64{}}
 }
 
@@ -475,8 +491,8 @@ func (h *Host) SetChildren(hn runtime.HostNode, children []runtime.HostNode) {
 	for _, c := range children {
 		cn := c.(*Node)
 		if cn.parent != n {
-			cn.parent, cn.el.Parent = n, &n.el
-			cn.restyleAll() // ancestors matter for selectors
+			cn.parent = n
+			cn.adopt()
 		}
 		dirty = dirty || cn.styleDirty || cn.innerDirty
 		if cn.portal == nil {
@@ -499,13 +515,42 @@ func (h *Host) SetChildren(hn runtime.HostNode, children []runtime.HostNode) {
 
 // relink gives the layout the children that are displayed.
 func (n *Node) relink() {
+	n = n.holder()
 	boxes := make([]*layout.Node, 0, len(n.children))
-	for _, c := range n.children {
-		if c.shown == nil || !c.shown.Hidden {
-			boxes = append(boxes, &c.Layout)
+	var add func(children []*Node)
+	add = func(children []*Node) {
+		for _, c := range children {
+			if c.transparent() {
+				add(c.children)
+			} else if c.shown == nil || !c.shown.Hidden {
+				boxes = append(boxes, &c.Layout)
+			}
 		}
 	}
+	add(n.children)
 	n.Layout.SetChildren(boxes)
+}
+
+// transparent reports whether the children of a box belong to the box around it.
+func (n *Node) transparent() bool { return n.box != nil && n.box.Contents }
+
+// holder returns the node to which the children of n belong for layout and styles.
+func (n *Node) holder() *Node {
+	for n.transparent() && n.parent != nil {
+		n = n.parent
+	}
+	return n
+}
+
+// adopt tells the styles of a node which element is around it. Ancestors matter for selectors.
+func (n *Node) adopt() {
+	n.el.Parent = &n.parent.holder().el
+	n.restyleAll()
+	if n.transparent() {
+		for _, c := range n.children {
+			c.adopt()
+		}
+	}
 }
 
 // Remove implements runtime.Host.

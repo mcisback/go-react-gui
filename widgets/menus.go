@@ -128,7 +128,7 @@ func menu(ctx ui.Context, p MenuProps) ui.Node {
 			sub.Set(i)
 		default:
 			closeAll()
-			call(m.Run)
+			call("Run", m.Run)
 		}
 	}
 	hasIcons := slices.ContainsFunc(p.Items, func(m MenuItem) bool { return m.Icon != nil || m.Checked })
@@ -292,7 +292,7 @@ func Shortcuts(commands []Command, children ...ui.Node) ui.Node {
 		for _, c := range commands {
 			if !c.Disabled && c.Shortcut.Matches(e) {
 				e.StopPropagation()
-				call(c.Run)
+				call("Run", c.Run)
 				return
 			}
 		}
@@ -384,12 +384,12 @@ func commandPalette(ctx ui.Context, p CommandPaletteProps) ui.Node {
 			ids := append([]string{c.ID}, slices.DeleteFunc(slices.Clone(recent.Get()), func(s string) bool { return s == c.ID })...)
 			recent.Set(ids[:min(5, len(ids))])
 		}
-		call(p.OnClose)
-		call(c.Run)
+		call("OnClose", p.OnClose)
+		call("Run", c.Run)
 	}
 	const height = 36.0
-	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call(p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"top"}, OnClick: func(*ui.PointerEvent) { call(p.OnClose) }},
+	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
+		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"top"}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
 			ui.Box(ui.BoxProps{
 				Name: "dialog", Classes: []string{"palette"}, Style: ui.Style{Width: ui.Px(560), MaxWidth: ui.Percent(100)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },

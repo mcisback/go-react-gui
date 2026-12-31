@@ -8,6 +8,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
 	"github.com/mcisback/go-react-gui/internal/text"
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // BoxProps configures a Box, the primitive behind all containers and controls.
@@ -76,6 +77,7 @@ type BoxProps struct {
 	follow   *scene.Scroller
 	stick    *scene.Scroller
 	slot     bool
+	secret   bool // what the user types is not shown in traces
 }
 
 // FocusHandle focuses the box that it was given to.
@@ -122,6 +124,7 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		Scroller:       p.scroller,
 		Follow:         p.follow,
 		Stick:          p.stick,
+		Secret:         p.secret,
 		Draw:           p.Draw,
 	}, children)
 }
@@ -301,7 +304,7 @@ func clicked(fn func()) func(*PointerEvent) {
 	return func(e *PointerEvent) {
 		e.StopPropagation()
 		if fn != nil {
-			fn()
+			trace.Called("OnClick", fn)()
 		}
 	}
 }
@@ -347,7 +350,7 @@ func control(name, id string, classes []string, label string, st StyleState, dis
 func Checkbox(p CheckProps) Node {
 	return control("checkbox", p.ID, p.Classes, p.Label, p.state(), p.Disabled, func() {
 		if p.OnChange != nil {
-			p.OnChange(!p.Checked)
+			trace.Called("OnChange", p.OnChange)(!p.Checked)
 		}
 	}, Box(BoxProps{Part: "check-short"}), Box(BoxProps{Part: "check-long"}), Box(BoxProps{Part: "dash"}))
 }
@@ -357,7 +360,7 @@ func Checkbox(p CheckProps) Node {
 func Switch(p CheckProps) Node {
 	return control("switch", p.ID, p.Classes, p.Label, p.state(), p.Disabled, func() {
 		if p.OnChange != nil {
-			p.OnChange(!p.Checked)
+			trace.Called("OnChange", p.OnChange)(!p.Checked)
 		}
 	}, Box(BoxProps{Part: "thumb"}))
 }
@@ -381,7 +384,7 @@ func Radio(p RadioProps) Node {
 	}
 	return control("radio", p.ID, p.Classes, p.Label, st, p.Disabled, func() {
 		if !p.Checked && p.OnSelect != nil {
-			p.OnSelect()
+			trace.Called("OnSelect", p.OnSelect)()
 		}
 	}, Box(BoxProps{Part: "dot"}))
 }

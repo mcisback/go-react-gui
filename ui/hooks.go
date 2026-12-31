@@ -5,6 +5,7 @@ import (
 	"sync/atomic"
 
 	"github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // Hooks are identified by an id that is unique within the component. In
@@ -25,9 +26,47 @@ func equality[T any]() func(a, b T) bool {
 }
 
 type stateCell[T any] struct {
-	value atomic.Pointer[T]
-	inst  *runtime.Instance
-	equal func(a, b T) bool
+	value  atomic.Pointer[T]
+	inst   *runtime.Instance // nil for the state of a controller without a window
+	equal  func(a, b T) bool
+	id     string // for traces
+	owner  string // the controller, if it belongs to one
+	secret bool   // its value is not shown in traces
+}
+
+func newCell[T any](v T) *stateCell[T] {
+	c := &stateCell[T]{equal: equality[T]()}
+	c.value.Store(&v)
+	return c
+}
+
+// changed schedules the component for evaluation, and reports the change.
+func (c *stateCell[T]) changed(from, to *T) {
+	if c.inst == nil {
+		return
+	}
+	if t := c.inst.Tracer(); t != nil {
+		c.trace(t, from, to)
+	}
+	c.inst.Invalidate()
+}
+
+func (c *stateCell[T]) trace(t *trace.Tracer, from, to *T) {
+	owner := c.owner
+	if owner == "" {
+		name, own := c.inst.Name()
+		if !own {
+			return // the inside of a widget
+		}
+		owner = name
+	}
+	by, at := trace.Caller()
+	name := owner + "." + c.id
+	r := trace.Record{Kind: trace.State, Name: name, From: trace.HiddenValue, To: trace.HiddenValue, By: by, At: at}
+	if !c.secret && !t.Hidden() {
+		r.From, r.To = trace.Value(c.id, *from), trace.Value(c.id, *to)
+	}
+	t.Add(r)
 }
 
 // State is a handle on a value that belongs to a component instance. Handles
@@ -39,8 +78,8 @@ type State[T any] struct{ cell *stateCell[T] }
 // value when the component first uses it.
 func UseState[T any](ctx Context, id string, initial T) State[T] {
 	v := runtime.UseHook(ctx, "UseState", id, func(inst *runtime.Instance) any {
-		c := &stateCell[T]{inst: inst, equal: equality[T]()}
-		c.value.Store(&initial)
+		c := newCell(initial)
+		c.inst, c.id = inst, id
 		return c
 	})
 	return State[T]{typed[*stateCell[T]](ctx, "UseState", id, v)}
@@ -56,7 +95,7 @@ func (s State[T]) Get() T { return *s.cell.value.Load() }
 // Slices and maps must be replaced rather than modified in place.
 func (s State[T]) Set(v T) {
 	if old := s.cell.value.Swap(&v); !s.cell.equal(*old, v) {
-		s.cell.inst.Invalidate()
+		s.cell.changed(old, &v)
 	}
 }
 
@@ -68,7 +107,7 @@ func (s State[T]) Update(fn func(T) T) {
 		v := fn(*old)
 		if s.cell.value.CompareAndSwap(old, &v) {
 			if !s.cell.equal(*old, v) {
-				s.cell.inst.Invalidate()
+				s.cell.changed(old, &v)
 			}
 			return
 		}

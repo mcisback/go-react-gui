@@ -2,9 +2,12 @@ package scene
 
 import (
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/style"
 )
 
@@ -60,11 +63,44 @@ func (s *Scene) setFocus(n *Node, visible bool) {
 	if old.node == n {
 		return
 	}
-	if old.node != nil && old.node.box.OnBlur != nil {
-		s.guard(old.node.box.OnBlur)
+	if n != nil {
+		defer s.input("focus", n, "", "", true)()
+	} else {
+		defer s.input("blur", old.node, "", "", true)()
+	}
+	s.focusWithin(old.node, n)
+	if o := old.node; o != nil && o.box.OnBlur != nil {
+		end := trace.Calling("OnBlur", o.box.OnBlur)
+		s.host.handle(o, "OnBlur", o.box.OnBlur)
+		end()
 	}
 	if n != nil && n.box.OnFocus != nil {
-		s.guard(n.box.OnFocus)
+		end := trace.Calling("OnFocus", n.box.OnFocus)
+		s.host.handle(n, "OnFocus", n.box.OnFocus)
+		end()
+	}
+}
+
+// focusWithin tells the boxes around the focus that it came or went, unless it stays inside of them.
+func (s *Scene) focusWithin(from, to *Node) {
+	around := func(n *Node) (out []*Node) {
+		for ; n != nil; n = n.parent {
+			if n.box != nil && n.box.OnFocusWithin != nil {
+				out = append(out, n)
+			}
+		}
+		return out
+	}
+	before, after := around(from), around(to)
+	for _, n := range before {
+		if !slices.Contains(after, n) {
+			s.host.handle(n, "OnBlur", func() { n.box.OnFocusWithin(false) })
+		}
+	}
+	for _, n := range after {
+		if !slices.Contains(before, n) {
+			s.host.handle(n, "OnFocus", func() { n.box.OnFocusWithin(true) })
+		}
 	}
 }
 
@@ -138,12 +174,25 @@ func (s *Scene) focusPath() (path []*Node) {
 func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (stopped bool) {
 	s.host.NoteKey(k, down, mods)
 	e := &KeyEvent{Key: k, Mods: mods, Repeat: repeat}
+	if s.host.Trace != nil {
+		name := "key "
+		if !down {
+			name = "key up "
+		}
+		// The text follows as an event of its own.
+		letter := k.Printable() && mods&^backend.ModShift == 0
+		what := KeyName(k, mods)
+		if letter && secret(s.focus.node) {
+			what = trace.HiddenValue
+		}
+		defer s.input(name+what, s.focus.node, "", "", !down || letter || repeat || modifierOf(k) != 0)()
+	}
 	if !down {
-		bubble(s, s.focusPath(), e, func(b *BoxProps) func(*KeyEvent) { return b.OnKeyUp })
+		bubble(s, s.focusPath(), e, "OnKeyUp", func(b *BoxProps) func(*KeyEvent) { return b.OnKeyUp })
 		return e.stopped
 	}
 	focused := s.focus.node
-	bubble(s, s.focusPath(), e, func(b *BoxProps) func(*KeyEvent) { return b.OnKeyDown })
+	bubble(s, s.focusPath(), e, "OnKeyDown", func(b *BoxProps) func(*KeyEvent) { return b.OnKeyDown })
 	if !e.stopped {
 		s.shortcut(s.Root, e)
 	}
@@ -159,7 +208,7 @@ func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (s
 		// The handlers may have moved the focus.
 		if n := s.focus.node; n != nil && n == focused && !repeat && mods == 0 && n.box.OnClick != nil {
 			s.setFocus(n, true)
-			bubble(s, s.focusPath(), &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
+			bubble(s, s.focusPath(), &PointerEvent{}, "OnClick", func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
 		}
 	}
 	return false
@@ -175,7 +224,7 @@ func (s *Scene) shortcut(n *Node, e *KeyEvent) {
 			return
 		}
 	}
-	call(s, n, e, func(b *BoxProps) func(*KeyEvent) { return b.OnShortcut })
+	call(s, n, e, "OnShortcut", func(b *BoxProps) func(*KeyEvent) { return b.OnShortcut })
 }
 
 // TextTarget returns the bounds of the focused box if it accepts text.
@@ -196,7 +245,19 @@ func (s *Scene) Call(fn func()) {
 
 // Text handles entered text.
 func (s *Scene) Text(t string) {
-	bubble(s, s.focusPath(), &TextEvent{Text: t}, func(b *BoxProps) func(*TextEvent) { return b.OnText })
+	if n := s.focus.node; s.host.Trace != nil {
+		value, note := strconv.Quote(t), ""
+		if n == nil {
+			note = "nothing has the focus"
+		} else if secret(n) {
+			value = trace.HiddenValue
+		}
+		defer s.input("text", n, value, note, false)()
+		if value == trace.HiddenValue {
+			s.host.Trace.Hide()
+		}
+	}
+	bubble(s, s.focusPath(), &TextEvent{Text: t}, "OnText", func(b *BoxProps) func(*TextEvent) { return b.OnText })
 }
 
 // modifierOf returns the modifier that a key stands for. Backends differ in whether the
@@ -225,3 +286,17 @@ func (h *Host) NoteKey(k backend.Key, down bool, mods backend.Modifiers) {
 
 // ForgetKeys notes that key events may have been missed.
 func (h *Host) ForgetKeys() { h.mods = 0 }
+
+// KeyName returns a name such as "Ctrl+S".
+func KeyName(k backend.Key, mods backend.Modifiers) string {
+	var b strings.Builder
+	for _, m := range [...]struct {
+		mod  backend.Modifiers
+		name string
+	}{{backend.ModControl, "Ctrl+"}, {backend.ModAlt, "Alt+"}, {backend.ModMeta, "Meta+"}, {backend.ModShift, "Shift+"}} {
+		if mods.Has(m.mod) && modifierOf(k) != m.mod {
+			b.WriteString(m.name)
+		}
+	}
+	return b.String() + k.String()
+}

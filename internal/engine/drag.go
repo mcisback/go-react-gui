@@ -51,7 +51,7 @@ func (d *drag) show(content runtime.Node) {
 	e := d.engine
 	d.preview = runtime.New(runtime.Config{
 		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: e.main.host.Wake,
-		Within: e.runtime.Find(d.Source), Context: e.config.Context,
+		Within: e.runtime.Find(d.Source), Context: e.config.Context, Trace: e.tracer,
 	}, e.config.Preview(content))
 	d.content = e.nodes.NewScene(d.preview.Root().(*scene.Node))
 	d.update()

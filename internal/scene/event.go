@@ -1,6 +1,11 @@
 package scene
 
-import "github.com/mcisback/go-react-gui/backend"
+import (
+	"fmt"
+
+	"github.com/mcisback/go-react-gui/backend"
+	"github.com/mcisback/go-react-gui/internal/trace"
+)
 
 // propagation is embedded in all events that travel from the innermost box
 // outwards until a handler calls StopPropagation.
@@ -80,10 +85,10 @@ type event interface {
 }
 
 // bubble delivers an event to a node and the ones around it, innermost first. It returns those
-// that it reached.
-func bubble[E event](s *Scene, path []*Node, e E, handler func(*BoxProps) func(E)) (reached []*Node) {
+// that it reached. prop is the name of the property with the handler.
+func bubble[E event](s *Scene, path []*Node, e E, prop string, handler func(*BoxProps) func(E)) (reached []*Node) {
 	for i, n := range path {
-		call(s, n, e, handler)
+		call(s, n, e, prop, handler)
 		// A disabled box swallows events instead of passing them on.
 		if e.isStopped() || (n.box != nil && n.box.Disabled) {
 			return path[:i+1]
@@ -92,28 +97,41 @@ func bubble[E event](s *Scene, path []*Node, e E, handler func(*BoxProps) func(E
 	return path
 }
 
-func call[E event](s *Scene, n *Node, e E, handler func(*BoxProps) func(E)) {
+func call[E event](s *Scene, n *Node, e E, prop string, handler func(*BoxProps) func(E)) {
 	if n.box == nil || !enabled(n) {
 		return
 	}
 	if fn := handler(n.box); fn != nil {
 		e.locate(s, n)
-		if !s.guard(func() { fn(e) }) {
+		defer trace.Calling(prop, fn)()
+		if !s.host.handle(n, prop, func() { fn(e) }) {
 			e.StopPropagation()
 		}
 	}
 }
 
+// handle runs a handler of a node. If it panics, the message says where that was.
+func (h *Host) handle(n *Node, prop string, fn func()) (ok bool) {
+	return h.run(func() (string, *Node) { return "event handler " + prop + " of " + describe(n), n }, fn)
+}
+
 // guard runs a handler and reports whether it returned normally.
-func (s *Scene) guard(fn func()) (ok bool) { return s.host.run("event handler", fn) }
+func (s *Scene) guard(fn func()) (ok bool) { return s.host.run(phase("event handler"), fn) }
 
 // guard runs a Draw function.
-func (h *Host) guard(fn func()) { h.run("drawing function", fn) }
+func (h *Host) guard(fn func()) { h.run(phase("drawing function"), fn) }
 
-func (h *Host) run(phase string, fn func()) (ok bool) {
+func phase(name string) func() (string, *Node) {
+	return func() (string, *Node) { return name, nil }
+}
+
+func (h *Host) run(what func() (phase string, n *Node), fn func()) (ok bool) {
 	defer func() {
 		if v := recover(); v != nil {
-			h.panics(phase, v)
+			phase, n := what()
+			path := h.where(n)
+			h.panics(phase, path, v)
+			h.Trace.Add(trace.Record{Kind: trace.Problem, Name: fmt.Sprint(v), Path: path, Note: "panic in " + phase})
 		}
 	}()
 	fn()

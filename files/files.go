@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 	"github.com/mcisback/go-react-gui/widgets"
 )
@@ -358,7 +359,7 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 	}
 	var dropped func(Dropped)
 	if p.OnDrop != nil {
-		dropped = func(d Dropped) { p.OnDrop(d, refresh) }
+		dropped = func(d Dropped) { trace.Called("OnDrop", p.OnDrop)(d, refresh) }
 	}
 	grid := widgets.DataGridProps[Entry, string]{
 		Drag: p.Drag, RowDrop: func(e Entry) *ui.DropTarget {
@@ -371,14 +372,14 @@ func explorer(ctx ui.Context, p ExplorerProps) ui.Node {
 		Selection: ui.Bind(selection.Get(), func(s widgets.Selection[string]) {
 			selection.Set(s)
 			if p.OnSelect != nil {
-				p.OnSelect(chosen(s))
+				trace.Called("OnSelect", p.OnSelect)(chosen(s))
 			}
 		}),
 		OnOpen: func(e Entry) {
 			if e.Folder {
 				visit(e.Path)
 			} else if p.OnOpen != nil {
-				p.OnOpen(e)
+				trace.Called("OnOpen", p.OnOpen)(e)
 			}
 		},
 		Columns: []widgets.Column[Entry]{
@@ -562,7 +563,7 @@ func folderTree(ctx ui.Context, p FolderTreeProps) ui.Node {
 	if p.OnDrop != nil {
 		into := func(folder string) *ui.DropTarget {
 			return dropInto(folder, func(d Dropped) {
-				p.OnDrop(d, func() { // they may have been moved from any of them
+				trace.Called("OnDrop", p.OnDrop)(d, func() { // they may have been moved from any of them
 					load(folder)
 					for f := range known.Get() {
 						if f != folder {

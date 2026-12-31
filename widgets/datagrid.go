@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -276,7 +277,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 	}
 	r.confirm = func(i int) {
 		if !startEdit(i, column.Get()) && p.OnOpen != nil {
-			p.OnOpen(row(i))
+			trace.Called("OnOpen", p.OnOpen)(row(i))
 		}
 	}
 	// The place of a row means something only if the grid shows them in the order of the data.

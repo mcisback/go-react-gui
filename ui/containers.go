@@ -6,6 +6,7 @@ import (
 	"github.com/mcisback/go-react-gui/geom"
 	"github.com/mcisback/go-react-gui/icons"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // Stack puts its children on top of each other, the last one in front. It is as large as
@@ -168,7 +169,7 @@ func UseBinding[T any](ctx Context, id string, b Binding[T], initial T, changed 
 	return Binding[T]{b.get, func(v T) {
 		b.Set(v)
 		if changed != nil {
-			changed(v)
+			trace.Called("OnChange", changed)(v)
 		}
 	}}
 }

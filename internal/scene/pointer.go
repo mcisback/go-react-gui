@@ -96,7 +96,7 @@ func (s *Scene) PointerMove(x, y float64) {
 	if p.held {
 		target = p.pressed[p.captor]
 	}
-	bubble(s, target, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerMove })
+	bubble(s, target, &PointerEvent{}, "OnPointerMove", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerMove })
 }
 
 // Captured reports whether a button is held that was pressed in this scene.
@@ -116,14 +116,14 @@ func (s *Scene) refreshHover() {
 	for _, n := range prev {
 		if !slices.Contains(next, n) {
 			n.setState(style.Hover|style.Active, false)
-			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerLeave })
+			call(s, n, &PointerEvent{}, "OnPointerLeave", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerLeave })
 		}
 	}
 	for _, n := range slices.Backward(next) {
 		if !slices.Contains(prev, n) {
 			n.setState(style.Hover, true)
 			n.setState(style.Active, n.pressed)
-			call(s, n, &PointerEvent{}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerEnter })
+			call(s, n, &PointerEvent{}, "OnPointerEnter", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerEnter })
 		}
 	}
 }
@@ -132,6 +132,10 @@ func (s *Scene) refreshHover() {
 func (s *Scene) PointerDown(b backend.MouseButton) {
 	p := &s.pointer
 	p.pressed[b] = slices.Clone(p.path)
+	if s.host.Trace != nil {
+		target, note := clickTarget(p.path)
+		defer s.input([...]string{"press", "right press", "middle press"}[b], target, "", note, true)()
+	}
 	if !p.held {
 		p.held, p.captor = true, int(b)
 	}
@@ -149,7 +153,7 @@ func (s *Scene) PointerDown(b backend.MouseButton) {
 		p.clicks = 1
 	}
 	p.clicked, p.cx, p.cy = now, p.x, p.y
-	reached := bubble(s, p.pressed[b], &PointerEvent{Button: b, Clicks: p.clicks}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
+	reached := bubble(s, p.pressed[b], &PointerEvent{Button: b, Clicks: p.clicks}, "OnPointerDown", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerDown })
 	if b == backend.ButtonPrimary {
 		p.grabbed, p.gx, p.gy = draggable(reached), p.x, p.y
 	}
@@ -172,9 +176,16 @@ func (s *Scene) PointerUp(b backend.MouseButton) {
 		}
 	}
 	clicked := slices.DeleteFunc(slices.Clone(pressed), func(n *Node) bool { return n.el.State&style.Hover == 0 })
-	bubble(s, pressed, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
+	bubble(s, pressed, &PointerEvent{Button: b}, "OnPointerUp", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
 	if b == backend.ButtonPrimary {
-		bubble(s, clicked, &PointerEvent{Button: b}, func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
+		if s.host.Trace != nil && len(clicked) > 0 {
+			target, note := clickTarget(clicked)
+			if note != "" && !slices.ContainsFunc(clicked, func(n *Node) bool { return n.box != nil && n.box.OnClick != nil }) && focusable(target) {
+				note = "" // it got the focus
+			}
+			defer s.input("click", target, "", note, false)()
+		}
+		bubble(s, clicked, &PointerEvent{Button: b}, "OnClick", func(b *BoxProps) func(*PointerEvent) { return b.OnClick })
 	}
 }
 
@@ -182,7 +193,7 @@ func (s *Scene) PointerUp(b backend.MouseButton) {
 func (s *Scene) Scroll(dx, dy float64) { s.scroll(s.pointer.path, dx, dy) }
 
 func (s *Scene) scroll(path []*Node, dx, dy float64) {
-	bubble(s, path, &ScrollEvent{DX: dx, DY: dy},
+	bubble(s, path, &ScrollEvent{DX: dx, DY: dy}, "OnScroll",
 		func(b *BoxProps) func(*ScrollEvent) { return b.OnScroll })
 }
 

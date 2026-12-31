@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -78,7 +79,7 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 			},
 			OnPointerUp: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonMiddle && t.Closable && p.OnClose != nil {
-					p.OnClose(id)
+					trace.Called("OnClose", p.OnClose)(id)
 				}
 				drag.Current = -1
 			},
@@ -93,14 +94,14 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 				}
 				if at < -length/2 && i > 0 {
 					drag.Current = i - 1
-					p.OnMove(i, i-1)
+					trace.Called("OnMove", p.OnMove)(i, i-1)
 				} else if at > length*1.5 && i < len(p.Items)-1 {
 					drag.Current = i + 1
-					p.OnMove(i, i+1)
+					trace.Called("OnMove", p.OnMove)(i, i+1)
 				}
 			},
 		}, icon(t.Icon, 16), ui.Text(t.Label), when(t.Badge != "", Badge(t.Badge, Neutral)),
-			when(t.Closable && p.OnClose != nil, closeButton(func() { p.OnClose(id) })))))
+			when(t.Closable && p.OnClose != nil, closeButton(func() { trace.Called("OnClose", p.OnClose)(id) })))))
 		switch {
 		case on:
 			pages = append(pages, ui.Keyed(id, partOf("panel", t.Content)))
@@ -133,7 +134,7 @@ func tabs(ctx ui.Context, p TabsProps) ui.Node {
 				move(len(p.Items)-1, -1)
 			case ui.KeyDelete:
 				if t := p.Items[now]; t.Closable && p.OnClose != nil {
-					p.OnClose(t.id())
+					trace.Called("OnClose", p.OnClose)(t.id())
 				}
 			default:
 				return

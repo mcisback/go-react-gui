@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -83,7 +84,7 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 		Part: "plot", OnPointerMove: func(e *ui.PointerEvent) { set(find(e.X, e.Y)) }, OnPointerLeave: func(*ui.PointerEvent) { set(-1) },
 		OnClick: func(e *ui.PointerEvent) {
 			if i := find(e.X, e.Y); i >= 0 && p.OnSelect != nil {
-				p.OnSelect(i)
+				trace.Called("OnSelect", p.OnSelect)(i)
 			}
 		},
 	}, func(c *ui.Painter) {
@@ -139,7 +140,7 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 				Part: "entry", State: ui.StateChecked, OnPointerEnter: func(*ui.PointerEvent) { set(i) }, OnPointerLeave: func(*ui.PointerEvent) { set(-1) },
 				OnClick: func(*ui.PointerEvent) {
 					if p.OnSelect != nil {
-						p.OnSelect(i)
+						trace.Called("OnSelect", p.OnSelect)(i)
 					}
 				},
 			}, ui.Box(ui.BoxProps{Part: "mark", Style: ui.Style{Background: colors[i]}}), ui.Text(s.Label),
@@ -159,7 +160,7 @@ func pie(ctx ui.Context, p PieProps) ui.Node {
 			case e.Key == ui.KeyArrowLeft || e.Key == ui.KeyArrowUp:
 				set((max(at.Get(), 0) + n - 1) % n)
 			case e.Key == ui.KeyEnter && at.Get() >= 0 && p.OnSelect != nil:
-				p.OnSelect(at.Get())
+				trace.Called("OnSelect", p.OnSelect)(at.Get())
 			default:
 				return
 			}
@@ -240,7 +241,7 @@ func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 		Part: "plot", OnPointerMove: func(e *ui.PointerEvent) { set(find(e.X, e.Y)) }, OnPointerLeave: func(*ui.PointerEvent) { set([2]int{-1, -1}) },
 		OnClick: func(e *ui.PointerEvent) {
 			if a := find(e.X, e.Y); a[0] >= 0 && p.OnSelect != nil {
-				p.OnSelect(a[0], a[1])
+				trace.Called("OnSelect", p.OnSelect)(a[0], a[1])
 			}
 		},
 	}, func(c *ui.Painter) {
@@ -324,7 +325,7 @@ func heatmap(ctx ui.Context, p HeatmapProps) ui.Node {
 				a[0]--
 			case ui.KeyEnter:
 				if a[0] >= 0 && p.OnSelect != nil {
-					p.OnSelect(a[0], a[1])
+					trace.Called("OnSelect", p.OnSelect)(a[0], a[1])
 				}
 			default:
 				return

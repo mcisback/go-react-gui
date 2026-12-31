@@ -3,11 +3,13 @@ package engine
 import (
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // View shows a scene in a window or popup. Views with a native window implement
@@ -258,6 +260,7 @@ func (v *View) close() {
 // Start implements backend.Application.
 func (v *View) Start(h backend.Host) {
 	e := v.engine
+	defer e.tracer.Enter()()
 	v.host, v.opening = h, false
 	v.canvas = e.nodes.NewCanvas(h, e.config.Capabilities.MaxTextureSize, e.config.Capabilities.Layers, e.config.Report)
 	if v == e.main {
@@ -270,6 +273,8 @@ func (v *View) Start(h backend.Host) {
 // Stop implements backend.Application.
 func (v *View) Stop() {
 	if v == v.engine.main {
+		defer v.engine.tracer.Close()
+		defer v.engine.tracer.Enter()()
 		if d := v.engine.drag; d != nil {
 			d.finish(false)
 		}
@@ -283,6 +288,7 @@ func (v *View) Stop() {
 // Each step is skipped if nothing it depends on has changed.
 func (v *View) Frame(in *backend.Input) backend.Output {
 	e := v.engine
+	defer e.tracer.Enter()()
 	if in.TexturesLost {
 		v.canvas.Lost()
 		v.scene.Repaint()
@@ -365,6 +371,7 @@ const outside = -1e6
 func (v *View) handle(ev *backend.Event) {
 	switch ev.Kind {
 	case backend.EventCloseRequest:
+		defer v.engine.tracer.Begin(trace.Record{Kind: trace.Input, Name: "close the window"})()
 		if v.portal == nil {
 			for _, ask := range slices.Clone(v.engine.guards) {
 				agreed := false
@@ -525,4 +532,14 @@ func (v *View) Restyled() int {
 		n += o.scene.Restyled
 	}
 	return n
+}
+
+// Outline describes what is on screen in the window, for people and programs that cannot see it.
+func (v *View) Outline() string {
+	var b strings.Builder
+	v.scene.Outline(&b, 0)
+	for _, o := range v.overlays() {
+		o.scene.Outline(&b, 0)
+	}
+	return b.String()
 }

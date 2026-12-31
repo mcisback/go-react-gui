@@ -313,6 +313,16 @@ func (w *Window) Find(s string) geom.Rect {
 	panic(fmt.Sprintf("headless: %q is not on screen; there is %q", s, w.Text()))
 }
 
+// Outline describes what is on screen as an indented list: controls with their captions, values and states, and all
+// texts. In contrast to Text, it shows what belongs together, what is selected or disabled, and where the
+// keyboard is. It is for finding out why a test fails, and for programs that use an application.
+func (w *Window) Outline() string {
+	if a, ok := w.app.(interface{ Outline() string }); ok {
+		return a.Outline()
+	}
+	return ""
+}
+
 // Text returns all visible lines of text in drawing order, separated by "|".
 func (w *Window) Text() string {
 	var lines []string

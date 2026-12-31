@@ -109,3 +109,11 @@ func (t componentType) name() string {
 	n = n[strings.LastIndexByte(n, '/')+1:]
 	return strings.TrimSuffix(n, "-fm")
 }
+
+// function returns the complete name of the function.
+func (t componentType) function() string {
+	if f := goruntime.FuncForPC(t.code); f != nil {
+		return f.Name()
+	}
+	return "component"
+}

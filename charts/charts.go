@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -222,7 +223,7 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 		OnPointerUp: func(e *ui.PointerEvent) { m.drag.on = false },
 		OnClick: func(e *ui.PointerEvent) {
 			if s := find(e); s.on && p.OnSelect != nil && !m.drag.moved {
-				p.OnSelect(s.series, s.index)
+				trace.Called("OnSelect", p.OnSelect)(s.series, s.index)
 			}
 			m.drag.moved = false
 		},
@@ -273,7 +274,7 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 				set(d.next(at.Get(), 1))
 			case ui.KeyEnter, ui.KeySpace:
 				if s := at.Get(); s.on && p.OnSelect != nil {
-					p.OnSelect(s.series, s.index)
+					trace.Called("OnSelect", p.OnSelect)(s.series, s.index)
 				}
 			case ui.KeyEscape:
 				if !at.Get().on {

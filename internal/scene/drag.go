@@ -9,6 +9,7 @@ import (
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/geom"
 	component "github.com/mcisback/go-react-gui/internal/runtime"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/style"
 )
 
@@ -80,11 +81,17 @@ func (e *DropEvent) Children() []geom.Rect {
 		return nil
 	}
 	var out []geom.Rect
-	for _, c := range e.node.children {
-		if c.shown != nil && !c.shown.Hidden && !c.Layout.Style.Absolute {
-			out = append(out, c.Layout.Rect)
+	var add func(children []*Node)
+	add = func(children []*Node) {
+		for _, c := range children {
+			if c.transparent() {
+				add(c.children)
+			} else if c.shown != nil && !c.shown.Hidden && !c.Layout.Style.Absolute {
+				out = append(out, c.Layout.Rect)
+			}
 		}
 	}
+	add(e.node.children)
 	return out
 }
 
@@ -166,14 +173,22 @@ func (s *Scene) Begin(n *Node) *Drag {
 			o.pressed = false
 			o.setState(style.Active, false)
 		}
-		bubble(s, pressed, &PointerEvent{Button: backend.MouseButton(b)}, func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
+		bubble(s, pressed, &PointerEvent{Button: backend.MouseButton(b)}, "OnPointerUp", func(b *BoxProps) func(*PointerEvent) { return b.OnPointerUp })
 	}
 	p.held, p.clicks, p.clicked = false, 0, time.Time{}
 	s.PointerMove(outside, outside)
 
 	n.setState(style.Dragging, true)
 	d.begin()
+	s.host.Trace.Add(trace.Record{Kind: trace.Input, Name: "drag", Target: describe(n), Path: s.host.where(n), Value: trace.Value("", d.Data)})
 	return d
+}
+
+func (h *Host) where(n *Node) string {
+	if h.Where == nil || n == nil {
+		return ""
+	}
+	return h.Where(n)
 }
 
 // BeginExternal starts dragging files of another application.
@@ -228,7 +243,7 @@ func (d *Drag) accepted(n *Node, e *DropEvent) (yes bool) {
 	if n.box.Drop.Accept == nil {
 		return true
 	}
-	d.host.run("event handler", func() { yes = n.box.Drop.Accept(e) })
+	d.host.handle(n, "Drop.Accept", func() { yes = n.box.Drop.Accept(e) })
 	return yes
 }
 
@@ -267,7 +282,8 @@ func (d *Drag) Over(s *Scene, x, y float64) {
 	}
 	d.told, d.moves = now, s.moves
 	if fn := target.box.Drop.OnOver; fn != nil {
-		d.host.run("event handler", func() { fn(e) })
+		defer trace.Calling("OnOver", fn)()
+		d.host.handle(target, "Drop.OnOver", func() { fn(e) })
 	}
 }
 
@@ -279,7 +295,7 @@ func (d *Drag) leave() {
 	d.target = nil
 	n.setState(style.DropOver, false)
 	if n.box.Drop != nil && n.box.Drop.OnLeave != nil {
-		d.host.run("event handler", n.box.Drop.OnLeave)
+		d.host.handle(n, "Drop.OnLeave", n.box.Drop.OnLeave)
 	}
 }
 
@@ -287,6 +303,21 @@ func (d *Drag) leave() {
 func (d *Drag) Finish(drop bool) {
 	result, target := DropCanceled, d.target
 	d.host.drag = nil
+	if d.host.Trace != nil {
+		r := trace.Record{Kind: trace.Input, Name: "drop", Value: trace.Value("", d.Data)}
+		if d.External {
+			r.Value = trace.Value("", d.Files)
+		}
+		switch {
+		case !drop:
+			r.Name = "drag canceled"
+		case target == nil:
+			r.Note = "nothing here accepts it"
+		default:
+			r.Name, r.Target, r.Path = "drop on", describe(target), d.host.where(target)
+		}
+		defer d.host.Trace.Begin(r)()
+	}
 	for _, n := range d.host.targets {
 		n.setState(style.DropReady, false)
 	}
@@ -297,7 +328,9 @@ func (d *Drag) Finish(drop bool) {
 			if result = DropMoved; e.Copy {
 				result = DropCopied
 			}
-			d.host.run("event handler", func() { fn(e) })
+			end := trace.Calling("OnDrop", fn)
+			d.host.handle(target, "Drop.OnDrop", func() { fn(e) })
+			end()
 		}
 	}
 	if d.Source == nil {
@@ -309,7 +342,8 @@ func (d *Drag) Finish(drop bool) {
 		props = d.Source.box.Drag // the current one
 	}
 	if props.OnEnd != nil {
-		d.host.run("event handler", func() { props.OnEnd(result) })
+		defer trace.Calling("OnEnd", props.OnEnd)()
+		d.host.handle(d.Source, "Drag.OnEnd", func() { props.OnEnd(result) })
 	}
 }
 

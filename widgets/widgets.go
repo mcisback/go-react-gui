@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -91,9 +92,10 @@ func when(on bool, n ui.Node) ui.Node {
 	return nil
 }
 
-func call(fn func()) {
+// call calls a function of the application, unless it is nil. prop is the name of the property.
+func call(prop string, fn func()) {
 	if fn != nil {
-		fn()
+		trace.Called(prop, fn)()
 	}
 }
 

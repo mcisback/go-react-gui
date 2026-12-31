@@ -7,6 +7,7 @@ import (
 
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // TextFieldProps configures a TextField.
@@ -25,6 +26,8 @@ type TextFieldProps struct {
 
 	// Password shows dots instead of the text and does not let it be copied.
 	Password bool
+	// Secret keeps what the user types out of traces, as Password does, but shows the text.
+	Secret bool
 	// ReadOnly lets the user select and copy the text, but not change it.
 	ReadOnly bool
 	// Prefix and Suffix are shown inside the field, for example icons or buttons.
@@ -212,7 +215,7 @@ func textField(ctx Context, p fieldProps) Node {
 		show(l)
 		if s := string(l.text); s != p.Value && p.OnChange != nil {
 			m.value = s
-			p.OnChange(s)
+			trace.Called("OnChange", p.OnChange)(s)
 		}
 	}
 	change := func(l line, typing bool) {
@@ -305,7 +308,7 @@ func textField(ctx Context, p fieldProps) Node {
 				if !p.multi || p.OnSubmit == nil {
 					return
 				}
-				p.OnSubmit()
+				trace.Called("OnSubmit", p.OnSubmit)()
 			default:
 				goto plain
 			}
@@ -383,7 +386,7 @@ func textField(ctx Context, p fieldProps) Node {
 			if p.OnSubmit == nil || e.Repeat {
 				return
 			}
-			p.OnSubmit()
+			trace.Called("OnSubmit", p.OnSubmit)()
 		default:
 			return
 		}
@@ -434,7 +437,7 @@ func textField(ctx Context, p fieldProps) Node {
 			Stack(StackProps{}, value, placeholder))}
 	}
 	return box(&BoxProps{
-		Name: name, ID: p.ID, Classes: p.Classes, State: state, Style: p.Style,
+		Name: name, ID: p.ID, Classes: p.Classes, State: state, Style: p.Style, secret: p.Password || p.Secret,
 		Focusable: true, Disabled: p.Disabled, Handle: p.Handle,
 		OnFocus: func() {
 			focused.Set(true)
@@ -442,14 +445,14 @@ func textField(ctx Context, p fieldProps) Node {
 				selectOnly(line{now.text, 0, len(now.text)}) // a click changes that
 			}
 			if p.OnFocus != nil {
-				p.OnFocus()
+				trace.Called("OnFocus", p.OnFocus)()
 			}
 		},
 		OnBlur: func() {
 			focused.Set(false)
 			m.typing, m.dragging = false, false
 			if p.OnBlur != nil {
-				p.OnBlur()
+				trace.Called("OnBlur", p.OnBlur)()
 			}
 		},
 		OnText:    func(e *TextEvent) { insert(e.Text, true); e.StopPropagation() },

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -96,7 +97,7 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 	place, look := placement(p.Style)
 	f := ui.TextFieldProps{
 		Value: v.Get(), OnChange: v.Set, OnSubmit: p.OnSubmit, Placeholder: p.Placeholder, MaxLength: p.MaxLength,
-		Password: p.Password && !revealed.Get(), ReadOnly: p.ReadOnly, Disabled: p.Disabled, AutoFocus: p.AutoFocus,
+		Password: p.Password && !revealed.Get(), Secret: p.Password, ReadOnly: p.ReadOnly, Disabled: p.Disabled, AutoFocus: p.AutoFocus,
 		Invalid: p.Error != "", Handle: focus, OnBlur: p.OnBlur, Style: look,
 		Prefix: ui.Fragment(icon(p.Icon, 16), when(p.Prefix != "", text("muted", p.Prefix))), Suffix: ui.Fragment(end...),
 	}
@@ -304,7 +305,7 @@ func pinInput(ctx ui.Context, p PinInputProps) ui.Node {
 		}
 		v.Set(next)
 		if len(next) == p.Length && p.OnComplete != nil {
-			p.OnComplete(next)
+			trace.Called("OnComplete", p.OnComplete)(next)
 		}
 	}
 	var st ui.StyleState

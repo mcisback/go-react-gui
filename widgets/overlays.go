@@ -122,10 +122,10 @@ func Dialog(p DialogProps, children ...ui.Node) ui.Node {
 	if p.OnClose != nil && !p.Modal {
 		close = closeButton(p.OnClose)
 	}
-	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call(p.OnClose) }},
+	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
 		ui.Box(ui.BoxProps{Name: "backdrop", OnClick: func(*ui.PointerEvent) {
 			if !p.Modal {
-				call(p.OnClose)
+				call("OnClose", p.OnClose)
 			}
 		}},
 			ui.Box(ui.BoxProps{
@@ -201,8 +201,8 @@ func Drawer(p DrawerProps, children ...ui.Node) ui.Node {
 	if p.Left {
 		justify, side = ui.JustifyStart, "left"
 	}
-	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call(p.OnClose) }},
-		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call(p.OnClose) }},
+	return ui.Popup(ui.PopupProps{Inside: true, Placement: ui.PlaceFill, OnDismiss: func() { call("OnClose", p.OnClose) }},
+		ui.Box(ui.BoxProps{Name: "backdrop", Classes: []string{"edge"}, Style: ui.Style{Justify: justify}, OnClick: func(*ui.PointerEvent) { call("OnClose", p.OnClose) }},
 			ui.Box(ui.BoxProps{
 				Name: "drawer", ID: p.ID, Classes: classes(side, p.Classes), Composite: true, Style: ui.Style{Width: ui.Px(p.Width), MaxWidth: ui.Percent(90)},
 				OnClick: func(e *ui.PointerEvent) { e.StopPropagation() },

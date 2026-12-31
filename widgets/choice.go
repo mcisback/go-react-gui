@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -469,7 +470,7 @@ func slider(ctx ui.Context, p SliderProps) ui.Node {
 		}
 	}, func() {
 		if p.OnCommit != nil {
-			p.OnCommit(v.Get())
+			trace.Called("OnCommit", p.OnCommit)(v.Get())
 		}
 	})
 }

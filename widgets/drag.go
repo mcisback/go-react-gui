@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/mcisback/go-react-gui/icons"
+	"github.com/mcisback/go-react-gui/internal/trace"
 	"github.com/mcisback/go-react-gui/ui"
 )
 
@@ -268,7 +269,7 @@ func sortable[T any, K comparable](ctx ui.Context, p SortableProps[T, K]) ui.Nod
 					return
 				}
 				if e.StopPropagation(); to >= 0 && to < len(p.Items) {
-					p.OnMove(i, to)
+					trace.Called("OnMove", p.OnMove)(i, to)
 				}
 			}
 		}
@@ -373,7 +374,7 @@ func fileDrop(ctx ui.Context, p FileDropProps) ui.Node {
 			problem.Set("")
 		}
 		if len(good) > 0 && p.OnFiles != nil {
-			p.OnFiles(good)
+			trace.Called("OnFiles", p.OnFiles)(good)
 		}
 	}
 	choose := func() {

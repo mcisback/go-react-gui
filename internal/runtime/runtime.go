@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
 // HostNode is a retained primitive owned by the Host.
@@ -93,6 +95,7 @@ type Runtime struct {
 	root      *Instance
 
 	rootContext any
+	tracer      *trace.Tracer
 
 	mu    sync.Mutex
 	dirty []*Instance
@@ -126,13 +129,15 @@ type Config struct {
 	// Within makes the tree a continuation of another one, from which its components get the
 	// contexts. Context is then not used.
 	Within *Instance
+	// Trace reports what happens. It can be nil.
+	Trace *trace.Tracer
 }
 
 // New mounts root, which must be a primitive.
 func New(c Config, root Node) *Runtime {
 	r := &Runtime{
 		host: c.Host, report: c.Report, errorNode: c.ErrorNode, wake: c.Wake,
-		byKey: map[any]*Instance{},
+		byKey: map[any]*Instance{}, tracer: c.Trace,
 	}
 	r.rootContext = c.Context
 	r.root = r.mount(c.Within, root, nil, 0)
@@ -217,6 +222,7 @@ func (r *Runtime) Flush() {
 		r.mu.Unlock()
 		if len(r.work) == 0 && len(queue) == 0 {
 			r.busy = 0
+			r.tracer.Flushed()
 			return
 		}
 		// Parents first: evaluating a parent often covers its children.
@@ -260,6 +266,9 @@ func (r *Runtime) evaluate(inst *Instance) {
 	r.mu.Unlock()
 	inst.gen++
 	r.evals++
+	if r.tracer != nil {
+		r.tracer.Rendered(e.typ.function())
+	}
 
 	inst.evaluating = true
 	var out Node
@@ -313,6 +322,9 @@ func (r *Runtime) guard(phase string, path func() string, fn func()) (o outcome)
 			}
 			o.err = e
 			r.report(e)
+			if r.tracer != nil {
+				r.tracer.Add(trace.Record{Kind: trace.Problem, Name: fmt.Sprint(v), Path: e.Path, Note: "panic in " + phase})
+			}
 		}
 	}()
 	fn()
@@ -655,3 +667,43 @@ func (i *Instance) path() string {
 	slices.Reverse(names)
 	return strings.Join(names, " > ")
 }
+
+// Tracer returns what the events of the instance are reported to, or nil.
+func (i *Instance) Tracer() *trace.Tracer {
+	if i == nil {
+		return nil
+	}
+	return i.rt.tracer
+}
+
+// Name returns the name of the component that the instance belongs to, and whether that is one of the
+// application.
+func (i *Instance) Name() (name string, own bool) {
+	for p := i; p != nil; p = p.parent {
+		if e, ok := p.elem.(*componentElem); ok {
+			name = e.typ.function()
+			return trace.Short(name), !trace.Framework(name)
+		}
+	}
+	return "", false
+}
+
+// Path returns the components of the application around the instance and itself, outermost first.
+func (i *Instance) Path() string {
+	var names []string
+	for p := i; p != nil; p = p.parent {
+		if e, ok := p.elem.(*componentElem); ok {
+			if n := e.typ.function(); !trace.Framework(n) {
+				names = append(names, trace.Short(n))
+			}
+		}
+	}
+	slices.Reverse(names)
+	return strings.Join(names, " > ")
+}
+
+// Report passes an error on.
+func (i *Instance) Report(err error) { i.rt.report(err) }
+
+// FullPath returns all components around the instance and itself, outermost first.
+func (i *Instance) FullPath() string { return i.path() }

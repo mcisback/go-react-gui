@@ -139,3 +139,26 @@ func WrongHookType(c Context, kind HookKind, id string, have, want any) {
 	panic(fmt.Sprintf("%s(%q): in component %s this id holds a %T, not a %T; "+
 		"use a different id for a value of a different type", kind, id, c.inst.name(), have, want))
 }
+
+// Lookup returns the value of the nearest provider for key without subscribing to it.
+func (i *Instance) Lookup(key any) (value any, ok bool) {
+	for p := i; p != nil; p = p.parent {
+		if e, isProvider := p.elem.(*providerElem); isProvider && e.key == key {
+			return e.value, true
+		}
+	}
+	return nil, false
+}
+
+// Around calls visit for the values of all hooks of a kind in the instance and those around it, from the
+// inside to the outside, until it returns true. It reports whether that happened.
+func (i *Instance) Around(kind HookKind, visit func(value any, at *Instance) bool) bool {
+	for ; i != nil; i = i.parent {
+		for _, h := range i.hooks {
+			if h.kind == kind && visit(h.value, i) {
+				return true
+			}
+		}
+	}
+	return false
+}
