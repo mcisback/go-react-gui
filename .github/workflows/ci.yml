@@ -97,3 +97,16 @@ jobs:
             bash internal/fronttest/front.sh ./fronttest.exe front -backend $backend
             bash internal/fronttest/front.sh ./fronttest.exe behind -backend $backend -behind
           done
+
+      - name: Icons (Windows, macOS)
+        if: runner.os != 'Linux'
+        timeout-minutes: 5
+        run: bash internal/icontest/check.sh "$RUNNER_TEMP/icons"
+
+      - name: Screenshots of the icons
+        if: always() && runner.os != 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: icons-${{ matrix.os }}
+          path: ${{ runner.temp }}/icons/*.png
+          retention-days: 7
