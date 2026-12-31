@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -43,6 +44,11 @@ func TestRenamedProperties(t *testing.T) {
 	write(t, dir, "parts/part.go", "package parts\n\nimport \"github.com/mcisback/go-react-gui/ui\"\n\nvar Part = ui.TextWith(ui.TextProps{Classes: []string{\"p\"}}, \"part\")\n")
 	write(t, dir, "parts/part_test.go", "package parts\n\nimport (\n\t\"testing\"\n\n\t\"github.com/mcisback/go-react-gui/ui\"\n)\n\nfunc TestPart(t *testing.T) { _ = ui.StackProps{Classes: nil} }\n")
 
+	// A file that is not part of "greg dev", and a test program that must not run just because of new names.
+	write(t, dir, "release.go", "//go:build !dev\n\npackage main\n\nimport \"github.com/mcisback/go-react-gui/ui\"\n\nvar _ = ui.StackProps{Classes: nil}\n")
+	write(t, dir, "parts/main_test.go", "package parts\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestMain(m *testing.M) {\n\tos.WriteFile(\"it-ran\", nil, 0o644)\n\tm.Run()\n}\n")
+	write(t, dir, "rare.go", "//go:build rare && !rare\n\npackage main\n\nvar _ = ui.StackProps{Classes: nil}\n")
+
 	// Building says what to do.
 	if out, code := fast(t, dir, "", "build"); code == 0 || !strings.Contains(out, "Classes is called CSSClasses since GoReactGUI") || !strings.Contains(out, "Replace Classes: with CSSClasses:") {
 		t.Errorf("exit code %d\n%s", code, out)
@@ -61,15 +67,19 @@ func TestRenamedProperties(t *testing.T) {
 	if string(got) != want {
 		t.Errorf("the code is now:\n%s", got)
 	}
-	for _, s := range []string{"app.go: new names of properties in 8 places", "parts/part.go: new names of properties in 1 place", "parts/part_test.go"} {
+	for _, s := range []string{"app.go: new names of properties in 8 places", "parts/part.go: new names of properties in 1 place", "parts/part_test.go", "release.go: new names", "look at  ", "rare.go"} {
 		if !strings.Contains(out.String(), s) {
 			t.Errorf("%q is missing in:\n%s", s, out.String())
 		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "parts", "it-ran")); err == nil {
+		t.Error("the tests of the application were started")
 	}
 	if out, err := program(dir, "go", "vet", "./...").CombinedOutput(); err != nil {
 		t.Errorf("%v\n%s", err, out)
 	}
 	// Again, there is nothing to do.
+	os.Remove(filepath.Join(dir, "rare.go"))
 	out.Reset()
 	if err := c.updateCode(dir); err != nil || out.Len() > 0 {
 		t.Errorf("%v %s", err, out.String())
@@ -94,5 +104,32 @@ func TestRenameHint(t *testing.T) {
 	}
 	if hint := renameHint("./app.go:3:4: unknown field Classes in struct literal of type school.Room\n", p); hint != "" {
 		t.Error(hint)
+	}
+}
+
+// Files for other systems have to be compiled for these.
+func TestVariants(t *testing.T) {
+	dir := t.TempDir()
+	const old = "var x = ui.StackProps{Classes: nil}\n"
+	write(t, dir, "new.go", "package main\n\nvar x = ui.StackProps{CSSClasses: nil}\n")
+	if list, left, err := variants(dir); err != nil || len(list) > 0 || len(left) > 0 {
+		t.Errorf("without old names: %v %v %v", list, left, err)
+	}
+	for name, constraint := range map[string]string{
+		"app.go": "", "app_test.go": "", "menu_windows.go": "", "menu_darwin.go": "", "menu_linux.go": "", "other.go": "//go:build !windows\n\n", "release.go": "//go:build !dev\n\n",
+		"never.go": "//go:build ignore\n\n", "_draft.go": "", "chip_arm64.go": "", "chip_amd64.go": "",
+	} {
+		write(t, dir, name, constraint+"package main\n\n"+old)
+	}
+	list, left, err := variants(dir)
+	if err != nil || len(left) != 1 || filepath.Base(left[0]) != "never.go" {
+		t.Errorf("left %v %v", left, err)
+	}
+	systems := map[string]bool{}
+	for _, v := range list {
+		systems[v.goos] = true
+	}
+	if len(systems) != 3 || !systems["windows"] || !systems["darwin"] || !systems["linux"] || !slices.ContainsFunc(list, func(v variant) bool { return v.tags == "" }) || len(list) > 6 {
+		t.Errorf("variants %v", list)
 	}
 }

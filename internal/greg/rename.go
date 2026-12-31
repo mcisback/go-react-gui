@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"go/build"
 	"go/format"
+	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -35,13 +38,79 @@ func ownType(name string) bool {
 	return strings.Contains(name, framework+"/")
 }
 
+// variant is a way to compile the project. Some files belong only to some of them.
+type variant struct{ goos, goarch, tags string }
+
+func (v variant) context() build.Context {
+	c := build.Default
+	if v.goos != c.GOOS || v.goarch != c.GOARCH {
+		c.CgoEnabled = false
+	}
+	c.GOOS, c.GOARCH, c.BuildTags = v.goos, v.goarch, strings.Fields(v.tags)
+	return c
+}
+
+// variants returns those that are necessary to compile all files with an old name, and the files for which there is none.
+func variants(dir string) (list []variant, left []string, err error) {
+	var words []string
+	for _, r := range renamed {
+		words = append(words, r.from)
+	}
+	old := regexp.MustCompile(`\b(` + strings.Join(words, "|") + `)\b`)
+	var all []variant
+	for _, goos := range []string{runtime.GOOS, "windows", "darwin", "linux"} {
+		for _, goarch := range []string{runtime.GOARCH, "amd64", "arm64"} {
+			for _, tags := range []string{"dev", ""} {
+				all = append(all, variant{goos, goarch, tags})
+			}
+		}
+	}
+	err = filepath.WalkDir(dir, func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		base := d.Name()
+		if d.IsDir() && name != dir {
+			if _, err := os.Stat(filepath.Join(name, "go.mod")); err == nil || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") || base == "vendor" || base == "testdata" || base == "node_modules" {
+				return filepath.SkipDir
+			}
+		}
+		if d.IsDir() || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_styles.go") {
+			return nil
+		}
+		if data, err := os.ReadFile(name); err != nil || !old.Match(data) {
+			return err
+		}
+		compiles := func(v variant) bool {
+			c := v.context()
+			ok, err := c.MatchFile(filepath.Dir(name), base)
+			return ok && err == nil
+		}
+		if slices.ContainsFunc(list, compiles) {
+			return nil
+		}
+		if i := slices.IndexFunc(all, compiles); i >= 0 {
+			list = append(list, all[i])
+		} else if !strings.HasPrefix(base, ".") && !strings.HasPrefix(base, "_") {
+			left = append(left, name)
+		}
+		return nil
+	})
+	return list, left, err
+}
+
 // renameProperties changes old names of properties in the project in a folder. The errors of the compiler say where
 // they are, so nothing else is touched. It returns the number of changes in each file.
-func renameProperties(dir string, tags string, ours func(typ string) bool) (changed map[string]int, err error) {
+func renameProperties(dir string, v variant, ours func(typ string) bool) (changed map[string]int, err error) {
 	changed = map[string]int{}
 	for range 200 { // each time, the compiler finds what the last changes have uncovered
-		cmd := exec.Command("go", "test", "-count=1", "-run", "^$", "-gcflags=-e", "-tags", tags, "./...")
+		// This compiles everything, also tests, but starts nothing.
+		cmd := exec.Command("go", "list", "-test", "-export", "-gcflags=-e", "-tags", v.tags, "./...")
 		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GOOS="+v.goos, "GOARCH="+v.goarch)
+		if v.goos != runtime.GOOS || v.goarch != runtime.GOARCH {
+			cmd.Env = append(cmd.Env, "CGO_ENABLED=0")
+		}
 		out, runErr := cmd.CombinedOutput()
 		if runErr != nil {
 			var exit *exec.ExitError
@@ -116,9 +185,19 @@ func renameHint(output string, p *project) string {
 
 // updateCode changes the names of properties that the project still uses in the old way, and says where.
 func (c *cli) updateCode(dir string) error {
-	changed, err := renameProperties(dir, "dev", ownType)
+	list, left, err := variants(dir)
 	if err != nil {
 		return err
+	}
+	changed := map[string]int{}
+	for _, v := range list {
+		more, err := renameProperties(dir, v, ownType)
+		if err != nil {
+			return err
+		}
+		for file, n := range more {
+			changed[file] += n
+		}
 	}
 	for _, file := range slices.Sorted(maps.Keys(changed)) {
 		// Names of another length change how gofmt puts things below each other.
@@ -136,6 +215,9 @@ func (c *cli) updateCode(dir string) error {
 			places = fmt.Sprint(n, " places")
 		}
 		c.done("changed", fmt.Sprintf("%s: new names of properties in %s", filepath.ToSlash(file), places))
+	}
+	for _, file := range left {
+		fmt.Fprintf(c.out, "  %s %s: it is only compiled in special cases, and may contain old names\n", c.paint(c.out, bold, fmt.Sprintf("%-8s", "look at")), filepath.ToSlash(file))
 	}
 	return nil
 }
