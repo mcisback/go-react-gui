@@ -1,6 +1,7 @@
 # Windows, popups and dialogs
 
 - [The main window](#the-main-window)
+- [In front or in the background](#in-front-or-in-the-background)
 - [More windows](#more-windows)
 - [Popups](#popups)
 - [Native dialogs](#native-dialogs)
@@ -23,6 +24,7 @@
 | `Title`, `Width`, `Height` | the size is that of the content, in logical units; by default 800 × 600 |
 | `MinWidth`, `MinHeight`, `FixedSize` | limits for the user |
 | `Theme` | see [Styling](styling.md#using-a-theme) |
+| `Background` | opens the window without taking the focus, see [below](#in-front-or-in-the-background) |
 | `Transparent` | the desktop shines through where nothing is opaque |
 | `Fonts` | additional fonts |
 | `Backend` | see [below](#choosing-a-backend) |
@@ -41,6 +43,22 @@ There are `SetTitle`, `Size`, `SetSize`, `Position`, `SetPosition`, `Fullscreen`
 `Display`, `Capabilities` and `Close`. Call them in handlers and effects, not while a component is
 evaluated. From goroutines, go through `ui.Dispatch`. Wayland neither tells nor changes the
 position of windows.
+
+## In front or in the background
+
+A new window appears in front of the windows of all other applications and gets the focus, like that of
+any application. It is not kept there: when the user clicks on something else, that comes to the front.
+
+Applications that should not interrupt anybody, such as a monitor that starts with the system, set
+`Background`. The window then opens without the focus:
+
+```go
+ui.Run(ui.WindowOptions{Title: "Monitor", Background: true}, App)
+```
+
+`WindowProps` of a `SubWindow` has the same field. On Linux, the window manager has the last word about both.
+Some ignore `Background`, and some, above all with Wayland, show a hint instead of putting a new window in
+front.
 
 ## More windows
 

@@ -183,6 +183,7 @@ type PortalProps struct {
 	Width, Height       int
 	MinWidth, MinHeight int
 	FixedSize, Modal    bool
+	Background          bool // do not activate it
 
 	// Popups only.
 	Placement  Placement

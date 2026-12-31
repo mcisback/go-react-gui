@@ -47,6 +47,7 @@ const (
 	evWindowResized       = 0x206
 	evWindowPixelSize     = 0x207
 	evWindowMouseLeave    = 0x20d
+	evWindowFocusGained   = 0x20e
 	evWindowFocusLost     = 0x20f
 	evWindowClose         = 0x210
 	evWindowDisplay       = 0x213
@@ -86,6 +87,9 @@ const (
 	messageButtonEscape   = 2
 	cursorCount           = 8
 	hintNoSignalHandlers  = "SDL_NO_SIGNAL_HANDLERS"
+	hintActivateShown     = "SDL_WINDOW_ACTIVATE_WHEN_SHOWN"
+	hintForceRaise        = "SDL_FORCE_RAISEWINDOW" // Windows
+	hintActivation        = "SDL_MAC_REGISTER_ACTIVATION_HANDLERS"
 	hintQuitOnLastClose   = "SDL_QUIT_ON_LAST_WINDOW_CLOSE"
 	hintXInput2           = "SDL_VIDEO_X11_XINPUT2"
 	hintFocusClickthrough = "SDL_MOUSE_FOCUS_CLICKTHROUGH"

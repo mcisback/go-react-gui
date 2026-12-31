@@ -73,6 +73,7 @@ type loop struct {
 	cursor    backend.Cursor
 	cursors   [cursorCount]uintptr
 	focusLost bool
+	focused   bool   // some window had the focus at least once
 	add       uint32 // see addMode
 	inFrame   bool
 
@@ -106,6 +107,12 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	// it back and once when it passes it on. This costs smooth scrolling and
 	// touch on X11, but not on Wayland.
 	api.SetHint(hintXInput2, "0")
+	if o.Background {
+		// SDL would activate the application when it starts.
+		api.SetHint(hintActivation, "0")
+	} else {
+		api.SetHint(hintActivation, "1")
+	}
 	if o.Title != "" {
 		api.SetAppMetadata(cString(o.Title), nil, nil)
 	}
@@ -249,6 +256,8 @@ func (l *loop) handle(e *event) {
 		w.due.Store(true)
 	case evWindowClose:
 		w.add(backend.Event{Kind: backend.EventCloseRequest})
+	case evWindowFocusGained:
+		l.focused = true
 	case evWindowFocusLost:
 		l.focusLost = true
 	case evWindowMouseLeave:

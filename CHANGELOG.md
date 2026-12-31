@@ -3,6 +3,17 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- `Background` in `WindowOptions` and `WindowProps` opens a window without taking the focus.
+
+### Fixed
+
+- On macOS, windows opened behind those of other applications with the SDL backend, for example after
+  `go run`. They now open in front and get the focus, without being pinned there.
+
 ## 0.2.0 (2026-12-31)
 
 A library of ready-made components, charts and a file explorer. Applications made with 0.1.0 compile without

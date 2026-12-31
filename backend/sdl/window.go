@@ -28,6 +28,7 @@ type window struct {
 	id       uint32
 	renderer rendererPtr
 	shown    bool
+	again    atomic.Bool // try to get to the front once more
 	closing  bool
 	err      error
 
@@ -250,11 +251,46 @@ func (w *window) frame() {
 	}
 	if !w.shown {
 		w.shown = true
-		api.ShowWindow(w.ptr)
+		w.show()
+	} else if w.again.Swap(false) && !l.focused {
+		w.raise()
 	}
 	if l.mouse == w {
 		l.setCursor(w.output.Cursor)
 	}
+}
+
+// show makes the window visible after its first frame.
+func (w *window) show() {
+	switch {
+	case w.options.Popup:
+		api.ShowWindow(w.ptr)
+	case w.options.Background:
+		api.SetHint(hintActivateShown, "0")
+		api.ShowWindow(w.ptr)
+		api.SetHint(hintActivateShown, "1")
+	default:
+		api.ShowWindow(w.ptr)
+		w.raise()
+		if w.parent == nil {
+			// The system may not be ready yet when an application starts. A second attempt
+			// follows only if the window did not get the focus, and never later, because the
+			// user may have gone on to something else by then.
+			time.AfterFunc(250*time.Millisecond, func() {
+				w.again.Store(true)
+				w.Wake()
+			})
+		}
+	}
+}
+
+// raise puts the window in front of all others and gives it the focus. It does not pin it there.
+func (w *window) raise() {
+	// Windows otherwise only lets the button in the task bar blink in some cases.
+	api.SetHint(hintForceRaise, "1")
+	api.RaiseWindow(w.ptr)
+	api.SetHint(hintForceRaise, "0")
+	activate()
 }
 
 // draw renders to a texture, or to the window if final is 0.

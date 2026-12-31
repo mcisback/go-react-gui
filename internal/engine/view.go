@@ -124,7 +124,7 @@ func (v *View) refresh() {
 	}
 	o := backend.WindowOptions{
 		Title: p.Title, Width: p.Width, Height: p.Height, MinWidth: p.MinWidth, MinHeight: p.MinHeight,
-		FixedSize: p.FixedSize, Modal: p.Modal,
+		FixedSize: p.FixedSize, Modal: p.Modal, Background: p.Background,
 	}
 	if v.popup {
 		o = backend.WindowOptions{
