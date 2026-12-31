@@ -73,6 +73,7 @@ type loop struct {
 	cursor    backend.Cursor
 	cursors   [cursorCount]uintptr
 	focusLost bool
+	icon      icon
 	focused   bool   // some window had the focus at least once
 	add       uint32 // see addMode
 	inFrame   bool
@@ -113,15 +114,15 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	} else {
 		api.SetHint(hintActivation, "1")
 	}
-	if o.Title != "" {
-		api.SetAppMetadata(cString(o.Title), nil, nil)
-	}
+	api.SetAppMetadata(cString(o.Title), nil, cString(o.ID))
 	if !api.Init(initVideo) {
 		return sdlError("initialize")
 	}
 	defer api.Quit()
 
 	l := &loop{interval: time.Second / 60, cursor: backend.CursorDefault}
+	l.icon.start(o.Icon)
+	defer l.icon.native.free()
 	defer func() {
 		l.mu.Lock()
 		l.closed = true

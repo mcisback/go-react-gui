@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"log"
@@ -37,6 +38,15 @@ type WindowOptions struct {
 	// application. It does not stay there when the user changes to another one.
 	BehindCurrentWindows bool
 	Fonts                []FontFile
+
+	// Icon is a PNG or JPEG file with the icon of the application, best with 1024 × 1024 pixels.
+	// It is shown in the Dock, in the task bar and by the windows. nil means the logo of
+	// GoReactGUI, or the icon of the package if the application was made with "goreactgui package".
+	// On macOS, an image without transparent corners gets the usual shape.
+	Icon []byte
+	// ID identifies the application to the desktop, such as "com.example.notes". Linux uses it to
+	// find the menu entry that belongs to a window. "goreactgui package" sets it.
+	ID string
 
 	// Backend opens the window and draws. nil means the default: SDL, or
 	// Ebitengine on systems for which the SDL library is not included.
@@ -259,7 +269,12 @@ func Run(o WindowOptions, app func(Context) Node) error {
 	if err != nil {
 		return fmt.Errorf("ui: %w", err)
 	}
+	icon, err := applicationIcon(o.Icon)
+	if err != nil {
+		return fmt.Errorf("ui: %w", err)
+	}
 	err = b.Run(backend.WindowOptions{
+		Icon: icon, ID: cmp.Or(o.ID, packagedID),
 		Title: o.Title, Width: o.Width, Height: o.Height,
 		MinWidth: o.MinWidth, MinHeight: o.MinHeight, FixedSize: o.FixedSize,
 		Transparent: o.Transparent, BehindCurrentWindows: o.BehindCurrentWindows,

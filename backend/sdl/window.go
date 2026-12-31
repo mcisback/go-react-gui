@@ -125,6 +125,7 @@ func (w *window) create() error {
 	w.compositor, w.targets = mesh.NewCompositor(w), map[mesh.Target]*texture{}
 	w.x, w.y = -1, -1
 	w.measure()
+	w.loop.icon.set(w)
 	return nil
 }
 

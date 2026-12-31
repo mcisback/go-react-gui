@@ -4,7 +4,9 @@
 package ebitengine
 
 import (
+	"cmp"
 	"errors"
+	"image"
 	"log"
 	"sync/atomic"
 	"time"
@@ -57,7 +59,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	if ran.Swap(true) {
 		return errors.New("ebitengine: only one window can be opened per process")
 	}
-	h := &host{app: app, drawer: newDrawer(), scale: 1}
+	h := &host{app: app, drawer: newDrawer(), scale: 1, icon: o.Icon}
 	defer h.stop()
 
 	ebiten.SetWindowTitle(o.Title)
@@ -81,7 +83,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	ebiten.SetRunnableOnUnfocused(true)
 	return ebiten.RunGameWithOptions(game{h}, &ebiten.RunGameOptions{
 		ApplePressAndHoldEnabled: true,
-		X11ClassName:             o.Title,
+		X11ClassName:             cmp.Or(o.ID, o.Title),
 		X11InstanceName:          o.Title,
 		ScreenTransparent:        o.Transparent,
 		InitUnfocused:            o.BehindCurrentWindows,
@@ -92,6 +94,7 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 type host struct {
 	*drawer
 	app     backend.Application
+	icon    func(sizes ...int) []*image.NRGBA
 	started bool
 	closing bool
 	in      backend.Input
@@ -183,6 +186,9 @@ func (g game) Update() error {
 	active := h.awake.Swap(false)
 	if !h.started {
 		h.started = true
+		if h.icon != nil {
+			go setIcon(h.icon)
+		}
 		h.app.Start(h)
 	}
 	h.in.Width, h.in.Height, h.in.Scale = h.w, h.h, h.scale

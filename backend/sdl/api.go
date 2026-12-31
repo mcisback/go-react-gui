@@ -134,53 +134,58 @@ type displayMode struct {
 }
 
 var api struct {
-	Init                   func(flags uint32) bool
-	Quit                   func()
-	GetError               func() string
-	SetHint                func(name, value string) bool
-	SetAppMetadata         func(name, version, identifier *byte) bool
-	Free                   func(p uintptr)
-	WaitEvent              func(e *event) bool
-	PollEvent              func(e *event) bool
-	PushEvent              func(e *event) bool
-	AddEventWatch          func(callback, data uintptr) bool
-	RemoveEventWatch       func(callback, data uintptr)
-	CreateWindow           func(title string, w, h int32, flags uint64) windowPtr
-	CreatePopupWindow      func(parent windowPtr, x, y, w, h int32, flags uint64) windowPtr
-	DestroyWindow          func(w windowPtr)
-	GetWindowID            func(w windowPtr) uint32
-	ShowWindow             func(w windowPtr) bool
-	RaiseWindow            func(w windowPtr) bool
-	SetWindowTitle         func(w windowPtr, title string) bool
-	SetWindowSize          func(w windowPtr, width, height int32) bool
-	GetWindowSize          func(w windowPtr, width, height *int32) bool
-	GetWindowSizeInPixels  func(w windowPtr, width, height *int32) bool
-	SetWindowMinimumSize   func(w windowPtr, width, height int32) bool
-	SetWindowPosition      func(w windowPtr, x, y int32) bool
-	GetWindowPosition      func(w windowPtr, x, y *int32) bool
-	SetWindowFullscreen    func(w windowPtr, on bool) bool
-	GetWindowFlags         func(w windowPtr) uint64
-	SetWindowParent        func(w, parent windowPtr) bool
-	SetWindowModal         func(w windowPtr, on bool) bool
-	GetWindowDisplayScale  func(w windowPtr) float32
-	GetKeyboardFocus       func() windowPtr
-	GetPrimaryDisplay      func() uint32
-	GetDisplayForWindow    func(w windowPtr) uint32
-	GetDisplayName         func(d uint32) string
-	GetDisplayBounds       func(d uint32, r *rect) bool
-	GetDisplayContentScale func(d uint32) float32
-	GetCurrentDisplayMode  func(d uint32) *displayMode
-	StartTextInput         func(w windowPtr) bool
-	StopTextInput          func(w windowPtr) bool
-	SetTextInputArea       func(w windowPtr, r *rect, cursor int32) bool
-	GetClipboardText       func() *byte
-	SetClipboardText       func(s string) bool
-	CreateSystemCursor     func(id int32) uintptr
-	SetCursor              func(c uintptr) bool
-	ShowMessageBox         func(m *messageBox, button *int32) bool
-	ShowOpenFileDialog     func(callback, data uintptr, w windowPtr, f *fileFilter, n int32, path *byte, many bool)
-	ShowSaveFileDialog     func(callback, data uintptr, w windowPtr, f *fileFilter, n int32, path *byte)
-	ShowOpenFolderDialog   func(callback, data uintptr, w windowPtr, path *byte, many bool)
+	Init                     func(flags uint32) bool
+	Quit                     func()
+	GetError                 func() string
+	SetHint                  func(name, value string) bool
+	SetAppMetadata           func(name, version, identifier *byte) bool
+	Free                     func(p uintptr)
+	WaitEvent                func(e *event) bool
+	PollEvent                func(e *event) bool
+	PushEvent                func(e *event) bool
+	AddEventWatch            func(callback, data uintptr) bool
+	RemoveEventWatch         func(callback, data uintptr)
+	CreateWindow             func(title string, w, h int32, flags uint64) windowPtr
+	CreatePopupWindow        func(parent windowPtr, x, y, w, h int32, flags uint64) windowPtr
+	DestroyWindow            func(w windowPtr)
+	GetWindowID              func(w windowPtr) uint32
+	ShowWindow               func(w windowPtr) bool
+	RaiseWindow              func(w windowPtr) bool
+	SetWindowIcon            func(w windowPtr, icon *surface) bool
+	GetWindowProperties      func(w windowPtr) uint32
+	GetPointerProperty       func(properties uint32, name string, missing uintptr) uintptr
+	CreateSurfaceFrom        func(w, h int32, format uint32, pixels unsafe.Pointer, pitch int32) *surface
+	AddSurfaceAlternateImage func(s, image *surface) bool
+	SetWindowTitle           func(w windowPtr, title string) bool
+	SetWindowSize            func(w windowPtr, width, height int32) bool
+	GetWindowSize            func(w windowPtr, width, height *int32) bool
+	GetWindowSizeInPixels    func(w windowPtr, width, height *int32) bool
+	SetWindowMinimumSize     func(w windowPtr, width, height int32) bool
+	SetWindowPosition        func(w windowPtr, x, y int32) bool
+	GetWindowPosition        func(w windowPtr, x, y *int32) bool
+	SetWindowFullscreen      func(w windowPtr, on bool) bool
+	GetWindowFlags           func(w windowPtr) uint64
+	SetWindowParent          func(w, parent windowPtr) bool
+	SetWindowModal           func(w windowPtr, on bool) bool
+	GetWindowDisplayScale    func(w windowPtr) float32
+	GetKeyboardFocus         func() windowPtr
+	GetPrimaryDisplay        func() uint32
+	GetDisplayForWindow      func(w windowPtr) uint32
+	GetDisplayName           func(d uint32) string
+	GetDisplayBounds         func(d uint32, r *rect) bool
+	GetDisplayContentScale   func(d uint32) float32
+	GetCurrentDisplayMode    func(d uint32) *displayMode
+	StartTextInput           func(w windowPtr) bool
+	StopTextInput            func(w windowPtr) bool
+	SetTextInputArea         func(w windowPtr, r *rect, cursor int32) bool
+	GetClipboardText         func() *byte
+	SetClipboardText         func(s string) bool
+	CreateSystemCursor       func(id int32) uintptr
+	SetCursor                func(c uintptr) bool
+	ShowMessageBox           func(m *messageBox, button *int32) bool
+	ShowOpenFileDialog       func(callback, data uintptr, w windowPtr, f *fileFilter, n int32, path *byte, many bool)
+	ShowSaveFileDialog       func(callback, data uintptr, w windowPtr, f *fileFilter, n int32, path *byte)
+	ShowOpenFolderDialog     func(callback, data uintptr, w windowPtr, path *byte, many bool)
 
 	CreateRenderer         func(w windowPtr, name *byte) rendererPtr
 	DestroyRenderer        func(r rendererPtr)
@@ -208,74 +213,79 @@ var api struct {
 // functions returns a pointer to each function under its name in SDL.
 func functions() map[string]any {
 	return map[string]any{
-		"Init":                   &api.Init,
-		"Quit":                   &api.Quit,
-		"GetError":               &api.GetError,
-		"SetHint":                &api.SetHint,
-		"SetAppMetadata":         &api.SetAppMetadata,
-		"free":                   &api.Free,
-		"WaitEvent":              &api.WaitEvent,
-		"PollEvent":              &api.PollEvent,
-		"PushEvent":              &api.PushEvent,
-		"AddEventWatch":          &api.AddEventWatch,
-		"RemoveEventWatch":       &api.RemoveEventWatch,
-		"CreateWindow":           &api.CreateWindow,
-		"CreatePopupWindow":      &api.CreatePopupWindow,
-		"DestroyWindow":          &api.DestroyWindow,
-		"GetWindowID":            &api.GetWindowID,
-		"ShowWindow":             &api.ShowWindow,
-		"RaiseWindow":            &api.RaiseWindow,
-		"SetWindowTitle":         &api.SetWindowTitle,
-		"SetWindowSize":          &api.SetWindowSize,
-		"GetWindowSize":          &api.GetWindowSize,
-		"GetWindowSizeInPixels":  &api.GetWindowSizeInPixels,
-		"SetWindowMinimumSize":   &api.SetWindowMinimumSize,
-		"SetWindowPosition":      &api.SetWindowPosition,
-		"GetWindowPosition":      &api.GetWindowPosition,
-		"SetWindowFullscreen":    &api.SetWindowFullscreen,
-		"GetWindowFlags":         &api.GetWindowFlags,
-		"SetWindowParent":        &api.SetWindowParent,
-		"SetWindowModal":         &api.SetWindowModal,
-		"GetWindowDisplayScale":  &api.GetWindowDisplayScale,
-		"GetKeyboardFocus":       &api.GetKeyboardFocus,
-		"GetPrimaryDisplay":      &api.GetPrimaryDisplay,
-		"GetDisplayForWindow":    &api.GetDisplayForWindow,
-		"GetDisplayName":         &api.GetDisplayName,
-		"GetDisplayBounds":       &api.GetDisplayBounds,
-		"GetDisplayContentScale": &api.GetDisplayContentScale,
-		"GetCurrentDisplayMode":  &api.GetCurrentDisplayMode,
-		"StartTextInput":         &api.StartTextInput,
-		"StopTextInput":          &api.StopTextInput,
-		"SetTextInputArea":       &api.SetTextInputArea,
-		"GetClipboardText":       &api.GetClipboardText,
-		"SetClipboardText":       &api.SetClipboardText,
-		"CreateSystemCursor":     &api.CreateSystemCursor,
-		"SetCursor":              &api.SetCursor,
-		"ShowMessageBox":         &api.ShowMessageBox,
-		"ShowOpenFileDialog":     &api.ShowOpenFileDialog,
-		"ShowSaveFileDialog":     &api.ShowSaveFileDialog,
-		"ShowOpenFolderDialog":   &api.ShowOpenFolderDialog,
-		"CreateRenderer":         &api.CreateRenderer,
-		"DestroyRenderer":        &api.DestroyRenderer,
-		"GetRendererName":        &api.GetRendererName,
-		"SetRenderVSync":         &api.SetRenderVSync,
-		"SetRenderDrawColor":     &api.SetRenderDrawColor,
-		"SetRenderDrawBlendMode": &api.SetRenderDrawBlendMode,
-		"RenderClear":            &api.RenderClear,
-		"SetRenderClipRect":      &api.SetRenderClipRect,
-		"RenderGeometry":         &api.RenderGeometry,
-		"RenderPresent":          &api.RenderPresent,
-		"SetRenderTarget":        &api.SetRenderTarget,
-		"RenderReadPixels":       &api.RenderReadPixels,
-		"ConvertSurface":         &api.ConvertSurface,
-		"DestroySurface":         &api.DestroySurface,
-		"CreateTexture":          &api.CreateTexture,
-		"UpdateTexture":          &api.UpdateTexture,
-		"SetTextureBlendMode":    &api.SetTextureBlendMode,
-		"SetTextureScaleMode":    &api.SetTextureScaleMode,
-		"ComposeCustomBlendMode": &api.ComposeCustomBlendMode,
-		"GetSystemTheme":         &api.GetSystemTheme,
-		"DestroyTexture":         &api.DestroyTexture,
+		"Init":                     &api.Init,
+		"Quit":                     &api.Quit,
+		"GetError":                 &api.GetError,
+		"SetHint":                  &api.SetHint,
+		"SetAppMetadata":           &api.SetAppMetadata,
+		"free":                     &api.Free,
+		"WaitEvent":                &api.WaitEvent,
+		"PollEvent":                &api.PollEvent,
+		"PushEvent":                &api.PushEvent,
+		"AddEventWatch":            &api.AddEventWatch,
+		"RemoveEventWatch":         &api.RemoveEventWatch,
+		"CreateWindow":             &api.CreateWindow,
+		"CreatePopupWindow":        &api.CreatePopupWindow,
+		"DestroyWindow":            &api.DestroyWindow,
+		"GetWindowID":              &api.GetWindowID,
+		"ShowWindow":               &api.ShowWindow,
+		"RaiseWindow":              &api.RaiseWindow,
+		"SetWindowIcon":            &api.SetWindowIcon,
+		"GetWindowProperties":      &api.GetWindowProperties,
+		"GetPointerProperty":       &api.GetPointerProperty,
+		"CreateSurfaceFrom":        &api.CreateSurfaceFrom,
+		"AddSurfaceAlternateImage": &api.AddSurfaceAlternateImage,
+		"SetWindowTitle":           &api.SetWindowTitle,
+		"SetWindowSize":            &api.SetWindowSize,
+		"GetWindowSize":            &api.GetWindowSize,
+		"GetWindowSizeInPixels":    &api.GetWindowSizeInPixels,
+		"SetWindowMinimumSize":     &api.SetWindowMinimumSize,
+		"SetWindowPosition":        &api.SetWindowPosition,
+		"GetWindowPosition":        &api.GetWindowPosition,
+		"SetWindowFullscreen":      &api.SetWindowFullscreen,
+		"GetWindowFlags":           &api.GetWindowFlags,
+		"SetWindowParent":          &api.SetWindowParent,
+		"SetWindowModal":           &api.SetWindowModal,
+		"GetWindowDisplayScale":    &api.GetWindowDisplayScale,
+		"GetKeyboardFocus":         &api.GetKeyboardFocus,
+		"GetPrimaryDisplay":        &api.GetPrimaryDisplay,
+		"GetDisplayForWindow":      &api.GetDisplayForWindow,
+		"GetDisplayName":           &api.GetDisplayName,
+		"GetDisplayBounds":         &api.GetDisplayBounds,
+		"GetDisplayContentScale":   &api.GetDisplayContentScale,
+		"GetCurrentDisplayMode":    &api.GetCurrentDisplayMode,
+		"StartTextInput":           &api.StartTextInput,
+		"StopTextInput":            &api.StopTextInput,
+		"SetTextInputArea":         &api.SetTextInputArea,
+		"GetClipboardText":         &api.GetClipboardText,
+		"SetClipboardText":         &api.SetClipboardText,
+		"CreateSystemCursor":       &api.CreateSystemCursor,
+		"SetCursor":                &api.SetCursor,
+		"ShowMessageBox":           &api.ShowMessageBox,
+		"ShowOpenFileDialog":       &api.ShowOpenFileDialog,
+		"ShowSaveFileDialog":       &api.ShowSaveFileDialog,
+		"ShowOpenFolderDialog":     &api.ShowOpenFolderDialog,
+		"CreateRenderer":           &api.CreateRenderer,
+		"DestroyRenderer":          &api.DestroyRenderer,
+		"GetRendererName":          &api.GetRendererName,
+		"SetRenderVSync":           &api.SetRenderVSync,
+		"SetRenderDrawColor":       &api.SetRenderDrawColor,
+		"SetRenderDrawBlendMode":   &api.SetRenderDrawBlendMode,
+		"RenderClear":              &api.RenderClear,
+		"SetRenderClipRect":        &api.SetRenderClipRect,
+		"RenderGeometry":           &api.RenderGeometry,
+		"RenderPresent":            &api.RenderPresent,
+		"SetRenderTarget":          &api.SetRenderTarget,
+		"RenderReadPixels":         &api.RenderReadPixels,
+		"ConvertSurface":           &api.ConvertSurface,
+		"DestroySurface":           &api.DestroySurface,
+		"CreateTexture":            &api.CreateTexture,
+		"UpdateTexture":            &api.UpdateTexture,
+		"SetTextureBlendMode":      &api.SetTextureBlendMode,
+		"SetTextureScaleMode":      &api.SetTextureScaleMode,
+		"ComposeCustomBlendMode":   &api.ComposeCustomBlendMode,
+		"GetSystemTheme":           &api.GetSystemTheme,
+		"DestroyTexture":           &api.DestroyTexture,
 	}
 }
 

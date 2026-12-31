@@ -197,6 +197,13 @@ type WindowOptions struct {
 	// BehindCurrentWindows opens the window without activating it. Otherwise it appears in front of the
 	// windows of other applications and gets the focus, but is not kept there.
 	BehindCurrentWindows bool
+	// ID identifies the application to the desktop, such as "com.example.notes". It may be empty.
+	// Only for the main window, like Icon.
+	ID string
+	// Icon returns the icon of the application in the given sizes, in pixels per side and in the
+	// way in which the system shows icons. It can be called from any goroutine and takes some time.
+	// nil means that the system knows the icon already.
+	Icon func(sizes ...int) []*image.NRGBA
 
 	// Modal blocks the parent window. Only for OpenWindow.
 	Modal bool
