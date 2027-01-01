@@ -14,6 +14,7 @@ Fixes for the inspector, and for extreme sizes in all applications. Existing cod
 - Extreme sizes do not end or freeze an application anymore, for example a text with `transform: scale(1e30)` in an animation that went wrong. `filter: blur()` with a huge radius does not use up the memory anymore.
 - Text with the separators U+2028 or U+2029, which some programs copy instead of line breaks, caused a panic when it was wrapped.
 - A negative `flex-basis`, `max-width`, `max-height` or padding does not give elements a negative size anymore.
+- With the inspector, closed windows and menus stayed in memory until the application ended.
 
 ## 0.12.0 (2027-01-01)
 

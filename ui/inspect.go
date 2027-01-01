@@ -417,31 +417,29 @@ func listProps(i *runtime.Instance, v reflect.Value, edits map[string]string, al
 	return out
 }
 
-// originals holds the functions of the application behind closures of the framework, by the address of the closure. An
-// address is used again after its closure is gone, but only closures that are registered here are looked up.
-var originals = map[uintptr]func(){}
-
 func addressOf(fn func(*PointerEvent)) uintptr { return **(**uintptr)(unsafe.Pointer(&fn)) }
 
-func closureOf(fn func(*PointerEvent)) uintptr {
-	return uintptr(*(*unsafe.Pointer)(unsafe.Pointer(&fn)))
-}
-
-// wrapper is the code of the closures that clicked makes.
 var (
-	wrapper uintptr
+	wrapper uintptr      // the code of the closures that remember makes
+	asking  PointerEvent // one that gets this tells what is behind it, in answer
+	answer  func()
 	guard   sync.Mutex // tests run several applications at the same time
 )
 
+// remember makes a closure that knows which function of the application is behind it. There is no table of them, since that
+// would keep everything that they use, which are whole windows, after these are closed.
 func remember(wrapped func(*PointerEvent), fn func()) func(*PointerEvent) {
+	known := func(e *PointerEvent) {
+		if e == &asking {
+			answer = fn
+			return
+		}
+		wrapped(e)
+	}
 	guard.Lock()
 	defer guard.Unlock()
-	wrapper = addressOf(wrapped)
-	if len(originals) > 20000 {
-		clear(originals) // those that are still in use come back when their component is evaluated again
-	}
-	originals[closureOf(wrapped)] = fn
-	return wrapped
+	wrapper = addressOf(known)
+	return known
 }
 
 func init() {
@@ -456,7 +454,9 @@ func init() {
 		guard.Lock()
 		defer guard.Unlock()
 		if addressOf(f) == wrapper {
-			if o := originals[closureOf(f)]; o != nil {
+			f(&asking)
+			o := answer
+			if answer = nil; o != nil {
 				return o
 			}
 		}
