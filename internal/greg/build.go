@@ -229,6 +229,9 @@ flags:
                   the folder of the program, or else the logo of GoReactGUI
   -id text        identifies the application, such as com.example.notes; it should never change
   -version text   up to three numbers; the default is 1.0.0
+  -installer      make an installer, too: a setup program for Windows, which needs the free
+                  program NSIS, or a .deb for Linux. There is none for macOS
+  -keep           with -installer: use the package that is there already, such as a signed one
   -o folder       where to put the result; the default is dist
   -tags list      for go build
   -ldflags text   additional ones for go build
@@ -247,9 +250,13 @@ func (c *cli) pack(args []string) error {
 	f.StringVar(&o.Output, "o", "", "")
 	f.StringVar(&o.Tags, "tags", "", "")
 	f.StringVar(&o.LDFlags, "ldflags", "", "")
+	installer, keep := f.Bool("installer", false, ""), f.Bool("keep", false, "")
 	rest, err := parse(f, args)
 	if err != nil {
 		return err
+	}
+	if *keep && !*installer {
+		return c.usagef("-keep is only for -installer.")
 	}
 	if len(rest) > 1 {
 		return c.usagef("Only one application can be packaged at a time.")
@@ -284,11 +291,20 @@ func (c *cli) pack(args []string) error {
 	folder := cmp.Or(o.Output, "dist")
 	for _, t := range outputs {
 		o.OS, o.Arch, o.Output = t.goos, t.arch, filepath.Join(folder, t.name)
-		result, err := packager.Build(o)
-		if err != nil {
-			return err
+		if !*keep {
+			result, err := packager.Build(o)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintln(c.out, result)
 		}
-		fmt.Fprintln(c.out, result)
+		if *installer && (o.OS != "darwin" || len(outputs) == 1) {
+			result, err := packager.Installer(o)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintln(c.out, result)
+		}
 	}
 	return nil
 }

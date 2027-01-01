@@ -5,6 +5,7 @@
 - [macOS](#macos)
 - [Windows](#windows)
 - [Linux](#linux)
+- [Installers](#installers)
 - [Options](#options)
 
 ## An icon
@@ -80,7 +81,7 @@ An application that is opened from the Finder starts in the folder `/`. Use abso
 ## Windows
 
 `Notes.exe` contains the icon, the name and the version, and opens no console. It is a single file that can be
-copied anywhere. The tool makes no installer and no shortcut in the start menu.
+copied anywhere. For an entry in the start menu, make an [installer](#installers).
 Windows warns about new programs from the internet; see [Signing your application](signing.md#windows).
 
 The tool does not combine its resources with those of a `.syso` file in your package, and stops if there is one.
@@ -105,6 +106,35 @@ there, `go run` shows a general symbol.
 If you make packages in another way, such as Flatpak, set `WindowOptions.ID` to the name of your `.desktop`
 file without its ending. Otherwise the desktop does not know which entry a window belongs to.
 
+## Installers
+
+Many people expect a setup program on Windows, and a package on Linux. Both are optional:
+
+```sh
+greg package -target windows,linux -installer
+```
+
+| | |
+| --- | --- |
+| `dist/windows/Notes Setup.exe` | installs for the current user, without the password of an administrator. It adds the start menu entry, and the application appears in the list of installed programs, where it can be removed |
+| `dist/linux/notes_1.0.0_amd64.deb` | for Debian, Ubuntu, Linux Mint and others: `sudo apt install ./notes_1.0.0_amd64.deb`, or a double click. For other systems, there is still `install.sh` |
+| macOS | has none. People drag the application into the folder *Applications*, so send `Notes.app` as a `.zip` |
+
+Someone who installs a newer version replaces the old one. The data of the application stays, also when it is removed.
+
+**For Windows, you need NSIS,** a free program that makes installers. It works on every system: `winget install NSIS.NSIS` on Windows, `brew install makensis` on macOS, `sudo apt install nsis` on Debian and Ubuntu. The `.deb` needs nothing.
+
+**To sign** the program inside, make the package first, [sign it](signing.md), and then make the installer from it. `-keep` uses the package that is there, instead of making a new one:
+
+```sh
+greg package -target windows
+signtool sign /a /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist/windows/Notes.exe
+greg package -target windows -installer -keep
+signtool sign /a /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "dist/windows/Notes Setup.exe"
+```
+
+If you need more, such as a license to accept or several languages, write a script of your own for NSIS, or use another tool such as Inno Setup or WiX. All of them can take the program from `dist`.
+
 ## Options
 
 | Option | |
@@ -115,6 +145,8 @@ file without its ending. Otherwise the desktop does not know which entry a windo
 | `-icon` | an image; by default `icon.png` next to the program, or else the logo of GoReactGUI |
 | `-target` | for which computers, such as `macos`, `macos-silicon`, `windows,linux` or `all`; see [the list](greg.md#building-and-packaging). By default for yours |
 | `-os`, `-arch` | the same in the words of Go: `darwin`, `windows` or `linux`, and `amd64`, `arm64` or `386` |
+| `-installer` | makes an [installer](#installers) as well |
+| `-keep` | with `-installer`: uses the package that is there already |
 | `-o` | the folder for the result; by default `dist`. With `-target`, there is a folder for each target inside |
 | `-tags`, `-ldflags` | for `go build` |
 

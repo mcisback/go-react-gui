@@ -154,6 +154,9 @@ flags:
                   the folder of the program, or else the logo of GoReactGUI
   -id text        identifies the application, such as com.example.notes; it should never change
   -version text   up to three numbers; the default is 1.0.0
+  -installer      make an installer, too: a setup program for Windows, which needs the free
+                  program NSIS, or a .deb for Linux. There is none for macOS
+  -keep           with -installer: use the package that is there already, such as a signed one
   -o folder       where to put the result; the default is dist
   -tags list      for go build
   -ldflags text   additional ones for go build

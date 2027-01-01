@@ -34,6 +34,10 @@ jobs:
         run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go build ./...
+      # A test installs a program with it, and removes it again.
+      - name: NSIS (Windows)
+        if: runner.os == 'Windows'
+        run: test -x "/c/Program Files (x86)/NSIS/makensis.exe" || choco install nsis -y --no-progress
       - run: go test ./...
       - name: greg installs gum
         env:
