@@ -187,6 +187,30 @@ type Clipboard interface {
 	WriteClipboard(string) error
 }
 
+// SystemMenu is implemented by a Host whose backend reports the SystemMenu capability: the system has a place for
+// menus outside of the window, as macOS does at the top of the screen.
+type SystemMenu interface {
+	// SetSystemMenu replaces the menus of the application. Each item at the top has Items. Those of
+	// the system, such as the one with "Quit", stay. Run is called on the UI thread.
+	SetSystemMenu([]MenuItem)
+}
+
+// MenuItem is a row of a system menu: something to choose, a submenu if it has Items, or a line.
+type MenuItem struct {
+	Label     string
+	Items     []MenuItem
+	Separator bool
+	Disabled  bool
+	Checked   bool
+	// Key is only shown, together with Mods. Pressing it must not call Run, since the application
+	// receives keys in the usual way.
+	Key Key
+	// Mods are held together with Key.
+	Mods Modifiers
+	// Run is called when the user chooses the item.
+	Run func()
+}
+
 // Capturer is implemented by a Host whose backend reports the OffscreenRender
 // capability. It is meant for tests and screenshots, not for normal drawing.
 type Capturer interface {
@@ -243,6 +267,7 @@ type Capabilities struct {
 	SystemAppearance   bool // Input.Appearance is reported
 	CustomShaders      bool
 	Clipboard          bool // the Host is a Clipboard
+	SystemMenu         bool // the Host is a SystemMenu
 	FileDrop           bool // files dropped by other applications are reported
 	TextComposition    bool // text input through input method editors
 	MaxTextureSize     int  // longest side of a texture in pixels; 0 means no limit

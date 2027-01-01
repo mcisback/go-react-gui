@@ -256,6 +256,36 @@ func (w Window) ShowMessage(m MessageDialog, done func(button int, err error)) {
 	d.ShowMessage(m, func(button int, err error) { v.Dispatch(func() { done(button, err) }) })
 }
 
+// SystemMenuItem is a row of a menu of the system; see Window.SetSystemMenu.
+type SystemMenuItem = backend.MenuItem
+
+// SetSystemMenu replaces the menus that the application has outside of its window, at the top of the screen of macOS.
+// Each item at the top has Items. Most applications should use widgets.SystemMenuBar instead. The error is ErrUnsupported if
+// the system has no such place.
+func (w Window) SetSystemMenu(items []SystemMenuItem) error {
+	v := w.handle.View()
+	if v == nil {
+		return errNotOpen
+	}
+	m, ok := v.Host().(backend.SystemMenu)
+	if !ok || !v.Capabilities().SystemMenu {
+		return ErrUnsupported
+	}
+	var wrap func([]SystemMenuItem) []SystemMenuItem
+	wrap = func(items []SystemMenuItem) []SystemMenuItem {
+		items = slices.Clone(items)
+		for i := range items {
+			items[i].Items = wrap(items[i].Items)
+			if run := items[i].Run; run != nil {
+				items[i].Run = func() { v.Dispatch(run) }
+			}
+		}
+		return items
+	}
+	m.SetSystemMenu(wrap(items))
+	return nil
+}
+
 // ShowFileDialog lets the user choose files or folders. done receives the paths, or
 // none if the user canceled. It runs on the UI thread. The error is ErrUnsupported
 // if the backend has no dialogs.

@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- **The menu bar of macOS:** `widgets.SystemMenuBar` shows menus at the top of the screen on a Mac, and as a `MenuBar` elsewhere. `MenuBar` stays as it is.
+
 ## 0.13.0 (2027-01-01)
 
 Text in all languages, color emoji, and reports of errors from your users. Existing code does not have to change.

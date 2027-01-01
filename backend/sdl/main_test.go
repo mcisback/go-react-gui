@@ -10,9 +10,15 @@ import (
 // The conformance suite needs a display and runs only if GOREACTGUI_GUI is set.
 var conformance []backendtest.Result
 
+// onMainThread are further checks that open a window, which has to happen there.
+var onMainThread []func()
+
 func TestMain(m *testing.M) {
 	if os.Getenv("GOREACTGUI_GUI") == "conformance" {
 		conformance = backendtest.Check(New())
+		for _, check := range onMainThread {
+			check()
+		}
 	}
 	os.Exit(m.Run())
 }

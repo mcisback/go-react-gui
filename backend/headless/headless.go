@@ -77,6 +77,8 @@ type Window struct {
 	// Messages and Files are the open dialogs. Call Done to answer one.
 	Messages []Message
 	Files    []Files
+	// Menu are the menus outside of the window. They are only used if Backend.Limit reports the capability.
+	Menu []backend.MenuItem
 	// Time is what animations see. It stands still unless it is changed.
 	Time time.Time
 	// Appearance is the color scheme of the simulated system.
@@ -118,6 +120,7 @@ var (
 	_ backend.WindowFinder = (*Window)(nil)
 	_ backend.Dialogs      = (*Window)(nil)
 	_ backend.TextInput    = (*Window)(nil)
+	_ backend.SystemMenu   = (*Window)(nil)
 )
 
 // Open starts an application and shows its first frame. Most tests should use
@@ -514,3 +517,6 @@ func (w *Window) ShowFileDialog(f backend.FileDialog, done func([]string, error)
 
 // SetTextInput implements backend.TextInput.
 func (w *Window) SetTextInput(active bool, area geom.Rect) { w.TextInput, w.TextArea = active, area }
+
+// SetSystemMenu implements backend.SystemMenu.
+func (w *Window) SetSystemMenu(items []backend.MenuItem) { w.Menu = items }

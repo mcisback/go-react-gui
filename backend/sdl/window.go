@@ -78,6 +78,7 @@ var (
 	_ backend.Dialogs      = (*window)(nil)
 	_ backend.Clipboard    = (*window)(nil)
 	_ backend.TextInput    = (*window)(nil)
+	_ backend.SystemMenu   = (*window)(nil)
 	_ backend.Capturer     = (*window)(nil)
 )
 

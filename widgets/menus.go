@@ -1,6 +1,7 @@
 package widgets
 
 import (
+	"fmt"
 	"runtime"
 	"slices"
 	"strings"
@@ -283,6 +284,58 @@ func menuBar(ctx ui.Context, items []MenuItem) ui.Node {
 		}, ui.Text(m.Label), panel))
 	}
 	return ui.BoxWithProps(ui.BoxProps{Name: "menubar", Composite: true}, out...)
+}
+
+// SystemMenuBar shows the menus where the system has them: on macOS at the top of the screen, next to the menus with "Quit"
+// and "Window", and elsewhere as a MenuBar. Use it once, in the main window. The shortcuts are only shown, as in other menus;
+// Shortcuts makes them work.
+func SystemMenuBar(items []MenuItem) ui.Node { return ui.ComponentWithProps(systemMenuBar, items) }
+
+func systemMenuBar(ctx ui.Context, items []MenuItem) ui.Node {
+	window := ui.UseWindow(ctx)
+	// The menu is only made again if it looks different. What its items do can change each time.
+	latest := ui.UseRef(ctx, "run", []func(){})
+	var runs []func()
+	looks := ""
+	var convert func(items []MenuItem) []ui.SystemMenuItem
+	convert = func(items []MenuItem) (out []ui.SystemMenuItem) {
+		for _, m := range items {
+			s := ui.SystemMenuItem{Label: m.Label, Separator: m.Separator, Disabled: m.Disabled, Checked: m.Checked, Key: m.Shortcut.Key}
+			for mod, on := range map[ui.Modifiers]bool{ui.ModMeta: m.Shortcut.Primary, ui.ModShift: m.Shortcut.Shift, ui.ModAlt: m.Shortcut.Alt} {
+				if on {
+					s.Mods |= mod
+				}
+			}
+			i := len(runs)
+			runs = append(runs, m.Run)
+			s.Run = func() { call("Run", latest.Current[i]) }
+			looks += fmt.Sprintf("%q %v %v %v %v %v(", m.Label, m.Separator, m.Disabled, m.Checked, s.Key, s.Mods)
+			s.Items = convert(m.Items)
+			looks += ")"
+			out = append(out, s)
+		}
+		return out
+	}
+	menu := convert(items)
+	latest.Current = runs
+	native := window.Capabilities().SystemMenu
+	ui.UseEffect(ctx, "menu", func() func() {
+		if native {
+			window.SetSystemMenu(menu)
+		}
+		return nil
+	}, ui.On(native, looks))
+	ui.UseEffect(ctx, "remove", func() func() {
+		return func() {
+			if native {
+				window.SetSystemMenu(nil)
+			}
+		}
+	}, ui.On(native))
+	if native {
+		return nil
+	}
+	return MenuBar(items)
 }
 
 // Shortcuts runs commands when their shortcuts are pressed anywhere in the window, unless

@@ -83,6 +83,7 @@ Window drives an application and records its output.
 | `Windows` | [`[]*Window`](#window) | Windows are the other windows and popups that were opened from this one and are still open. |
 | `Messages` | [`[]Message`](#message) | Messages and Files are the open dialogs. Call Done to answer one. |
 | `Files` | [`[]Files`](#files) | The file dialogs that are open. |
+| `Menu` | `[]backend.MenuItem` | Menu are the menus outside of the window. They are only used if Backend.Limit reports the capability. |
 | `Time` | `time.Time` | Time is what animations see. It stands still unless it is changed. |
 | `Appearance` | `backend.Appearance` | Appearance is the color scheme of the simulated system. |
 | `TextInput` | `bool` | TextInput reports whether text is expected. |
@@ -119,6 +120,7 @@ Window drives an application and records its output.
 | `SetFullscreen(on bool)` | SetFullscreen implements backend.Window. |
 | `SetPosition(x, y int)` | SetPosition implements backend.Window. |
 | `SetSize(width, height int)` | SetSize implements backend.Window. |
+| `SetSystemMenu(items []backend.MenuItem)` | SetSystemMenu implements backend.SystemMenu. |
 | `SetTextInput(active bool, area geom.Rect)` | SetTextInput implements backend.TextInput. |
 | `SetTitle(s string)` | SetTitle implements backend.Window. |
 | `ShowFileDialog(f backend.FileDialog, done func([]string, error))` | ShowFileDialog implements backend.Dialogs. |

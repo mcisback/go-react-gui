@@ -1,7 +1,7 @@
 # Menus and commands
 
 - [Commands](#commands): describe once, use everywhere
-- [Shortcuts](#shortcuts) · [MenuBar](#menubar) · [Toolbar](#toolbar) · [StatusBar](#statusbar)
+- [Shortcuts](#shortcuts) · [MenuBar](#menubar) · [SystemMenuBar](#systemmenubar) · [Toolbar](#toolbar) · [StatusBar](#statusbar)
 - [ContextMenu](#contextmenu) · [Menu](#menu) · [CommandPalette](#commandpalette)
 
 <!-- given: func save() {} -->
@@ -94,8 +94,24 @@ For keys without commands, see [Input and focus](../input.md#shortcuts).
 
 ## MenuBar
 
-The menu at the top. It is part of the window on all systems; the menu bar of macOS at the top of the screen is not supported yet. The arrow
-keys go through the menus.
+The menu at the top. It is part of the window on all systems. The arrow keys go through the menus.
+
+## SystemMenuBar
+
+On macOS, people look for menus at the top of the screen. `SystemMenuBar` takes the same items as `MenuBar`, and puts them there. On Windows and Linux, and with the Ebitengine backend, it is a `MenuBar` in the window.
+
+```go
+bar := widgets.SystemMenuBar([]widgets.MenuItem{
+	{Command: widgets.Command{Label: "File"}, Items: widgets.Items(
+		widgets.Command{Label: "Save", Shortcut: widgets.Shortcut{Key: ui.KeyS, Primary: true}, Run: save},
+	)},
+})
+```
+
+Use it once, in the main window. macOS adds the menu with the name of the application, with *Hide* and *Quit*, and the one for windows, so leave these out. Icons are not shown there. As in all menus, the keys are only *shown*: put [`Shortcuts`](#shortcuts) around
+the application to make them work.
+
+In tests, `headless.Window.Menu` contains the items if `headless.Backend.Limit` has the capability `SystemMenu`.
 
 ## Toolbar
 

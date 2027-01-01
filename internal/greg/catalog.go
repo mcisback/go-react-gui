@@ -220,6 +220,12 @@ var catalog = []*widget{
 	{Command: widgets.Command{Label: "File"}, Items: widgets.Items(item("New"), item("Open"), item("Save"))},
 	{Command: widgets.Command{Label: "Edit"}, Items: widgets.Items(item("Undo"), item("Redo"))},
 })`},
+	{name: "SystemMenuBar", pkg: "widgets", group: "Menus and commands", page: "menus.md#systemmenubar", about: "the menus at the top of the screen on macOS, and of the window elsewhere", words: "system menu,mac menu,native menu,macos menu bar",
+		events: []event{{"Select", "func(string)", "when an entry is chosen; receives its label"}}, setup: menuItems,
+		code: `widgets.SystemMenuBar([]widgets.MenuItem{
+	{Command: widgets.Command{Label: "File"}, Items: widgets.Items(item("New"), item("Open"), item("Save"))},
+	{Command: widgets.Command{Label: "Edit"}, Items: widgets.Items(item("Undo"), item("Redo"))},
+})`},
 	{name: "Toolbar", pkg: "widgets", group: "Menus and commands", page: "menus.md#toolbar", about: "commands as buttons with icons", words: "toolbar,tool bar,tools,actions,bar",
 		events: []event{{"Select", "func(string)", "on a click on a button; receives its label"}},
 		setup:  "item := func(label string, icon *icons.Icon) widgets.Command {\n\treturn widgets.Command{Label: label, Icon: icon, Run: func() { {{call \"Select\" \"label\"}} }}\n}\n",

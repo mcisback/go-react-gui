@@ -33,7 +33,7 @@ go run github.com/mcisback/go-react-gui/examples/gallery@latest
 | [Dates and times](dates.md) | `DatePicker`, `Calendar`, `TimeInput` |
 | [Forms](forms.md) | `UseForm`, `FormField` |
 | [Navigation](navigation.md) | `NavList`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps` |
-| [Menus and commands](menus.md) | `Shortcuts`, `MenuBar`, `Toolbar`, `StatusBar`, `ContextMenu`, `Menu`, `CommandPalette` |
+| [Menus and commands](menus.md) | `Shortcuts`, `MenuBar`, `SystemMenuBar`, `Toolbar`, `StatusBar`, `ContextMenu`, `Menu`, `CommandPalette` |
 | [Dialogs, messages and popups](overlays.md) | `Dialog`, `ConfirmDialog`, `Drawer`, `Toaster`, `UseToasts`, `Tooltip`, `HoverCard`, `Popover`, `Popup`, `SubWindow` |
 | [Feedback](feedback.md) | `Alert`, `Badge`, `Chip`, `EmptyState`, `ProgressBar`, `CircularProgress`, `Spinner`, `Skeleton`, `SkeletonText`, `Sparkline` |
 | [Lists, trees and tables](collections.md) | `List`, `Tree`, `DataGrid`, `ColumnMenu`, `Sortable` |

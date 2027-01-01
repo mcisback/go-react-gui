@@ -886,7 +886,7 @@ Not implemented yet:
   [planned](docs/widgets/README.md#planned).
 - Accessibility: neither backend offers anything. It needs UI Automation on Windows,
   NSAccessibility on macOS and AT-SPI on Linux. There is [a plan](docs/accessibility-design.md).
-- Native menu bars and system tray icons.
+- System tray icons.
 - Baseline alignment, and grids with columns of different width.
 - Radial gradients and text shadows. The system's settings for reduced motion and high contrast
   are not read; applications can set them.

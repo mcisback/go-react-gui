@@ -59,6 +59,7 @@ func (b *Backend) Capabilities() backend.Capabilities {
 		SystemAppearance:   true,
 		Clipboard:          true,
 		FileDrop:           true,
+		SystemMenu:         systemMenu,
 		MaxTextureSize:     maxTextureSize,
 	}
 }

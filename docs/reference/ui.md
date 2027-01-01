@@ -14,7 +14,7 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`OpenErrorReports`](#openerrorreports) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`SystemFonts`](#systemfonts) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
 
-**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`ComposeEvent`](#composeevent) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`ErrorReport`](#errorreport) · [`ErrorReports`](#errorreports) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
+**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`ComposeEvent`](#composeevent) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`ErrorReport`](#errorreport) · [`ErrorReports`](#errorreports) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`SystemMenuItem`](#systemmenuitem) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
 ## Components
 
@@ -1130,6 +1130,7 @@ Capabilities describes what the backend supports.
 | `SystemAppearance` | `bool` | Input.Appearance is reported |
 | `CustomShaders` | `bool` | Reserved. No backend reports it yet. |
 | `Clipboard` | `bool` | The Host is a Clipboard |
+| `SystemMenu` | `bool` | The Host is a SystemMenu |
 | `FileDrop` | `bool` | Files dropped by other applications are reported |
 | `TextComposition` | `bool` | Text input through input method editors |
 | `MaxTextureSize` | `int` | Longest side of a texture in pixels; 0 means no limit |
@@ -1786,6 +1787,21 @@ Stylesheet is a compiled SCSS or CSS file. See docs/styling.md.
 | `Media` | `[]Media` | Referred to by the rules |
 | `Keyframes` | `[]Keyframes` | The animations. |
 
+### SystemMenuItem
+
+SystemMenuItem is a row of a menu of the system; see Window.SetSystemMenu.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Label` | `string` | The text that names it. |
+| `Items` | `[]MenuItem` | The entries of a submenu. |
+| `Separator` | `bool` | A line instead of an entry. `widgets.Separator` is one. |
+| `Disabled` | `bool` | Ignores the user, and looks like it. |
+| `Checked` | `bool` | Whether it is on. The control only changes if the application passes the new value. |
+| `Key` | [`Key`](#key) | Key is only shown, together with Mods. Pressing it must not call Run, since the application receives keys in the usual way. |
+| `Mods` | [`Modifiers`](#modifiers) | Mods are held together with Key. |
+| `Run` | `func()` | Run is called when the user chooses the item. |
+
 ### TextEvent
 
 TextEvent describes entered text, for which KeyEvent is not suited because it does not know about keyboard layouts.
@@ -1946,6 +1962,7 @@ Window controls a window. Its methods must be called on the UI thread, and not w
 | `SetFullscreen(on bool)` | SetFullscreen turns fullscreen mode on or off. |
 | `SetPosition(x, y int)` | SetPosition moves the window. It has no effect on Wayland. |
 | `SetSize(width, height int)` | SetSize changes the size of the content. |
+| `SetSystemMenu(items []SystemMenuItem) error` | SetSystemMenu replaces the menus that the application has outside of its window, at the top of the screen of macOS. Each item at the top has Items. Most applications should use widgets.SystemMenuBar instead. The error is ErrUnsupported if the system has no such place. |
 | `SetTitle(title string)` | SetTitle changes the title. |
 | `ShowFileDialog(f FileDialog, done func(paths []string, err error))` | ShowFileDialog lets the user choose files or folders. done receives the paths, or none if the user canceled. It runs on the UI thread. The error is ErrUnsupported if the backend has no dialogs. |
 | `ShowMessage(m MessageDialog, done func(button int, err error))` | ShowMessage shows a message box. done, which may be nil, receives the index of the chosen button, or -1 if the box was closed in another way. It runs on the UI thread. The error is ErrUnsupported if the backend has no dialogs. |
