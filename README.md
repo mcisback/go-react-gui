@@ -255,7 +255,7 @@ Clone the repository and start one. Always run the folder, not a single file.
 | `go run ./examples/counter` | State, reusable components, themes |
 | `go run ./examples/lifecycle` | Effects, goroutines, keyed lists, contained errors |
 | `go run ./examples/input` | Keyboard, wheel, clipboard, window functions |
-| `go run ./examples/windows` | Menus, several windows, dialogs |
+| `go run ./examples/windows` | Menus, also at the top of the screen on macOS, several windows, dialogs, running only once |
 
 `tasks`, `budget`, `gallery`, `showcase` and `input` accept `-backend ebitengine`. All but the last also accept
 `-theme "Windows 11"` and `-mode dark`.

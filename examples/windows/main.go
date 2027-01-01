@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/mcisback/go-react-gui/ui"
+	"github.com/mcisback/go-react-gui/widgets"
 )
 
 type MenuItem struct {
@@ -137,7 +138,14 @@ func App(ctx ui.Context) ui.Node {
 		))))
 	}
 
-	return ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 16, Align: ui.AlignStart},
+	// On macOS, this menu is at the top of the screen, and elsewhere in the window.
+	commands := []widgets.Command{
+		{Label: "Add one", Shortcut: widgets.Shortcut{Key: ui.KeyU, Primary: true}, Run: func() { count.Set(count.Get() + 1) }},
+		{Label: "Back to zero", Disabled: count.Get() == 0, Run: func() { count.Set(0) }},
+		{Label: "Inspector", Shortcut: widgets.Shortcut{Key: ui.KeyI, Primary: true}, Checked: inspector.Get(), Run: func() { inspector.Set(!inspector.Get()) }},
+	}
+	content := ui.ColumnWithProps(ui.StackProps{Gap: 16, Padding: 16, Align: ui.AlignStart},
+		widgets.SystemMenuBar([]widgets.MenuItem{{Command: widgets.Command{Label: "Count"}, Items: widgets.Items(commands...)}}),
 		ui.ComponentWithProps(Menu, MenuProps{
 			Label: "File",
 			Items: []MenuItem{
@@ -189,10 +197,14 @@ func App(ctx ui.Context) ui.Node {
 		ui.Text(status.Get()),
 		ui.Fragment(windows...),
 	)
+	return widgets.Shortcuts(commands, content)
 }
 
 func main() {
-	err := ui.Run(ui.WindowOptions{Title: "Windows", Width: 420, Height: 220}, App)
+	err := ui.Run(ui.WindowOptions{
+		Title: "Windows", Width: 420, Height: 260, ID: "com.example.goreactgui.windows",
+		OnStartedAgain: func([]string) {}, // the window comes to the front instead of a second one
+	}, App)
 	if err != nil {
 		log.Fatal(err)
 	}

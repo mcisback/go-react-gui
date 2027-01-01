@@ -49,6 +49,8 @@ Leave the terminal visible. If something fails inside, the message appears there
 
 **Dialogs and several windows** (`windows`)
 
+- [ ] On macOS: the menu *Count* is at the top of the screen. Choose *Add one* there, and press Cmd+U and Cmd+I. Each does it exactly once.
+- [ ] Start the application a second time while it is minimized. The first window comes back, and there is no second one.
 - [ ] Open the dialogs for files and messages, and cancel them.
 - [ ] Open several windows, and close them in another order.
 - [ ] Close the application with the button of the window, and with the shortcut of the system.
