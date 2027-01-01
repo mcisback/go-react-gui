@@ -79,7 +79,7 @@ func (n *Node) lines(st *scratch, c Constraint) ([]geom.Rect, geom.Size) {
 			} else {
 				cc, lim := n.childConstraint(ch, Constraint{W: c.W, H: inf}, knownW, inf)
 				if b, ok := ch.Style.basis(true).resolve(knownW); ok {
-					w = clamp(b, lim.minW, lim.maxW)
+					w = clamp(max(0, b), lim.minW, lim.maxW)
 				} else {
 					w = clamp(ch.measure(st, cc).W, lim.minW, lim.maxW)
 				}

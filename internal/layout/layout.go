@@ -256,8 +256,8 @@ func (n *Node) measure(st *scratch, c Constraint) geom.Size {
 	case len(n.Children) > 0:
 		s = n.contentSize(st, inner)
 	}
-	s.W += in.W
-	s.H += in.H
+	s.W = max(0, s.W+in.W) // padding can be negative
+	s.H = max(0, s.H+in.H)
 	if c.ExactW {
 		s.W = c.W
 	} else {
@@ -342,6 +342,7 @@ func limits(lo, hi Dimension, parent float64) (float64, float64) {
 	if !ok {
 		h = inf
 	}
+	l = max(0, l)
 	return l, max(l, h) // as in CSS, the minimum wins
 }
 
@@ -375,7 +376,7 @@ func (n *Node) flex(st *scratch, c Constraint) []item {
 		}
 		knownMain, _ := split(row, geom.Size{W: knownW, H: knownH})
 		if b, ok := ch.Style.basis(row).resolve(knownMain); ok {
-			it.basis = b
+			it.basis = max(0, b)
 		} else {
 			it.basis, _ = split(row, ch.measure(st, cc))
 		}
