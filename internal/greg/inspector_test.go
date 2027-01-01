@@ -63,7 +63,7 @@ func main() {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, trace := range []string{"react-gui/inspector", "inspectorlook", "InspectorApplication", "PaintHighlight", "InspectAt", "Point at something", "engine.(*Inspection)"} {
+		for _, trace := range []string{"react-gui/inspector", "inspectorlook", "InspectorApplication", "PaintHighlight", "InspectAt", "Point at something", "engine.(*Inspection)", "EditRule", "propEdits", "EditedDecl", "Copy as CSS"} {
 			if bytes.Contains(data, []byte(trace)) {
 				t.Errorf("%s: the application contains %q", name, trace)
 			}

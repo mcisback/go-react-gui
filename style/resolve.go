@@ -261,7 +261,7 @@ func (t *Theme) Root(w Window) *Computed {
 	c := &Computed{Opacity: 1, Text: Text{Color: Color{A: 255}, Size: 14, LineHeight: 1.45, Align: layout.AlignStart}}
 	c.tokens = &tokens{values: values}
 	for _, f := range list {
-		for _, d := range f.rule.Decls {
+		for _, d := range t.edits.decls(f.rule) {
 			if d.Token != "" {
 				values[d.Token] = d.Value
 			}
@@ -271,8 +271,9 @@ func (t *Theme) Root(w Window) *Computed {
 		values[name] = v
 	}
 	c.deriveShades(explicit)
+	t.edits.tokens(c)
 	for _, f := range list {
-		for _, d := range f.rule.Decls {
+		for _, d := range t.edits.decls(f.rule) {
 			if d.Token == "" {
 				c.apply(d.Prop, d.Value, c, t.warn)
 			}
@@ -303,7 +304,7 @@ func (t *Theme) Compute(e *Element, w Window, parent *Computed) (c *Computed, ow
 		if t.holds(c.media, w) && c.selector.matches(e, e.scopeAt(c.depth)) {
 			matched = append(matched, c.entry)
 			hash = (hash ^ uint64(uintptr(unsafe.Pointer(c.entry)))) * 1099511628211
-			hasTokens = hasTokens || slices.ContainsFunc(c.rule.Decls, func(d Decl) bool { return d.Token != "" })
+			hasTokens = hasTokens || slices.ContainsFunc(t.edits.decls(c.rule), func(d Decl) bool { return d.Token != "" })
 		}
 	}
 	name := e.Name
@@ -322,7 +323,7 @@ func (t *Theme) Compute(e *Element, w Window, parent *Computed) (c *Computed, ow
 	if hasTokens {
 		c.tokens = &tokens{values: map[string]Value{}, parent: parent.tokens}
 		for _, en := range matched {
-			for _, d := range en.rule.Decls {
+			for _, d := range t.edits.decls(en.rule) {
 				if d.Token != "" {
 					c.tokens.values[d.Token] = d.Value
 				}
@@ -332,7 +333,7 @@ func (t *Theme) Compute(e *Element, w Window, parent *Computed) (c *Computed, ow
 	// Other properties can depend on the font size and the text color.
 	for _, first := range []bool{true, false} {
 		for _, en := range matched {
-			for _, d := range en.rule.Decls {
+			for _, d := range t.edits.decls(en.rule) {
 				if d.Token == "" && (d.Prop == FontSize || d.Prop == TextColor) == first {
 					c.apply(d.Prop, d.Value, parent, t.warn)
 				}

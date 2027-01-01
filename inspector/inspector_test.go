@@ -16,6 +16,8 @@ import (
 	"github.com/mcisback/go-react-gui/widgets"
 )
 
+func init() { interval = 4 * time.Millisecond } // the tests do not have to wait
+
 type counterProps struct {
 	Title    string
 	Password string
@@ -71,7 +73,7 @@ func run(t *testing.T, test func(w, in *headless.Window)) {
 
 // settle waits until the list follows the application.
 func settle(w *headless.Window) {
-	time.Sleep(interval + 30*time.Millisecond)
+	time.Sleep(interval + 2*time.Millisecond)
 	for range 3 {
 		w.Advance(300 * time.Millisecond)
 		for _, o := range w.Windows {
@@ -129,7 +131,7 @@ func TestPointAndClick(t *testing.T) {
 			t.Error("the click reached the application")
 		}
 		s := content(in)
-		for _, want := range []string{"#save", "Box", "margin", "border", "padding", "Title", "A title", "state count 3", "OnClick", "inspector.save", "inspector_test.go:", "button.primary", "background-color", "var(--primary)"} {
+		for _, want := range []string{"#save", "Box", "margin", "border", "padding", "Title", "A title", "state count box 3", "OnClick", "inspector.save", "inspector_test.go:", "button.primary", "background-color", "var(--primary)"} {
 			if !strings.Contains(s, want) {
 				t.Errorf("the details do not contain %q:\n%s", want, s)
 			}
@@ -143,7 +145,7 @@ func TestPointAndClick(t *testing.T) {
 		label := w.Find("Password")
 		w.ClickAt(label.X+20, label.Y+label.H+16)
 		settle(w)
-		if s := content(in); !strings.Contains(s, "ui.textField") || !strings.Contains(s, "Password true") || strings.Contains(s, "::part(viewport)") {
+		if s := content(in); !strings.Contains(s, "ui.textField") || !strings.Contains(s, "Password checkbox true") || strings.Contains(s, "::part(viewport)") {
 			t.Errorf("a click on a field: %s", s)
 		}
 		// Margins of a container.
@@ -187,7 +189,7 @@ func TestUsingTheApplication(t *testing.T) {
 		settle(w)
 		w.Click("More")
 		settle(w)
-		if s := content(in); !strings.Contains(s, "state count 4") || !strings.Contains(s, "evaluated 2 ×") {
+		if s := content(in); !strings.Contains(s, "state count box 4") || !strings.Contains(s, "evaluated 2 ×") {
 			t.Errorf("the state did not change: %s", s)
 		}
 	})

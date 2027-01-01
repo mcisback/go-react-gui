@@ -164,7 +164,7 @@ func (s *Scene) applyStyles(n *Node, parent *style.Computed, theme *style.Theme,
 		}
 		var c *style.Computed
 		c, n.own, n.styling.inner = theme.Compute(&n.el, s.window, parent)
-		look := n.withExplicit(c, parent)
+		look := s.host.edits.apply(n, n.withExplicit(c, parent), c, parent)
 		if boundary && !look.ColorSet {
 			// Text takes its color from the box around it when it is painted, but
 			// that box has another theme.

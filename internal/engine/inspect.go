@@ -75,6 +75,15 @@ func (i *Inspection) Visible(n *scene.Node) bool {
 	return v != nil && !n.Title().Hidden && !n.Bounds().Intersect(geom.Rect{W: v.w, H: v.h}).Empty()
 }
 
+// Wake draws all windows again after a change.
+func (i *Inspection) Wake() {
+	for _, v := range append([]*View{i.engine.main}, i.engine.views...) {
+		if v.native && v.host != nil {
+			v.host.Wake()
+		}
+	}
+}
+
 // Detach ends the inspection.
 func (i *Inspection) Detach() {
 	i.Pick(false)

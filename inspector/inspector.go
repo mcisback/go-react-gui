@@ -37,7 +37,7 @@ import (
 func init() { engine.Attach = attach }
 
 // interval is how often the list follows an application that changes all the time.
-const interval = 120 * time.Millisecond
+var interval = 120 * time.Millisecond
 
 // model is what the window shows. It is only used on the UI thread, which both applications share.
 type model struct {
@@ -57,6 +57,9 @@ type model struct {
 	waiting    bool
 	signature  uint64
 	persistent store
+
+	edits changes
+	edit  *editing // nil unless the user is typing
 }
 
 // development reports whether the application was started by greg or by "go run", or is a test. A program that was built
@@ -73,7 +76,7 @@ func attach(app *engine.Inspection) engine.Inspector {
 	if !development() {
 		return nil
 	}
-	m := &model{app: app, closed: map[*runtime.Instance]bool{}, picking: true}
+	m := &model{app: app, closed: map[*runtime.Instance]bool{}, picking: true, edits: newChanges()}
 	m.persistent.path = os.Getenv(Variable)
 	m.persistent.load()
 	s := &m.persistent.saved
@@ -154,6 +157,9 @@ func (m *model) choose(i *runtime.Instance, reveal bool) {
 	if i == nil {
 		return
 	}
+	if m.selected != i {
+		m.edit = nil
+	}
 	m.selected, m.reveal = i, reveal
 	if reveal {
 		for p := i.Parent(); p != nil; p = p.Parent() {
@@ -216,7 +222,7 @@ func (m *model) listed(i *runtime.Instance) bool {
 		return own || m.inside
 	}
 	n, is := i.HostNode().(*scene.Node)
-	return is && (m.inside || !n.Transparent() && n.InField() == nil)
+	return is && (m.inside || !n.Transparent() && n.InControl() == nil)
 }
 
 // rows lists what is visible, or matches the search together with everything around it.

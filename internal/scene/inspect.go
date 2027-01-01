@@ -22,6 +22,55 @@ import (
 // This file gives the inspector access to elements, and draws what it shows in the window of the application. See
 // package inspector.
 
+// edits are what the inspector changes for single elements while the application runs.
+type edits struct{ nodes map[*Node][]style.EditedDecl }
+
+func (e *edits) apply(n *Node, look, plain, parent *style.Computed) *style.Computed {
+	if list := e.nodes[n]; list != nil {
+		return look.With(list, plain, parent)
+	}
+	return look
+}
+
+func (e *edits) forget(n *Node) { delete(e.nodes, n) }
+
+// Theme returns the theme of the element.
+func (n *Node) Theme() *style.Theme {
+	if n.ctx == nil {
+		return nil
+	}
+	return n.ctx.Theme
+}
+
+// Element returns what stylesheets know about the element.
+func (n *Node) Element() *style.Element { return &n.el }
+
+// Edits returns what the inspector has changed for this element.
+func (n *Node) Edits() []style.EditedDecl {
+	if s := n.Scene(); s != nil {
+		return slices.Clone(s.host.edits.nodes[n])
+	}
+	return nil
+}
+
+// Edit changes declarations for this element only. They win over everything else. nil ends that.
+func (n *Node) Edit(list []style.EditedDecl) {
+	s := n.Scene()
+	if s == nil {
+		return
+	}
+	if len(list) == 0 {
+		delete(s.host.edits.nodes, n)
+	} else {
+		if s.host.edits.nodes == nil {
+			s.host.edits.nodes = map[*Node][]style.EditedDecl{}
+		}
+		s.host.edits.nodes[n] = list
+	}
+	n.restyle()
+	s.paintDirty = true
+}
+
 // Inspected describes an element for the inspector.
 type Inspected struct {
 	Kind    string // box, text, image, window or popup
@@ -38,7 +87,8 @@ type Inspected struct {
 
 	Computed []Property
 	Rules    []style.MatchedRule
-	Go       []Property // what the code says, which has priority over stylesheets
+	Own      []style.MatchedDecl // what the code says, which has priority over stylesheets, and what the inspector adds
+	Tokens   []style.TokenInfo
 	Handlers []Handler
 }
 
@@ -115,13 +165,21 @@ func (n *Node) Transparent() bool { return n.transparent() }
 // Parent returns the element around this one, also if that is in another window.
 func (n *Node) Parent() *Node { return n.parent }
 
-// InField returns the input or text area that the node is a part of, or nil. It consists of several elements that only
-// matter to the framework.
-func (n *Node) InField() *Node {
+// InControl returns the input, checkbox or similar control that the node is a part of, or nil. These consist of several
+// elements that only matter to the framework.
+func (n *Node) InControl() *Node {
+	part := n.el.Part != ""
 	for p := n.parent; p != nil; p = p.parent {
 		if editable(p) {
 			return p
 		}
+		switch p.el.Name {
+		case "checkbox", "radio", "switch", "slider", "progress", "rating", "ring", "spinner":
+			if part { // the label is not
+				return p
+			}
+		}
+		part = part || p.el.Part != ""
 	}
 	return nil
 }
@@ -129,7 +187,7 @@ func (n *Node) InField() *Node {
 // Control returns what people mean when they point at a node: the button around a caption, the field around its text, or
 // the node itself.
 func (n *Node) Control() *Node {
-	if f := n.InField(); f != nil && (n.box == nil || !n.box.Focusable) {
+	if f := n.InControl(); f != nil && (n.box == nil || !n.box.Focusable) {
 		return f
 	}
 	if n.text == nil || n.el.ID != "" || len(n.el.Classes) > 0 || n.el.Part != "" {
@@ -153,34 +211,60 @@ func (n *Node) Inspect() Inspected {
 	if n.portal != nil {
 		return d
 	}
+	var own []Property
 	if n.box != nil {
 		d.Focusable = focusable(n)
-		d.Go = goStyle(&n.box.Layout, &n.box.Paint)
+		own = goStyle(&n.box.Layout, &n.box.Paint)
 		d.Handlers = handlers(n.box)
 		if n.text == nil && n.box.Focusable {
 			d.Text = caption(n)
 		}
 	} else if n.image != nil {
-		d.Go = goStyle(&n.image.Layout, &Paint{})
+		own = goStyle(&n.image.Layout, &Paint{})
 	} else if n.text != nil {
-		d.Go = goText(n.text)
+		own = goText(n.text)
 	}
 	if n.shown != nil {
 		d.Computed = computed(n.shown)
 		if n.ctx != nil && n.ctx.Theme != nil {
 			if s := n.Scene(); s != nil {
 				d.Rules = n.ctx.Theme.Inspect(&n.el, s.window, n.shown)
+				d.Tokens = n.ctx.Theme.Tokens(s.window, d.Rules)
 			}
 		}
+		d.Own = n.declsInCode(own)
 	}
 	// What the code says wins over every rule.
 	for i := range d.Rules {
 		for j := range d.Rules[i].Decls {
 			x := &d.Rules[i].Decls[j]
-			x.Overridden = x.Overridden || slices.ContainsFunc(d.Go, func(p Property) bool { return p.Name == x.Name })
+			x.Overridden = x.Overridden || slices.ContainsFunc(d.Own, func(p style.MatchedDecl) bool { return p.Name == x.Name && !p.Off })
 		}
 	}
 	return d
+}
+
+// declsInCode merges what the code says with the changes of the inspector.
+func (n *Node) declsInCode(code []Property) (out []style.MatchedDecl) {
+	edits := n.Edits()
+	for _, p := range code {
+		x := style.MatchedDecl{Name: p.Name, Value: p.Value, Color: p.Color}
+		for _, e := range edits {
+			if !e.Added && e.Prop.String() == p.Name {
+				x = n.shown.Describe(e)
+				if e.Text() == p.Value {
+					x.Before = ""
+				}
+			}
+		}
+		out = append(out, x)
+	}
+	for _, e := range edits {
+		if e.Added {
+			out = append(out, n.shown.Describe(e))
+		}
+	}
+	return out
 }
 
 func num(v float64) string { return strconv.FormatFloat(math.Round(v*100)/100, 'f', -1, 64) }
@@ -256,7 +340,10 @@ func (l *list) layout(s *layout.Style, all bool) {
 	l.edges("margin", s.Margin)
 	l.edges("padding", s.Padding)
 	l.add(s.Border != 0, "border-width", px(s.Border))
-	l.edges("border-side", s.Sides)
+	l.add(s.Sides.Top != 0, "border-top-width", px(s.Sides.Top))
+	l.add(s.Sides.Right != 0, "border-right-width", px(s.Sides.Right))
+	l.add(s.Sides.Bottom != 0, "border-bottom-width", px(s.Sides.Bottom))
+	l.add(s.Sides.Left != 0, "border-left-width", px(s.Sides.Left))
 }
 
 // goStyle lists what the properties of an element in Go set.
@@ -264,12 +351,19 @@ func goStyle(s *layout.Style, p *Paint) []Property {
 	var l list
 	l.layout(s, false)
 	l.color(p.Background.IsSet(), "background-color", p.Background)
-	l.add(p.Gradient != (Gradient{}), "background-image", "linear-gradient")
+	if g := p.Gradient; g != (Gradient{}) {
+		angle := 180.0
+		if g.Horizontal {
+			angle = 90
+		}
+		l.add(true, "background-image", gradientText(&backend.Gradient{Angle: angle, Stops: []backend.GradientStop{{Color: g.From}, {Color: g.To, At: 1}}}))
+	}
 	l.color(p.BorderColor.IsSet(), "border-color", p.BorderColor)
 	l.color(p.TextColor.IsSet(), "color", p.TextColor)
 	l.add(p.Radius != 0, "border-radius", px(p.Radius))
 	l.add(p.Shadow != (Shadow{}), "box-shadow", px(p.Shadow.OffsetX)+" "+px(p.Shadow.OffsetY)+" "+px(p.Shadow.Blur)+" "+style.ColorText(p.Shadow.Color))
-	l.add(p.Outline != (Outline{}), "outline", px(p.Outline.Width)+" "+style.ColorText(p.Outline.Color))
+	l.add(p.Outline != (Outline{}), "outline-width", px(p.Outline.Width))
+	l.color(p.Outline != (Outline{}), "outline-color", p.Outline.Color)
 	l.add(p.Opacity != 0, "opacity", num(p.Opacity))
 	return l
 }

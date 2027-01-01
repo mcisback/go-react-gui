@@ -79,9 +79,26 @@ noderow::part(arrow) { width: 18px; height: 22px; align-items: center; justify-c
 
 .rule { gap: 1px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: monospace; font-size: 12px; }
 .rule-head { flex-direction: row; gap: 10px; justify-content: space-between; align-items: flex-start; }
-.property { flex-direction: row; gap: 6px; padding-left: 14px; align-items: flex-start; }
+.property { flex-direction: row; gap: 6px; padding-left: 2px; align-items: flex-start; border-left: 2px solid transparent; }
+.pair { border-left: 2px solid transparent; padding-left: 2px; }
+.changed { border-left: 2px solid var(--primary); background-color: var(--selected); }
+
+// What can be changed looks like text until somebody points at it.
+.value { min-width: 24px; padding: 0 3px; border-radius: 3px; cursor: text; &:hover { background-color: var(--surface-hover); } }
+.editing { flex: 1 1 0; min-width: 120px; gap: 2px; }
+.editing input { min-height: 22px; padding: 0 4px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+.switch { min-height: 18px; gap: 6px; }
+.switch::part(indicator) { width: 12px; height: 12px; border-radius: 3px; }
+.switch::part(check-short) { width: 1px; height: 4px; }
+.switch::part(check-long) { width: 1px; height: 7px; }
+.back { width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 4px; color: var(--muted-foreground); cursor: pointer; &:hover { background-color: var(--surface-hover); color: var(--foreground); } }
+.adder { align-self: flex-start; padding: 1px 6px; margin-left: 2px; border-radius: 4px; color: var(--muted-foreground); cursor: pointer; &:hover { background-color: var(--surface-hover); color: var(--foreground); } }
+.change-bar { flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px; background-color: var(--warning-subtle); color: var(--warning-text); font-size: 0.9em; }
+.color-sliders { width: 260px; gap: 8px; font-family: system-ui; }
+.color-preview { height: 34px; border: 1px solid var(--border); border-radius: 6px; }
+.slider-name { width: 76px; font-size: 12px; }
 .property-name { color: var(--node-id); }
-.swatch { width: 11px; height: 11px; margin-top: 3px; border: 1px solid var(--border); border-radius: 3px; }
+.swatch { width: 12px; height: 12px; margin-top: 3px; cursor: pointer; border: 1px solid var(--border); border-radius: 3px; }
 .overridden { opacity: 0.4; }
 .pair { flex-direction: row; gap: 10px; align-items: flex-start; font-size: 12px; }
 .pair-name { width: 130px; flex-shrink: 0; font-family: monospace; color: var(--node-id); }

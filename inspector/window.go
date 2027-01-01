@@ -28,7 +28,7 @@ var pointer = &icons.Icon{D: "M5 3l6 16 2.500-6.500L20 10z"}
 func css(names ...string) []string { return names }
 
 // shortcut is how the keys for picking are written on this system.
-var shortcut = map[bool]string{true: "Ctrl+Shift+C", false: "⌘⇧C"}[backend.Modifiers(backend.ModControl).Primary()]
+var shortcut = map[bool]string{true: "Ctrl+Shift+C", false: "Cmd+Shift+C"}[backend.Modifiers(backend.ModControl).Primary()]
 
 func window(ctx ui.Context, m *model) ui.Node {
 	m.tick = ui.UseState(ctx, "tick", 0)
@@ -48,6 +48,7 @@ func window(ctx ui.Context, m *model) ui.Node {
 	if m.selected != nil && !m.selected.Mounted() {
 		m.selected = nil
 	}
+	m.forget()
 	maps.DeleteFunc(m.closed, func(i *runtime.Instance, _ bool) bool { return !i.Mounted() })
 	ui.UseEffect(ctx, "remember", func() func() {
 		w, h := win.Size()
@@ -89,6 +90,7 @@ func window(ctx ui.Context, m *model) ui.Node {
 			ui.ComponentWithProps(nodes, listProps{m, m.tick.Get()}),
 			ui.ComponentWithProps(details, listProps{m, m.tick.Get()}),
 		)),
+		m.changeBar(win), // at the bottom, so that nothing moves while the user types
 	)
 }
 
@@ -324,21 +326,27 @@ func details(ctx ui.Context, p listProps) ui.Node {
 			section("Box", boxModel(d))
 		}
 	}
-	section("Component", component(i)...)
+	section("Component", m.component(i)...)
 	if t.component == "" && element != nil {
 		var events []ui.Node
 		for _, h := range d.Handlers {
 			events = append(events, pair(h.Event, h.Name, h.At))
 		}
 		section("Events", events...)
-		var rules []ui.Node
-		if len(d.Go) > 0 {
-			rules = append(rules, rule("Go", "this element, in the code", "", declsOf(d.Go)))
-		}
+		own := nodeTarget{m, element, element.Selector() + " in " + i.Path(), d.Own}
+		rules := []ui.Node{m.rule("This element", "what the code says, and what you add", "", own, d.Own)}
 		for _, r := range d.Rules {
-			rules = append(rules, rule(r.Selector, r.Sheet+", "+r.From, r.Media, r.Decls))
+			rules = append(rules, m.rule(r.Selector, r.Sheet+", "+r.From, r.Media,
+				ruleTarget{m, r.Rule, ruleRef{element.Theme(), element.Element(), r.Selector, r.Sheet, r.From, r.Media}}, r.Decls))
 		}
 		section("Styles", rules...)
+		var tokens []ui.Node
+		for _, x := range d.Tokens {
+			tokens = append(tokens, m.token(element.Theme(), x))
+		}
+		if len(tokens) > 0 {
+			section("Variables", ui.ColumnWithProps(ui.StackProps{CSSClasses: css("rule")}, tokens...))
+		}
 		var all []ui.Node
 		for _, c := range d.Computed {
 			all = append(all, property(c.Name, c.Value, "", c.Color, false))
@@ -406,13 +414,13 @@ func boxModel(d scene.Inspected) ui.Node {
 
 // component describes the component that an instance is or belongs to: those of the framework up to the first one of the
 // application.
-func component(i *runtime.Instance) (out []ui.Node) {
+func (m *model) component(i *runtime.Instance) (out []ui.Node) {
 	for p := i; p != nil; p = p.Parent() {
-		name, at, own, props, ok := p.Component()
+		name, at, own, _, ok := p.Component()
 		if !ok {
 			continue
 		}
-		values := ui.InspectProps(props)
+		values := ui.InspectProps(p)
 		var hooks []ui.InspectedValue
 		for _, h := range p.Hooks() {
 			hooks = append(hooks, ui.InspectHook(h)...)
@@ -428,14 +436,14 @@ func component(i *runtime.Instance) (out []ui.Node) {
 			lines = append(lines, ui.TextWithProps(ui.TextProps{CSSClasses: css("muted")}, at))
 		}
 		for _, v := range values {
-			lines = append(lines, pair(v.Name, v.Value, ""))
+			lines = append(lines, m.keptValue(p, name, v))
 		}
 		for _, v := range hooks {
 			if own || p == i { // what widgets keep is only interesting if somebody asks for it
-				lines = append(lines, pair(v.Kind+" "+v.Name, v.Value, ""))
+				lines = append(lines, m.keptValue(p, name, v))
 			}
 		}
-		out = append(out, ui.ColumnWithProps(ui.StackProps{CSSClasses: css("rule")}, lines...))
+		out = append(out, ui.Keyed(fmt.Sprintf("%p", p), ui.ColumnWithProps(ui.StackProps{CSSClasses: css("rule")}, lines...)))
 		if own {
 			break
 		}
@@ -454,15 +462,8 @@ func pair(name, value, at string) ui.Node {
 	)
 }
 
-func declsOf(list []scene.Property) (out []style.MatchedDecl) {
-	for _, p := range list {
-		out = append(out, style.MatchedDecl{Name: p.Name, Value: p.Value, Color: p.Color})
-	}
-	return out
-}
-
 // rule shows a rule of a stylesheet. What another one overrides is pale.
-func rule(selector, from, media string, decls []style.MatchedDecl) ui.Node {
+func (m *model) rule(selector, from, media string, t target, decls []style.MatchedDecl) ui.Node {
 	lines := []ui.Node{ui.RowWithProps(ui.StackProps{CSSClasses: css("rule-head")},
 		ui.TextWithProps(ui.TextProps{CSSClasses: css("node"), Style: ui.TextStyle{Weight: ui.WeightBold}}, selector),
 		ui.TextWithProps(ui.TextProps{CSSClasses: css("muted")}, from),
@@ -470,10 +471,11 @@ func rule(selector, from, media string, decls []style.MatchedDecl) ui.Node {
 	if media != "" {
 		lines = append(lines, ui.TextWithProps(ui.TextProps{CSSClasses: css("muted")}, "@media "+media))
 	}
-	for _, d := range decls {
-		lines = append(lines, property(d.Name, d.Value, d.Resolved, d.Color, d.Overridden))
+	for i, d := range decls {
+		lines = append(lines, m.declaration(t, i, d))
 	}
-	return ui.ColumnWithProps(ui.StackProps{CSSClasses: css("rule")}, lines...)
+	lines = append(lines, m.adder(t))
+	return ui.Keyed(t.key(), ui.ColumnWithProps(ui.StackProps{CSSClasses: css("rule")}, lines...))
 }
 
 func property(name, value, resolved string, color ui.Color, overridden bool) ui.Node {

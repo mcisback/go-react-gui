@@ -14,8 +14,225 @@ import (
 
 // This file is only part of applications that are started with the inspector; see package inspector.
 
+// edits are what the inspector changes while the application runs. The stylesheets themselves stay as they are.
+type edits struct {
+	rules map[*Rule]*ruleEdit
+	token map[string]Value
+}
+
+type ruleEdit struct {
+	list  []EditedDecl
+	decls []Decl // those that apply
+}
+
+// EditedDecl is a declaration of a rule or an element in the inspector.
+type EditedDecl struct {
+	Decl
+	Off    bool   // does not apply
+	Added  bool   // is not in the source
+	Before string // the value in the source if that is different, or empty
+}
+
+// Effective returns the declarations that apply.
+func Effective(list []EditedDecl) (out []Decl) {
+	for _, d := range list {
+		if !d.Off {
+			out = append(out, d.Decl)
+		}
+	}
+	return out
+}
+
+func (e *edits) decls(r *Rule) []Decl {
+	if x := e.rules[r]; x != nil {
+		return x.decls
+	}
+	return r.Decls
+}
+
+// tokens changes the tokens of :root.
+func (e *edits) tokens(c *Computed) {
+	for name, v := range e.token {
+		c.tokens.values[name] = v
+	}
+	c.deriveShades(e.token)
+}
+
+// RuleDecls returns the declarations of a rule with all changes.
+func (t *Theme) RuleDecls(r *Rule) []EditedDecl {
+	if x := t.edits.rules[r]; x != nil {
+		return slices.Clone(x.list)
+	}
+	list := make([]EditedDecl, len(r.Decls))
+	for i, d := range r.Decls {
+		list[i] = EditedDecl{Decl: d}
+	}
+	return list
+}
+
+// EditRule changes the declarations of a rule for all elements that it applies to. nil restores the source.
+func (t *Theme) EditRule(r *Rule, list []EditedDecl) {
+	t.change(func() {
+		if list == nil {
+			delete(t.edits.rules, r)
+			return
+		}
+		if t.edits.rules == nil {
+			t.edits.rules = map[*Rule]*ruleEdit{}
+		}
+		t.edits.rules[r] = &ruleEdit{list, Effective(list)}
+	})
+}
+
+// HasRule reports whether a rule still belongs to the theme. That ends when its stylesheet is loaded again.
+func (t *Theme) HasRule(r *Rule, e *Element) bool {
+	for _, s := range t.sheetsOf(e) {
+		for i := range s.Rules {
+			if &s.Rules[i] == r {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// EditToken changes a token of :root. nil restores it.
+func (t *Theme) EditToken(name string, v *Value) {
+	t.change(func() {
+		if v == nil {
+			delete(t.edits.token, name)
+			return
+		}
+		if t.edits.token == nil {
+			t.edits.token = map[string]Value{}
+		}
+		t.edits.token[name] = *v
+	})
+}
+
+// TokenInfo is a token of :root.
+type TokenInfo struct {
+	Name, Value, Resolved string
+	Color                 Color
+	Changed               bool
+}
+
+// Tokens describes the tokens that rules refer to, also through other tokens.
+func (t *Theme) Tokens(w Window, rules []MatchedRule) (out []TokenInfo) {
+	root := t.Root(w)
+	seen := map[string]bool{}
+	var visit func(v Value)
+	visit = func(v Value) {
+		if v.Kind == KindToken && !seen[v.Str] {
+			seen[v.Str] = true
+			if x, ok := root.tokens.values[v.Str]; ok {
+				_, changed := t.edits.token[v.Str]
+				i := TokenInfo{Name: v.Str, Value: x.text(PropNone), Changed: changed}
+				last := root.resolve(x)
+				if last.Kind == KindColor {
+					i.Color = colorOf(last.RGBA)
+				}
+				if x.Kind == KindToken {
+					i.Resolved = last.text(PropNone)
+				}
+				out = append(out, i)
+				visit(x)
+			}
+		}
+		if v.More != nil {
+			if v.More.Fallback != nil {
+				visit(*v.More.Fallback)
+			}
+			for _, s := range v.More.Shadows {
+				visit(s.Color)
+			}
+			if v.More.Gradient != nil {
+				for _, s := range v.More.Gradient.Stops {
+					visit(s.Color)
+				}
+			}
+		}
+	}
+	for _, r := range rules {
+		for _, d := range r.Decls {
+			visit(d.Raw)
+		}
+	}
+	return out
+}
+
+// resolve follows tokens to a value.
+func (c *Computed) resolve(v Value) Value {
+	for depth := 0; v.Kind == KindToken && depth < 16; depth++ {
+		next, ok := c.tokens.get(v.Str)
+		if !ok {
+			if v.More == nil || v.More.Fallback == nil {
+				break
+			}
+			next = *v.More.Fallback
+		}
+		v = next
+	}
+	return v
+}
+
+// With returns the style with other declarations on top. plain is the style without what the code says, from which
+// properties come back whose value in the code is turned off.
+func (c *Computed) With(list []EditedDecl, plain, parent *Computed) *Computed {
+	x := *c
+	for _, d := range list {
+		if !d.Off && d.Token == "" {
+			x.apply(d.Prop, d.Value, parent, func(string) {})
+		} else if d.Off && !d.Added {
+			x.restore(d.Prop, plain)
+		}
+	}
+	return &x
+}
+
+func (c *Computed) restore(p Prop, from *Computed) {
+	l, o := &c.Layout, &from.Layout
+	switch p {
+	case Display:
+		c.Hidden = from.Hidden
+	case FlexDirection:
+		l.Direction = o.Direction
+	case JustifyContent:
+		l.Justify = o.Justify
+	case AlignItems:
+		l.Align = o.Align
+	case AlignSelf:
+		l.AlignSelf = o.AlignSelf
+	case FlexWrap:
+		l.Wrap = o.Wrap
+	case FlexShrink:
+		l.Shrink = o.Shrink
+	case Position:
+		l.Absolute = o.Absolute
+	case AspectRatio:
+		l.Aspect = o.Aspect
+	case LineClamp:
+		c.LineClamp = from.LineClamp
+	case BorderTopWidth:
+		l.Sides.Top = o.Sides.Top
+	case BorderRightWidth:
+		l.Sides.Right = o.Sides.Right
+	case BorderBottomWidth:
+		l.Sides.Bottom = o.Sides.Bottom
+	case BorderLeftWidth:
+		l.Sides.Left = o.Sides.Left
+	case FontFamily, FontSize, FontWeight, FontStyle, LineHeight, TextAlign:
+		c.inherit(p, from)
+	case TextColor:
+		c.Text.Color, c.ColorSet = from.Text.Color, from.ColorSet
+	default:
+		Copy(c, from, p)
+	}
+}
+
 // MatchedRule is a rule that applies to an element.
 type MatchedRule struct {
+	Rule     *Rule
 	Selector string
 	Sheet    string // the name of the stylesheet
 	From     string // theme, application, component, override or this element
@@ -29,30 +246,33 @@ type MatchedDecl struct {
 	Resolved    string // the value of the tokens in Value, if there are any
 	Color       Color  // if it is one
 	Overridden  bool   // by a rule with a higher priority
+	Raw         Value
+	EditedDecl
+}
+
+// sheetsOf returns the stylesheets that can apply to an element.
+func (t *Theme) sheetsOf(e *Element) (out []*Sheet) {
+	t.mu.Lock()
+	sheets, overrides := t.sheets, t.overrides
+	t.mu.Unlock()
+	out = append(out, sheets...)
+	for s := e.Scope; s != nil; s = s.Parent {
+		for _, o := range append([]*Sheet{s.Def.Sheet, s.Override}, overrides[s.Def.Name].sheets...) {
+			if o != nil {
+				out = append(out, o)
+			}
+		}
+	}
+	return out
 }
 
 // Inspect returns the rules that apply to an element with the computed style c, the most important one first.
 func (t *Theme) Inspect(e *Element, w Window, c *Computed) (out []MatchedRule) {
 	t.prepare()
 	names := map[*Rule]string{}
-	note := func(s *Sheet) {
-		if s != nil {
-			for i := range s.Rules {
-				names[&s.Rules[i]] = s.Name
-			}
-		}
-	}
-	t.mu.Lock()
-	sheets, overrides := t.sheets, t.overrides
-	t.mu.Unlock()
-	for _, s := range sheets {
-		note(s)
-	}
-	for s := e.Scope; s != nil; s = s.Parent {
-		note(s.Def.Sheet)
-		note(s.Override)
-		for _, o := range overrides[s.Def.Name].sheets {
-			note(o)
+	for _, s := range t.sheetsOf(e) {
+		for i := range s.Rules {
+			names[&s.Rules[i]] = s.Name
 		}
 	}
 	set := map[string]bool{}
@@ -63,46 +283,46 @@ func (t *Theme) Inspect(e *Element, w Window, c *Computed) (out []MatchedRule) {
 		from := map[uint64]string{
 			layerTheme: "theme", layerApp: "application", layerComponent: "component", layerOverride: "override", layerInstance: "this element",
 		}[m.priority>>60]
-		r := MatchedRule{Selector: m.selector.String(), Sheet: names[m.rule], From: from, Media: m.media.String()}
-		for _, d := range m.rule.Decls {
-			name := d.Token
-			if name == "" {
-				name = d.Prop.String()
-			}
-			x := MatchedDecl{Name: name, Value: d.Value.text(d.Prop)}
-			v := d.Value
-			for depth := 0; v.Kind == KindToken && depth < 16; depth++ {
-				next, ok := c.tokens.get(v.Str)
-				if !ok {
-					if v.More == nil || v.More.Fallback == nil {
-						break
-					}
-					next = *v.More.Fallback
-				}
-				v = next
-			}
-			if d.Value.Kind == KindToken {
-				x.Resolved = v.text(d.Prop)
-			}
-			switch v.Kind {
-			case KindColor:
-				x.Color = colorOf(v.RGBA)
-			case KindCurrent:
-				x.Color = c.Text.Color
-			}
-			r.Decls = append(r.Decls, x)
+		r := MatchedRule{Rule: m.rule, Selector: m.selector.String(), Sheet: names[m.rule], From: from, Media: m.media.String()}
+		for _, d := range t.RuleDecls(m.rule) {
+			r.Decls = append(r.Decls, c.Describe(d))
 		}
 		// Within a rule, the last one counts.
 		for i := len(r.Decls) - 1; i >= 0; i-- {
-			r.Decls[i].Overridden = set[r.Decls[i].Name]
-			set[r.Decls[i].Name] = true
+			if d := &r.Decls[i]; !d.Off {
+				d.Overridden = set[d.Name]
+				set[d.Name] = true
+			}
 		}
-		if len(r.Decls) > 0 {
+		if len(r.Decls) > 0 || len(m.rule.Decls) > 0 {
 			out = append(out, r)
 		}
 	}
 	return out
 }
+
+// Describe writes a declaration as in a stylesheet.
+func (c *Computed) Describe(d EditedDecl) MatchedDecl {
+	name := d.Token
+	if name == "" {
+		name = d.Prop.String()
+	}
+	x := MatchedDecl{Name: name, Value: d.Value.text(d.Prop), Raw: d.Value, EditedDecl: d}
+	v := c.resolve(d.Value)
+	if d.Value.Kind == KindToken {
+		x.Resolved = v.text(d.Prop)
+	}
+	switch v.Kind {
+	case KindColor:
+		x.Color = colorOf(v.RGBA)
+	case KindCurrent:
+		x.Color = c.Text.Color
+	}
+	return x
+}
+
+// Text writes the value of a declaration as in a stylesheet.
+func (d Decl) Text() string { return d.Value.text(d.Prop) }
 
 func number(v float32) string { return strconv.FormatFloat(float64(v), 'f', -1, 32) }
 
@@ -110,7 +330,8 @@ func number(v float32) string { return strconv.FormatFloat(float64(v), 'f', -1, 
 func (v Value) text(p Prop) string {
 	switch v.Kind {
 	case KindNone:
-		if p == BorderImage || p == BackgroundImage {
+		switch p {
+		case PropNone, BorderImage, BackgroundImage, ShadowProp, TransformProp, TransitionProp, AnimationProp:
 			return "none"
 		}
 		return "auto"
@@ -118,15 +339,17 @@ func (v Value) text(p Prop) string {
 		return keyword(p, v.Num)
 	case KindNumber:
 		return number(v.Num)
-	case KindPx:
+	case KindPx, KindEm:
+		s := number(v.Num) + map[Kind]string{KindPx: "px", KindEm: "em"}[v.Kind]
 		if v.Num == 0 {
-			return "0"
+			s = "0"
 		}
-		return number(v.Num) + "px"
+		if p == Filter || p == BackdropFilter {
+			return "blur(" + s + ")"
+		}
+		return s
 	case KindPercent:
 		return number(v.Num) + "%"
-	case KindEm:
-		return number(v.Num) + "em"
 	case KindColor:
 		return ColorText(colorOf(v.RGBA))
 	case KindCurrent:
@@ -172,17 +395,45 @@ func (v Value) text(p Prop) string {
 	case KindTransition:
 		var all []string
 		for _, x := range v.More.Transitions {
-			all = append(all, cmp.Or(x.Prop.String(), "all")+" "+number(x.Duration)+"ms")
+			all = append(all, cmp.Or(x.Prop.String(), "all")+times(x.Duration, x.Delay, x.Easing))
 		}
 		return cmp.Or(strings.Join(all, ", "), "none")
 	case KindAnimation:
 		var all []string
 		for _, x := range v.More.Animations {
-			all = append(all, x.Name+" "+number(x.Duration)+"ms")
+			s := x.Name + times(x.Duration, x.Delay, x.Easing)
+			if x.Iterations < 0 {
+				s += " infinite"
+			} else if x.Iterations != 1 {
+				s += " " + number(x.Iterations)
+			}
+			s += [...]string{"", " reverse", " alternate", " alternate-reverse"}[x.Direction]
+			if x.Forwards {
+				s += " forwards"
+			}
+			if x.Backwards {
+				s += " backwards"
+			}
+			all = append(all, s)
 		}
 		return cmp.Or(strings.Join(all, ", "), "none")
 	}
 	return "?"
+}
+
+func times(duration, delay float32, e Easing) string {
+	s := " " + number(duration) + "ms"
+	switch e {
+	case Easing{X1: .25, Y1: .1, X2: .25, Y2: 1}: // ease, which needs no mention
+	case Easing{}:
+		s += " linear"
+	default:
+		s += " cubic-bezier(" + number(e.X1) + ", " + number(e.Y1) + ", " + number(e.X2) + ", " + number(e.Y2) + ")"
+	}
+	if delay != 0 {
+		s += " " + number(delay) + "ms"
+	}
+	return s
 }
 
 func keyword(p Prop, v float32) string {
@@ -213,6 +464,8 @@ func keyword(p Prop, v float32) string {
 		return pick("auto", "isolate")
 	case FontStyle:
 		return pick("normal", "italic")
+	case Width:
+		return "fit-content"
 	case Cursor:
 		return CursorText(backend.Cursor(v))
 	}
@@ -235,7 +488,15 @@ func ColorText(c Color) string {
 	case 0:
 		return "transparent"
 	}
-	return fmt.Sprintf("rgba(%d, %d, %d, %s)", c.R, c.G, c.B, strconv.FormatFloat(float64(c.A)/255, 'f', 2, 64))
+	// As few digits as possible, but so many that they mean the same.
+	alpha := ""
+	for digits := 1; digits <= 3; digits++ {
+		alpha = strconv.FormatFloat(float64(c.A)/255, 'f', digits, 64)
+		if a, err := strconv.ParseFloat(alpha, 64); err == nil && c.WithAlpha(a).A == c.A {
+			break
+		}
+	}
+	return fmt.Sprintf("rgba(%d, %d, %d, %s)", c.R, c.G, c.B, alpha)
 }
 
 // StateNames lists states as in a stylesheet.
