@@ -52,7 +52,8 @@ func TestSetup(t *testing.T) {
 		t.Fatal(err)
 	}
 	file, err := Installer(o)
-	if err != nil && strings.Contains(err.Error(), "NSIS") {
+	onServer := runtime.GOOS == "windows" && os.Getenv("CI") != "" // where NSIS has to be
+	if err != nil && strings.Contains(err.Error(), "NSIS") && !onServer {
 		t.Skip("NSIS is not installed")
 	}
 	if err != nil {
@@ -61,7 +62,7 @@ func TestSetup(t *testing.T) {
 	if left, _ := filepath.Glob("dist/.installer-*"); len(left) > 0 {
 		t.Errorf("files are left: %v", left)
 	}
-	if runtime.GOOS != "windows" || os.Getenv("CI") == "" {
+	if !onServer {
 		return // it would change the computer
 	}
 	run := func(name string, args ...string) {
