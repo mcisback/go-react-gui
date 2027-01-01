@@ -86,7 +86,7 @@ func (n *Node) closest(e *text.Engine, l *text.Layout, runes []rune, line int, x
 			hi = mid
 		}
 	}
-	return lo
+	return text.Snap(runes, lo)
 }
 
 func (e *Editor) ready() bool { return e.node != nil && e.node.Scene() != nil }

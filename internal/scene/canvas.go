@@ -130,11 +130,16 @@ func (c *Canvas) add(cmd backend.Command) { c.Commands = append(c.Commands, cmd)
 
 func (c *Canvas) text(r geom.Rect, baseline float64, line text.Line, size float64, color backend.Color) {
 	first := len(c.glyphs)
-	c.glyphs = c.atlas.Append(c.glyphs, line.Glyphs, size, c.scale, r.X*c.scale, baseline*c.scale)
+	glyphs, colored := c.atlas.Append(c.glyphs, line.Glyphs, size, c.scale, r.X*c.scale, baseline*c.scale)
+	c.glyphs = glyphs
 	c.add(backend.Command{
 		Kind: backend.KindText, Rect: r, Text: line.Text, Color: color,
 		Glyphs: c.glyphs[first:len(c.glyphs):len(c.glyphs)],
 	})
+	if len(colored) > 0 {
+		// White leaves the colors of emoji as they are. The text was named above.
+		c.add(backend.Command{Kind: backend.KindText, Rect: r, Color: backend.Color{R: 255, G: 255, B: 255, A: color.A}, Glyphs: colored})
+	}
 }
 
 // texture returns the texture of a bitmap, or 0 if it cannot be shown.

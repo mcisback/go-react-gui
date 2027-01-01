@@ -347,7 +347,9 @@ func (w *Window) Outline() string {
 func (w *Window) Text() string {
 	var lines []string
 	for _, c := range w.Commands(backend.KindText) {
-		lines = append(lines, c.Text)
+		if c.Text != "" {
+			lines = append(lines, c.Text)
+		}
 	}
 	return strings.Join(lines, "|")
 }

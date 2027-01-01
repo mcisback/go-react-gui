@@ -88,7 +88,7 @@ func (m *fontmap) ResolveFace(r rune) *font.Face {
 			return f
 		}
 	}
-	m.fonts.miss(r, m.bold)
+	m.fonts.miss(wanted{r, m.bold, false})
 	return m.faces[0]
 }
 

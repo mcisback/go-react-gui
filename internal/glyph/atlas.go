@@ -3,6 +3,7 @@ package glyph
 
 import (
 	"image"
+	"image/draw"
 	"math"
 
 	"github.com/go-text/typesetting/font"
@@ -31,6 +32,7 @@ type key struct {
 type entry struct {
 	source backend.Region // empty if there is nothing to draw
 	dx, dy int32          // from the baseline position to the top-left corner
+	color  bool           // a picture with colors of its own
 }
 
 // Atlas is a texture with glyphs of all fonts and sizes in use. Its top-left corner
@@ -45,6 +47,7 @@ type Atlas struct {
 	img     *image.Alpha
 	entries map[key]entry
 	dirty   image.Rectangle // not uploaded yet
+	colors  *image.RGBA     // of the same size, for glyphs with colors; nil if there are none
 
 	// Glyphs are placed from left to right in rows.
 	x, y, row int
@@ -67,7 +70,7 @@ func NewAtlas(t backend.Textures, f *text.Fonts, limit int) *Atlas {
 // Reset forgets all glyphs.
 func (a *Atlas) Reset() {
 	clear(a.img.Pix)
-	a.entries = map[key]entry{}
+	a.entries, a.colors = map[key]entry{}, nil
 	a.x, a.y, a.row, a.full = 4, 0, 4, false
 	for y := range 3 {
 		for x := range 3 {
@@ -80,8 +83,9 @@ func (a *Atlas) Reset() {
 // Full reports whether glyphs were left out since the last Reset for want of room.
 func (a *Atlas) Full() bool { return a.full }
 
-// Append adds the glyphs of a line whose baseline starts at x, y in physical pixels.
-func (a *Atlas) Append(out []backend.Glyph, glyphs []text.Glyph, size, scale, x, y float64) []backend.Glyph {
+// Append adds the glyphs of a line whose baseline starts at x, y in physical pixels. Those with colors of their own are returned
+// separately, because they must not be drawn in the color of the text.
+func (a *Atlas) Append(out []backend.Glyph, glyphs []text.Glyph, size, scale, x, y float64) (all, colored []backend.Glyph) {
 	px := float32(size * scale)
 	y = math.Floor(y + 0.5) // whole-pixel baselines keep horizontal stems sharp
 	for i := range glyphs {
@@ -95,22 +99,28 @@ func (a *Atlas) Append(out []backend.Glyph, glyphs []text.Glyph, size, scale, x,
 			a.entries[k] = e
 		}
 		if e.source.W > 0 {
-			out = append(out, backend.Glyph{
-				X: int32(whole) + e.dx, Y: int32(y+math.Floor(float64(g.Y)*scale+0.5)) + e.dy, Source: e.source,
-			})
+			c := backend.Glyph{X: int32(whole) + e.dx, Y: int32(y+math.Floor(float64(g.Y)*scale+0.5)) + e.dy, Source: e.source}
+			if e.color {
+				colored = append(colored, c)
+			} else {
+				out = append(out, c)
+			}
 		}
 	}
-	return out
+	return out, colored
 }
 
 func (a *Atlas) draw(k key) entry {
 	face := a.fonts.Faces[k.face]
+	scale := k.size / float32(face.Upem())
+	shift := float32(k.sub) / subPositions
+	if img := picture(face, k.id, scale, shift, a.limit); img != nil {
+		return a.addPicture(img)
+	}
 	outline, ok := face.GlyphDataOutline(k.id)
 	if !ok || len(outline.Segments) == 0 {
 		return entry{}
 	}
-	scale := k.size / float32(face.Upem())
-	shift := float32(k.sub) / subPositions
 	minX, minY, maxX, maxY := float32(math.MaxFloat32), float32(math.MaxFloat32), float32(-math.MaxFloat32), float32(-math.MaxFloat32)
 	for i := range outline.Segments {
 		for _, p := range outline.Segments[i].ArgsSlice() {
@@ -132,36 +142,34 @@ func (a *Atlas) draw(k key) entry {
 	}
 
 	a.raster.Reset(w, h)
-	pt := func(p opentype.SegmentPoint) (float32, float32) {
+	trace(&a.raster, outline.Segments, func(p opentype.SegmentPoint) (float32, float32) {
 		return p.X*scale + shift - float32(x0), -p.Y*scale - float32(y0)
-	}
-	for i := range outline.Segments {
-		s := &outline.Segments[i]
-		ax, ay := pt(s.Args[0])
-		switch s.Op {
-		case opentype.SegmentOpMoveTo:
-			if i > 0 {
-				a.raster.ClosePath()
-			}
-			a.raster.MoveTo(ax, ay)
-		case opentype.SegmentOpLineTo:
-			a.raster.LineTo(ax, ay)
-		case opentype.SegmentOpQuadTo:
-			bx, by := pt(s.Args[1])
-			a.raster.QuadTo(ax, ay, bx, by)
-		case opentype.SegmentOpCubeTo:
-			bx, by := pt(s.Args[1])
-			cx, cy := pt(s.Args[2])
-			a.raster.CubeTo(ax, ay, bx, by, cx, cy)
-		}
-	}
-	a.raster.ClosePath()
+	})
 	r := image.Rect(at.X, at.Y, at.X+w, at.Y+h)
 	a.raster.Draw(a.img, r, image.Opaque, image.Point{})
 	a.dirty = a.dirty.Union(r)
 	return entry{
 		source: backend.Region{X: uint16(at.X), Y: uint16(at.Y), W: uint16(w), H: uint16(h)},
 		dx:     int32(x0), dy: int32(y0),
+	}
+}
+
+func (a *Atlas) addPicture(img *image.RGBA) entry {
+	w, h := img.Rect.Dx(), img.Rect.Dy()
+	at, ok := a.place(w, h)
+	if !ok {
+		a.full = true
+		return entry{}
+	}
+	if a.colors == nil {
+		a.colors = image.NewRGBA(a.img.Rect)
+	}
+	r := image.Rect(at.X, at.Y, at.X+w, at.Y+h)
+	draw.Draw(a.colors, r, img, img.Rect.Min, draw.Src)
+	a.dirty = a.dirty.Union(r)
+	return entry{
+		source: backend.Region{X: uint16(at.X), Y: uint16(at.Y), W: uint16(w), H: uint16(h)},
+		dx:     int32(img.Rect.Min.X), dy: int32(img.Rect.Min.Y), color: true,
 	}
 }
 
@@ -187,6 +195,11 @@ func (a *Atlas) place(w, h int) (image.Point, bool) {
 		larger := image.NewAlpha(image.Rect(0, 0, 2*size, 2*size))
 		for y := range size {
 			copy(larger.Pix[y*larger.Stride:], a.img.Pix[y*a.img.Stride:][:size])
+		}
+		if a.colors != nil {
+			colors := image.NewRGBA(larger.Rect)
+			draw.Draw(colors, a.colors.Rect, a.colors, image.Point{}, draw.Src)
+			a.colors = colors
 		}
 		a.img, a.dirty = larger, larger.Rect
 	}
@@ -220,6 +233,9 @@ func (a *Atlas) pixels(r image.Rectangle) *image.RGBA {
 			out.Pix[i], out.Pix[i+1], out.Pix[i+2], out.Pix[i+3] = v, v, v, v
 			i += 4
 		}
+	}
+	if a.colors != nil { // at places of their own, where there is nothing else
+		draw.Draw(out, out.Rect, a.colors, r.Min, draw.Over)
 	}
 	return out
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/internal/text"
 	"github.com/mcisback/go-react-gui/internal/trace"
 )
 
@@ -337,7 +338,7 @@ func textField(ctx Context, p fieldProps) Node {
 		switch e.Key {
 		case KeyArrowLeft, KeyArrowRight:
 			back := e.Key == KeyArrowLeft
-			target := now.caret + 1
+			target := text.Next(now.text, now.caret)
 			switch {
 			case byWord:
 				target = now.word(now.caret, back)
@@ -346,7 +347,7 @@ func textField(ctx Context, p fieldProps) Node {
 			case from != to && !shift:
 				target = to
 			case back:
-				target = now.caret - 1
+				target = text.Previous(now.text, now.caret)
 			}
 			selectOnly(now.move(target, shift))
 		case KeyHome:
@@ -384,9 +385,9 @@ func textField(ctx Context, p fieldProps) Node {
 				case byWord:
 					l.anchor = l.word(l.caret, back)
 				case back:
-					l.anchor = l.caret - 1
+					l.anchor = text.Previous(l.text, l.caret)
 				default:
-					l.anchor = l.caret + 1
+					l.anchor = text.Next(l.text, l.caret)
 				}
 				if l = l.clamp(); l.anchor == l.caret {
 					return // there is nothing to delete, so others may use the key

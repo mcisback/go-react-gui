@@ -894,7 +894,7 @@ Restrictions of what exists:
 
 - The built-in fonts (Go fonts) cover Latin, Greek and Cyrillic. Other scripts come from
   the fonts of the system, if it has them, or from a font in `WindowOptions.Fonts`.
-- Color emoji are not drawn. Right-to-left text is ordered correctly, but interfaces are
+- Emoji come from the system, too, so they look different on each. Right-to-left text is ordered correctly, but interfaces are
   not mirrored.
 - Clipping is rectangular, even for boxes with rounded corners.
 - `opacity` applies to each descendant separately, so overlapping translucent
@@ -982,7 +982,7 @@ style property or a theme.
 - [x] Drag and drop, also of files from other applications
 - [x] Controllers, events between components, tools that show what happens
 - [ ] Docking, code editor
-- [x] Input methods with a preview in the text
+- [x] Input methods with a preview in the text, characters of all languages, color emoji
 - [ ] Accessibility
 
 ## License

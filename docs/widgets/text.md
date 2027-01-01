@@ -39,6 +39,9 @@ A text has one style. To mix several on a line, put them into a `Row`.
 when the window opens. Text looks the same everywhere, because it does not use the fonts of the system. Only characters that are in none of your fonts come from there, such as Chinese, Japanese, Korean, Arabic or Thai in an
 application with the built-in fonts. They appear a moment later, since a font has to be found first. If the system has none, you see a box. To be sure, add a font of your own.
 
+**Emoji** work in every text, in color: `ui.Text("Done 🎉")`. They also come from the system, so they look different on Windows, macOS and Linux. For the same ones everywhere, add a font such as Noto Color Emoji to `Fonts`. In tests
+without a window, they are boxes.
+
 ```go
 //go:embed Inter-Regular.ttf
 var inter []byte

@@ -263,3 +263,28 @@ func TestSelectAll(t *testing.T) {
 		t.Errorf("the text is %q", got)
 	}
 }
+
+// What looks like one character is one for the caret, too.
+func TestTextFieldWithEmoji(t *testing.T) {
+	got := ""
+	w := open(t, field(TextFieldProps{Value: "a👨‍👩‍👧🇮🇹e\u0301", AutoFocus: true}, &got))
+	w.Press(KeyEnd, 0)
+	for i, want := range []string{"a👨‍👩‍👧🇮🇹", "a👨‍👩‍👧", "a"} {
+		w.Press(KeyBackspace, 0)
+		if w.Frame(); got != want {
+			t.Errorf("Backspace %d: %q, want %q", i+1, got, want)
+		}
+	}
+	w.Type("🇮🇹👍🏽")
+	w.Press(KeyArrowLeft, 0)
+	w.Press(KeyArrowLeft, 0)
+	w.Press(KeyDelete, 0)
+	if w.Frame(); got != "a👍🏽" {
+		t.Errorf("Delete: %q", got)
+	}
+	w.Press(KeyArrowRight, ModShift)
+	w.Type("b")
+	if w.Frame(); got != "ab" {
+		t.Errorf("selected with Shift: %q", got)
+	}
+}

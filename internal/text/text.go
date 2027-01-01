@@ -176,19 +176,32 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 		l.Lines = append(l.Lines, Line{Text: para})
 		return
 	}
-	tabs := false
+	tabs, selected := false, false
 	for i, r := range runes {
-		tabs = tabs || r == '\t'
+		tabs, selected = tabs || r == '\t', selected || r == asPicture
 		// The wrapper panics after a separator inside of a paragraph. Some programs copy them instead of line breaks.
 		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
 			runes[i] = ' '
 		}
 	}
 	direction := baseDirection(runes)
-	runs := e.segmenter.Split(shaping.Input{
+	input := shaping.Input{
 		Text: runes, RunEnd: len(runes), Direction: direction,
 		Size: fixed.I(shapeSize), Language: language.DefaultLanguage(),
-	}, faces)
+	}
+	var runs []shaping.Input
+	if !selected {
+		runs = e.segmenter.Split(input, faces)
+	} else {
+		for _, p := range parts(runes) {
+			var fonts shaping.Fontmap = faces
+			if p.emoji {
+				fonts = emojimap{faces}
+			}
+			input.RunStart, input.RunEnd = p.from, p.to
+			runs = append(runs, e.segmenter.Split(input, fonts)...) // which uses its result again
+		}
+	}
 	shaped := make([]shaping.Output, len(runs))
 	for i, run := range runs {
 		shaped[i] = e.shaper.Shape(run)
@@ -200,6 +213,21 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 				}
 			}
 			shaped[i].RecalculateAll()
+		}
+		if run.Face != faces.faces[0] && pictures(run.Face) {
+			// A space in a font with emoji is as wide as they are.
+			if gid, ok := faces.faces[0].NominalGlyph(' '); ok {
+				space := fixed.Int26_6(faces.faces[0].HorizontalAdvance(gid) / float32(faces.faces[0].Upem()) * emUnits)
+				for j := range shaped[i].Glyphs {
+					if g := &shaped[i].Glyphs[j]; runes[g.TextIndex()] == ' ' {
+						g.Advance = space
+						if tabs && []rune(para)[g.TextIndex()] == '\t' {
+							g.Advance *= tabWidth
+						}
+					}
+				}
+				shaped[i].RecalculateAll()
+			}
 		}
 	}
 
@@ -221,7 +249,7 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 			face := faces.indexOf(run.Face)
 			for _, g := range run.Glyphs {
 				// Glyphs without extent, such as spaces, only take up room.
-				if g.Width != 0 {
+				if g.Width != 0 || layered(run.Face, g.GlyphID) {
 					line.Glyphs = append(line.Glyphs, Glyph{
 						ID: g.GlyphID, Face: face,
 						X: float32(float64(x+g.XOffset) * perUnit), Y: float32(-float64(g.YOffset) * perUnit),
@@ -250,6 +278,15 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 		}
 		l.Lines = append(l.Lines, line)
 	}
+}
+
+// layered reports whether a glyph consists of colored shapes. It may have no outline of its own, and then no size.
+func layered(f *font.Face, g font.GID) bool {
+	if f.COLR == nil {
+		return false
+	}
+	_, ok := f.GlyphDataColor(g)
+	return ok
 }
 
 // baseDirection is the direction of the first character that has one.

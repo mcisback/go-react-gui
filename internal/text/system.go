@@ -31,8 +31,9 @@ type fallback struct {
 
 // wanted is a character that no font contains.
 type wanted struct {
-	char rune
-	bold bool
+	char  rune
+	bold  bool
+	emoji bool // only as a colored picture
 }
 
 // searchDelay lets characters of the same text be looked for together.
@@ -45,9 +46,9 @@ func (f *Fonts) UseSystem(dispatch func(func()), changed func()) {
 }
 
 // miss notes a character that no font contains.
-func (f *Fonts) miss(r rune, bold bool) {
-	b, w := &f.fallback, wanted{r, bold}
-	if b.dispatch == nil || b.asked[w] || !searchable(r) {
+func (f *Fonts) miss(w wanted) {
+	b := &f.fallback
+	if b.dispatch == nil || b.asked[w] || !searchable(w.char) {
 		return
 	}
 	b.asked[w] = true
@@ -139,15 +140,22 @@ func findInSystem(list []wanted) (found [2][]*font.Face) {
 		if w.bold {
 			i, q.Aspect.Weight = 1, font.WeightBold
 		}
-		if slices.ContainsFunc(found[i], func(f *font.Face) bool { return draws(f, w.char) }) {
+		usable := draws
+		if w.emoji {
+			usable = emojiFont
+		}
+		if slices.ContainsFunc(found[i], func(f *font.Face) bool { return usable(f, w.char) }) {
 			continue
 		}
 		if unicode.In(w.char, unicode.Hiragana, unicode.Katakana) {
 			q.Families = append(slices.Clone(japanese), families...)
 		}
+		if w.emoji || w.char >= 0x1f000 && w.char < 0x20000 || unicode.Is(emoji, w.char) {
+			q.Families = append(slices.Clone(emojiFonts), families...)
+		}
 		system.fonts.SetQuery(q)
 		face := system.fonts.ResolveFace(w.char)
-		if face == nil || !draws(face, w.char) {
+		if face == nil || !usable(face, w.char) {
 			continue
 		}
 		// A face must not be used by two goroutines, but its font can.
@@ -169,15 +177,31 @@ func telling(r rune) int {
 	return 1
 }
 
-// draws reports whether a font contains a character as an outline. Colored pictures cannot be drawn.
+// draws reports whether a font contains a character as an outline or a colored picture.
 func draws(f *font.Face, r rune) bool {
+	if colored(f, r) {
+		return true
+	}
 	g, ok := f.NominalGlyph(r)
 	if !ok {
 		return false
 	}
-	o, ok := f.GlyphData(g).(font.GlyphOutline)
+	o, ok := f.GlyphDataOutline(g)
 	return ok && len(o.Segments) > 0
 }
+
+// emoji are the characters below U+1F000 that are shown as colored pictures by default, and the heart.
+var emoji = &unicode.RangeTable{R16: []unicode.Range16{
+	{Lo: 0x231a, Hi: 0x231b, Stride: 1}, {Lo: 0x23e9, Hi: 0x23ec, Stride: 1}, {Lo: 0x23f0, Hi: 0x23f3, Stride: 3}, {Lo: 0x25fd, Hi: 0x25fe, Stride: 1},
+	{Lo: 0x2614, Hi: 0x2615, Stride: 1}, {Lo: 0x2648, Hi: 0x2653, Stride: 1}, {Lo: 0x267f, Hi: 0x2693, Stride: 0x14}, {Lo: 0x26a1, Hi: 0x26a1, Stride: 1},
+	{Lo: 0x26aa, Hi: 0x26ab, Stride: 1}, {Lo: 0x26bd, Hi: 0x26be, Stride: 1}, {Lo: 0x26c4, Hi: 0x26c5, Stride: 1}, {Lo: 0x26ce, Hi: 0x26d4, Stride: 6},
+	{Lo: 0x26ea, Hi: 0x26ea, Stride: 1}, {Lo: 0x26f2, Hi: 0x26f3, Stride: 1}, {Lo: 0x26f5, Hi: 0x26fa, Stride: 5}, {Lo: 0x26fd, Hi: 0x2705, Stride: 8},
+	{Lo: 0x270a, Hi: 0x270b, Stride: 1}, {Lo: 0x2728, Hi: 0x274c, Stride: 0x24}, {Lo: 0x274e, Hi: 0x274e, Stride: 1}, {Lo: 0x2753, Hi: 0x2755, Stride: 1},
+	{Lo: 0x2757, Hi: 0x2764, Stride: 13}, {Lo: 0x2795, Hi: 0x2797, Stride: 1}, {Lo: 0x27b0, Hi: 0x27bf, Stride: 15}, {Lo: 0x2b1b, Hi: 0x2b1c, Stride: 1},
+	{Lo: 0x2b50, Hi: 0x2b55, Stride: 5},
+}}
+
+var emojiFonts = []string{"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Twemoji"}
 
 // The usual fonts of Windows, macOS and Linux, for languages that share characters but write them differently.
 var (

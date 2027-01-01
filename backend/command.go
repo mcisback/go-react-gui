@@ -44,8 +44,9 @@ const (
 	// KindShadow fills Rect like KindFill, but with an edge that fades over a
 	// distance of Width to either side. See KindHole.
 	KindShadow
-	// KindText draws Glyphs in Color. Rect, Text and the order of the glyphs are
-	// informative.
+	// KindText draws Glyphs in Color, which means that it multiplies the pixels of Texture by it. Emoji
+	// are glyphs with colors, drawn in white. Rect, Text and the order of the glyphs are informative.
+	// Text is empty if the same text is drawn by another command.
 	KindText
 	// KindImage draws the part of Texture given by Source, scaled to Rect and
 	// multiplied by the alpha of Color. The pixels around Source belong to the
