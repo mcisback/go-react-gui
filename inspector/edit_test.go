@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -217,9 +218,14 @@ func TestSwitchingOffAndAdding(t *testing.T) {
 		width := e.tile(1).Rect.H
 		e.in.Click("+ add")
 		e.in.Type("height: 222px; gap: 1px")
-		if e.tile(0).Rect.H == 222 {
-			t.Error("it was applied before Enter")
+		if e.tile(0).Rect.H != 222 {
+			t.Error("it is not applied while typing")
 		}
+		e.in.Type("x") // not a value anymore
+		if e.tile(0).Rect.H != width {
+			t.Error("what was typed before stays")
+		}
+		e.in.Press(backend.KeyBackspace, 0)
 		e.in.Press(backend.KeyEnter, 0)
 		settle(e.w)
 		if a, b := e.tile(0).Rect.H, e.tile(1).Rect.H; a != 222 || b != width {
@@ -404,4 +410,154 @@ func TestColors(t *testing.T) {
 			t.Errorf("%s became %s, want %s", in, got, want)
 		}
 	}
+}
+
+func TestWhatIsSuggested(t *testing.T) {
+	tokens := []style.TokenInfo{
+		{Name: "--primary", Value: "#2563eb", Kind: style.KindColor, Color: ui.Hex("#2563eb")}, {Name: "--radius", Value: "8px", Kind: style.KindPx},
+		{Name: "--danger", Value: "#ff0000", Kind: style.KindColor},
+	}
+	for _, x := range []struct {
+		text, property string
+		first          string // the beginning of the list
+		not            string // must not be in it
+		result         string // of the best one
+	}{
+		{"jus", "", "justify-content", "justify-items", "justify-content: "},
+		{"JUS", "", "justify-content", "", "justify-content: "},
+		{"bord", "", "border border-bottom border-bottom-color", "padding", "border: "},
+		{"color", "", "color accent-color background-color", "", "color: "},
+		{"content", "", "justify-content", "", "justify-content: "},
+		{"gap: 1px; pad", "", "padding padding-bottom", "", "gap: 1px; padding: "},
+		{"", "", "", "", ""},
+		{"xyz", "", "", "", ""},
+		{"justify-content: ", "", "center flex-end flex-start space-around", "", "justify-content: center"},
+		{"justify-content:sp", "", "space-around space-between space-evenly", "center", "justify-content:space-around"},
+		{"cen", "justify-content", "center", "flex-end", "center"},
+		{"bet", "justify-content", "space-between", "", "space-between"},
+		{"center", "justify-content", "", "", ""}, // complete
+		{"12px", "gap", "", "", ""},
+		{"va", "gap", "var(--radius)", "var(--primary)", "var(--radius)"},
+		{"var(--r", "gap", "var(--radius)", "", "var(--radius)"},
+		{"--pri", "color", "var(--primary)", "var(--radius)", "var(--primary)"},
+		{"tom", "color", "tomato", "", "tomato"},
+		{"#ff", "color", "", "", ""},
+		{"1px so", "border", "solid", "1px solid", "1px solid"},
+		{"1px solid dang", "border", "var(--danger)", "", "1px solid var(--danger)"},
+		{"linear-gradient(tom", "background-image", "", "", ""},
+		{"lin", "background-image", "linear-gradient(", "", "linear-gradient("},
+		{"opacity 200ms, back", "transition", "backdrop-filter background-color background-image", "", "opacity 200ms, backdrop-filter"},
+		{"mono", "font-family", "monospace", "", ""}, // other names make sense, so nothing is chosen
+		{"da", "--primary", "var(--danger)", "var(--primary)", "var(--danger)"},
+	} {
+		c := complete(x.text, x.property, true, false, tokens)
+		var got []string
+		for _, s := range c.list {
+			got = append(got, s.text)
+		}
+		all := strings.Join(got, " ")
+		result := ""
+		if c.at >= 0 && len(c.list) > 0 {
+			result = c.with(x.text, c.at)
+		}
+		if !strings.HasPrefix(all+" ", x.first+" ") && x.first != "" || x.first == "" && len(got) > 0 || x.not != "" && slices.Contains(got, x.not) || result != x.result {
+			t.Errorf("%q for %q: %.160q, result %q, want %q", x.text, x.property, all, result, x.result)
+		}
+	}
+	// A field that was just opened offers all values, with the current one chosen.
+	c := complete("flex-start", "justify-content", false, false, tokens)
+	if len(c.list) != 7 || c.list[c.at].text != "flex-start" {
+		t.Errorf("a choice: %+v", c)
+	}
+	if c := complete("", "", false, true, tokens); len(c.list) < 70 {
+		t.Errorf("all properties: %d", len(c.list))
+	}
+}
+
+func TestChoosingSuggestions(t *testing.T) {
+	edit(t, func(e editor) {
+		e.pick("First", -10, 5)
+		start := e.w.Find("First")
+		type_ := func(s string) {
+			for _, c := range s {
+				e.in.Type(string(c))
+			}
+			settle(e.w)
+		}
+		value := func() string { // of the field
+			for _, c := range strings.Split(e.in.Outline(), "\n") {
+				if _, v, ok := strings.Cut(c, " = "); ok && strings.Contains(c, "focused") {
+					return v
+				}
+			}
+			return ""
+		}
+		// A property, chosen with Enter, and its value with the arrow keys.
+		e.in.Click("+ add")
+		type_("ali")
+		if s := content(e.in); !strings.Contains(s, "suggestion") || !strings.Contains(s, "align-items") || !strings.Contains(s, "align-self") || strings.Contains(s, "justify-items") {
+			t.Fatalf("no suggestions: %s", s)
+		}
+		e.in.Press(backend.KeyEnter, 0)
+		settle(e.w)
+		if v := value(); !strings.Contains(v, "align-items: ") {
+			t.Fatalf("after Enter: %s", v)
+		}
+		e.in.Press(backend.KeyArrowDown, 0)
+		e.in.Press(backend.KeyArrowDown, 0)
+		e.in.Press(backend.KeyArrowUp, 0)
+		settle(e.w)
+		if v := value(); !strings.Contains(v, "align-items: center") && !strings.Contains(v, "align-items: auto") {
+			t.Errorf("after the arrow keys: %s", v)
+		}
+		e.in.Press(backend.KeyA, backend.ModControl|backend.ModMeta)
+		type_("align-items: fl")
+		e.in.Press(backend.KeyTab, 0)
+		settle(e.w)
+		e.in.Press(backend.KeyEnter, 0)
+		settle(e.w)
+		if s := content(e.in); !strings.Contains(s, "align-items box flex-end") || strings.Contains(s, "suggestion") {
+			t.Errorf("after Tab and Enter: %s", s)
+		}
+		if x := e.w.Find("First").X; x <= start.X {
+			t.Error("it has no effect")
+		}
+		// Going through the values of a declaration tries them out, and Escape goes back.
+		e.set("align-items", 0, "")
+		n := strings.Count(content(e.in), "suggestion")
+		e.in.Press(backend.KeyArrowDown, 0)
+		settle(e.w)
+		if x := e.w.Find("First").X; n < 5 || x != start.X {
+			t.Errorf("%d suggestions, and the next one has put the text at %v, not %v", n, x, start.X)
+		}
+		if m := strings.Count(content(e.in), "suggestion"); m != n {
+			t.Errorf("the list has %d entries now, not %d", m, n)
+		}
+		e.in.Press(backend.KeyEscape, 0)
+		settle(e.w)
+		if x := e.w.Find("First").X; x <= start.X {
+			t.Error("Escape does not go back")
+		}
+		// With the mouse.
+		e.in.Click("+ add")
+		type_("gap: 1px; opa")
+		e.in.Click("opacity")
+		settle(e.w)
+		if v := value(); !strings.Contains(v, "gap: 1px; opacity: ") {
+			t.Errorf("after a click: %s", v)
+		}
+		type_("0.5")
+		e.in.Press(backend.KeyEnter, 0)
+		settle(e.w)
+		if s := content(e.in); !strings.Contains(s, "opacity box 0.5") {
+			t.Errorf("after the value: %s", s)
+		}
+		// Numbers still go up and down.
+		e.set("gap", 0, "3px")
+		e.in.Press(backend.KeyArrowUp, 0)
+		settle(e.w)
+		if v := value(); !strings.Contains(v, "4px") {
+			t.Errorf("a number: %s", v)
+		}
+	})
 }

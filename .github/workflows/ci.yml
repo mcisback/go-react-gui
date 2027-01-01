@@ -65,7 +65,8 @@ jobs:
       - name: The inspector
         run: |
           go vet -tags goreactgui_inspector ./...
-          go test -tags goreactgui_inspector ./inspector ./ui ./widgets ./style ./internal/engine ./internal/scene ./internal/runtime
+          go test -tags goreactgui_inspector ./inspector ./ui ./widgets ./style ./internal/engine ./internal/scene ./internal/runtime ./internal/stylecompiler
+          go test -tags goreactgui_inspector -run Inspector ./examples/gallery
 
       - name: Generated stylesheets are up to date
         run: go run ./greg styles build -check themes examples internal/inspectorlook

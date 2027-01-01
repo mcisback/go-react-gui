@@ -59,7 +59,17 @@ type editing struct {
 	key, text, err string
 	apply          func(string) error
 	undo           func() // back to what was there before
-	once           bool   // apply it only at the end
+	once           bool   // something new, which is only complained about at the end
+	hide           int    // how many declarations were there before, since the new ones are still in the field
+
+	// For suggestions.
+	suggest    bool
+	property   string // whose value this is, or empty for a whole declaration
+	tokens     []style.TokenInfo
+	touched    bool   // the user has changed the text
+	everything bool   // show all properties, although nothing was typed
+	chosen     int    // the suggestion that the user went to, plus 1; 0 means the best one
+	origin     string // what was typed before the user went through the suggestions
 }
 
 // changed draws both windows again.
@@ -177,9 +187,24 @@ func (m *model) end(e *editing) {
 	}
 	if e.once && strings.TrimSpace(e.text) != "" {
 		if err := e.apply(e.text); err != nil {
+			e.undo()
 			e.err = err.Error()
 			m.draw()
 			return
+		}
+	}
+	m.edit = nil
+	m.changed()
+}
+
+// leave closes the field when the user goes on with something else. What is not complete is dropped.
+func (m *model) leave(e *editing) {
+	if m.edit != e {
+		return
+	}
+	if e.once {
+		if err := e.apply(e.text); err != nil {
+			e.undo()
 		}
 	}
 	m.edit = nil
@@ -223,16 +248,85 @@ type fieldProps struct {
 
 func valueField(ctx ui.Context, p fieldProps) ui.Node {
 	m, e := p.model, p.editing
+	typed := e.text
+	if e.chosen > 0 {
+		typed = e.origin // the list stays the same while the user goes through it
+	}
+	var c completion
+	at := -1
+	if e.suggest {
+		c = complete(typed, e.property, e.touched, e.everything, e.tokens)
+		if at = c.at; e.chosen > 0 {
+			at = e.chosen - 1
+		}
+		if at >= len(c.list) {
+			at = -1
+		}
+	}
 	set := func(text string) {
 		e.text, e.err = text, ""
-		if !e.once {
-			if err := e.apply(text); err != nil {
+		if err := e.apply(text); err != nil {
+			if e.once {
+				e.undo() // not complete yet
+			} else {
 				e.err = err.Error()
 			}
 		}
 		m.changed()
 	}
+	// take puts a suggestion into the text. It reports whether the value is complete then.
+	take := func(i int) bool {
+		text := c.with(typed, i)
+		e.touched, e.chosen, e.everything = true, 0, false
+		set(text)
+		return !c.property && !strings.HasSuffix(text, "(")
+	}
+	// walk goes to another suggestion. Values are tried out at once.
+	walk := func(by int) {
+		if e.chosen == 0 {
+			e.origin = e.text
+		}
+		n := len(c.list)
+		next := (at + by + n) % n
+		if at < 0 && by < 0 {
+			next = n - 1
+		}
+		e.chosen = next + 1
+		if c.property {
+			m.draw()
+			return
+		}
+		text := c.with(typed, next)
+		if strings.HasSuffix(text, "(") {
+			m.draw() // means nothing yet
+			return
+		}
+		set(text)
+	}
 	keys := func(k *ui.KeyEvent) {
+		if len(c.list) > 0 {
+			switch k.Key {
+			case ui.KeyArrowDown:
+				walk(1)
+				k.StopPropagation()
+				return
+			case ui.KeyArrowUp:
+				walk(-1)
+				k.StopPropagation()
+				return
+			case ui.KeyTab:
+				if at >= 0 {
+					take(at)
+					k.StopPropagation()
+					return
+				}
+			}
+		} else if e.suggest && k.Key == ui.KeyArrowDown && e.property == "" && strings.TrimSpace(e.text) == "" {
+			e.everything = true
+			m.draw()
+			k.StopPropagation()
+			return
+		}
 		by := 1.0
 		switch {
 		case k.Mods.Has(ui.ModShift):
@@ -264,9 +358,28 @@ func valueField(ctx ui.Context, p fieldProps) ui.Node {
 	if e.err != "" {
 		problem = ui.TextWithProps(ui.TextProps{CSSClasses: css("error")}, e.err)
 	}
+	enter := func() {
+		if len(c.list) > 0 && at >= 0 && (e.touched || e.chosen > 0) && !take(at) {
+			return // the value follows, or the rest of the function
+		}
+		m.end(e)
+	}
+	change := func(text string) {
+		e.touched, e.chosen, e.everything = true, 0, false
+		set(text)
+	}
+	var popup ui.Node
+	if len(c.list) > 0 {
+		popup = ui.ComponentWithProps(suggestions, suggestionProps{c.list, at, func(i int) {
+			if take(i) {
+				m.end(e)
+			}
+		}})
+	}
 	return ui.BoxWithProps(ui.BoxProps{CSSClasses: css("editing"), OnKeyDown: keys},
+		popup,
 		ui.TextField(ui.TextFieldProps{
-			Value: e.text, Placeholder: placeholder, OnChange: set, OnSubmit: func() { m.end(e) }, OnBlur: func() { m.end(e) },
+			Value: e.text, Placeholder: placeholder, OnChange: change, OnSubmit: enter, OnBlur: func() { m.leave(e) },
 			AutoFocus: true, SelectAll: true, Invalid: e.err != "",
 		}),
 		problem,
@@ -290,7 +403,7 @@ func (m *model) declaration(t target, i int, d style.MatchedDecl) ui.Node {
 		t.store(list)
 		return nil
 	}
-	e := editing{key: key, apply: apply, undo: func() { t.store(before) }}
+	e := editing{key: key, apply: apply, undo: func() { t.store(before) }, suggest: true, property: d.Name, tokens: m.tokens}
 	classes := css("property")
 	if d.Overridden || d.Off {
 		classes = append(classes, "overridden")
@@ -349,12 +462,13 @@ func (m *model) back(fn func()) ui.Node {
 // adder is the line at the end of a rule for something new.
 func (m *model) adder(t target) ui.Node {
 	key := t.key() + " add"
-	e := editing{key: key, once: true, apply: func(text string) error {
+	before := t.list()
+	e := editing{key: key, once: true, hide: len(before), suggest: true, tokens: m.tokens, undo: func() { t.store(before) }, apply: func(text string) error {
 		decls, err := stylecompiler.Declarations(text)
 		if err != nil {
 			return err
 		}
-		list := t.list()
+		list := slices.Clone(before)
 		for _, d := range decls {
 			list = append(list, style.EditedDecl{Decl: d, Added: true})
 		}
@@ -404,7 +518,7 @@ func (m *model) token(theme *style.Theme, i style.TokenInfo) ui.Node {
 		classes, reset = append(classes, "changed"), m.back(back)
 	}
 	return ui.Keyed(key, ui.RowWithProps(ui.StackProps{CSSClasses: classes},
-		ui.TextWithProps(ui.TextProps{CSSClasses: css("property-name")}, i.Name), swatch, m.value(i.Value, i.Value, editing{key: key, apply: apply, undo: undo}), result, reset))
+		ui.TextWithProps(ui.TextProps{CSSClasses: css("property-name")}, i.Name), swatch, m.value(i.Value, i.Value, editing{key: key, apply: apply, undo: undo, suggest: true, property: i.Name, tokens: m.tokens}), result, reset))
 }
 
 // keptValue shows a property or a state of a component.

@@ -30,6 +30,7 @@ import (
 	"github.com/mcisback/go-react-gui/internal/inspectorlook"
 	"github.com/mcisback/go-react-gui/internal/runtime"
 	"github.com/mcisback/go-react-gui/internal/scene"
+	"github.com/mcisback/go-react-gui/style"
 	"github.com/mcisback/go-react-gui/themes"
 	"github.com/mcisback/go-react-gui/ui"
 )
@@ -58,8 +59,9 @@ type model struct {
 	signature  uint64
 	persistent store
 
-	edits changes
-	edit  *editing // nil unless the user is typing
+	edits  changes
+	tokens []style.TokenInfo // of the theme of the selected element, for suggestions
+	edit   *editing          // nil unless the user is typing
 }
 
 // development reports whether the application was started by greg or by "go run", or is a test. A program that was built

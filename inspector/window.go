@@ -303,6 +303,10 @@ func details(ctx ui.Context, p listProps) ui.Node {
 	var d scene.Inspected
 	if element != nil {
 		d = element.Inspect()
+		if theme := element.Theme(); theme != nil {
+			w, h := m.app.Size()
+			m.tokens = theme.AllTokens(style.Window{Width: w, Height: h})
+		}
 	}
 	section := func(title string, content ...ui.Node) {
 		if len(content) > 0 {
@@ -472,6 +476,9 @@ func (m *model) rule(selector, from, media string, t target, decls []style.Match
 		lines = append(lines, ui.TextWithProps(ui.TextProps{CSSClasses: css("muted")}, "@media "+media))
 	}
 	for i, d := range decls {
+		if m.edit != nil && m.edit.key == t.key()+" add" && i >= m.edit.hide {
+			break // it is still in the field
+		}
 		lines = append(lines, m.declaration(t, i, d))
 	}
 	lines = append(lines, m.adder(t))

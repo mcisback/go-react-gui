@@ -5,6 +5,7 @@ package style
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -114,6 +115,7 @@ func (t *Theme) EditToken(name string, v *Value) {
 type TokenInfo struct {
 	Name, Value, Resolved string
 	Color                 Color
+	Kind                  Kind // of the value in the end
 	Changed               bool
 }
 
@@ -129,6 +131,7 @@ func (t *Theme) Tokens(w Window, rules []MatchedRule) (out []TokenInfo) {
 				_, changed := t.edits.token[v.Str]
 				i := TokenInfo{Name: v.Str, Value: x.text(PropNone), Changed: changed}
 				last := root.resolve(x)
+				i.Kind = last.Kind
 				if last.Kind == KindColor {
 					i.Color = colorOf(last.RGBA)
 				}
@@ -158,6 +161,17 @@ func (t *Theme) Tokens(w Window, rules []MatchedRule) (out []TokenInfo) {
 			visit(d.Raw)
 		}
 	}
+	return out
+}
+
+// AllTokens describes all tokens of :root, in alphabetical order.
+func (t *Theme) AllTokens(w Window) []TokenInfo {
+	var all MatchedRule
+	for _, name := range slices.Sorted(maps.Keys(t.Root(w).tokens.values)) {
+		all.Decls = append(all.Decls, MatchedDecl{Raw: Value{Kind: KindToken, Str: name}})
+	}
+	out := t.Tokens(w, []MatchedRule{all})
+	slices.SortFunc(out, func(a, b TokenInfo) int { return cmp.Compare(a.Name, b.Name) })
 	return out
 }
 
@@ -297,6 +311,14 @@ func (t *Theme) Inspect(e *Element, w Window, c *Computed) (out []MatchedRule) {
 		if len(r.Decls) > 0 || len(m.rule.Decls) > 0 {
 			out = append(out, r)
 		}
+	}
+	return out
+}
+
+// Props returns all properties.
+func Props() (out []Prop) {
+	for p := PropNone + 1; p < propCount; p++ {
+		out = append(out, p)
 	}
 	return out
 }

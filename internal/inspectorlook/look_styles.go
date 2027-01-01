@@ -250,6 +250,35 @@ var LookStyles = &style.Sheet{Name: "look.scss", Rules: []style.Rule{
 		{Prop: style.FontFamily, Value: style.Value{Kind: style.KindString, Str: "monospace"}},
 		{Prop: style.FontSize, Value: style.Value{Kind: style.KindPx, Num: 12}},
 	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Name: "popup", Classes: []string{"suggestions"}}}}, Decls: []style.Decl{
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 3}},
+		{Prop: style.FontFamily, Value: style.Value{Kind: style.KindString, Str: "monospace"}},
+		{Prop: style.FontSize, Value: style.Value{Kind: style.KindPx, Num: 12}},
+	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Name: "suggestion"}, {Classes: []string{"swatch"}}}}, Decls: []style.Decl{
+		{Prop: style.MarginTop, Value: style.Value{Kind: style.KindNumber}},
+	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Name: "suggestion"}}}, Decls: []style.Decl{
+		{Prop: style.FlexDirection, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+		{Prop: style.FlexGrow, Value: style.Value{Kind: style.KindNumber, Num: 1}},
+		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
+		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
+		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 8}},
+		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
+		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 8}},
+		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 4}},
+		{Prop: style.Cursor, Value: style.Value{Kind: style.KindKeyword, Num: 1}},
+	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Name: "suggestion", States: style.Hover}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--surface"}},
+	}, Layer: style.LayerApp},
+	{Selectors: []style.Selector{{{Name: "suggestion", States: style.Selected}}}, Decls: []style.Decl{
+		{Prop: style.BackgroundColor, Value: style.Value{Kind: style.KindToken, Str: "--selected"}},
+	}, Layer: style.LayerApp},
 	{Selectors: []style.Selector{{{Classes: []string{"switch"}}}}, Decls: []style.Decl{
 		{Prop: style.MinHeight, Value: style.Value{Kind: style.KindPx, Num: 18}},
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
