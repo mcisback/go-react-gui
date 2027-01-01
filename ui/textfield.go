@@ -172,11 +172,16 @@ func textField(ctx Context, p fieldProps) Node {
 	focused := UseState(ctx, "focused", false)
 	caret := UseState(ctx, "caret", true)
 
+	sel := selection.Get()
 	if p.Value != m.value {
-		// The application replaced the text, so the history does not fit anymore.
+		// The application replaced the text, so the history does not fit anymore. A caret at the end stays there.
+		if end := len([]rune(m.value)); end > 0 && sel[1] >= end {
+			end = len([]rune(p.Value))
+			sel = [2]int{end, end}
+			UseEffect(ctx, "end", func() func() { selection.Set(sel); return nil }, On(p.Value))
+		}
 		m.undo, m.redo, m.typing, m.value = nil, nil, false, p.Value
 	}
-	sel := selection.Get()
 	now := line{[]rune(p.Value), sel[0], sel[1]}.clamp()
 
 	UseEffect(ctx, "autofocus", func() func() {

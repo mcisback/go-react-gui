@@ -218,3 +218,48 @@ func TestReplacedTextHasNoHistory(t *testing.T) {
 		t.Errorf("text %q, shortcut %d times", value, passed)
 	}
 }
+
+// A field whose text the application formats or completes can be typed in further.
+func TestCaretStaysAtTheEndOfReplacedText(t *testing.T) {
+	got := ""
+	w := open(t, func(ctx Context) Node {
+		s := UseState(ctx, "text", "")
+		got = s.Get()
+		return Column(TextField(TextFieldProps{Value: s.Get(), AutoFocus: true, OnChange: func(v string) {
+			if v == "jus" {
+				v = "justify: "
+			}
+			s.Set(v)
+		}}))
+	})
+	w.Frame()
+	for _, c := range "jus" {
+		w.Type(string(c))
+	}
+	w.Type("cen")
+	w.Type("ter")
+	if w.Frame(); got != "justify: center" {
+		t.Errorf("the text is %q", got)
+	}
+	// Elsewhere, the caret stays where it is.
+	w.Press(KeyHome, 0)
+	w.Type("x")
+	w.Type("y")
+	if w.Frame(); got != "xyjustify: center" {
+		t.Errorf("the text is %q", got)
+	}
+}
+
+func TestSelectAll(t *testing.T) {
+	got := ""
+	w := open(t, func(ctx Context) Node {
+		s := UseState(ctx, "text", "before")
+		got = s.Get()
+		return Column(TextField(TextFieldProps{Value: s.Get(), AutoFocus: true, SelectAll: true, OnChange: s.Set}))
+	})
+	w.Frame()
+	w.Type("after")
+	if w.Frame(); got != "after" {
+		t.Errorf("the text is %q", got)
+	}
+}
