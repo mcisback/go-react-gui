@@ -37,6 +37,7 @@ type TextFieldProps struct {
 	Invalid   bool // :invalid in stylesheets
 	Disabled  bool
 	AutoFocus bool         // take the focus when the field appears
+	SelectAll bool         // with AutoFocus, select the whole text, so that typing replaces it
 	Handle    *FocusHandle // see UseFocus
 	Style     Style
 }
@@ -181,6 +182,9 @@ func textField(ctx Context, p fieldProps) Node {
 	UseEffect(ctx, "autofocus", func() func() {
 		if p.AutoFocus {
 			p.Handle.Focus()
+			if p.SelectAll {
+				selection.Set([2]int{0, len([]rune(p.Value))})
+			}
 		}
 		return nil
 	}, Once())
