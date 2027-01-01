@@ -2,6 +2,7 @@
 
 You click, and nothing happens. Or the wrong thing does. These tools show why: for people, and for programs such as coding agents.
 
+- [Look at it](#look-at-it)
 - [Watch what happens](#watch-what-happens)
 - [How to read it](#how-to-read-it)
 - [Questions and answers](#questions-and-answers)
@@ -12,6 +13,14 @@ You click, and nothing happens. Or the wrong thing does. These tools show why: f
 - [Secrets](#secrets)
 
 If something is broken before the application even starts, see [Troubleshooting](troubleshooting.md).
+
+## Look at it
+
+```sh
+greg dev -inspector
+```
+
+opens a second window. Point at something in your application to see its box, its name and its component, and click for everything else: properties, states, events and styles. [The inspector](inspector.md) explains it.
 
 ## Watch what happens
 

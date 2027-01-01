@@ -148,6 +148,20 @@ Write for people who have never seen the framework: short sentences, code that c
 
 Do not copy logos, icons or fonts of other products.
 
+## Working on the inspector
+
+Everything that belongs to [the inspector](docs/inspector.md) is in files with the build tag `goreactgui_inspector`: the window in
+`inspector`, and what it needs from inside in `inspect.go` of `internal/engine`, `internal/scene`, `internal/runtime`, `style` and `ui`. Without
+the tag, `inspect_off.go` replaces the few places that the framework calls by nothing. Keep it that way: nothing without the tag may
+mention the inspector, and `TestInspector` in `internal/greg` looks for traces of it in finished programs.
+
+```sh
+go test -tags goreactgui_inspector ./inspector ./ui
+```
+
+To see it with your changes, use a project whose `go.mod` replaces GoReactGUI with your copy of the repository
+(`go mod edit -replace github.com/mcisback/go-react-gui=/path/to/it`), and run `go tool greg dev -inspector` there.
+
 ## Changing the drawing contract
 
 `backend` is public, and backends may live elsewhere. Add new kinds of commands, optional interfaces or

@@ -203,6 +203,7 @@ that works or fails, and [publishing](docs/tutorials/12-publishing.md) with an i
 | [Built-in themes](docs/themes.md) | A picture of each one, in light and dark mode |
 | [Styling](docs/styling.md) | Themes, SCSS, animations, effects, and all supported properties |
 | [Controllers](docs/controllers.md) | The logic of a component in a file of its own, and events between components |
+| [The inspector](docs/inspector.md) | Point at something, and see its component, box, styles and states |
 | [Finding mistakes](docs/debugging.md) | What happened, who handled it, and what that changed: for people and for agents |
 | [Input and focus](docs/input.md) | Pointer, keyboard, shortcuts, text |
 | [Drag and drop](docs/drag-and-drop.md) | Lists, boards, trees, files from other applications |
@@ -223,6 +224,7 @@ All examples in the documentation are compiled by a test.
 | `greg make:component LoginButton` | creates a component in a folder of its own. It recognizes the button in the name, asks what you want, and tells you how to use it. That works for all ready-made components |
 | `greg make:component LoginForm -controller` | puts the logic into a file of its own, with a method for each event: `OnSubmit`, `OnSuccess`, `OnFailure`. With `-style`, it also gets a stylesheet |
 | `greg make:page`, `form`, `dialog`, `window`, `store` … | generates other code |
+| `greg dev -inspector` | opens a second window that shows what each thing on screen is: component, box, styles, states. [Like in a browser](docs/inspector.md), and never part of a release |
 | `greg dev -trace`, `greg events`, `greg drive` | shows what happens, who handles what, and uses the application without a window |
 | `greg list:components`, `greg list:widgets` | shows what there is, in your project and ready-made |
 | `greg test`, `greg build` | runs the tests; compiles to a single file |

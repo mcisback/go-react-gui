@@ -65,6 +65,9 @@ func (g *generator) load(dir string) *doc.Package {
 	}
 	parse := func() map[string]*ast.Package {
 		found, err := parser.ParseDir(g.fset, filepath.Join(g.root, filepath.FromSlash(dir)), func(i fs.FileInfo) bool {
+			if strings.HasPrefix(i.Name(), "inspect") { // only for the inspector
+				return false
+			}
 			return !strings.HasSuffix(i.Name(), "_test.go") && !strings.HasSuffix(i.Name(), "_windows.go") && !strings.HasSuffix(i.Name(), "_darwin.go")
 		}, parser.ParseComments)
 		if err != nil {

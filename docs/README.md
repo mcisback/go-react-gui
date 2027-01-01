@@ -12,6 +12,7 @@
 | … know every option of a component, function or type | [Reference](reference/README.md) |
 | … do something specific | [Recipes](recipes.md): loading, saving, undo, pages, sharing state, opening web pages |
 | … find out why nothing happens after a click | [Finding mistakes](debugging.md) |
+| … know which component this is, or where a color comes from | [The inspector](inspector.md) |
 | … understand a message, or why something does not start | [Troubleshooting](troubleshooting.md) |
 | … give my application to others | [Publishing](tutorials/12-publishing.md), [Icon and packaging](packaging.md) |
 
@@ -19,6 +20,7 @@
 
 - [Components, state and effects](components.md): how the framework thinks. Read it after the second tutorial.
 - [Controllers](controllers.md): the logic of a component in a file of its own, and events between components
+- [The inspector](inspector.md): point at something, and see what it is
 - [Finding mistakes](debugging.md): watch what happens; also for coding agents
 - [greg](greg.md): the command line tool, and what to do without it
 - [Layout](layout.md): sizes, space and scrolling

@@ -5,6 +5,11 @@ may change the API; changes that break applications are listed here.
 
 ## Unreleased
 
+### Added
+
+- **The inspector:** `greg dev -inspector` and `greg run -inspector` open a second window with all components and elements. Point at something in the application to see its box with margin, border and padding, its name, id and classes. Click to see its component
+  with properties and states, its events, and the rules of the stylesheets. It is only for development: no build contains it. See [The inspector](docs/inspector.md).
+
 ### Fixed
 
 - `greg themes` lines up its columns again.
