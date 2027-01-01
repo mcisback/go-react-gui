@@ -16,7 +16,18 @@ import (
 
 // goBuild compiles the application of the project.
 func (c *cli) goBuild(p *project, to, tags, ldflags string, env ...string) error {
+	if err := packager.CheckTags(tags); err != nil {
+		return err
+	}
+	return c.goBuildWith(p, to, tags, ldflags, "", env...)
+}
+
+// goBuildWith is like goBuild, but takes an overlay of addPackage.
+func (c *cli) goBuildWith(p *project, to, tags, ldflags, overlay string, env ...string) error {
 	args := []string{"build", "-tags", tags, "-o", to}
+	if overlay != "" {
+		args = append(args, "-overlay", overlay)
+	}
 	if ldflags != "" {
 		args = append(args, "-trimpath", "-ldflags", ldflags)
 	}
@@ -39,13 +50,15 @@ Compiles the stylesheets and starts the application once. Arguments after -- are
 application: greg run -- -verbose
 
 flags:
+  -inspector   open a second window with all components and elements. Point at one in your
+               application to see its box, and click to see everything about it
   -trace       show what happens while you use it: clicks, the functions that handle them, and
                what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   for go build`
 
 func (c *cli) run(args []string) error {
 	f := c.flags()
-	tags := f.String("tags", "", "")
+	tags, inspect := f.String("tags", "", ""), f.Bool("inspector", false, "")
 	var trace traceFlag
 	f.Var(&trace, "trace", "")
 	own, program, _ := cut(args)
@@ -67,11 +80,21 @@ func (c *cli) run(args []string) error {
 	}
 	defer os.RemoveAll(temp)
 	file := filepath.Join(temp, p.program()+suffix(runtime.GOOS))
-	if err := c.goBuild(p, file, *tags, ""); err != nil {
+	all, env, overlay := *tags, trace.env(c), ""
+	if *inspect {
+		var more []string
+		if overlay, more, err = c.inspector(p, temp); err != nil {
+			return err
+		}
+		all, env = strings.Trim(all+","+packager.InspectorTag, ","), append(env, more...)
+	} else if err := packager.CheckTags(all); err != nil {
+		return err
+	}
+	if err := c.goBuildWith(p, file, all, "", overlay); err != nil {
 		return err
 	}
 	cmd := exec.Command(file, program...)
-	cmd.Env = append(os.Environ(), trace.env(c)...)
+	cmd.Env = append(os.Environ(), env...)
 	return c.foreground(cmd)
 }
 

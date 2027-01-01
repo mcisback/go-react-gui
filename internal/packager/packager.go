@@ -100,6 +100,9 @@ func prepare(o Options) (*app, error) {
 	if !versionPattern.MatchString(a.Version) {
 		return nil, fmt.Errorf("the version %q must consist of up to three numbers, such as 1.2.3", a.Version)
 	}
+	if err := CheckTags(a.Tags); err != nil {
+		return nil, err
+	}
 	list := exec.Command("go", "list", "-f", "{{.Name}}\n{{.ImportPath}}\n{{.Dir}}", "-tags", a.Tags, "--", a.Package)
 	arch := a.Arch
 	if arch == Universal {

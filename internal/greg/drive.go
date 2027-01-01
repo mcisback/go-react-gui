@@ -98,21 +98,12 @@ func (c *cli) drive(args []string) error {
 	}
 	defer os.RemoveAll(temp)
 
-	// The application contains the commands through a package for development. It is added while compiling, so the
-	// project does not have to know about it.
-	extra := filepath.Join(temp, "drive.go")
-	if err := os.WriteFile(extra, []byte("package main\n\nimport _ \""+framework+"/devstyles\"\n"), 0o644); err != nil {
-		return err
-	}
-	overlay, err := json.Marshal(map[string]any{"Replace": map[string]string{filepath.Join(c.absolute(p.Main), "greg_drive.go"): extra}})
+	overlay, err := c.addPackage(p, temp, "devstyles") // contains the commands
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(temp, "overlay.json"), overlay, 0o644); err != nil {
-		return err
-	}
 	file := filepath.Join(temp, p.program()+suffix(runtime.GOOS))
-	build := exec.Command("go", "build", "-overlay", filepath.Join(temp, "overlay.json"), "-tags", strings.Trim("dev,"+*tags, ","), "-o", file, "--", p.Main)
+	build := exec.Command("go", "build", "-overlay", overlay, "-tags", strings.Trim("dev,"+*tags, ","), "-o", file, "--", p.Main)
 	build.Stdout, build.Stderr = c.errs, c.errs
 	if err := build.Run(); err != nil {
 		return goError(errors.New("the application does not compile"), "")
