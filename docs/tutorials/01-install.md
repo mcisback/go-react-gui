@@ -54,7 +54,7 @@ greg doctor
 ```
 
 ```text
-  ok       greg v0.12.1
+  ok       greg v0.13.0
   ok       Go: go1.26.1
 
 This is not the folder of a project, so there is nothing more to check.

@@ -3,9 +3,9 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## 0.13.0 (not released yet)
+## 0.13.0 (2027-01-01)
 
-Existing code does not have to change.
+Text in all languages, color emoji, and reports of errors from your users. Existing code does not have to change.
 
 ### Added
 
