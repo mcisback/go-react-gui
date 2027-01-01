@@ -267,7 +267,7 @@ var LookStyles = &style.Sheet{Name: "look.scss", Rules: []style.Rule{
 		{Prop: style.AlignItems, Value: style.Value{Kind: style.KindKeyword, Num: 3}},
 		{Prop: style.Gap, Value: style.Value{Kind: style.KindPx, Num: 6}},
 		{Prop: style.PaddingTop, Value: style.Value{Kind: style.KindNumber}},
-		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 8}},
+		{Prop: style.PaddingRight, Value: style.Value{Kind: style.KindPx, Num: 14}},
 		{Prop: style.PaddingBottom, Value: style.Value{Kind: style.KindNumber}},
 		{Prop: style.PaddingLeft, Value: style.Value{Kind: style.KindPx, Num: 8}},
 		{Prop: style.BorderRadius, Value: style.Value{Kind: style.KindPx, Num: 4}},
