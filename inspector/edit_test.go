@@ -4,6 +4,7 @@ package inspector
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -146,6 +147,16 @@ func (e editor) tile(nth int) backend.Command {
 	}
 	e.Fatal("there is no such tile")
 	return backend.Command{}
+}
+
+// field returns what the field with the keyboard contains, in quotes, and its states.
+func (e editor) field() string {
+	for _, line := range strings.Split(e.in.Outline(), "\n") {
+		if _, v, ok := strings.Cut(line, " = "); ok && strings.Contains(line, "focused") {
+			return v
+		}
+	}
+	return ""
 }
 
 func (e editor) gap() float64 { return e.w.Find("size 2, wide false, count 3").Y - e.w.Find("First").Y }
@@ -484,14 +495,7 @@ func TestChoosingSuggestions(t *testing.T) {
 			}
 			settle(e.w)
 		}
-		value := func() string { // of the field
-			for _, c := range strings.Split(e.in.Outline(), "\n") {
-				if _, v, ok := strings.Cut(c, " = "); ok && strings.Contains(c, "focused") {
-					return v
-				}
-			}
-			return ""
-		}
+		value := e.field
 		// A property, chosen with Enter, and its value with the arrow keys.
 		e.in.Click("+ add")
 		type_("ali")
@@ -560,4 +564,56 @@ func TestChoosingSuggestions(t *testing.T) {
 			t.Errorf("a number: %s", v)
 		}
 	})
+}
+
+// While the user types, every quote and bracket is open for a moment. A panic in an event handler does not end the
+// application, but it loses what was typed, and is only in the log.
+func TestTypingSomethingUnfinished(t *testing.T) {
+	var problems strings.Builder
+	log.SetOutput(&problems)
+	defer log.SetOutput(os.Stderr)
+	edit(t, func(e editor) {
+		e.pick("First", -10, 5)
+		e.in.Click("+ add")
+		const text = `font-family: "Arial", 'x y'; color: rgb(1, 2, 3)`
+		for i, c := range text {
+			e.in.Type(string(c))
+			e.w.Frame()
+			if f := e.field(); !strings.HasPrefix(f, fmt.Sprintf("%q (focused)", text[:i+1])) {
+				t.Fatalf("after %s: %s", text[:i+1], f)
+			}
+		}
+		e.in.Press(backend.KeyEnter, 0)
+		settle(e.w)
+		if s := content(e.in); !strings.Contains(s, "rgb(1, 2, 3)") && !strings.Contains(s, "#010203") {
+			t.Errorf("it was not added: %s", s)
+		}
+	})
+	if s := problems.String(); strings.Contains(s, "panic") {
+		t.Errorf("%.800s", s)
+	}
+}
+
+// What is typed can hide the element, or move it out of the window. The inspector then shows a label above the field, which
+// has to stay the same: a new one would select its text, and the next key would replace it.
+func TestFieldStaysWhenTheElementDisappears(t *testing.T) {
+	for _, text := range []string{"display: none; gap: 3px", "height: 0px; width: 0px; gap: 3px", "margin-top: 99999px; gap: 3px"} {
+		edit(t, func(e editor) {
+			e.pick("First", -10, 5)
+			if s := content(e.in); strings.Contains(s, " hidden ") || strings.Contains(s, "outside of") {
+				t.Fatalf("it is not visible at the beginning: %s", s)
+			}
+			e.in.Click("+ add")
+			for _, c := range text {
+				e.in.Type(string(c))
+				settle(e.w)
+			}
+			if f := e.field(); !strings.HasPrefix(f, fmt.Sprintf("%q (focused)", text)) {
+				t.Errorf("after typing %q: %s", text, f)
+			}
+			if s := content(e.in); !strings.Contains(s, " hidden ") && !strings.Contains(s, "outside of") {
+				t.Errorf("%s: there is no label: %s", text, s)
+			}
+		})
+	}
 }

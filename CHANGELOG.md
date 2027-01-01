@@ -8,6 +8,7 @@ may change the API; changes that break applications are listed here.
 ### Fixed
 
 - **The inspector:** typing a quote, as in `font-family: "Arial"`, caused a panic in the log, and the value was not applied. Everything that is still open while you type is fine now, and with Enter the field says what is missing.
+- The inspector sometimes lost what you were typing, if the value hid the element or moved it out of the window, as with `display: none`.
 
 ## 0.12.0 (2027-01-01)
 

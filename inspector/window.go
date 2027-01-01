@@ -310,7 +310,8 @@ func details(ctx ui.Context, p listProps) ui.Node {
 	}
 	section := func(title string, content ...ui.Node) {
 		if len(content) > 0 {
-			parts = append(parts, widgets.Collapsible(widgets.CollapsibleProps{ID: title, Title: title, Default: title != "Computed"}, content...))
+			// With a key, since others appear and disappear while the user types into a field in one of them.
+			parts = append(parts, ui.Keyed(title, widgets.Collapsible(widgets.CollapsibleProps{ID: title, Title: title, Default: title != "Computed"}, content...)))
 		}
 	}
 	if element != nil {
@@ -324,7 +325,7 @@ func details(ctx ui.Context, p listProps) ui.Node {
 			chips = append(chips, widgets.Badge("outside of the visible area", widgets.Warning))
 		}
 		if len(chips) > 0 {
-			parts = append(parts, ui.WrapWithProps(ui.StackProps{Gap: 4}, chips...))
+			parts = append(parts, ui.Keyed("states", ui.WrapWithProps(ui.StackProps{Gap: 4}, chips...)))
 		}
 		if t.component == "" {
 			section("Box", boxModel(d))
