@@ -145,6 +145,7 @@ func main() {
 	name := flag.String("theme", "Default", "the name of the theme, as in themes.All")
 	mode := flag.String("mode", "light", "light or dark")
 	page := flag.String("page", "sheet", "sheet or more")
+	system := flag.Bool("system", false, "with the fonts of the system")
 	contrast := flag.Bool("contrast", false, "with high contrast")
 	flag.Parse()
 	app := sheet
@@ -160,6 +161,9 @@ func main() {
 			theme.SetMode(ui.ThemeDark)
 		}
 		o := ui.WindowOptions{Title: t.Name, Width: 860, Height: 680, Theme: theme, Backend: ebitengine.New()}
+		if *system {
+			o.Fonts = ui.SystemFonts()
+		}
 		if err := ui.Run(o, app); err != nil {
 			log.Fatal(err)
 		}

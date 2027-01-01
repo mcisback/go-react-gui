@@ -261,7 +261,7 @@ There are no sibling, attribute or positional selectors.
 Lengths are `px` (logical units, independent of the display), `pt`, `em`, `rem` (16 px) and, where
 it makes sense, `%`. Colors are hexadecimal, `rgb()`, `hsl()`, names, `transparent` and
 `currentColor`. `font-family` uses its first name; `system-ui` and `sans-serif` mean the built-in
-font, since system fonts are not available. `calc()` is not supported; calculate with Sass.
+font, or the one of the system with `Fonts: ui.SystemFonts()` in the `ui.WindowOptions`. `calc()` is not supported; calculate with Sass.
 
 Everything else is an error that names the place in the source:
 

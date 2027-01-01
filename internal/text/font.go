@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/go-text/typesetting/font"
+	"github.com/go-text/typesetting/font/opentype"
 )
 
 // Font selects a face and size. The zero Family is the built-in sans-serif font.
@@ -23,6 +24,9 @@ type FontFile struct {
 	Weight int // 0 means 400
 	Italic bool
 	Data   []byte
+	// Axes sets the axes of a variable font by their names, such as "wght" for the weight. Several
+	// FontFiles with the same Data and other Axes give a family all its weights.
+	Axes map[string]float64
 }
 
 // Fonts is a set of loaded fonts. A face is identified by its index.
@@ -39,11 +43,30 @@ func LoadFonts(files []FontFile) (*Fonts, error) {
 		return nil, errors.New("no fonts")
 	}
 	f := &Fonts{files: files, matches: map[Font]*fontmap{}}
+	parsed := map[*byte]*font.Font{} // the weights of a variable font share their data
 	for _, file := range files {
-		face, err := font.ParseTTF(bytes.NewReader(file.Data))
-		if err != nil {
-			return nil, fmt.Errorf("font %q: %w", file.Family, err)
+		if len(file.Data) == 0 {
+			return nil, fmt.Errorf("font %q: it is empty", file.Family)
 		}
+		known := parsed[&file.Data[0]]
+		if known == nil {
+			face, err := font.ParseTTF(bytes.NewReader(file.Data))
+			if err != nil {
+				return nil, fmt.Errorf("font %q: %w", file.Family, err)
+			}
+			known = face.Font
+			parsed[&file.Data[0]] = known
+		}
+		own := *known // text is measured per font.Font, and each weight has widths of its own
+		face := font.NewFace(&own)
+		var axes []font.Variation
+		for name, v := range file.Axes {
+			if len(name) != 4 {
+				return nil, fmt.Errorf("font %q: the axis %q does not have four letters", file.Family, name)
+			}
+			axes = append(axes, font.Variation{Tag: opentype.MustNewTag(name), Value: float32(v)})
+		}
+		face.SetVariations(axes)
 		f.Faces = append(f.Faces, face)
 	}
 	return f, nil

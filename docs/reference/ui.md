@@ -12,7 +12,7 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseController`](#usecontroller) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
-**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
+**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`SystemFonts`](#systemfonts) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
 
 **Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
@@ -1000,6 +1000,20 @@ func StateOf[T any](v T) State[T]
 
 StateOf returns a state that begins with a value, for a field of a controller. Fields that begin with the zero value do not need it.
 
+### SystemFonts
+
+```go
+func SystemFonts() []FontFile
+```
+
+SystemFonts returns the fonts of the operating system for WindowOptions.Fonts, so that text looks like in other applications: San Francisco on macOS and Segoe UI on Windows. On Linux, where every system has another one, and if the files are not there, it returns nothing, and the built-in font is used.
+
+```go
+ui.Run(ui.WindowOptions{Theme: themes.MacOSTahoe(), Fonts: ui.SystemFonts()}, App)
+```
+
+The fonts are read from the system and are not part of the application. Text then needs a little more or less room on each system, so try your application on all of them.
+
 ### ThemeColor
 
 ```go
@@ -1370,6 +1384,7 @@ FontFile is a TrueType or OpenType font. Registered families are also used for c
 | `Weight` | `int` | 0 means 400 |
 | `Italic` | `bool` | Slanted letters. |
 | `Data` | `[]byte` | The content of the file. |
+| `Axes` | `map[string]float64` | Axes sets the axes of a variable font by their names, such as "wght" for the weight. Several FontFiles with the same Data and other Axes give a family all its weights. |
 
 ### Gradient
 
