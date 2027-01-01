@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Added
+
+- **Installers:** `greg package -installer` makes a setup program for Windows, with the free program NSIS, and a `.deb` for Linux. See [Installers](docs/packaging.md#installers).
+
 ## 0.13.0 (2027-01-01)
 
 Text in all languages, color emoji, and reports of errors from your users. Existing code does not have to change.

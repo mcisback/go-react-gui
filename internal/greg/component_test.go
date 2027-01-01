@@ -591,7 +591,7 @@ func TestBuildForTargets(t *testing.T) {
 	if out, code := fast(t, dir, "", "package", "-target", "windows-x86"); code != 0 {
 		t.Error(out)
 	}
-	for args, want := range map[string]string{"build -target amiga": "there is no target", "build -target choose": "nobody is here", "build -target windows -os linux": "either -target", "package -target ,": "no target"} {
+	for args, want := range map[string]string{"build -target amiga": "there is no target", "build -target choose": "nobody is here", "build -target windows -os linux": "either -target", "package -target ,": "no target", "package -keep": "only for -installer"} {
 		if out, code := fast(t, dir, "", strings.Fields(args)...); code == 0 || !strings.Contains(out, want) {
 			t.Errorf("%s: %s", args, out)
 		}
