@@ -109,6 +109,8 @@ var Theme = themes.Windows11().Extend(AppStyles)
 
 A theme looks the same on every system. `themes.MacOS()` does not need a Mac.
 
+**How is this element called?** To style something, you need its name. `greg dev -inspector` opens a second window: point at anything in your application, and it says which element that is, and which rules give it its look. Click a value there to try another one, before you write it into your stylesheet. More: [the inspector](../inspector.md).
+
 ## Step 3: one color, a few corners
 
 Often, a theme only needs small changes. Every theme has **tokens**: named values such as `primary`, the main color, or `radius`, the round corners. In Go, they can be changed like this:

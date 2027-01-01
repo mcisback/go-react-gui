@@ -554,6 +554,7 @@ TextField is a line of text that the user can edit, with selection, clipboard an
 | `Invalid` | `bool` | :invalid in stylesheets |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
 | `AutoFocus` | `bool` | Take the focus when the field appears |
+| `SelectAll` | `bool` | With AutoFocus, select the whole text, so that typing replaces it |
 | `Handle` | [`*FocusHandle`](#focushandle) | See UseFocus |
 | `Style` | [`Style`](#style) | Appearance and layout set in Go. It has priority over stylesheets. |
 

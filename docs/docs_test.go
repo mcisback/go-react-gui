@@ -213,6 +213,9 @@ func TestGoCode(t *testing.T) {
 			} else if m[1] != "go" {
 				continue
 			}
+			if strings.HasPrefix(src, "//go:build goreactgui_inspector\n") {
+				continue // needs the tag; the test of the inspector in internal/greg runs it
+			}
 			checked++
 			whole := strings.Contains("\n"+src, "\npackage ")
 			if whole {

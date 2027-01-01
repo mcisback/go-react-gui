@@ -278,6 +278,7 @@ func (v *View) Stop() {
 		if d := v.engine.drag; d != nil {
 			d.finish(false)
 		}
+		v.engine.inspect.stop()
 		v.engine.runtime.Close()
 	}
 	v.canvas.Close()
@@ -335,6 +336,7 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 				o.scene.PaintAbove(v.canvas, x, y, geom.Rect{W: v.w, H: v.h})
 			}
 			e.drag.paint(v)
+			e.inspect.paint(v)
 		})
 	}
 	v.updateTextInput()
@@ -342,6 +344,8 @@ func (v *View) Frame(in *backend.Input) backend.Output {
 	if v.host != nil && (v.scene.Moving() || slices.ContainsFunc(overlays, func(o *View) bool { return o.scene.Moving() })) {
 		v.host.Wake() // for the next step of the animation
 	}
+
+	e.inspect.frame(v, changed)
 
 	cursor := v.scene.Cursor()
 	if v.last != nil && v.last != v {
@@ -394,7 +398,7 @@ func (v *View) handle(ev *backend.Event) {
 		v.engine.dismiss(func(p *View) bool { return p.window() == v.window() })
 		return
 	}
-	if v.handleDrag(ev) {
+	if v.engine.inspect.input(v, ev) || v.handleDrag(ev) {
 		return
 	}
 	if v.blocked() {

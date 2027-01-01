@@ -302,13 +302,14 @@ The [widget guide](widgets/README.md) has pictures of all of them.
 ## Finding mistakes
 
 ```sh
+greg dev -inspector                          # shows what each thing on screen is, as in a browser
 greg dev -trace                              # shows what happens while you use the application
 greg events                                  # shows which controller handles, sends and catches what
 greg events -check                           # only what does not fit together, for CI
 greg drive 'click "Save"' 'wait "Saved"'     # uses it without a window, for scripts and agents
 ```
 
-[Finding mistakes](debugging.md) shows how to read the output, and answers questions such as "I click, and nothing happens".
+[The inspector](inspector.md) has a page of its own. [Finding mistakes](debugging.md) shows how to read the other output, and answers questions such as "I click, and nothing happens".
 
 ## Building and packaging
 

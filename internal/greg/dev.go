@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/mcisback/go-react-gui/internal/packager"
 	"github.com/mcisback/go-react-gui/internal/stylecompiler"
 )
 
@@ -31,6 +32,8 @@ begin with "//go:build dev" are only part of the application here. Arguments aft
 the application.
 
 flags:
+  -inspector   open a second window with all components and elements. Point at one in your
+               application to see its box, and click to see everything about it and change it live
   -trace       show what happens while you use it: clicks, the functions that handle them, and
                what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   more tags for go build`
@@ -203,7 +206,7 @@ func (p *process) stop() {
 
 func (c *cli) dev(args []string) error {
 	f := c.flags()
-	tags := f.String("tags", "", "")
+	tags, inspect := f.String("tags", "", ""), f.Bool("inspector", false, "")
 	var trace traceFlag
 	f.Var(&trace, "trace", "")
 	own, program, _ := cut(args)
@@ -224,7 +227,16 @@ func (c *cli) dev(args []string) error {
 	interrupted := make(chan os.Signal, 1)
 	signal.Notify(interrupted, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(interrupted)
-	all := strings.Trim("dev,"+*tags, ",")
+	all, env, overlay := strings.Trim("dev,"+*tags, ","), trace.env(c), ""
+	if *inspect {
+		var more []string
+		if overlay, more, err = c.inspector(p, temp); err != nil {
+			return err
+		}
+		all, env = all+","+packager.InspectorTag, append(env, more...)
+	} else if err := packager.CheckTags(all); err != nil {
+		return err
+	}
 
 	var app *process
 	defer func() { app.stop() }()
@@ -235,12 +247,12 @@ func (c *cli) dev(args []string) error {
 		number++
 		// A running program cannot be replaced on Windows.
 		file := filepath.Join(temp, fmt.Sprint(number), p.program()+suffix(runtime.GOOS))
-		if err := c.goBuild(p, file, all, ""); err != nil {
+		if err := c.goBuildWith(p, file, all, "", overlay); err != nil {
 			c.say(red, "%v; waiting for changes", err)
 			return
 		}
 		app.stop()
-		if app, err = c.start(file, !first, program, trace.env(c)); err != nil {
+		if app, err = c.start(file, !first, program, env); err != nil {
 			c.say(red, "%v", err)
 			app = nil
 			return

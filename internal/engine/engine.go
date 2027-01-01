@@ -51,6 +51,7 @@ type Engine struct {
 	views   []*View // of the portals, in the order of their creation
 	drag    *drag   // nil unless the user drags something
 	tracer  *trace.Tracer
+	inspect inspection // nothing, except with the inspector
 }
 
 // New returns the application for the main window. The components are mounted when

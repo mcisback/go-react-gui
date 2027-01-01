@@ -40,7 +40,7 @@ func Component(fn func(Context) Node) Node {
 //
 // Children and slots are ordinary props of type []Node and Node.
 func ComponentWithProps[P any](fn func(Context, P) Node, props P) Node {
-	return runtime.Component(fn, (*P)(nil), func(ctx Context) Node { return fn(ctx, props) }, props, nil)
+	return runtime.Component(fn, (*P)(nil), func(ctx Context) Node { return fn(ctx, adjusted(ctx, props)) }, props, nil)
 }
 
 // ComponentWith is the former name of ComponentWithProps, and does the same.
@@ -54,7 +54,7 @@ func ComponentWith[P any](fn func(Context, P) Node, props P) Node {
 // its parent is evaluated with equal props. State and context changes still
 // reach it. The component must depend on nothing but props, state and context.
 func Memo[P comparable](fn func(Context, P) Node, props P) Node {
-	return runtime.Component(fn, (*P)(nil), func(ctx Context) Node { return fn(ctx, props) }, props,
+	return runtime.Component(fn, (*P)(nil), func(ctx Context) Node { return fn(ctx, adjusted(ctx, props)) }, props,
 		func(prev any) bool { p, ok := prev.(P); return ok && p == props })
 }
 

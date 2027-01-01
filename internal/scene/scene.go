@@ -286,6 +286,7 @@ type Host struct {
 	themes    map[*style.Theme]uint64 // in use, with the version seen last
 	system    style.Mode
 	styles    int     // changes when all styles have to be computed again
+	edits     edits   // of the inspector, which is not part of normal builds
 	targets   []*Node // with a DropTarget
 	drag      *Drag   // in progress
 
@@ -581,6 +582,7 @@ func (h *Host) Remove(hn runtime.HostNode) {
 	if n.portal != nil {
 		h.Portals = slices.DeleteFunc(h.Portals, func(o *Node) bool { return o == n })
 	}
+	h.edits.forget(n)
 	n.parent, n.el.Parent = nil, nil
 }
 

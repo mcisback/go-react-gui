@@ -39,6 +39,7 @@ type Theme struct {
 	version   uint64
 	listeners map[int]func()
 	nextID    int
+	edits     edits // of the inspector, which is not part of normal builds
 
 	// The following belong to the UI thread.
 	cacheVersion uint64

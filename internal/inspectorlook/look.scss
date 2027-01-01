@@ -1,0 +1,110 @@
+// The window of the inspector. It extends the default theme.
+
+:root {
+  --node: #1d4ed8;
+  --node-id: #b45309;
+  --node-class: #15803d;
+  --node-component: #7e22ce;
+  --node-text: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --node: #93c5fd;
+    --node-id: #fbbf24;
+    --node-class: #86efac;
+    --node-component: #d8b4fe;
+    --node-text: #94a3b8;
+  }
+}
+
+.inspector { flex-grow: 1; }
+
+.tools {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hint {
+  padding: 6px 12px;
+  background-color: var(--info-subtle);
+  color: var(--info-text);
+  font-size: 0.9em;
+}
+
+.nodes { flex: 1 1 0; padding: 4px 0; }
+
+noderow {
+  flex-direction: row;
+  flex-grow: 1;
+  align-items: center;
+  padding-right: 10px;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: default;
+
+  &:hover { background-color: var(--surface); }
+  &:selected { background-color: var(--selected); }
+}
+
+noderow::part(arrow) { width: 18px; height: 22px; align-items: center; justify-content: center; color: var(--muted-foreground); cursor: pointer; }
+
+.faded { opacity: 0.45; }
+.node, .node-id, .node-class, .node-component { flex-shrink: 0; }
+.node { color: var(--node); }
+.node-id { color: var(--node-id); }
+.node-class { color: var(--node-class); }
+.node-component { color: var(--node-component); font-weight: 600; }
+.node-text { color: var(--node-text); margin-left: 8px; flex-shrink: 1; }
+
+.details { padding: 12px 14px 24px; gap: 10px; }
+.selector { flex-direction: row; flex-wrap: wrap; align-items: center; font-family: monospace; font-size: 15px; font-weight: 600; }
+.mono { font-family: monospace; font-size: 12px; }
+
+.crumbs { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px; font-family: monospace; font-size: 11px; }
+.crumb { padding: 1px 5px; border-radius: 4px; color: var(--muted-foreground); cursor: pointer; &:hover { background-color: var(--surface-hover); color: var(--foreground); } }
+
+// The box model, in the colors of the highlight.
+.ring { align-items: center; padding: 1px; color: #1c1917; font-size: 11px; }
+.ring-row { flex-direction: row; align-items: center; align-self: stretch; justify-content: space-between; }
+.ring-side { min-width: 30px; align-items: center; }
+.ring-name { position: absolute; top: 1px; left: 6px; font-size: 10px; }
+.ring-margin { background-color: #fbcf9d; }
+.ring-border { background-color: #fde293; }
+.ring-padding { background-color: #c3e6b5; }
+.ring-content { align-items: center; justify-content: center; min-width: 110px; min-height: 30px; padding: 0 10px; background-color: #a8c9fa; }
+
+.rule { gap: 1px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: monospace; font-size: 12px; }
+.rule-head { flex-direction: row; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.property { flex-direction: row; gap: 6px; padding-left: 2px; align-items: flex-start; border-left: 2px solid transparent; }
+.pair { border-left: 2px solid transparent; padding-left: 2px; }
+.changed { border-left: 2px solid var(--primary); background-color: var(--selected); }
+
+// What can be changed looks like text until somebody points at it.
+.value { min-width: 24px; padding: 0 3px; border-radius: 3px; cursor: text; &:hover { background-color: var(--surface-hover); } }
+.editing { flex: 1 1 0; min-width: 120px; gap: 2px; }
+.editing input { min-height: 22px; padding: 0 4px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+popup.suggestions { padding: 3px; font-family: monospace; font-size: 12px; }
+suggestion .swatch { margin-top: 0; }
+suggestion { flex-direction: row; flex-grow: 1; align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px; cursor: default;
+  &:hover { background-color: var(--surface); } &:selected { background-color: var(--selected); } }
+.switch { min-height: 18px; gap: 6px; }
+.switch::part(indicator) { width: 12px; height: 12px; border-radius: 3px; }
+.switch::part(check-short) { width: 1px; height: 4px; }
+.switch::part(check-long) { width: 1px; height: 7px; }
+.back { width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 4px; color: var(--muted-foreground); cursor: pointer; &:hover { background-color: var(--surface-hover); color: var(--foreground); } }
+.adder { align-self: flex-start; padding: 1px 6px; margin-left: 2px; border-radius: 4px; color: var(--muted-foreground); cursor: pointer; &:hover { background-color: var(--surface-hover); color: var(--foreground); } }
+.change-bar { flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px; background-color: var(--warning-subtle); color: var(--warning-text); font-size: 0.9em; }
+.color-sliders { width: 260px; gap: 8px; font-family: system-ui; }
+.color-preview { height: 34px; border: 1px solid var(--border); border-radius: 6px; }
+.slider-name { width: 76px; font-size: 12px; }
+.property-name { color: var(--node-id); }
+.swatch { width: 12px; height: 12px; margin-top: 3px; cursor: pointer; border: 1px solid var(--border); border-radius: 3px; }
+.overridden { opacity: 0.4; }
+.pair { flex-direction: row; gap: 10px; align-items: flex-start; font-size: 12px; }
+.pair-name { width: 130px; flex-shrink: 0; font-family: monospace; color: var(--node-id); }
+.pair-value { flex: 1 1 0; font-family: monospace; }
+.nothing { padding: 40px 24px; align-items: center; gap: 8px; text-align: center; color: var(--muted-foreground); }
