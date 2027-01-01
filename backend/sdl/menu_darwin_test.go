@@ -26,7 +26,8 @@ func init() {
 	})
 }
 
-func TestSystemMenu(t *testing.T) {
+// CI runs everything with Conformance in its name in a window.
+func TestConformanceSystemMenu(t *testing.T) {
 	if os.Getenv("GOREACTGUI_GUI") != "conformance" {
 		t.Skip("needs GOREACTGUI_GUI=conformance and a display")
 	}
