@@ -86,6 +86,7 @@ Window drives an application and records its output.
 | `Time` | `time.Time` | Time is what animations see. It stands still unless it is changed. |
 | `Appearance` | `backend.Appearance` | Appearance is the color scheme of the simulated system. |
 | `TextInput` | `bool` | TextInput reports whether text is expected. |
+| `TextArea` | `geom.Rect` | TextArea is where the text appears, next to which an input method shows its suggestions. |
 
 | Method | |
 | --- | --- |
@@ -97,6 +98,7 @@ Window drives an application and records its output.
 | `CloseWindow()` | CloseWindow implements backend.Window. |
 | `Closing() bool` | Closing reports whether the application asked to close the window. Windows other than the main one are closed right after the frame. |
 | `Commands(k backend.Kind) (out []backend.Command)` | Commands returns the current commands of one kind. |
+| `Compose(s string)` | Compose simulates an input method that is working on a text, with the caret at its end. Type enters the result, and an empty text cancels it. |
 | `CreateTexture(img *image.RGBA) (backend.Texture, error)` | CreateTexture implements backend.Textures. |
 | `DestroyTexture(t backend.Texture)` | DestroyTexture implements backend.Textures. It panics if the texture does not exist, because that is a mistake in the framework. |
 | `Display() backend.Display` | Display implements backend.Window. |
@@ -117,7 +119,7 @@ Window drives an application and records its output.
 | `SetFullscreen(on bool)` | SetFullscreen implements backend.Window. |
 | `SetPosition(x, y int)` | SetPosition implements backend.Window. |
 | `SetSize(width, height int)` | SetSize implements backend.Window. |
-| `SetTextInput(active bool, _ geom.Rect)` | SetTextInput implements backend.TextInput. |
+| `SetTextInput(active bool, area geom.Rect)` | SetTextInput implements backend.TextInput. |
 | `SetTitle(s string)` | SetTitle implements backend.Window. |
 | `ShowFileDialog(f backend.FileDialog, done func([]string, error))` | ShowFileDialog implements backend.Dialogs. |
 | `ShowMessage(m backend.MessageDialog, done func(int, error))` | ShowMessage implements backend.Dialogs. |

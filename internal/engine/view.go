@@ -38,6 +38,10 @@ type View struct {
 	last    *View  // under the pointer
 	typing  bool
 
+	// Text that was entered because the user went on during a composition. Some input methods send it once more.
+	finished   string
+	finishedAt time.Time
+
 	px, py float64 // pointer
 }
 
@@ -392,6 +396,7 @@ func (v *View) handle(ev *backend.Event) {
 		return
 	case backend.EventFocusLost:
 		v.engine.nodes.ForgetKeys()
+		v.finishComposing()
 		if d := v.engine.drag; d != nil && !d.External {
 			d.finish(false)
 		}
@@ -409,6 +414,9 @@ func (v *View) handle(ev *backend.Event) {
 		v.px, v.py = ev.X, ev.Y
 		v.movePointer()
 	case backend.EventPointerButton:
+		if ev.Down && v.finishComposing() {
+			v.engine.update()
+		}
 		v.pressButton(ev)
 	case backend.EventScroll:
 		v.under().scene.Scroll(ev.DX, ev.DY)
@@ -419,8 +427,26 @@ func (v *View) handle(ev *backend.Event) {
 			t.scene.Call(t.props().OnClose)
 		}
 	case backend.EventText:
-		v.keyTarget().scene.Text(ev.Text)
+		again := ev.Text == v.finished && time.Since(v.finishedAt) < 250*time.Millisecond
+		v.finished = ""
+		if again {
+			return
+		}
+		s := v.keyTarget().scene
+		s.Compose("", 0, 0)
+		s.Text(ev.Text)
+	case backend.EventCompose:
+		v.keyTarget().scene.Compose(ev.Text, ev.From, ev.To)
 	}
+}
+
+// finishComposing enters the text that an input method is still working on, and reports whether there was any.
+func (v *View) finishComposing() bool {
+	t := v.keyTarget().scene.FinishComposing()
+	if t != "" {
+		v.finished, v.finishedAt = t, time.Now()
+	}
+	return t != ""
 }
 
 // blocked reports whether a modal window waits for an answer.
@@ -525,6 +551,9 @@ func (v *View) updateTextInput() {
 	typing = typing && s == v
 	if typing || v.typing {
 		area.X, area.Y = area.X+x, area.Y+y
+		if t.scene.Interrupted() && typing {
+			ti.SetTextInput(false, area) // the input method starts anew
+		}
 		v.typing = typing
 		ti.SetTextInput(typing, area)
 	}

@@ -41,8 +41,8 @@ func FuzzTextField(f *testing.F) {
 		}
 		w := open(t, app)
 		for _, a := range actions {
-			n := int(a) / 4
-			switch a % 4 {
+			n := int(a) / 5
+			switch a % 5 {
 			case 0:
 				w.Type(texts[n%len(texts)])
 			case 1:
@@ -51,6 +51,8 @@ func FuzzTextField(f *testing.F) {
 				w.Press(letters[n%len(letters)], primary|Modifiers(n/len(letters)%2)*ModShift)
 			case 3:
 				w.ClickAt(float64(n*5), float64(n%8*12))
+			case 4:
+				w.Compose([]string{"か", "かん", "", "e\u0301", "two words"}[n%5])
 			}
 			w.Frame()
 			if !utf8.ValidString(got) {

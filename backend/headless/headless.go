@@ -83,6 +83,8 @@ type Window struct {
 	Appearance backend.Appearance
 	// TextInput reports whether text is expected.
 	TextInput bool
+	// TextArea is where the text appears, next to which an input method shows its suggestions.
+	TextArea geom.Rect
 
 	app        backend.Application
 	in         backend.Input
@@ -302,6 +304,13 @@ func (w *Window) Press(k backend.Key, mods backend.Modifiers) {
 // Type enters text.
 func (w *Window) Type(s string) { w.Frame(backend.Event{Kind: backend.EventText, Text: s}) }
 
+// Compose simulates an input method that is working on a text, with the caret at its end. Type enters the result, and
+// an empty text cancels it.
+func (w *Window) Compose(s string) {
+	n := len([]rune(s))
+	w.Frame(backend.Event{Kind: backend.EventCompose, Text: s, From: n, To: n})
+}
+
 // Find returns the bounds of the first line of text that equals s. It panics if
 // there is none.
 func (w *Window) Find(s string) geom.Rect {
@@ -502,4 +511,4 @@ func (w *Window) ShowFileDialog(f backend.FileDialog, done func([]string, error)
 }
 
 // SetTextInput implements backend.TextInput.
-func (w *Window) SetTextInput(active bool, _ geom.Rect) { w.TextInput = active }
+func (w *Window) SetTextInput(active bool, area geom.Rect) { w.TextInput, w.TextArea = active, area }

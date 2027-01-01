@@ -52,6 +52,9 @@ type BoxProps struct {
 	OnKeyDown func(*KeyEvent)
 	OnKeyUp   func(*KeyEvent)
 	OnText    func(*TextEvent)
+	// OnCompose receives text that an input method is still working on, to show it at the caret. OnText follows with what is
+	// entered in the end. Without OnCompose, a box with OnText shows the unfinished text below itself.
+	OnCompose func(*ComposeEvent)
 	OnFocus   func()
 	OnBlur    func()
 
@@ -119,6 +122,7 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnKeyDown:      p.OnKeyDown,
 		OnKeyUp:        p.OnKeyUp,
 		OnText:         p.OnText,
+		OnCompose:      p.OnCompose,
 		OnFocus:        p.OnFocus,
 		OnBlur:         p.OnBlur,
 		OnShortcut:     p.OnShortcut,

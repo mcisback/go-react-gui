@@ -14,7 +14,7 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`OpenErrorReports`](#openerrorreports) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`SystemFonts`](#systemfonts) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
 
-**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`ErrorReport`](#errorreport) · [`ErrorReports`](#errorreports) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
+**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`ComposeEvent`](#composeevent) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`ErrorReport`](#errorreport) · [`ErrorReports`](#errorreports) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
 ## Components
 
@@ -59,6 +59,7 @@ BoxWithProps is a rectangle that can be styled, react to the pointer and arrange
 | `OnKeyDown` | `func(*KeyEvent)` | Keyboard input goes to the focused box and then to the boxes around it. |
 | `OnKeyUp` | `func(*KeyEvent)` | Is called when a key is released while the element has the focus. |
 | `OnText` | `func(*TextEvent)` | Is called with text that the user enters while the element has the focus. |
+| `OnCompose` | `func(*ComposeEvent)` | OnCompose receives text that an input method is still working on, to show it at the caret. OnText follows with what is entered in the end. Without OnCompose, a box with OnText shows the unfinished text below itself. |
 | `OnFocus` | `func()` | Is called when the element gets the keyboard focus. |
 | `OnBlur` | `func()` | Is called when the element loses the keyboard focus. |
 | `OnShortcut` | `func(*KeyEvent)` | OnShortcut receives keys that were not handled at the focus, wherever that is, for shortcuts of the whole window. Inner boxes come first. |
@@ -1189,6 +1190,20 @@ ComponentError is a panic in application code called by the framework.
 | --- | --- |
 | `Error() string` | Returns the message. |
 | `Unwrap() error` | Unwrap returns the recovered value if it was an error. |
+
+### ComposeEvent
+
+ComposeEvent describes text that an input method is still working on, as for Chinese, Japanese and Korean.
+
+| Property | Type | |
+| --- | --- | --- |
+| `Text` | `string` | Text is everything composed so far. It replaces the Text of the event before, and is empty at the end. |
+| `From` | `int` | From and To are the characters of Text that the user is choosing. The caret is at To. |
+| `To` | `int` | From and To are the characters of Text that the user is choosing. The caret is at To. |
+
+| Method | |
+| --- | --- |
+| `StopPropagation()` | StopPropagation keeps the event from reaching the enclosing boxes. For keys, it also prevents the default action. |
 
 ### Context
 

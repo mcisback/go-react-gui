@@ -110,6 +110,8 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 	// it back and once when it passes it on. This costs smooth scrolling and
 	// touch on X11, but not on Wayland.
 	api.SetHint(hintXInput2, "0")
+	// Text fields show what an input method is working on. Its suggestions still come from the system.
+	api.SetHint(hintComposition, "composition")
 	if o.BehindCurrentWindows {
 		// SDL would activate the application when it starts.
 		api.SetHint(hintActivation, "0")
@@ -316,7 +318,15 @@ func (l *loop) handle(e *event) {
 				Down: kind == evKeyDown, Repeat: e.u8(37) != 0,
 			})
 		}
+	case evTextEditing:
+		s := goString(e.ptr(24))
+		if s != "" || w.composing {
+			w.composing = s != ""
+			from, to := composed(s, int32(e.u32(32)), int32(e.u32(36)))
+			w.add(backend.Event{Kind: backend.EventCompose, Text: s, From: from, To: to})
+		}
 	case evTextInput:
+		w.composing = false
 		if s := goString(e.ptr(24)); s != "" {
 			w.add(backend.Event{Kind: backend.EventText, Text: s})
 		}

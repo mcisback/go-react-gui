@@ -846,7 +846,7 @@ ui.Run(ui.WindowOptions{Title: "App", Backend: ebitengine.New()}, App)
 | Message and file dialogs | yes | no: `ui.ErrUnsupported` |
 | Linux | X11 and Wayland | X11 or XWayland |
 | Clipboard (text) | yes | yes; at most 256 kB on Linux |
-| Input methods | commits text; the text being composed is shown by the system | no |
+| Input methods | yes; text fields show the text being composed | no |
 | Implementation | C library, included precompiled and called without CGO | Go |
 
 SDL is included for Windows, macOS and Linux on amd64 and arm64. Elsewhere, Ebitengine is the
@@ -982,7 +982,7 @@ style property or a theme.
 - [x] Drag and drop, also of files from other applications
 - [x] Controllers, events between components, tools that show what happens
 - [ ] Docking, code editor
-- [ ] Input methods with a preview in the text
+- [x] Input methods with a preview in the text
 - [ ] Accessibility
 
 ## License

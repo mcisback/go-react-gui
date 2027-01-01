@@ -137,6 +137,8 @@ user drag something from one to another. Return nil if the system does not tell.
 - `Key` stands for a position on a US keyboard. Report repeats with `Repeat` set.
 - Characters are reported separately as `EventText`, after layout, dead keys and input
   methods had their say.
+- If the backend can show what an input method is working on, it reports that as `EventCompose`, and an
+  empty one at the end. `SetTextInput(false, …)` directly followed by `true` means that the input method starts anew.
 - If the user drags files of another application over the window, report `EventDragOver` for each movement, and then either
   `EventDragLeave`, or `EventDropFile` for each path and `EventDrop`. Set the capability `FileDrop`. A backend that only
   learns of the drop leaves the first one out.

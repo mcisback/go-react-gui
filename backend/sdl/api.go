@@ -54,6 +54,7 @@ const (
 	evWindowScale         = 0x214
 	evKeyDown             = 0x300
 	evKeyUp               = 0x301
+	evTextEditing         = 0x302
 	evTextInput           = 0x303
 	evMouseMotion         = 0x400
 	evMouseDown           = 0x401
@@ -97,6 +98,7 @@ const (
 	hintQuitOnLastClose   = "SDL_QUIT_ON_LAST_WINDOW_CLOSE"
 	hintXInput2           = "SDL_VIDEO_X11_XINPUT2"
 	hintFocusClickthrough = "SDL_MOUSE_FOCUS_CLICKTHROUGH"
+	hintComposition       = "SDL_IME_IMPLEMENTED_UI"
 )
 
 // messageBox is SDL_MessageBoxData.

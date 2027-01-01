@@ -50,6 +50,9 @@ func (h *Host) ApplyFocus() bool {
 }
 
 func (s *Scene) setFocus(n *Node, visible bool) {
+	if n != s.focus.node {
+		s.FinishComposing()
+	}
 	old := s.focus
 	s.focus = focusState{n, visible}
 	if s.focus != old {
@@ -173,6 +176,12 @@ func (s *Scene) focusPath() (path []*Node) {
 // a handler stopped the event.
 func (s *Scene) Key(k backend.Key, down, repeat bool, mods backend.Modifiers) (stopped bool) {
 	s.host.NoteKey(k, down, mods)
+	if down && s.Composing() {
+		if !mods.Primary() {
+			return true // it chooses or confirms what is being composed
+		}
+		s.FinishComposing()
+	}
 	e := &KeyEvent{Key: k, Mods: mods, Repeat: repeat}
 	if s.host.Trace != nil {
 		name := "key "
@@ -227,11 +236,14 @@ func (s *Scene) shortcut(n *Node, e *KeyEvent) {
 	call(s, n, e, "OnShortcut", func(b *BoxProps) func(*KeyEvent) { return b.OnShortcut })
 }
 
-// TextTarget returns the bounds of the focused box if it accepts text.
+// TextTarget returns where text appears, if the focused box accepts it: the caret, or else the box.
 func (s *Scene) TextTarget() (r geom.Rect, ok bool) {
 	n := s.focus.node
 	if n == nil || n.box.OnText == nil || !enabled(n) {
 		return geom.Rect{}, false
+	}
+	if r, ok := s.caretBounds(n); ok {
+		return r.Intersect(geom.Rect{W: s.w, H: s.h}), true
 	}
 	return n.Bounds(), true
 }

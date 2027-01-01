@@ -55,6 +55,7 @@ func (p *painter) scene(s *Scene, x, y float64, clip geom.Rect) {
 		in.color = s.Root.shown.Text.Color
 	}
 	p.node(s.Root, x, y, in)
+	p.composed(s, x, y, clip)
 }
 
 func visible(r geom.Rect, in *inherited) bool {
@@ -292,6 +293,7 @@ func (p *painter) text(n *Node, r geom.Rect, in *inherited) {
 	if n.text.Edit.Editor != nil {
 		var caret geom.Rect
 		content, caret = p.edit(n, l, content, in)
+		p.underline(n, l, content, color)
 		if caret.W > 0 {
 			defer p.canvas.add(backend.Command{Kind: backend.KindFill, Rect: caret, Color: color})
 		}

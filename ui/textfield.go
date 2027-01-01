@@ -137,6 +137,12 @@ func (l line) wordAt(i int) line {
 	return line{l.text, from, to}
 }
 
+// composed is what an input method is working on, and the characters in it that the user is choosing.
+type composed struct {
+	text     string
+	from, to int
+}
+
 // fieldMemory is what a text field remembers without having to be evaluated.
 type fieldMemory struct {
 	editor      *scene.Editor
@@ -170,6 +176,7 @@ func textField(ctx Context, p fieldProps) Node {
 	}
 	selection := UseState(ctx, "selection", [2]int{}) // anchor, caret
 	focused := UseState(ctx, "focused", false)
+	composing := UseState(ctx, "composing", composed{}) // by an input method; not part of the value yet
 	caret := UseState(ctx, "caret", true)
 
 	sel := selection.Get()
@@ -214,7 +221,7 @@ func textField(ctx Context, p fieldProps) Node {
 			}
 		}()
 		return func() { close(done) }
-	}, On(focused.Get(), still, p.Value, sel))
+	}, On(focused.Get(), still, p.Value, sel, composing.Get()))
 
 	show := func(l line) {
 		selection.Set([2]int{l.anchor, l.caret})
@@ -411,23 +418,33 @@ func textField(ctx Context, p fieldProps) Node {
 	if p.ReadOnly {
 		state |= StateReadOnly
 	}
+	// What is being composed is shown in place of the selection.
+	edit := scene.Edit{
+		Editor: m.editor, Multi: p.multi, From: from, To: to, At: now.caret,
+		Active: focused.Get(), Caret: caret.Get() && !p.ReadOnly,
+	}
+	onScreen := now
+	if c := composing.Get(); c.text != "" && focused.Get() && !p.ReadOnly {
+		onScreen = now.replace([]rune(c.text))
+		edit.MarkFrom, edit.MarkTo = from, onScreen.caret
+		edit.From, edit.To, edit.At = from+c.from, from+c.to, from+c.to
+	}
 	var placeholder Node
-	if p.Value == "" && p.Placeholder != "" {
+	if len(onScreen.text) == 0 && p.Placeholder != "" {
 		// An inactive Edit keeps it on one line.
 		placeholder = runtime.Primitive(scene.TextKind, &scene.TextProps{
 			Meta: scene.Meta{Part: "placeholder"}, Text: p.Placeholder, Edit: scene.Edit{Editor: &m.placeholder},
 		}, nil)
 	}
 	text := p.Value
+	if edit.MarkTo > 0 {
+		text = string(onScreen.text)
+	}
 	if p.Password {
-		text = strings.Repeat("•", len(now.text))
+		text = strings.Repeat("•", len(onScreen.text))
 	}
 	value := runtime.Primitive(scene.TextKind, &scene.TextProps{
-		Meta: scene.Meta{Part: "value"}, Text: text,
-		Edit: scene.Edit{
-			Editor: m.editor, Multi: p.multi, From: from, To: to, At: now.caret,
-			Active: focused.Get(), Caret: caret.Get() && !p.ReadOnly,
-		},
+		Meta: scene.Meta{Part: "value"}, Text: text, Edit: edit,
 	}, nil)
 	name := "input"
 	content := []Node{p.Prefix, box(&BoxProps{
@@ -466,7 +483,12 @@ func textField(ctx Context, p fieldProps) Node {
 				trace.Called("OnBlur", p.OnBlur)()
 			}
 		},
-		OnText:    func(e *TextEvent) { insert(e.Text, true); e.StopPropagation() },
+		OnText: func(e *TextEvent) { insert(e.Text, true); e.StopPropagation() },
+		OnCompose: func(e *ComposeEvent) {
+			composing.Set(composed{e.Text, e.From, e.To})
+			m.editor.Reveal()
+			e.StopPropagation()
+		},
 		OnKeyDown: key,
 		OnPointerDown: func(e *PointerEvent) {
 			if e.Button != ButtonPrimary {

@@ -21,6 +21,8 @@ type Edit struct {
 	At       int  // the caret is before this character
 	Active   bool
 	Caret    bool // visible, for blinking
+	// MarkFrom and MarkTo are the characters that an input method is still working on.
+	MarkFrom, MarkTo int
 }
 
 // Editor connects the owner of an editable text with what is on screen.

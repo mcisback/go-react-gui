@@ -61,6 +61,7 @@ type window struct {
 	vertices   []vertex
 	indices    []int32
 	typing     bool
+	composing  bool
 }
 
 type texture struct {

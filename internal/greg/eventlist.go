@@ -102,6 +102,7 @@ var allEvents = []struct {
 		{"OnKeyDown(e *ui.KeyEvent)", "", "ui.BoxProps"},
 		{"OnKeyUp(e *ui.KeyEvent)", "", "ui.BoxProps"},
 		{"OnText(e *ui.TextEvent)", "", "ui.BoxProps"},
+		{"OnCompose(e *ui.ComposeEvent)", "text that an input method is still working on", "ui.BoxProps"},
 		{"OnShortcut(e *ui.KeyEvent)", "keys that nothing inside has used", "ui.BoxProps"},
 	}},
 	{"The component itself; these two are called without connecting them", []listed{

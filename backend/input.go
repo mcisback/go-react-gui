@@ -63,6 +63,11 @@ const (
 	// EventDrop: the files of the events before were dropped at X, Y. Some backends report
 	// this without an EventDragOver before.
 	EventDrop
+	// EventCompose: an input method, as for Chinese, Japanese and Korean, is working on Text, which
+	// is not entered yet. It replaces the Text of the event before. The user is choosing the
+	// characters between From and To, and the caret is at To. At the end, Text is empty; an
+	// EventText follows if something is entered.
+	EventCompose
 )
 
 // Event is one input event. It is a plain value, so that a frame's events fit
@@ -77,6 +82,8 @@ type Event struct {
 	X, Y   float64
 	DX, DY float64
 	Text   string
+	// From and To are characters of the Text of an EventCompose.
+	From, To int
 }
 
 // MouseButton is a button of the mouse.

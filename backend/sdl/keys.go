@@ -106,3 +106,14 @@ var keys = [232]backend.Key{
 	230: backend.KeyAltRight,
 	231: backend.KeyMetaRight,
 }
+
+// composed converts the place that SDL reports in a text that is being composed. start is -1 if it is not known, and the
+// caret is then at the end.
+func composed(s string, start, length int32) (from, to int) {
+	n := len([]rune(s))
+	if start < 0 || int(start) > n {
+		return n, n
+	}
+	from = int(start)
+	return from, min(n, from+max(0, int(length)))
+}

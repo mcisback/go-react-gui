@@ -110,6 +110,7 @@ type BoxProps struct {
 	OnKeyDown      func(*KeyEvent)
 	OnKeyUp        func(*KeyEvent)
 	OnText         func(*TextEvent)
+	OnCompose      func(*ComposeEvent)
 	OnFocus        func()
 	OnBlur         func()
 	OnFocusWithin  func(focused bool) // the box or something inside
@@ -315,6 +316,7 @@ type Scene struct {
 	moves       int  // counts the changes of the layout and of what is scrolled
 	pointer     pointerState
 	focus       focusState
+	composition composition
 	animator
 }
 

@@ -23,6 +23,9 @@ type KeyEvent = scene.KeyEvent
 // does not know about keyboard layouts.
 type TextEvent = scene.TextEvent
 
+// ComposeEvent describes text that an input method is still working on, as for Chinese, Japanese and Korean.
+type ComposeEvent = scene.ComposeEvent
+
 // MouseButton is a button of the mouse.
 type MouseButton = backend.MouseButton
 

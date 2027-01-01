@@ -77,7 +77,8 @@ w.Press(ui.KeyZ, primary)
 check: it describes what the user sees and survives changes of the layout.
 
 `w.Find("Total")` returns the position of a text, `w.Commands(kind)` the drawing commands, and
-`w.Title`, `w.TextInput` and `w.Closing()` the state of the window.
+`w.Title`, `w.TextInput` and `w.Closing()` the state of the window. `w.Compose("か")` acts like an input method that is
+working on a text, and `w.Type("か")` enters it.
 
 ```go
 if a, b := w.Find("Name"), w.Find("Email"); b.Y <= a.Y {

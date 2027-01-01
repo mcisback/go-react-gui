@@ -43,7 +43,7 @@ Leave the terminal visible. If something fails inside, the message appears there
 
 - [ ] Go through a page with Tab and Shift+Tab. You always see where you are.
 - [ ] Type with your own keyboard layout: accents, dead keys, `@`, `€`, brackets.
-- [ ] If you write Chinese, Japanese or Korean: type with your input method. The text being composed appears near the field.
+- [ ] If you write Chinese, Japanese or Korean: type with your input method. The text being composed appears in the field, underlined, and the suggestions next to it. Click on a button in the middle of a word: nothing is lost, and nothing appears twice.
 - [ ] Copy, cut, paste and undo, also from and to other applications. Use the shortcuts of your system: Cmd on macOS, Ctrl elsewhere.
 - [ ] Hold a key until it repeats.
 
