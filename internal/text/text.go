@@ -176,7 +176,8 @@ func (e *Engine) paragraph(l *Layout, para string, f Font, faces *fontmap, maxW 
 	tabs := false
 	for i, r := range runes {
 		tabs = tabs || r == '\t'
-		if unicode.IsControl(r) {
+		// The wrapper panics after a separator inside of a paragraph. Some programs copy them instead of line breaks.
+		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
 			runes[i] = ' '
 		}
 	}
