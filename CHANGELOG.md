@@ -5,6 +5,11 @@ may change the API; changes that break applications are listed here.
 
 ## Unreleased
 
+### Added
+
+- **`ui.SystemFonts()`** returns the font of the system for `WindowOptions.Fonts`: San Francisco on macOS, Segoe UI on Windows. It fits to themes such as `themes.MacOSTahoe` and `themes.Windows11`.
+- `ui.FontFile` has `Axes` for variable fonts, which contain all weights in one file.
+
 ### Fixed
 
 - `greg themes` lines up its columns again.

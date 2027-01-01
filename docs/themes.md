@@ -89,7 +89,8 @@ macOS since version 26: capsules, large round corners, groups without lines, swi
 - **The side bar** reaches the edges of the window, as in macOS 27. If you prefer the floating one of macOS 26, give it two classes: `CSSClasses: []string{"sidebar", "floating"}`.
 - **In compact density,** controls are rounded rectangles instead of capsules, as small controls are in macOS.
 - **The blue is the one of the system.** White text on it has less contrast than in most other themes. `theme.SetHighContrast(true)` makes it darker.
-- **What a theme cannot do:** the text uses the built-in font, not San Francisco, the desktop does not shine through, and the title bar above is the normal one of the system.
+- **With Apple's font:** add `Fonts: ui.SystemFonts()` to the `ui.WindowOptions` in `main.go`. On a Mac, text is then drawn with San Francisco. It is read from the system, because Apple does not allow to give it to others; elsewhere, the built-in font stays.
+- **What a theme cannot do:** the desktop does not shine through, and the title bar above is the normal one of the system.
 
 ## Liquid Glass
 

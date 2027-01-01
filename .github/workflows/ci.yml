@@ -134,6 +134,20 @@ jobs:
         timeout-minutes: 5
         run: bash internal/greg/check.sh "$RUNNER_TEMP/icons"
 
+      # Nobody checks this picture automatically. It shows whether the fonts of the system look right.
+      - name: Picture with the fonts of the system (Windows, macOS)
+        if: runner.os != 'Linux'
+        timeout-minutes: 3
+        run: |
+          go build -o sheet.exe ./internal/themesheet
+          theme="macOS Tahoe"; test "$RUNNER_OS" = macOS || theme="Windows 11"
+          for page in sheet more; do
+            ./sheet.exe -theme "$theme" -system -page $page & pid=$!
+            sleep 8
+            bash internal/icontest/screenshot.sh "$RUNNER_TEMP/icons/fonts-$page.png"
+            kill $pid
+          done
+
       - name: Programs for downloads
         if: runner.os == 'Linux'
         run: |

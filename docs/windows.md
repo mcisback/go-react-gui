@@ -29,7 +29,7 @@
 | `Theme` | see [Styling](styling.md#using-a-theme) |
 | `BehindCurrentWindows` | opens the window without taking the focus, see [below](#in-front-or-behind-other-windows) |
 | `Transparent` | the desktop shines through where nothing is opaque |
-| `Fonts` | additional fonts |
+| `Fonts` | additional fonts. `ui.SystemFonts()` is the one of the system: San Francisco on macOS, Segoe UI on Windows |
 | `Backend` | see [below](#choosing-a-backend) |
 | `OnError` | receives [errors](components.md#errors) |
 
