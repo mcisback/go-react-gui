@@ -80,8 +80,7 @@ Best on a computer without Go:
 - **Windows:** double click `Postcard.exe`. Windows may warn as well: *More info → Run anyway*.
 - **Linux:** run `./install.sh` in the folder. The application appears in the menu. `./install.sh --remove` removes it.
 
-**To avoid the warnings**, applications need a signature that proves who you are. On macOS, that is a membership in the Apple Developer Program, and the programs `codesign` and `notarytool`; on Windows, a certificate and
-`signtool`. greg does not do this, because it needs your personal keys. Sign what is in `dist`.
+**To avoid the warnings**, applications need a signature that proves who you are. [Signing your application](../signing.md) explains what it costs, whether you need it, and every step.
 
 ## Step 6: let GitHub do it
 

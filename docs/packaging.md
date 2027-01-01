@@ -71,8 +71,8 @@ Move `Notes.app` to the folder *Applications*. If the Dock or the Finder still s
 comes from their cache: change the `-version`, or log out and in again.
 
 Applications that others download need a signature from Apple. Without one, macOS refuses to open them at first.
-The tool does not sign for distribution, because that requires your developer account: use `codesign`
-and `notarytool` with the finished `Notes.app`.
+The tool does not sign for distribution, because that requires your developer account. [Signing your application](signing.md) shows
+how to do it with the finished `Notes.app`.
 
 An application that is opened from the Finder starts in the folder `/`. Use absolute paths, such as those based on
 `os.UserConfigDir`.
@@ -81,6 +81,7 @@ An application that is opened from the Finder starts in the folder `/`. Use abso
 
 `Notes.exe` contains the icon, the name and the version, and opens no console. It is a single file that can be
 copied anywhere. The tool makes no installer and no shortcut in the start menu.
+Windows warns about new programs from the internet; see [Signing your application](signing.md#windows).
 
 The tool does not combine its resources with those of a `.syso` file in your package, and stops if there is one.
 

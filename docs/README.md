@@ -30,6 +30,7 @@
 - [Drag and drop](drag-and-drop.md): lists, boards, trees, and files from other applications
 - [Windows, popups and dialogs](windows.md): also the clipboard, closing, and what backends support
 - [Icon and packaging](packaging.md): an application for the Dock, the Explorer and menus
+- [Signing your application](signing.md): so that Windows and macOS trust it
 - [Testing](testing.md): components and whole applications without a display
 - [Getting started without greg](getting-started.md): a tutorial with nothing but Go
 

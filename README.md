@@ -211,6 +211,7 @@ that works or fails, and [publishing](docs/tutorials/12-publishing.md) with an i
 | [Drag and drop](docs/drag-and-drop.md) | Lists, boards, trees, files from other applications |
 | [Windows, popups and dialogs](docs/windows.md) | Also the clipboard, and what backends support |
 | [Icon and packaging](docs/packaging.md) | An application for the Dock, the Explorer and menus |
+| [Signing](docs/signing.md) | So that Windows and macOS trust your application: cost, and every step |
 | [Testing](docs/testing.md) | Components and whole applications without a display |
 | **Work on the framework** | |
 | [Architecture](docs/architecture.md), [backends](docs/backends.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md) | |
