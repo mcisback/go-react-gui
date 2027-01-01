@@ -2,6 +2,8 @@ package libsdl
 
 import (
 	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -29,5 +31,30 @@ func TestLoad(t *testing.T) {
 	}
 	if h, err := Load(); err != nil || h == 0 {
 		t.Fatalf("%v, %v", h, err)
+	}
+}
+
+// A cache folder can be missing, full or not writable. The application has to start nevertheless.
+func TestUnpackWithoutACacheFolder(t *testing.T) {
+	if len(compressed) == 0 {
+		t.Skip("no library for this platform")
+	}
+	file := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(file, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"XDG_CACHE_HOME", "HOME", "LocalAppData"} {
+		t.Setenv(name, file)
+	}
+	path, err := unpack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(filepath.Dir(filepath.Dir(path)))
+	if strings.HasPrefix(path, file) {
+		t.Errorf("it is in %s", path)
+	}
+	if info, err := os.Stat(path); err != nil || info.Size() < 1<<20 {
+		t.Errorf("%v, %v", info, err)
 	}
 }
