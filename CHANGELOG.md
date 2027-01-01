@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Fixed
+
+- `greg themes` lines up its columns again.
+
 ## 0.11.0 (2027-01-01)
 
 Ten new themes, among them Liquid Glass, and every text in all themes is readable now, which a test checks. Existing code does not have to change.

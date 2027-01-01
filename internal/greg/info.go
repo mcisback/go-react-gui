@@ -18,8 +18,12 @@ func (c *cli) themes(args []string) error {
 	if len(args) > 0 {
 		return c.usagef("Unknown argument %q.", args[0])
 	}
+	names, calls := 0, 0
 	for _, t := range builtinThemes {
-		fmt.Fprintf(c.out, "  %s %-31s %s\n", c.paint(c.out, green, fmt.Sprintf("%-16s", t.name)), "themes."+t.call, t.about)
+		names, calls = max(names, len(t.name)), max(calls, len("themes."+t.call))
+	}
+	for _, t := range builtinThemes {
+		fmt.Fprintf(c.out, "  %s  %-*s  %s\n", c.paint(c.out, green, fmt.Sprintf("%-*s", names, t.name)), calls, "themes."+t.call, t.about)
 	}
 	c.note("\nChange it in styles/theme.go, or make your own with \"greg make:theme Midnight -base macos\".")
 	return nil
