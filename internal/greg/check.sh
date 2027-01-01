@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: check.sh <folder for screenshots>
-# Creates a project on a real desktop, runs "greg dev", and changes a stylesheet and code.
+# Creates a project on a real desktop, runs "greg dev", and changes a stylesheet and code. Then it opens the inspector.
 set -eu
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$1"; shots=$(cd "$1" && pwd)
@@ -56,3 +56,9 @@ wait_for "styles applied"; sleep 1; shot greg-2.png
 change app.go "Welcome to" "Changed:"
 wait_for "started again"; sleep 3; shot greg-3.png
 cat ../log
+
+# The same with the inspector, which opens a second window next to the first one.
+kill $pid; sleep 1
+../greg.exe dev -inspector >../log 2>&1 & pid=$!
+wait_for "started after"; sleep 4; shot greg-inspector.png
+if grep -q "inspector:" ../log; then echo "FAIL: the inspector did not open"; cat ../log; exit 1; fi
