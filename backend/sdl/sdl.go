@@ -215,6 +215,7 @@ func (l *loop) poll(e *event) {
 	for api.PollEvent(e) {
 		l.handle(e)
 	}
+	l.menuKeys()
 	if l.focusLost {
 		l.focusLost = false
 		if api.GetKeyboardFocus() == 0 {

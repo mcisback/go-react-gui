@@ -209,8 +209,8 @@ type MenuItem struct {
 	Separator bool
 	Disabled  bool
 	Checked   bool
-	// Key is only shown, together with Mods. Pressing it must not call Run, since the application
-	// receives keys in the usual way.
+	// Key is only shown, together with Mods. Pressing it must not call Run, but arrive once as an
+	// EventKey, like other keys.
 	Key Key
 	// Mods are held together with Key.
 	Mods Modifiers

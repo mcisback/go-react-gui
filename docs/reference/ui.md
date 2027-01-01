@@ -1798,7 +1798,7 @@ SystemMenuItem is a row of a menu of the system; see Window.SetSystemMenu.
 | `Separator` | `bool` | A line instead of an entry. `widgets.Separator` is one. |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
 | `Checked` | `bool` | Whether it is on. The control only changes if the application passes the new value. |
-| `Key` | [`Key`](#key) | Key is only shown, together with Mods. Pressing it must not call Run, since the application receives keys in the usual way. |
+| `Key` | [`Key`](#key) | Key is only shown, together with Mods. Pressing it must not call Run, but arrive once as an EventKey, like other keys. |
 | `Mods` | [`Modifiers`](#modifiers) | Mods are held together with Key. |
 | `Run` | `func()` | Run is called when the user chooses the item. |
 

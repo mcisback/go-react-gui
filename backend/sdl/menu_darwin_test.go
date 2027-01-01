@@ -97,7 +97,6 @@ func (a *menuApp) steps() []func() {
 		},
 		func() {
 			// Cmd+S, as from the keyboard.
-			menus.keys = 0
 			window := objc.ID(api.GetPointerProperty(api.GetWindowProperties(a.w.ptr), "SDL.window.cocoa.window", 0))
 			const keyDown, command, codeOfS = 10, 1 << 20, 1
 			type point struct{ X, Y float64 }
@@ -108,8 +107,8 @@ func (a *menuApp) steps() []func() {
 			}
 		},
 		func() {
-			a.expect(a.keys == 1 && a.saved == 0, "Cmd+S reached the application %d times, and ran the item %d times; the menu noticed it %d times, keyboard focus %v, active %v",
-				a.keys, a.saved, menus.keys, api.GetKeyboardFocus() != 0, objc.Send[bool](application(), objc.RegisterName("isActive")))
+			a.expect(a.keys == 1 && a.saved == 0, "Cmd+S reached the application %d times, and ran the item %d times; keyboard focus %v, active %v",
+				a.keys, a.saved, api.GetKeyboardFocus() != 0, objc.Send[bool](application(), objc.RegisterName("isActive")))
 			a.w.SetSystemMenu(menu[1:])
 			a.w.SetSystemMenu(menu[1:])
 			now := titles()

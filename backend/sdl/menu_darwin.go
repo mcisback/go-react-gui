@@ -1,6 +1,7 @@
 package sdl
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -13,9 +14,10 @@ const systemMenu = true
 
 // menus is what this package has added to the menu bar. It is only used on the main thread.
 var menus struct {
-	added []objc.ID
-	runs  []func() // by the tags of the items
-	keys  int      // how often an item was chosen with its keys, for tests
+	window  *window // that has set them
+	added   []objc.ID
+	items   []backend.MenuItem // by the tags of the items
+	pressed []backend.MenuItem // chosen with their keys, and not passed on yet
 }
 
 func send(o objc.ID, name string, args ...any) objc.ID {
@@ -32,11 +34,7 @@ func application() objc.ID { return send(objc.ID(objc.GetClass("NSApplication"))
 var menuTarget = sync.OnceValue(func() objc.ID {
 	class, err := objc.RegisterClass("GoReactGUIMenuTarget", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{
 		{Cmd: objc.RegisterName("choose:"), Fn: func(_ objc.ID, _ objc.SEL, item objc.ID) {
-			if pressed(item) {
-				menus.keys++
-			} else {
-				choose(objc.Send[int](item, objc.RegisterName("tag")))
-			}
+			choose(objc.Send[int](item, objc.RegisterName("tag")), pressed(item))
 		}},
 	})
 	if err != nil {
@@ -45,13 +43,39 @@ var menuTarget = sync.OnceValue(func() objc.ID {
 	return send(send(objc.ID(class), "alloc"), "init")
 })
 
-func choose(tag int) {
-	if tag >= 0 && tag < len(menus.runs) && menus.runs[tag] != nil {
-		menus.runs[tag]()
+func choose(tag int, withKeys bool) {
+	if tag < 0 || tag >= len(menus.items) {
+		return
+	}
+	m := menus.items[tag]
+	if withKeys {
+		menus.pressed = append(menus.pressed, m)
+		menus.window.Wake() // the loop may be waiting for an event of SDL
+	} else if m.Run != nil {
+		m.Run()
 	}
 }
 
-// pressed reports whether an item was chosen with its keys. SDL reports these as well, so the application would do it twice.
+// menuKeys gives the keys that the menu has taken to the application, which decides what they do, as with all others. Should SDL
+// have reported them as well, they arrive only once.
+func (l *loop) menuKeys() {
+	list := menus.pressed
+	menus.pressed = nil
+	for _, m := range list {
+		w := menus.window
+		if f := api.GetKeyboardFocus(); f != 0 {
+			if o := l.byID(api.GetWindowID(f)); o != nil {
+				w = o
+			}
+		}
+		if !slices.ContainsFunc(w.events, func(e backend.Event) bool { return e.Kind == backend.EventKey && e.Key == m.Key && e.Down }) {
+			w.add(backend.Event{Kind: backend.EventKey, Key: m.Key, Mods: m.Mods, Down: true})
+			w.add(backend.Event{Kind: backend.EventKey, Key: m.Key, Mods: m.Mods})
+		}
+	}
+}
+
+// pressed reports whether an item was chosen with its keys.
 func pressed(item objc.ID) bool {
 	const keyDown = 10 // NSEventTypeKeyDown
 	e := send(application(), "currentEvent")
@@ -78,7 +102,7 @@ func (w *window) SetSystemMenu(items []backend.MenuItem) {
 		}
 		send(m, "release")
 	}
-	menus.added, menus.runs = nil, nil
+	menus.window, menus.added, menus.items = w, nil, nil
 	for i, m := range items {
 		item := newItem(m)
 		at := min(i+1, objc.Send[int](bar, objc.RegisterName("numberOfItems")))
@@ -107,8 +131,8 @@ func newItem(m backend.MenuItem) objc.ID {
 	} else {
 		item = send(item, "initWithTitle:action:keyEquivalent:", nsString(m.Label), objc.RegisterName("choose:"), nsString(equivalent(m.Key)))
 		send(item, "setTarget:", menuTarget())
-		send(item, "setTag:", len(menus.runs))
-		menus.runs = append(menus.runs, m.Run)
+		send(item, "setTag:", len(menus.items))
+		menus.items = append(menus.items, m)
 		mask := uint(0)
 		for mod, flag := range map[backend.Modifiers]uint{backend.ModShift: 1 << 17, backend.ModControl: 1 << 18, backend.ModAlt: 1 << 19, backend.ModMeta: 1 << 20} {
 			if m.Mods.Has(mod) {
