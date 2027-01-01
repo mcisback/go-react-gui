@@ -3,9 +3,9 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.15.0 (2027-01-01)
 
-Existing code does not have to change.
+Screen readers. Existing code does not have to change.
 
 ### Added
 
