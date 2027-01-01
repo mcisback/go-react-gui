@@ -20,6 +20,7 @@ func main() {
 - **Let the user choose:** `themes.All()` returns the names and functions of all of them, and `theme.SetMode(ui.ThemeDark)` switches to dark mode at any time.
 - **Another color:** `theme.SetColor("primary", ui.Hex("#7c3aed"))`, or a stylesheet that extends the theme, as in [Writing a theme](styling.md#writing-a-theme). `greg make:theme Mine -base material3` creates one. Below, *Sass* is what to put
   after `goreactgui/themes/`, with the variable for the main color. Everything that belongs to the main color follows it, in dark mode, too. `$radius` changes the corners; in Bootstrap, it is `$border-radius`.
+- **To try other colors and sizes while your application runs,** use [the inspector](inspector.md#change-things-live): `greg dev -inspector`.
 - **To try all of them,** start the gallery: `go run ./examples/gallery -theme "Material 3" -mode dark`.
 
 ## Default
@@ -90,6 +91,8 @@ macOS since version 26: capsules, large round corners, groups without lines, swi
 - **In compact density,** controls are rounded rectangles instead of capsules, as small controls are in macOS.
 - **The blue is the one of the system.** White text on it has less contrast than in most other themes. `theme.SetHighContrast(true)` makes it darker.
 - **With Apple's font:** add `Fonts: ui.SystemFonts()` to the `ui.WindowOptions` in `main.go`. On a Mac, text is then drawn with San Francisco. It is read from the system, because Apple does not allow to give it to others; elsewhere, the built-in font stays.
+
+  <img src="images/themes/macos-tahoe-on-a-mac.png" width="640" alt="The same application on a Mac, with the font San Francisco">
 - **What a theme cannot do:** the desktop does not shine through, and the title bar above is the normal one of the system.
 
 ## Liquid Glass

@@ -38,6 +38,7 @@ greg dev
   [See them all](docs/widgets/README.md).
 - **It looks good.** [16 themes](docs/themes.md), light and dark: Liquid Glass, Material 3 and its expressive variant, macOS, Windows 11, GNOME, KDE, Shadcn, Carbon, Ant Design, Mantine, Primer, Bootstrap, Bulma. Or your own in SCSS, with transitions, shadows, gradients and blur.
 - **It is quick to work with.** `greg dev` shows changes of styles at once, and restarts after changes of code. `greg make:component LoginForm` writes the first version for you, with fields, checks, and a controller for the logic if you want one. Then it explains how to use it.
+- **You can look inside.** `greg dev -inspector` opens developer tools as in a browser: point at anything to see its component, box, styles and states, and [change them live](docs/inspector.md). Releases never contain it.
 - **It can be tested.** Whole applications run in unit tests, in milliseconds and without a display.
 - **It behaves.** Idle windows use no CPU, states can be set from any goroutine, and a panic in one component does not end the application.
 
@@ -57,6 +58,7 @@ work. Fyne stays in Go, but it needs a C compiler, and you update the widgets yo
 | The interface | **follows the state, as in React** | follows the state with a web framework of your choice | as with Electron | as with Electron | you change widgets, or bind data to them |
 | Components | **100+ included: forms, data grid, charts, dates, file explorer, command palette** | you choose web libraries, and combine them | as with Electron | as with Electron | included: forms, lists, table, tree; no charts |
 | Look | **SCSS with live changes, and [16 themes](docs/themes.md), from Material 3 to macOS, Windows 11, GNOME and KDE** | CSS | CSS | CSS | a theme in Go |
+| Looking inside while it runs | **[the inspector](docs/inspector.md): components, boxes, styles and states, all of which you can change live** | the developer tools of Chromium, for the web part | those of the system's browser, for the web part | as with Tauri | layout debugging |
 
 ### The same application, measured
 
@@ -769,6 +771,17 @@ ui.BoxWithProps(ui.BoxProps{
 ![Gradients, translucent layers and blur](docs/images/effects.png)
 
 More: [all built-in themes](docs/themes.md), [Styling](docs/styling.md).
+
+### Look inside, and change it live
+
+```sh
+greg dev -inspector
+```
+
+![Point at a task, change its space and color in the inspector, and all tasks look different](docs/images/inspector-edit.png)
+
+Point at something in your application, and a box shows its size, margin and padding, with its name and its component. Click, and you see everything: properties, states, events with their line in your code, and each rule that gives it its look. Click a value to try another one,
+with suggestions for names, values and the colors of your theme. Your files stay as they are; **Copy as CSS** gives you the result. And `greg build` and `greg package` make sure that it never gets into a release. More: [The inspector](docs/inspector.md).
 
 ### Windows and menus
 

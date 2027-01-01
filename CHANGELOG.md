@@ -8,9 +8,10 @@ may change the API; changes that break applications are listed here.
 ### Added
 
 - **The inspector:** `greg dev -inspector` and `greg run -inspector` open a second window with all components and elements. Point at something in the application to see its box with margin, border and padding, its name, id and classes. Click to see its component
-  with properties and states, its events, and the rules of the stylesheets. **Change them live:** click a value and type, choose colors with sliders, switch lines off, add new ones, try other properties and states. No file is modified; "Copy as CSS" gives you the result. It is only for development: no build contains it. See [The inspector](docs/inspector.md).
+  with properties and states, its events, and the rules of the stylesheets. **Change them live:** click a value and type, choose colors with sliders, switch lines off, add new ones, try other properties and states. Suggestions complete the names and values of properties while you type, and trying them out takes one key. No file is modified; "Copy as CSS" gives you the result. It is only for development: no build contains it. See [The inspector](docs/inspector.md).
 - **`ui.SystemFonts()`** returns the font of the system for `WindowOptions.Fonts`: San Francisco on macOS, Segoe UI on Windows. It fits to themes such as `themes.MacOSTahoe` and `themes.Windows11`.
 - `ui.TextFieldProps` has `SelectAll`: with `AutoFocus`, the whole text is selected, so that typing replaces it.
+- If the application replaces the text of a field, for example to format it, a caret at the end stays at the end.
 - `ui.FontFile` has `Axes` for variable fonts, which contain all weights in one file.
 
 ### Fixed

@@ -75,12 +75,26 @@ Click a value, and it becomes a field. Your application changes while you type.
 | **Change a value** | click it and type. <kbd>↑</kbd> <kbd>↓</kbd> make a number larger or smaller by 1, with <kbd>Shift</kbd> by 10 and with <kbd>Alt</kbd> by 0.1. <kbd>Enter</kbd> ends it, <kbd>Esc</kbd> goes back to the value before |
 | **Choose a color** | click the small square in front of it. Four sliders appear |
 | **Switch something off** | with the box in front of it. That shows what a line is good for |
-| **Add something** | click **+ add** in a rule and write it like in a stylesheet: `padding: 12px; color: red` |
+| **Add something** | click **+ add** in a rule and write it like in a stylesheet: `padding: 12px; color: red`. [Suggestions](#suggestions-while-you-type) help |
 | **Change only this element** | do it under **This element**. In all other rules, a change applies to everything that the rule is for |
 | **Change a color everywhere** | do it under **Variables**: `--primary` is the main color of the whole application |
 | **Try other content** | under **Component**, the properties and states with texts, numbers, colors and switches can be changed, too. How does a very long name look? What if there are 0 results? |
 
 If a value means nothing, the field says why, and the last one that worked stays.
+
+### Suggestions while you type
+
+You do not have to know the names. Type `jus` after **+ add**, and `justify-content` appears. After it, its values do:
+
+<img src="images/inspector-suggestions.png" width="560" alt="A list with the color variables of the theme below a rule, one of which is chosen">
+
+- <kbd>↑</kbd> <kbd>↓</kbd> go through the list. Each value is tried out in your application at once, so you can simply look what fits.
+- <kbd>Enter</kbd> or <kbd>Tab</kbd> takes one, and so does a click. After the name of a property, you continue with its value.
+- Parts of names are enough: `content` finds `justify-content`, too. In an empty field, <kbd>↓</kbd> shows all properties.
+- For colors, there are also the variables of your theme and names such as `tomato`; for lengths, variables such as `--radius`.
+- Click a value such as `center`, and the list shows all the others.
+
+Only what works in GoReactGUI is suggested. `justify-items`, for example, belongs to CSS grids, which it does not have.
 
 **Your files stay as they are.** Changes only exist in the running application, as a layer above your code and your stylesheets, and are gone when it starts again. Changed lines are marked, and the arrow next to them takes a change back. At the bottom you see how many there are:
 
@@ -102,6 +116,8 @@ When you save a stylesheet while `greg dev` is running, it is loaded again, and 
 With `greg dev -inspector`, a change of the code starts your application again. The inspector comes back with the same element, at the same place. After changes of a stylesheet, the new rules are there at once.
 
 Together with `-trace`, you see what an element is, and what happens when you use it: `greg dev -inspector -trace`. See [Finding mistakes](debugging.md).
+
+If you close the window of the inspector, your application goes on without it. To get it back, start it again.
 
 The inspector needs the default backend, because the other one has only one window.
 

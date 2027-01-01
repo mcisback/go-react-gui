@@ -92,6 +92,8 @@ color, as above, everything that belongs to it follows, also in dark mode. For a
 `goreactgui/themes/blank`. The variables of each theme are at the beginning of its file in
 [`themes/scss`](../themes/scss).
 
+**To find out what a rule does,** or which one gives an element its look, start your application with `greg dev -inspector`. There you can also try values before you write them down. See [The inspector](inspector.md).
+
 ### Tokens
 
 Sass variables are fixed when the stylesheet is compiled. Tokens are custom properties of
