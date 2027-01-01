@@ -15,6 +15,7 @@ const systemMenu = true
 var menus struct {
 	added []objc.ID
 	runs  []func() // by the tags of the items
+	keys  int      // how often an item was chosen with its keys, for tests
 }
 
 func send(o objc.ID, name string, args ...any) objc.ID {
@@ -31,7 +32,9 @@ func application() objc.ID { return send(objc.ID(objc.GetClass("NSApplication"))
 var menuTarget = sync.OnceValue(func() objc.ID {
 	class, err := objc.RegisterClass("GoReactGUIMenuTarget", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{
 		{Cmd: objc.RegisterName("choose:"), Fn: func(_ objc.ID, _ objc.SEL, item objc.ID) {
-			if !pressed(item) {
+			if pressed(item) {
+				menus.keys++
+			} else {
 				choose(objc.Send[int](item, objc.RegisterName("tag")))
 			}
 		}},

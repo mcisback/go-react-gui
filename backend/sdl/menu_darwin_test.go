@@ -41,6 +41,7 @@ type menuApp struct {
 	w        *window
 	step     int
 	began    time.Time
+	late     time.Duration // spent waiting for the focus
 	problems []error
 	opened   int // how often "Open" was chosen
 	keys     int // how often the application got Cmd+S
@@ -96,6 +97,7 @@ func (a *menuApp) steps() []func() {
 		},
 		func() {
 			// Cmd+S, as from the keyboard.
+			menus.keys = 0
 			window := objc.ID(api.GetPointerProperty(api.GetWindowProperties(a.w.ptr), "SDL.window.cocoa.window", 0))
 			const keyDown, command, codeOfS = 10, 1 << 20, 1
 			type point struct{ X, Y float64 }
@@ -106,7 +108,8 @@ func (a *menuApp) steps() []func() {
 			}
 		},
 		func() {
-			a.expect(a.keys == 1 && a.saved == 0, "Cmd+S reached the application %d times, and the menu %d times", a.keys, a.saved)
+			a.expect(a.keys == 1 && a.saved == 0, "Cmd+S reached the application %d times, and ran the item %d times; the menu noticed it %d times, keyboard focus %v, active %v",
+				a.keys, a.saved, menus.keys, api.GetKeyboardFocus() != 0, objc.Send[bool](application(), objc.RegisterName("isActive")))
 			a.w.SetSystemMenu(menu[1:])
 			a.w.SetSystemMenu(menu[1:])
 			now := titles()
@@ -124,10 +127,16 @@ func (a *menuApp) Frame(in *backend.Input) backend.Output {
 		}
 	}
 	// Some time between the steps, in which events arrive.
-	if steps := a.steps(); time.Since(a.began) > time.Duration(a.step+1)*500*time.Millisecond {
+	if steps := a.steps(); time.Since(a.began)-a.late > time.Duration(a.step+1)*500*time.Millisecond {
 		if a.step == len(steps) {
 			a.w.CloseWindow()
 			return backend.Output{}
+		}
+		if a.step == 1 && api.GetKeyboardFocus() == 0 && time.Since(a.began) < 10*time.Second {
+			a.w.raise() // keys only arrive in the window that has the focus
+			a.late = time.Since(a.began)
+			a.w.Wake()
+			return backend.Output{Changed: true}
 		}
 		steps[a.step]()
 		a.step++
