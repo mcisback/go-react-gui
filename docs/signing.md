@@ -125,6 +125,8 @@ signtool verify /pa /v Postcard.exe
 | `/tr`, `/td` | adds the time. **Do not leave it out**: without it, the signature ends together with your certificate, also for programs that people have already |
 | `/pa` | checks by the rules for programs. Without it, `verify` applies those for drivers, and fails |
 
+If you have an [installer](packaging.md#installers), sign the program first, make the installer with `-keep`, and sign that, too.
+
 ### With Azure Artifact Signing
 
 It works with `signtool` and an extension, and with an action for GitHub. Microsoft explains [how to set it up](https://learn.microsoft.com/azure/trusted-signing/how-to-signing-integrations).

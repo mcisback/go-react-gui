@@ -70,6 +70,8 @@ You can make all of them on your computer, whatever system it has; `-target all`
 
 Each of them is about 10 MB, or 20 for all Macs together, and contains everything: your code, the fonts, the styles, and the graphics library.
 
+Would you like a setup program for Windows, or a `.deb` for Linux? Add `-installer`; see [Installers](../packaging.md#installers).
+
 To send them, make archives: `.zip` for Windows and macOS, `.tar.gz` for Linux. For macOS, use `ditto -c -k --keepParent Postcard.app Postcard.zip` on a Mac.
 
 ## Step 5: try them

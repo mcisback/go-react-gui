@@ -9,6 +9,7 @@ may change the API; changes that break applications are listed here.
 
 - **The menu bar of macOS:** `widgets.SystemMenuBar` shows menus at the top of the screen on a Mac, and as a `MenuBar` elsewhere. `MenuBar` stays as it is.
 - **Running only once:** with `ui.WindowOptions.OnStartedAgain`, a second start brings the first window to the front and passes its arguments on. See [Running only once](docs/recipes.md#running-only-once).
+- **Installers:** `greg package -installer` makes a setup program for Windows, with the free program NSIS, and a `.deb` for Linux. See [Installers](docs/packaging.md#installers).
 
 ## 0.13.0 (2027-01-01)
 
