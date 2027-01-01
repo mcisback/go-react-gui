@@ -157,6 +157,7 @@ var api struct {
 	GetWindowID              func(w windowPtr) uint32
 	ShowWindow               func(w windowPtr) bool
 	RaiseWindow              func(w windowPtr) bool
+	RestoreWindow            func(w windowPtr) bool
 	SetWindowIcon            func(w windowPtr, icon *surface) bool
 	GetWindowProperties      func(w windowPtr) uint32
 	GetPointerProperty       func(properties uint32, name string, missing uintptr) uintptr
@@ -237,6 +238,7 @@ func functions() map[string]any {
 		"GetWindowID":              &api.GetWindowID,
 		"ShowWindow":               &api.ShowWindow,
 		"RaiseWindow":              &api.RaiseWindow,
+		"RestoreWindow":            &api.RestoreWindow,
 		"SetWindowIcon":            &api.SetWindowIcon,
 		"GetWindowProperties":      &api.GetWindowProperties,
 		"GetPointerProperty":       &api.GetPointerProperty,

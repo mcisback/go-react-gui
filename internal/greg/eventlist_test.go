@@ -49,11 +49,12 @@ func TestAllEvents(t *testing.T) {
 			})
 		}
 	}
-	const other = "ui.WindowOptions.OnError" // belongs to the application, not to a component
-	if !missing[other] {
-		t.Errorf("%s does not exist", other)
+	for _, other := range []string{"ui.WindowOptions.OnError", "ui.WindowOptions.OnStartedAgain"} { // of the application, not of a component
+		if !missing[other] {
+			t.Errorf("%s does not exist", other)
+		}
+		delete(missing, other)
 	}
-	delete(missing, other)
 
 	// What people get, without the // and with different names.
 	list := eventList("C", "view.go")

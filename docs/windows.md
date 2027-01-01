@@ -32,6 +32,7 @@
 | `Fonts` | additional fonts. `ui.SystemFonts()` is the one of the system: San Francisco on macOS, Segoe UI on Windows |
 | `Backend` | see [below](#choosing-a-backend) |
 | `OnError` | receives [errors](components.md#errors) |
+| `OnStartedAgain` | the application [runs only once](recipes.md#running-only-once) |
 
 Components control the window that shows them through `UseWindow`:
 

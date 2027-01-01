@@ -187,6 +187,13 @@ type Clipboard interface {
 	WriteClipboard(string) error
 }
 
+// Raiser is implemented by a Host that can bring its window in front of all others. Some systems, such as
+// Wayland, do not let applications do that.
+type Raiser interface {
+	// Raise shows the window in front and gives it the focus, also if it was minimized.
+	Raise()
+}
+
 // SystemMenu is implemented by a Host whose backend reports the SystemMenu capability: the system has a place for
 // menus outside of the window, as macOS does at the top of the screen.
 type SystemMenu interface {

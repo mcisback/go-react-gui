@@ -60,6 +60,11 @@ type WindowOptions struct {
 	// of the application keeps running. By default errors go to the log.
 	OnError func(error)
 
+	// OnStartedAgain makes sure that the application runs only once for each user, if it is not nil. When the user starts it again,
+	// its window comes to the front, and this function receives the arguments of the second start, such as a file to open,
+	// on the UI thread. The second Run returns nil at once. It needs an ID, or a package made with "greg package".
+	OnStartedAgain func(args []string)
+
 	// Trace receives everything that happens: what the user does, which functions handle it, and what
 	// that changes. It is for finding mistakes; see TraceText and TraceJSON. Passwords and other secrets are
 	// left out if their names say so. It is called on any goroutine, but never at the same time, and must not
@@ -324,6 +329,16 @@ func Run(o WindowOptions, app func(Context) Node) error {
 	}
 	if override.Backend != nil {
 		b = override.Backend // see "greg drive"
+	}
+	if o.OnStartedAgain != nil && b.Capabilities().GPUAcceleration { // several tests can run at the same time
+		once, end, err := runOnce(&o, app)
+		if errors.Is(err, errStarted) {
+			return nil
+		} else if err != nil {
+			return fmt.Errorf("ui: %w", err)
+		}
+		defer end()
+		app = once
 	}
 	loaded, err := text.LoadFonts(append(slices.Clone(o.Fonts), fonts.Builtin()...))
 	if err != nil {

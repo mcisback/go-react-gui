@@ -79,6 +79,7 @@ var (
 	_ backend.Clipboard    = (*window)(nil)
 	_ backend.TextInput    = (*window)(nil)
 	_ backend.SystemMenu   = (*window)(nil)
+	_ backend.Raiser       = (*window)(nil)
 	_ backend.Capturer     = (*window)(nil)
 )
 
@@ -320,6 +321,14 @@ func (w *window) show() {
 			})
 		}
 	}
+}
+
+// Raise implements backend.Raiser.
+func (w *window) Raise() {
+	if api.GetWindowFlags(w.ptr)&windowMinimized != 0 {
+		api.RestoreWindow(w.ptr)
+	}
+	w.raise()
 }
 
 // raise puts the window in front of all others and gives it the focus. It does not pin it there.

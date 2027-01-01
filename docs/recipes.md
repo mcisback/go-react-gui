@@ -19,6 +19,8 @@ Short answers to "How do I …?". Ready-made menus, dialogs, messages, dropdowns
 - [Letting the user choose the theme](#letting-the-user-choose-the-theme)
 - [Error reports from your users](#error-reports-from-your-users)
 - [Telling users about a new version](#telling-users-about-a-new-version)
+- [Running only once](#running-only-once)
+- [A notification of the system](#a-notification-of-the-system)
 
 ## Loading data
 
@@ -625,3 +627,55 @@ func NewVersion(ctx ui.Context) ui.Node {
 Put `ui.Component(NewVersion)` at the top of your window. `openWith` is from [Opening a web page](#opening-a-web-page). The user downloads and installs the new version like the first one, and the data stays.
 
 Some people do not want an application to use the internet by itself. You might ask first, or offer a button for it.
+
+## Running only once
+
+Some applications should not run twice, for example because both would write into the same file. With `OnStartedAgain`, a second start brings the window of the first one to the front, and ends at once:
+
+<!-- given: func openFile(name string) {} -->
+
+```go
+func runOnlyOnce() error {
+	return ui.Run(ui.WindowOptions{
+		Title: "Notes",
+		ID:    "com.example.notes", // the same as in greg.json
+		OnStartedAgain: func(args []string) {
+			if len(args) > 0 {
+				openFile(args[0]) // such as: notes shopping.txt
+			}
+		},
+	}, App)
+}
+```
+
+The function gets the arguments of the second start, and may be empty. A file name without a folder refers to the folder of the second start, so it might not be found. It works for each user separately. `greg dev` starts your
+application, too, so close an installed version of it before, or use another `ID` while you develop. With Wayland, the system may only mark the window as asking for attention, instead of showing it in front.
+
+## A notification of the system
+
+For something that the user should learn about while another application is in front. Inside of your window, [a toast](widgets/overlays.md) is better. Each system has a command for it:
+
+```go
+// notify shows a short message of the system.
+func notify(title, text string) error {
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("osascript", "-e", "on run a", "-e", "display notification (item 2 of a) with title (item 1 of a)", "-e", "end run", title, text).Run()
+	case "windows":
+		const script = `$t = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+$x = $t::GetTemplateContent(1)
+$n = $x.GetElementsByTagName("text")
+$n.Item(0).AppendChild($x.CreateTextNode($env:NOTIFY_TITLE)) > $null
+$n.Item(1).AppendChild($x.CreateTextNode($env:NOTIFY_TEXT)) > $null
+$app = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
+$t::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($x))`
+		c := exec.Command("powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", script)
+		c.Env = append(os.Environ(), "NOTIFY_TITLE="+title, "NOTIFY_TEXT="+text)
+		return c.Run()
+	}
+	return exec.Command("notify-send", "--", title, text).Run()
+}
+```
+
+Call it in a goroutine, because it can take a second: `go notify("Backup", "All files are saved.")`. The message appears under the name of the program that shows it, such as *Script Editor* or *PowerShell*, and a click on it does not lead to your application. Notifications with your
+own name and icon need an installed and signed application on macOS, and are not part of GoReactGUI.

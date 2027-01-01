@@ -1989,6 +1989,7 @@ WindowOptions configures the application window.
 | `ID` | `string` | ID identifies the application to the desktop, such as "com.example.notes". Linux uses it to find the menu entry that belongs to a window. "greg package" sets it. |
 | `Backend` | `backend.Backend` | Backend opens the window and draws. nil means the default: SDL, or Ebitengine on systems for which the SDL library is not included. |
 | `OnError` | `func(error)` | OnError receives panics of components, effects and event handlers as well as usage errors, on the UI thread. A component that failed shows an error message in its place until it is evaluated successfully; the rest of the application keeps running. By default errors go to the log. |
+| `OnStartedAgain` | `func(args []string)` | OnStartedAgain makes sure that the application runs only once for each user, if it is not nil. When the user starts it again, its window comes to the front, and this function receives the arguments of the second start, such as a file to open, on the UI thread. The second Run returns nil at once. It needs an ID, or a package made with "greg package". |
 | `Trace` | `func(TraceRecord)` | Trace receives everything that happens: what the user does, which functions handle it, and what that changes. It is for finding mistakes; see TraceText and TraceJSON. Passwords and other secrets are left out if their names say so. It is called on any goroutine, but never at the same time, and must not change states. If it is nil, the environment variable GOREACTGUI_TRACE decides. |
 
 ## Constants and variables

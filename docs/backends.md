@@ -126,7 +126,7 @@ its own `Application`, `Host`, frames and textures, all on the same UI thread:
   which it needs `EventFocusLost` when the whole application loses the focus. Without the
   `Popups` capability it draws popups inside the window itself.
 
-`Dialogs`, `TextInput` and `SystemMenu` are optional as well. So is `WindowFinder`: a `Host` that knows where the windows are lets the
+`Dialogs`, `TextInput`, `SystemMenu` and `Raiser` are optional as well. So is `WindowFinder`: a `Host` that knows where the windows are lets the
 user drag something from one to another. Return nil if the system does not tell.
 
 ## Input
