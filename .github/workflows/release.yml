@@ -7,12 +7,19 @@ on:
 
 permissions:
   contents: write
+  actions: read # to see the result of CI
 
 jobs:
   greg:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # CI may have run for the branch and for the tag. One success for this commit is enough.
+      - name: CI has succeeded
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash greg/checked.sh "$(git rev-parse HEAD)"
       - uses: actions/setup-go@v5
         with:
           go-version: stable

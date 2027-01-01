@@ -10,6 +10,7 @@
 - [Changing the drawing contract](#changing-the-drawing-contract)
 - [Style of the code](#style-of-the-code)
 - [Commits](#commits)
+- [Releases](#releases)
 
 ## Setup
 
@@ -209,6 +210,12 @@ compares pixels, and must pass on both backends.
 
 One commit per feature or fix, each of which builds and passes the tests. The first line says what
 the commit does, in the imperative: "Add TextField", not "Added" or "Changes".
+
+## Releases
+
+Publish a release only from a commit of `main` for which CI has succeeded. Once a version is public, Go keeps it forever. The workflow
+`release.yml` checks this again, waits if CI is still running, and adds the programs for downloads only then. If a runner was the
+problem and not the code, run the failed jobs again, and then the workflow.
 
 Contributions are published under the [MIT license](LICENSE) of the project. If you add a dependency,
 check its license and add it to [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
