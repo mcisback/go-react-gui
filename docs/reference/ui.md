@@ -48,6 +48,8 @@ BoxWithProps is a rectangle that can be styled, react to the pointer and arrange
 | `Focus` | [`StateStyle`](#statestyle) | While the box was focused with the keyboard |
 | `Cursor` | [`Cursor`](#cursor) | The mouse pointer above the element. |
 | `Focusable` | `bool` | Focusable lets the box receive keyboard input. It is focused by a click, with Tab, and in the order of the tree. Enter and Space click it. |
+| `Label` | `string` | Label is the name of something that shows none, such as a button with only an icon. Tests find it by this name, and descriptions of the window contain it. |
+| `Value` | `string` | Value is what a control of your own is set to, for example "30 %". It is only for descriptions of the window, too. |
 | `Disabled` | `bool` | Disabled makes the box and everything inside ignore all input. |
 | `OnClick` | `func(*PointerEvent)` | OnClick runs when the primary button is pressed and released on the box. |
 | `OnPointerDown` | `func(*PointerEvent)` | Is called when a mouse button is pressed on the element. |
@@ -104,6 +106,7 @@ ButtonWithProps shows a push button with arbitrary content. Its name in styleshe
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
 | `OnClick` | `func()` | Is called on a click, and on Enter or Space. |
 | `Text` | `string` | Text is shown before the children. |
+| `Label` | `string` | Label is the name of a button without text, such as one with only an icon. It is not shown. |
 | `Handle` | [`*FocusHandle`](#focushandle) | See UseFocus |
 | `Style` | [`Style`](#style) | Style has priority over all stylesheets. |
 | `Hover` | [`StateStyle`](#statestyle) | Appearance while the pointer is over it. |

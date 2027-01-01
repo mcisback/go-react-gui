@@ -1,6 +1,6 @@
 # Design: accessibility
 
-**This is a plan. Nothing of it works yet.** It says how screen readers such as VoiceOver, Narrator, NVDA and Orca could use applications made with GoReactGUI, and what that changes for existing code. For what works today, see
+**This is a plan. Only the first step is done: the list of what is on screen. Screen readers still see nothing.** It says how screen readers such as VoiceOver, Narrator, NVDA and Orca could use applications made with GoReactGUI, and what that changes for existing code. For what works today, see
 [Accessibility](widgets/README.md#accessibility) in the widget guide.
 
 - [Goals](#goals)
@@ -49,8 +49,7 @@ Elements have names for stylesheets, and most names say the role:
 
 ## What is missing
 
-- **Values of sliders, progress bars and ratings.** They are drawn, but not written anywhere as a number with a minimum and a maximum.
-- **Names of buttons with only an icon.** Nothing says "Delete" there. A test could list them.
+- **Limits of sliders and ratings.** Their value is known, but not the minimum and the maximum.
 - **Images and charts** need a description.
 - **Headings** are texts with a class.
 - **Rows that are not on screen.** A list with 100,000 rows creates only the visible ones. The tree has to say how many there are, and scroll when the reader moves on.
@@ -79,8 +78,8 @@ SDL gives access to the native window on all three, which is where each of them 
 
 ## Steps
 
-1. The tree of nodes, with tests for every component of the gallery. The gallery also shows which controls have no name.
-2. The missing values, and the new properties.
+1. *Done:* the tree of nodes, as `Elements` of the [backend for tests](testing.md), with a test that every control of the gallery has a name.
+2. *Partly done:* `Label` and `Value` for boxes and buttons. Headings, descriptions of images, and the number of rows that are not on screen are missing.
 3. One system completely. **Linux first** is the suggestion: D-Bus needs no native code, and CI can read the tree with the programs that exist for it.
 4. Windows and macOS.
 5. People who use a screen reader every day try it. Only then may the README say that it works.

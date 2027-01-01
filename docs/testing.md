@@ -89,6 +89,25 @@ if a, b := w.Find("Name"), w.Find("Email"); b.Y <= a.Y {
 `w.Outline()` returns an indented list of what is on screen, with captions, values and states such as `(focused)`. It is good for messages: `t.Errorf("not saved:\n%s", w.Outline())`. To see what happened before a
 test failed, set `Trace: ui.TraceText(t.Output())`; see [Finding mistakes](debugging.md#in-tests). The logic of [controllers](controllers.md#test-the-logic) can be tested without any window.
 
+`w.Elements()` returns the same as data: what each thing is, its name, its value, its states and its place. So a test can make sure that every button says what it does, also those with only an icon:
+
+```go
+func TestButtonsHaveNames(t *testing.T) {
+	err := ui.Run(ui.WindowOptions{Backend: headless.New(func(w *headless.Window) {
+		for _, e := range w.Elements() {
+			if e.Role == "button" && e.Name == "" {
+				t.Errorf("the button at %v has no name", e.Rect)
+			}
+		}
+	})}, App)
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+```
+
+Elements can contain others, in `Inside`. Text on a button, the label of a `Field` and the one of an `IconButton` are names. For everything else, there is `Label`, for example in `ui.ButtonProps` and `ui.BoxProps`. It is not shown.
+
 Text that is fully transparent or outside of the visible area does not count as visible.
 
 ## Time and animations

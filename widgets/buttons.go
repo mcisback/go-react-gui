@@ -1,6 +1,7 @@
 package widgets
 
 import (
+	"cmp"
 	"time"
 
 	"github.com/mcisback/go-react-gui/icons"
@@ -26,7 +27,7 @@ type IconButtonProps struct {
 func IconButton(p IconButtonProps) ui.Node {
 	b := ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: classes("icon-button", p.CSSClasses), Variant: p.Variant, State: selected(p.Selected),
-		Disabled: p.Disabled, OnClick: p.OnClick,
+		Disabled: p.Disabled, OnClick: p.OnClick, Label: p.Label,
 	}, icon(p.Icon, p.Size))
 	if p.Label == "" {
 		return b
@@ -68,6 +69,7 @@ type ToggleButtonProps struct {
 	ID         string
 	CSSClasses []string
 	Text       string
+	Label      string // the name of a button with only an icon; not shown
 	Icon       *icons.Icon
 	Value      ui.Binding[bool]
 	Default    bool
@@ -83,7 +85,7 @@ func toggleButton(ctx ui.Context, p ToggleButtonProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, p.Default, p.OnChange)
 	return ui.ButtonWithProps(ui.ButtonProps{
 		ID: p.ID, CSSClasses: p.CSSClasses, Variant: ui.Ghost, State: selected(v.Get()), Disabled: p.Disabled,
-		OnClick: func() { v.Set(!v.Get()) },
+		OnClick: func() { v.Set(!v.Get()) }, Label: p.Label,
 	}, icon(p.Icon, 16), when(p.Text != "", ui.Text(p.Text)))
 }
 
@@ -115,7 +117,7 @@ func copyButton(ctx ui.Context, p CopyButtonProps) ui.Node {
 	if p.Label == "" {
 		classes = []string{"icon-button"} // a square
 	}
-	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: classes, OnClick: func() {
+	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: classes, Label: cmp.Or(p.Label, "Copy"), OnClick: func() {
 		if window.WriteClipboard(p.Text) == nil {
 			copied.Set(n + 1)
 		}
@@ -132,6 +134,7 @@ type MenuButtonProps struct {
 	ID         string
 	CSSClasses []string
 	Text       string
+	Label      string // the name of a button with only an icon; not shown. By default "More"
 	Icon       *icons.Icon
 	Variant    ui.Variant
 	Disabled   bool
@@ -147,9 +150,10 @@ func menuButton(ctx ui.Context, p MenuButtonProps) ui.Node {
 	trailing := icon(icons.ChevronDown, 14)
 	if p.Text == "" {
 		trailing = nil
+		p.Label = cmp.Or(p.Label, "More")
 	}
 	return ui.ButtonWithProps(ui.ButtonProps{
-		ID: p.ID, CSSClasses: p.CSSClasses, Variant: p.Variant, Disabled: p.Disabled, OnClick: func() { open.Set(!open.Get()) },
+		ID: p.ID, CSSClasses: p.CSSClasses, Variant: p.Variant, Disabled: p.Disabled, Label: p.Label, OnClick: func() { open.Set(!open.Get()) },
 	}, icon(p.Icon, 16), when(p.Text != "", ui.Text(p.Text)), trailing,
 		when(open.Get(), Menu(MenuProps{Items: p.Items, OnClose: func() { open.Set(false) }})))
 }

@@ -3,6 +3,19 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+Existing code does not have to change.
+
+### Added
+
+- **Names for things without text:** `Label` of `ui.ButtonProps`, `ui.BoxProps`, `ToggleButtonProps` and `MenuButtonProps`. It is not shown. `Value` of `ui.BoxProps` says what a control of your own is set to.
+- **`Elements` of `headless.Window`** describes what is on screen as data: role, name, value, states and place. With it, a test can find buttons without a name. It is the first step towards screen readers, which still see nothing. See [Testing](docs/testing.md).
+
+### Changed
+
+- `Outline`, traces and `greg drive` know buttons with only an icon by their label, such as `button "Delete"`.
+
 ## 0.14.0 (2027-01-01)
 
 Installers, the menu bar of macOS, and applications that run only once. Existing code does not have to change.

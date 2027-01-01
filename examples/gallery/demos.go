@@ -127,11 +127,13 @@ func ButtonGroups(ctx ui.Context) ui.Node {
 	return line(
 		widgets.ButtonGroup(widgets.ToggleButton(widgets.ToggleButtonProps{
 			Icon:    icons.Bold,
+			Label:   "Bold",
 			Default: true,
 		}),
 			widgets.ToggleButton(widgets.ToggleButtonProps{
-				Icon: icons.Italic,
-			}), widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Underline})),
+				Icon:  icons.Italic,
+				Label: "Italic",
+			}), widgets.ToggleButton(widgets.ToggleButtonProps{Icon: icons.Underline, Label: "Underline"})),
 		widgets.SplitButton(widgets.MenuButtonProps{
 			Text:  "Run",
 			Icon:  icons.Play,

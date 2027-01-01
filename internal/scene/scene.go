@@ -116,6 +116,8 @@ type BoxProps struct {
 	OnFocusWithin  func(focused bool) // the box or something inside
 	// Contents makes the box invisible for layout and styles: its children belong to the box around it.
 	Contents bool
+	// Label is the name of a box that shows none, and Value what it is set to.
+	Label, Value string
 	// Secret keeps what the user types out of traces.
 	Secret bool
 	// OnShortcut receives keys that no box around the focus wanted.

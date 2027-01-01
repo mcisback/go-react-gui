@@ -346,6 +346,15 @@ func (w *Window) Outline() string {
 	return ""
 }
 
+// Elements describes what is on screen in this window as data: what each thing is, how it is called, and what it is set to. It
+// contains what a person has to know who cannot see the window. Outline is the same as text.
+func (w *Window) Elements() []backend.Element {
+	if a, ok := w.app.(interface{ Elements() []backend.Element }); ok {
+		return a.Elements()
+	}
+	return nil
+}
+
 // Text returns all visible lines of text in drawing order, separated by "|".
 func (w *Window) Text() string {
 	var lines []string

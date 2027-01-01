@@ -163,7 +163,11 @@ func calendar(ctx ui.Context, p CalendarProps) ui.Node {
 		}, ui.Text(fmt.Sprint(d.Day()))))
 	}
 	arrow := func(i *icons.Icon, n int) ui.Node {
-		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "sm"}, OnClick: func() { at.Set(months(n)) }}, icon(i, 14))
+		label := "Next"
+		if n < 0 {
+			label = "Previous"
+		}
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "sm"}, Label: label, OnClick: func() { at.Set(months(n)) }}, icon(i, 14))
 	}
 	return ui.BoxWithProps(ui.BoxProps{
 		Name: "calendar", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Handle: focus,

@@ -36,6 +36,12 @@ type BoxProps struct {
 	// with Tab, and in the order of the tree. Enter and Space click it.
 	Focusable bool
 
+	// Label is the name of something that shows none, such as a button with only an icon. Tests find it by this name, and
+	// descriptions of the window contain it.
+	Label string
+	// Value is what a control of your own is set to, for example "30 %". It is only for descriptions of the window, too.
+	Value string
+
 	// Disabled makes the box and everything inside ignore all input.
 	Disabled bool
 
@@ -126,6 +132,8 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnFocus:        p.OnFocus,
 		OnBlur:         p.OnBlur,
 		OnShortcut:     p.OnShortcut,
+		Label:          p.Label,
+		Value:          p.Value,
 		Handle:         p.Handle,
 		Drag:           p.Drag,
 		Drop:           p.Drop,
@@ -291,7 +299,9 @@ type ButtonProps struct {
 	Disabled   bool
 	OnClick    func()
 	// Text is shown before the children.
-	Text   string
+	Text string
+	// Label is the name of a button without text, such as one with only an icon. It is not shown.
+	Label  string
 	Handle *FocusHandle // see UseFocus
 
 	// Style has priority over all stylesheets.
@@ -344,7 +354,7 @@ func ButtonWithProps(p ButtonProps, children ...Node) Node {
 	return box(&BoxProps{
 		Name: "button", ID: p.ID, CSSClasses: classes, State: p.State,
 		Style: p.Style, Hover: p.Hover, Active: p.Active, Focus: p.Focus,
-		Focusable: true, Disabled: p.Disabled, OnClick: clicked(p.OnClick), Handle: p.Handle,
+		Focusable: true, Disabled: p.Disabled, OnClick: clicked(p.OnClick), Handle: p.Handle, Label: p.Label,
 	}, true, children)
 }
 

@@ -198,7 +198,11 @@ func pagination(ctx ui.Context, p PaginationProps) ui.Node {
 	v := ui.UseBinding(ctx, "value", p.Value, 0, p.OnChange)
 	now := max(0, min(v.Get(), p.Pages-1))
 	arrow := func(i *icons.Icon, to int) ui.Node {
-		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button"}, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
+		label := "Next"
+		if to < now {
+			label = "Previous"
+		}
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button"}, Label: label, Disabled: to < 0 || to >= p.Pages, OnClick: func() { v.Set(to) }}, icon(i, 16))
 	}
 	out := []ui.Node{arrow(icons.ChevronLeft, now-1)}
 	last := -1

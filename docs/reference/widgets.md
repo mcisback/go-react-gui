@@ -684,6 +684,7 @@ MenuButton opens a menu.
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
 | `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
+| `Label` | `string` | The name of a button with only an icon; not shown. By default "More" |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Variant` | [`ui.Variant`](ui.md#variant) | The style of the button. |
 | `Disabled` | `bool` | Ignores the user, and looks like it. |
@@ -1209,6 +1210,7 @@ ToggleButton is a button that stays pressed. In stylesheets it is a "button" tha
 | `ID` | `string` | For stylesheets (`#id`), and to tell the element apart in tests. Must be unique in a window. |
 | `CSSClasses` | `[]string` | Classes for stylesheets (`.class`). |
 | `Text` | `string` | The text. |
+| `Label` | `string` | The name of a button with only an icon; not shown |
 | `Icon` | [`*icons.Icon`](icons.md#icon) | An icon from package `icons`, or your own. |
 | `Value` | [`ui.Binding[bool]`](ui.md#binding) | The current value. Without it, the component keeps the value itself, starting with `Default`. |
 | `Default` | `bool` | The value at the beginning, if `Value` is not set. |

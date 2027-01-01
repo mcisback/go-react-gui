@@ -244,7 +244,7 @@ func splitView(ctx ui.Context, p splitViewProps) ui.Node {
 	return ui.BoxWithProps(ui.BoxProps{Name: "splitview", ID: p.ID, CSSClasses: classes(class, p.CSSClasses), Composite: true, Style: ui.Style{Direction: dir}},
 		ui.BoxWithProps(ui.BoxProps{Part: "pane", Style: styles[0]}, p.first),
 		ui.BoxWithProps(ui.BoxProps{
-			Part: "handle", CSSClasses: classes(class, nil), Cursor: cursor, Focusable: true,
+			Part: "handle", Label: "Size", CSSClasses: classes(class, nil), Cursor: cursor, Focusable: true,
 			OnPointerDown: func(e *ui.PointerEvent) {
 				if e.Button == ui.ButtonPrimary {
 					drag.Current.on, drag.Current.start, drag.Current.from = true, at(e), size.Get()

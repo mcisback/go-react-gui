@@ -556,8 +556,9 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 		}
 		label = part("value", s)
 	}
+	text := strings.Trim(strings.ReplaceAll(fmt.Sprint(values), " ", " – "), "[]")
 	return ui.BoxWithProps(ui.BoxProps{
-		Name: "slider", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
+		Name: "slider", Value: text, ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			i := active.Current
 			v := values[i]
@@ -644,7 +645,7 @@ func rating(ctx ui.Context, p RatingProps) ui.Node {
 			set(i)
 		}}, ui.Icon(ui.IconProps{Icon: icons.Star, Size: 18})))
 	}
-	return ui.BoxWithProps(ui.BoxProps{Name: "rating", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
+	return ui.BoxWithProps(ui.BoxProps{Name: "rating", Value: fmt.Sprintf("%d of %d", v.Get(), p.Max), ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: !p.ReadOnly, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
 		case ui.KeyArrowRight, ui.KeyArrowUp:
 			set(v.Get() + 1)

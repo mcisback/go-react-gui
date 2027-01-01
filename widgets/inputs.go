@@ -86,12 +86,12 @@ func input(ctx ui.Context, p InputProps) ui.Node {
 		end = append(end, closeButton(func() { v.Set(""); focus.Focus() }))
 	}
 	if p.Password {
-		eye := icons.Eye
+		eye, label := icons.Eye, "Show the password"
 		if revealed.Get() {
-			eye = icons.EyeOff
+			eye, label = icons.EyeOff, "Hide the password"
 		}
 		end = append(end, ui.ButtonWithProps(ui.ButtonProps{
-			Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: func() { revealed.Set(!revealed.Get()) },
+			Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Label: label, OnClick: func() { revealed.Set(!revealed.Get()) },
 		}, icon(eye, 14)))
 	}
 	place, look := placement(p.Style)
@@ -182,8 +182,8 @@ func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 		return v.Get()
 	}
 	add := func(d float64) func() { return func() { set(current() + d) } }
-	button := func(i *icons.Icon, fn func()) ui.Node {
-		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
+	button := func(i *icons.Icon, label string, fn func()) ui.Node {
+		return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Label: label, Disabled: p.Disabled, OnClick: fn}, icon(i, 12))
 	}
 	return ui.BoxWithProps(ui.BoxProps{Name: "numberinput", ID: p.ID, CSSClasses: p.CSSClasses, OnKeyDown: func(e *ui.KeyEvent) {
 		switch e.Key {
@@ -207,7 +207,7 @@ func numberInput(ctx ui.Context, p NumberInputProps) ui.Node {
 		}, OnSubmit: func() { set(current()) }, OnBlur: func() { set(current()) },
 		Disabled: p.Disabled, Invalid: p.Invalid,
 		Prefix: when(p.Prefix != "", text("muted", p.Prefix)),
-		Suffix: ui.Fragment(when(p.Suffix != "", text("muted", p.Suffix)), button(icons.Minus, add(-p.Step)), button(icons.Plus, add(p.Step))),
+		Suffix: ui.Fragment(when(p.Suffix != "", text("muted", p.Suffix)), button(icons.Minus, "Less", add(-p.Step)), button(icons.Plus, "More", add(p.Step))),
 	}))
 }
 

@@ -1,6 +1,7 @@
 package widgets
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"time"
@@ -32,7 +33,7 @@ func Alert(p AlertProps) ui.Node {
 }
 
 func closeButton(fn func()) ui.Node {
-	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, OnClick: fn}, icon(icons.X, 14))
+	return ui.ButtonWithProps(ui.ButtonProps{Variant: ui.Ghost, CSSClasses: []string{"icon-button", "close"}, Label: "Close", OnClick: fn}, icon(icons.X, 14))
 }
 
 // Badge shows a short mark. In stylesheets it has the class "badge" and that of its tone.
@@ -75,10 +76,11 @@ type ProgressBarProps struct {
 // part is bar.
 func ProgressBar(p ProgressBarProps) ui.Node {
 	own, width := string(p.Tone), max(0, min(1, p.Value))*100
+	text := fmt.Sprintf("%.0f %%", width)
 	if p.Indeterminate {
-		own, width = own+" indeterminate", 40
+		own, width, text = own+" indeterminate", 40, ""
 	}
-	return ui.BoxWithProps(ui.BoxProps{Name: "progress", ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Composite: true},
+	return ui.BoxWithProps(ui.BoxProps{Name: "progress", Value: text, ID: p.ID, CSSClasses: classes(own, p.CSSClasses), Composite: true},
 		ui.BoxWithProps(ui.BoxProps{Part: "bar", Style: ui.Style{Width: ui.Percent(width)}}))
 }
 
@@ -86,7 +88,7 @@ func ProgressBar(p ProgressBarProps) ui.Node {
 // name in stylesheets is "ring"; the color of the text is that of the ring.
 func CircularProgress(value, size float64, children ...ui.Node) ui.Node {
 	value = max(0, min(1, value))
-	return ui.Canvas(ui.BoxProps{Name: "ring", Style: ui.Style{Width: ui.Px(size), Height: ui.Px(size)}}, func(c *ui.Painter) {
+	return ui.Canvas(ui.BoxProps{Name: "ring", Value: fmt.Sprintf("%.0f %%", value*100), Style: ui.Style{Width: ui.Px(size), Height: ui.Px(size)}}, func(c *ui.Painter) {
 		w := max(2, size/10)
 		r := (size - w) / 2
 		track, arc := ui.Path{}, ui.Path{}

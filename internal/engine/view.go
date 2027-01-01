@@ -578,6 +578,15 @@ func (v *View) Outline() string {
 	return b.String()
 }
 
+// Elements describes what is on screen in the window as data.
+func (v *View) Elements() []backend.Element {
+	out := v.scene.Elements()
+	for _, o := range v.overlays() {
+		out = append(out, o.scene.Elements()...)
+	}
+	return out
+}
+
 // Locate returns the middle of the element that people would call by a text.
 func (v *View) Locate(text string) (x, y float64, ok bool) {
 	for quality := range scene.LocateQualities {

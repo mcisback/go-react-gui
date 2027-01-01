@@ -44,10 +44,18 @@ func editable(n *Node) bool { return n.el.Name == "input" || n.el.Name == "texta
 
 // caption returns the text by which people know an element. For a field, that is its label.
 func caption(n *Node) string {
+	if n.box != nil && n.box.Label != "" {
+		return n.box.Label
+	}
 	if !editable(n) {
-		return firstText(n)
+		if s := firstText(n); s != "" || n.box == nil || !n.box.Focusable {
+			return s
+		}
 	}
 	for o, i := n.parent, 0; o != nil && i < 5; o, i = o.parent, i+1 {
+		if o.el.Name == "listrow" {
+			return firstText(o) // a checkbox in front of it
+		}
 		if o.el.Name == "field" {
 			if l := within(o, "label"); l != nil {
 				return firstText(l)
