@@ -3,6 +3,14 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## 0.13.0 (not released yet)
+
+Existing code does not have to change.
+
+### Added
+
+- **Error reports:** `ui.OpenErrorReports` saves errors in a folder, also those that end the application, so that your users can send them to you. Nothing is sent by itself. See [Error reports from your users](docs/recipes.md#error-reports-from-your-users).
+
 ## 0.12.1 (2027-01-01)
 
 Fixes for the inspector, and for extreme sizes in all applications. Existing code does not have to change.

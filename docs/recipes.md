@@ -17,6 +17,7 @@ Short answers to "How do I …?". Ready-made menus, dialogs, messages, dropdowns
 - [Sharing state in a larger application](#sharing-state-in-a-larger-application)
 - [Opening a web page](#opening-a-web-page)
 - [Letting the user choose the theme](#letting-the-user-choose-the-theme)
+- [Error reports from your users](#error-reports-from-your-users)
 
 ## Loading data
 
@@ -506,3 +507,61 @@ background of the current theme.
 
 [`examples/internal/kit/look.go`](../examples/internal/kit/look.go) has a complete page of settings,
 with a preview of each theme.
+
+## Error reports from your users
+
+On your computer, the terminal shows what went wrong. Your users start the application with a click, and nobody sees the message. `ui.OpenErrorReports` saves errors as text files instead, also those that end the application.
+
+`reports.All` returns what was saved, also in earlier runs. So the application can ask after a crash, for example with a component like this:
+
+```go
+func LastErrors(ctx ui.Context, reports *ui.ErrorReports) ui.Node {
+	list := ui.UseState(ctx, "list", []ui.ErrorReport(nil))
+	ui.UseEffect(ctx, "read", func() func() {
+		if all, err := reports.All(); err == nil {
+			list.Set(all)
+		}
+		return nil
+	}, ui.Once())
+	window := ui.UseWindow(ctx)
+	if len(list.Get()) == 0 {
+		return nil
+	}
+	last := list.Get()[0]
+	forget := func() {
+		if err := reports.Clear(); err != nil {
+			log.Print(err)
+		}
+		list.Set(nil)
+	}
+	return widgets.Card(
+		ui.Text("Something went wrong on "+last.Time.Format("January 2 at 15:04")+". You can help to fix it."),
+		widgets.SelectableText(last.Text),
+		ui.Row(
+			ui.Button("Copy", func() { window.WriteClipboard(last.Text) }),
+			ui.Button("Delete", forget),
+		),
+	)
+}
+```
+
+Open the reports at the beginning, and call this in `main`:
+
+```go
+func runWithReports() error {
+	reports, err := ui.OpenErrorReports("") // a folder for this application; or name one
+	if err != nil {
+		log.Print(err) // the application works without reports, too
+		return ui.Run(ui.WindowOptions{Title: "Notes"}, App)
+	}
+	defer reports.Close()
+	return ui.Run(ui.WindowOptions{Title: "Notes", OnError: reports.Save}, func(ctx ui.Context) ui.Node {
+		return ui.Column(ui.ComponentWithProps(LastErrors, reports), ui.Component(App))
+	})
+}
+```
+
+- **Nothing is sent.** What happens with a report is up to you and your users: they might copy it into an email, or you might send it to a server after they have agreed. Show it first, because the message of a panic can contain something private.
+- `Crash` tells whether the error ended the application. A crash inside of the graphics driver, or a computer that is switched off, leaves no report.
+- The same error is saved once in each run, and the folder keeps the latest 50.
+- If you have an `OnError` already, call `reports.Save(err)` in it. It also writes to the log.

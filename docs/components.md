@@ -413,7 +413,7 @@ err := ui.Run(ui.WindowOptions{
 ```
 
 `OnError` runs on the UI thread. It also receives mistakes such as repeated keys. Panics in
-goroutines that you start are yours: Go ends the program, as always.
+goroutines that you start are yours: Go ends the program, as always. [Error reports](recipes.md#error-reports-from-your-users) save both kinds in files.
 
 Expected errors are not panics. Keep them in state and show them.
 

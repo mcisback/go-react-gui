@@ -12,9 +12,9 @@ import "github.com/mcisback/go-react-gui/ui"
 
 **Hooks:** [`UseBinding`](#usebinding) · [`UseCloseRequest`](#usecloserequest) · [`UseContext`](#usecontext) · [`UseController`](#usecontroller) · [`UseEffect`](#useeffect) · [`UseFocus`](#usefocus) · [`UseMemo`](#usememo) · [`UseRef`](#useref) · [`UseScroll`](#usescroll) · [`UseState`](#usestate) · [`UseTheme`](#usetheme) · [`UseWindow`](#usewindow)
 
-**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`SystemFonts`](#systemfonts) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
+**Functions:** [`Accepts`](#accepts) · [`AcceptsFiles`](#acceptsfiles) · [`Always`](#always) · [`Async`](#async) · [`Bind`](#bind) · [`Catch`](#catch) · [`DarkTheme`](#darktheme) · [`Dispatch`](#dispatch) · [`Drag`](#drag) · [`Drop`](#drop) · [`DropFiles`](#dropfiles) · [`Hex`](#hex) · [`Insets`](#insets) · [`InsetsXY`](#insetsxy) · [`LightTheme`](#lighttheme) · [`NewBitmap`](#newbitmap) · [`NewContext`](#newcontext) · [`NewController`](#newcontroller) · [`NewTheme`](#newtheme) · [`On`](#on) · [`Once`](#once) · [`OpenErrorReports`](#openerrorreports) · [`ParseHex`](#parsehex) · [`ParsePath`](#parsepath) · [`Percent`](#percent) · [`Px`](#px) · [`RGB`](#rgb) · [`RGBA`](#rgba) · [`Run`](#run) · [`StateOf`](#stateof) · [`SystemFonts`](#systemfonts) · [`ThemeColor`](#themecolor) · [`TraceJSON`](#tracejson) · [`TraceText`](#tracetext) · [`With`](#with)
 
-**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
+**Types:** [`Align`](#align) · [`Based`](#based) · [`Binding`](#binding) · [`Bitmap`](#bitmap) · [`Capabilities`](#capabilities) · [`Catcher`](#catcher) · [`Color`](#color) · [`Colors`](#colors) · [`ComponentError`](#componenterror) · [`Context`](#context) · [`ContextValue`](#contextvalue) · [`Controller`](#controller) · [`Cursor`](#cursor) · [`Deps`](#deps) · [`Dimension`](#dimension) · [`Direction`](#direction) · [`Display`](#display) · [`DragSource`](#dragsource) · [`DropEvent`](#dropevent) · [`DropResult`](#dropresult) · [`DropTarget`](#droptarget) · [`Edges`](#edges) · [`ErrorReport`](#errorreport) · [`ErrorReports`](#errorreports) · [`Events`](#events) · [`FileDialog`](#filedialog) · [`FileFilter`](#filefilter) · [`FocusHandle`](#focushandle) · [`FontFile`](#fontfile) · [`Gradient`](#gradient) · [`Justify`](#justify) · [`Key`](#key) · [`KeyEvent`](#keyevent) · [`Listeners`](#listeners) · [`MessageDialog`](#messagedialog) · [`Modifiers`](#modifiers) · [`MouseButton`](#mousebutton) · [`Node`](#node) · [`Outline`](#outline) · [`Painter`](#painter) · [`Path`](#path) · [`Placement`](#placement) · [`Point`](#point) · [`PointerEvent`](#pointerevent) · [`Rect`](#rect) · [`Ref`](#ref) · [`ScrollEvent`](#scrollevent) · [`ScrollHandle`](#scrollhandle) · [`Shadow`](#shadow) · [`State`](#state) · [`StateStyle`](#statestyle) · [`Style`](#style) · [`StyleState`](#stylestate) · [`Stylesheet`](#stylesheet) · [`TextEvent`](#textevent) · [`TextOptions`](#textoptions) · [`TextStyle`](#textstyle) · [`Theme`](#theme) · [`ThemeMode`](#thememode) · [`Tokens`](#tokens) · [`TraceRecord`](#tracerecord) · [`Typography`](#typography) · [`Variant`](#variant) · [`Window`](#window) · [`WindowOptions`](#windowoptions)
 
 ## Components
 
@@ -937,6 +937,16 @@ func Once() Deps
 
 Once never changes: an effect runs when the component is mounted and is cleaned up when it is removed.
 
+### OpenErrorReports
+
+```go
+func OpenErrorReports(folder string) (*ErrorReports, error)
+```
+
+OpenErrorReports begins to save errors as text files in a folder. Without a folder, it takes one for the application below os.UserConfigDir. Use Save as WindowOptions.OnError for the errors that the application survives. Those that end it, such as a panic in a goroutine of your own, are saved without further work. At the next start, All returns them.
+
+Nothing is sent anywhere. A program has one file for errors that end it, so call this once, at the beginning of main.
+
 ### ParseHex
 
 ```go
@@ -1332,6 +1342,28 @@ Edges holds one length per side.
 | --- | --- |
 | `Horizontal() float64` | Horizontal returns the sum of the left and right values. |
 | `Vertical() float64` | Vertical returns the sum of the top and bottom values. |
+
+### ErrorReport
+
+ErrorReport is an error that was saved, in this run of the application or an earlier one.
+
+| Property | Type | |
+| --- | --- | --- |
+| `File` | `string` | File is the path of the report. |
+| `Time` | `time.Time` | Time is when it happened. |
+| `Crash` | `bool` | Crash tells that the error ended the application. |
+| `Text` | `string` | Text contains the error with the lines of code, and the versions of the application, of Go and of the system. The message of a panic can contain data of the user, so show the text before you send it anywhere. |
+
+### ErrorReports
+
+ErrorReports keeps errors in a folder, so that the user of an application can send them to you. See OpenErrorReports.
+
+| Method | |
+| --- | --- |
+| `All() ([]ErrorReport, error)` | All returns the saved errors, the latest first. |
+| `Clear() error` | Clear deletes the reports that All returns, for example after the user has sent them. Errors can be saved again afterwards. |
+| `Close()` | Close ends the saving of errors that end the program. Call it at the end of main, with defer. |
+| `Save(err error)` | Save writes an error to the log and into a file. The same error is saved once in each run, since it can appear in every frame. It can be called from any goroutine. |
 
 ### Events
 
