@@ -16,7 +16,8 @@ import (
 	"github.com/mcisback/go-react-gui/widgets"
 )
 
-func init() { interval = 4 * time.Millisecond } // the tests do not have to wait
+// The list follows at once, so that no test depends on how fast the computer is. TestFollowingLater checks the delay.
+func init() { interval = 0 }
 
 type counterProps struct {
 	Title    string
@@ -71,9 +72,8 @@ func run(t *testing.T, test func(w, in *headless.Window)) {
 	}
 }
 
-// settle waits until the list follows the application.
+// settle shows some frames, until the list has followed the application.
 func settle(w *headless.Window) {
-	time.Sleep(interval + 2*time.Millisecond)
 	for range 3 {
 		w.Advance(300 * time.Millisecond)
 		for _, o := range w.Windows {
@@ -191,6 +191,36 @@ func TestUsingTheApplication(t *testing.T) {
 		settle(w)
 		if s := content(in); !strings.Contains(s, "state count box 4") || !strings.Contains(s, "evaluated 2 ×") {
 			t.Errorf("the state did not change: %s", s)
+		}
+	})
+}
+
+// An application that changes all the time does not draw the inspector each time, but the last change is never lost.
+func TestFollowingLater(t *testing.T) {
+	before := interval
+	defer func() { interval = before }()
+	run(t, func(w, in *headless.Window) {
+		w.Press(backend.KeyEscape, 0)
+		in.Click("inspector.counter")
+		settle(w)
+		interval = time.Hour
+		w.Click("More") // the inspector was just drawn, so it waits
+		settle(w)
+		if s := content(in); !strings.Contains(s, "state count box 3") {
+			t.Errorf("it did not wait: %s", s)
+		}
+	})
+	interval = 50 * time.Millisecond
+	run(t, func(w, in *headless.Window) {
+		w.Press(backend.KeyEscape, 0)
+		in.Click("inspector.counter")
+		w.Click("More")
+		w.Click("More")
+		for end := time.Now().Add(10 * time.Second); !strings.Contains(content(in), "state count box 5"); time.Sleep(5 * time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatalf("the last change is missing: %s", content(in))
+			}
+			w.Frame()
 		}
 	})
 }
