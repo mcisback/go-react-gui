@@ -14,6 +14,7 @@ greg dev -inspector
 - [Use the application again](#use-the-application-again)
 - [The list](#the-list)
 - [The details](#the-details)
+- [Change things live](#change-things-live)
 - [While you work](#while-you-work)
 - [Without greg](#without-greg)
 - [It is never part of a release](#it-is-never-part-of-a-release)
@@ -35,7 +36,7 @@ The colors say where that space is: **blue** is the content, **green** the paddi
 
 ## Use the application again
 
-While you pick, your application does not react to clicks. Press <kbd>Esc</kbd>, or the button **Pick** in the inspector, and it does. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (on a Mac <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>C</kbd>) turns picking on and off in both windows.
+While you pick, your application does not react to clicks. Press <kbd>Esc</kbd>, or the button **Pick** in the inspector, and it does. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (on a Mac <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) turns picking on and off in both windows.
 
 That is how you look at a menu: turn picking off, open the menu, press the shortcut, and point at it. The menu stays open.
 
@@ -55,12 +56,46 @@ On the left is everything that exists right now. Your components are violet, ele
 | **Box** | the margin, border, padding and content with all numbers, the size, and the position in the window |
 | **Component** | the component, the line where it is, how often it was evaluated, its properties, and its states with their current values. For a [controller](controllers.md), that is each of its fields |
 | **Events** | which function reacts to what, and the line where it is |
-| **Styles** | the rules that apply, the most important one first: the selector, the stylesheet, and whether it belongs to the theme or to your application. Variables such as `var(--primary)` are shown with their value. What another rule overrides is pale. What your Go code says comes first |
+| **Styles** | the rules that apply, the most important one first: the selector, the stylesheet, and whether it belongs to the theme or to your application. Variables such as `var(--primary)` are shown with their value. What another rule overrides is pale. **This element** is what your Go code says |
+| **Variables** | the variables that these rules use, with their values |
 | **Computed** | what results from all of that |
 
 The path below the name leads to everything around the element. A click selects it.
 
 Passwords and other secrets are not shown. It depends on the name, as for [traces](debugging.md#secrets).
+
+## Change things live
+
+Click a value, and it becomes a field. Your application changes while you type.
+
+![The tasks have another color and more space, chosen in the inspector](images/inspector-edit.png)
+
+| | |
+| --- | --- |
+| **Change a value** | click it and type. <kbd>↑</kbd> <kbd>↓</kbd> make a number larger or smaller by 1, with <kbd>Shift</kbd> by 10 and with <kbd>Alt</kbd> by 0.1. <kbd>Enter</kbd> ends it, <kbd>Esc</kbd> goes back to the value before |
+| **Choose a color** | click the small square in front of it. Four sliders appear |
+| **Switch something off** | with the box in front of it. That shows what a line is good for |
+| **Add something** | click **+ add** in a rule and write it like in a stylesheet: `padding: 12px; color: red` |
+| **Change only this element** | do it under **This element**. In all other rules, a change applies to everything that the rule is for |
+| **Change a color everywhere** | do it under **Variables**: `--primary` is the main color of the whole application |
+| **Try other content** | under **Component**, the properties and states with texts, numbers, colors and switches can be changed, too. How does a very long name look? What if there are 0 results? |
+
+If a value means nothing, the field says why, and the last one that worked stays.
+
+**Your files stay as they are.** Changes only exist in the running application, as a layer above your code and your stylesheets, and are gone when it starts again. Changed lines are marked, and the arrow next to them takes a change back. At the bottom you see how many there are:
+
+- **Undo all** takes them back. Only states stay, because your application may have continued with them.
+- **Copy as CSS** puts them on the clipboard, with the value before and the file that each rule comes from. So you can take over what you like:
+
+```css
+/* tasks.scss */
+.task {
+  gap: 28px; /* was 10px */
+  background-color: #ece8ff;
+}
+```
+
+When you save a stylesheet while `greg dev` is running, it is loaded again, and your changes of its rules end. What you have written into the file is what you see then.
 
 ## While you work
 

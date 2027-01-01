@@ -20,7 +20,7 @@
 
 - [Components, state and effects](components.md): how the framework thinks. Read it after the second tutorial.
 - [Controllers](controllers.md): the logic of a component in a file of its own, and events between components
-- [The inspector](inspector.md): point at something, and see what it is
+- [The inspector](inspector.md): point at something, see what it is, and change it live
 - [Finding mistakes](debugging.md): watch what happens; also for coding agents
 - [greg](greg.md): the command line tool, and what to do without it
 - [Layout](layout.md): sizes, space and scrolling

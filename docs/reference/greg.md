@@ -52,7 +52,7 @@ the application.
 
 flags:
   -inspector   open a second window with all components and elements. Point at one in your
-               application to see its box, and click to see everything about it
+               application to see its box, and click to see everything about it and change it live
   -trace       show what happens while you use it: clicks, the functions that handle them, and
                what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   more tags for go build
@@ -70,7 +70,7 @@ application: greg run -- -verbose
 
 flags:
   -inspector   open a second window with all components and elements. Point at one in your
-               application to see its box, and click to see everything about it
+               application to see its box, and click to see everything about it and change it live
   -trace       show what happens while you use it: clicks, the functions that handle them, and
                what they change; -trace=json as lines of JSON, -trace=file.jsonl in a file
   -tags list   for go build

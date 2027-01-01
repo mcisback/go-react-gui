@@ -20,7 +20,7 @@ If something is broken before the application even starts, see [Troubleshooting]
 greg dev -inspector
 ```
 
-opens a second window. Point at something in your application to see its box, its name and its component, and click for everything else: properties, states, events and styles. [The inspector](inspector.md) explains it.
+opens a second window. Point at something in your application to see its box, its name and its component, and click for everything else: properties, states, events and styles. You can change them there, too, and see the result at once. [The inspector](inspector.md) explains it.
 
 ## Watch what happens
 
