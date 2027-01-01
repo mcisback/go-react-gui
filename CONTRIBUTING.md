@@ -56,6 +56,22 @@ The conformance suite also writes to the clipboard. On a server, use `xvfb-run -
 | `GOREACTGUI_GUI=loop` | run the benchmarks that need the GPU |
 | `GOREACTGUI_SASS=/path/to/sass` | compare the built-in Sass compiler with Dart Sass |
 
+Fuzz tests try arbitrary input: stylesheets, text, sizes, keys and clicks. `go test` runs only their examples. After changes of
+the compiler, layout, text or input, let them search for a minute, one after the other:
+
+```sh
+go test ./internal/stylecompiler -run xxx -fuzz FuzzCompile -fuzztime 1m
+go test ./internal/layout -run xxx -fuzz FuzzCompute -fuzztime 1m
+go test ./internal/text -run xxx -fuzz FuzzLayout -fuzztime 1m
+go test ./ui -run xxx -fuzz FuzzTextField -fuzztime 1m
+go test ./ui -run xxx -fuzz FuzzStyles -fuzztime 1m
+go test ./examples/gallery -run xxx -fuzz FuzzUse -fuzztime 1m
+go test -tags goreactgui_inspector ./internal/stylecompiler -run xxx -fuzz FuzzDeclarations -fuzztime 1m
+```
+
+If one fails, it writes the input into `testdata`. Fix the cause, and add the input to the examples of the test with `f.Add`. If a
+process ends without a message, it may have used up the memory: try again with `-parallel 2`.
+
 The tests of [greg](docs/greg.md) in `internal/greg` create real projects from the templates and use all generated code. They
 take about ten seconds; `go test -short` leaves them out. To try a changed greg by hand:
 
