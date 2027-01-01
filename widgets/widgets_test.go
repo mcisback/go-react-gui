@@ -415,10 +415,12 @@ func TestToasts(t *testing.T) {
 		if w.sees("undone", "app|one"); !undone {
 			t.Error("the action was not called")
 		}
-		toasts.Show(Toast{Text: "three", Duration: 30 * time.Millisecond})
+		toasts.Show(Toast{Text: "three", Duration: 500 * time.Millisecond})
 		toasts.Show(Toast{Text: "four"})
 		w.sees("at most two", "app|three|four")
-		time.Sleep(120 * time.Millisecond)
+		for end := time.Now().Add(10 * time.Second); strings.Contains(w.Text(), "three") && time.Now().Before(end); w.Frame() {
+			time.Sleep(5 * time.Millisecond)
+		}
 		w.sees("one ended", "app|one|four")
 		toasts.Dismiss(one)
 		w.sees("dismissed", "app|four")
@@ -429,14 +431,25 @@ func TestToasts(t *testing.T) {
 }
 
 func TestTooltip(t *testing.T) {
-	run(t, func(ctx ui.Context) ui.Node {
-		return page(ui.Text("space"), HoverCard(HoverCardProps{Child: ui.Text("over"), Delay: 20 * time.Millisecond, Passive: true}, ui.Text("more")))
-	}, func(w window) {
+	// Neither part depends on how fast the computer is.
+	app := func(delay time.Duration) func(ui.Context) ui.Node {
+		return func(ctx ui.Context) ui.Node {
+			return page(ui.Text("space"), HoverCard(HoverCardProps{Child: ui.Text("over"), Delay: delay, Passive: true}, ui.Text("more")))
+		}
+	}
+	over := func(w window) {
 		r := w.Find("over")
 		w.Move(r.X+2, r.Y+2)
+	}
+	run(t, app(time.Hour), func(w window) {
+		over(w)
 		w.closed("too early")
-		time.Sleep(60 * time.Millisecond)
-		w.Frame()
+	})
+	run(t, app(time.Millisecond), func(w window) {
+		over(w)
+		for end := time.Now().Add(10 * time.Second); len(w.Windows) == 0 && time.Now().Before(end); w.Frame() {
+			time.Sleep(time.Millisecond)
+		}
 		if got := w.popup().Text(); got != "more" {
 			t.Errorf("tooltip %q", got)
 		}
