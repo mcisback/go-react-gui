@@ -146,6 +146,9 @@ func (c *job) Load() {
 		c.cancel()
 	}
 	c.cancel = ui.Async(c, func(ctx context.Context) (string, error) {
+		if ctx.Err() != nil {
+			return "", ctx.Err() // canceled before it began; it must not take what is for the next one
+		}
 		select {
 		case s := <-c.start:
 			if s == "panic" {
