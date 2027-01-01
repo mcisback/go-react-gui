@@ -11,6 +11,10 @@ Existing code does not have to change.
 
 - **Error reports:** `ui.OpenErrorReports` saves errors in a folder, also those that end the application, so that your users can send them to you. Nothing is sent by itself. See [Error reports from your users](docs/recipes.md#error-reports-from-your-users).
 
+### Fixed
+
+- If the graphics device disappears, for example while its driver is updated, the window waits for it instead of closing. If it does not come back, the window is drawn without the graphics card.
+
 ## 0.12.1 (2027-01-01)
 
 Fixes for the inspector, and for extreme sizes in all applications. Existing code does not have to change.

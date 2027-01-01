@@ -35,6 +35,8 @@ type window struct {
 	due    atomic.Bool // needs a frame
 	redraw bool        // the window has to be drawn even if nothing changed
 	lost   bool        // the renderer has to be created again
+	since  time.Time   // when that was first tried
+	tried  time.Time   // and when last
 	in     backend.Input
 	events []backend.Event
 	output backend.Output
@@ -122,7 +124,7 @@ func (w *window) create() error {
 	}
 	w.id = api.GetWindowID(w.ptr)
 	w.textures = map[backend.Texture]*texture{}
-	if err := w.createRenderer(); err != nil {
+	if err := w.createRenderer(""); err != nil {
 		api.DestroyWindow(w.ptr)
 		return err
 	}
@@ -140,8 +142,46 @@ func (w *window) start() {
 	w.app.Start(w)
 }
 
-func (w *window) createRenderer() error {
-	w.renderer = api.CreateRenderer(w.ptr, nil)
+// While a driver is updated, there may be no graphics device for some seconds.
+const (
+	patience = 20 * time.Second
+	pause    = 250 * time.Millisecond
+)
+
+// restore creates the renderer again after the graphics device was lost, and reports whether there is one now. It tries for a
+// while, and then draws without the graphics card, since closing the window would lose the work of the user.
+func (w *window) restore(now time.Time) bool {
+	if w.renderer != 0 {
+		api.DestroyRenderer(w.renderer) // and its textures
+		w.renderer = 0
+		clear(w.textures)
+		clear(w.targets)
+		w.compositor.Lost()
+		w.since, w.tried = now, time.Time{}
+	}
+	if now.Sub(w.tried) < pause {
+		return false // an event; the next attempt is on its way
+	}
+	w.tried = now
+	err := w.createRenderer("")
+	if err != nil && now.Sub(w.since) < patience {
+		time.AfterFunc(pause, w.Wake)
+		return false
+	}
+	if err != nil {
+		log.Printf("the graphics card is not available anymore, so the window is drawn without it: %v", err)
+		if err = w.createRenderer("software"); err != nil {
+			w.err, w.closing = err, true
+			return false
+		}
+	}
+	w.lost, w.in.TexturesLost, w.redraw = false, true, true
+	return true
+}
+
+// createRenderer uses the best way to draw, or the one with a name.
+func (w *window) createRenderer(name string) error {
+	w.renderer = api.CreateRenderer(w.ptr, cString(name))
 	if w.renderer == 0 {
 		return sdlError("create renderer")
 	}
@@ -224,17 +264,8 @@ func (w *window) frame() {
 	if w.redraw {
 		w.measure()
 	}
-	if w.lost {
-		w.lost = false
-		api.DestroyRenderer(w.renderer)
-		clear(w.textures)
-		clear(w.targets)
-		w.compositor.Lost()
-		if err := w.createRenderer(); err != nil {
-			w.err, w.closing = err, true
-			return
-		}
-		w.in.TexturesLost, w.redraw = true, true
+	if w.lost && !w.restore(start) {
+		return
 	}
 	w.in.Appearance = appearance()
 	w.in.Width, w.in.Height, w.in.Scale = float64(w.pixelW)/w.scale, float64(w.pixelH)/w.scale, w.scale
