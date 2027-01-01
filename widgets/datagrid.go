@@ -558,7 +558,7 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 		t := row(i)
 		cells := make([]ui.Node, len(columns))
 		for j, c := range columns {
-			b := ui.BoxProps{Part: "cell", Style: cellStyle(c), State: selected(inRange(i, j)), OnPointerDown: func(e *ui.PointerEvent) {
+			b := ui.BoxProps{Part: "cell", Label: c.Title, Style: cellStyle(c), State: selected(inRange(i, j)), OnPointerDown: func(e *ui.PointerEvent) {
 				column.Set(j)
 				if p.Mode == SelectCells && e.Button == ui.ButtonPrimary {
 					if !e.Mods.Has(ui.ModShift) {
@@ -591,7 +591,8 @@ func dataGrid[T any, K comparable](ctx ui.Context, p DataGridProps[T, K]) ui.Nod
 			case c.Cell != nil:
 				content = c.Cell(t)
 			default:
-				content = ui.TextWithProps(ui.TextProps{MaxLines: 1}, c.Value(t))
+				b.Value = c.Value(t)
+				content = ui.TextWithProps(ui.TextProps{MaxLines: 1}, b.Value)
 			}
 			cells[j] = ui.Keyed(c.id(), ui.BoxWithProps(b, content))
 		}

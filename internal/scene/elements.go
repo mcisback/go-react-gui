@@ -23,7 +23,7 @@ var roles = map[string]string{
 var partRoles = map[string]string{"handle": "splitter", "item": "menu item", "header": "button", "list": "group"}
 
 // rowRoles are the same for parts of lists, which have the focus as a whole.
-var rowRoles = map[string]string{"row": "row", "cell": "cell"}
+var rowRoles = map[string]string{"row": "row", "cell": "cell", "tip": "note"}
 
 // containers are only called by a Label. The name of others is their first text, too.
 var containers = map[string]bool{
@@ -84,7 +84,10 @@ func (s *Scene) elements(n *Node, dx, dy float64, out []backend.Element) []backe
 		}
 		return append(out, e)
 	}
-	if n.box.Focusable && !containers[e.Role] && single(n) {
+	onlyTexts := !slices.ContainsFunc(inside, func(c backend.Element) bool { return c.Role != "text" })
+	switch {
+	case n.box.Focusable && !containers[e.Role] && single(n),
+		onlyTexts && (e.Role == "row" || e.Role == "option" || e.Role == "menu item" || e.Role == "note" || e.Role == "cell" && e.Value != ""):
 		return append(out, e) // its text is its name
 	}
 	e.Inside = inside
@@ -124,7 +127,7 @@ func (s *Scene) describeBox(n *Node, e *backend.Element) {
 	e.Value, e.Min, e.Max = b.Value, b.Min, b.Max
 	switch e.Name = b.Label; {
 	case e.Name != "" || containers[e.Role]:
-	case e.Role == "row":
+	case e.Role == "row" || e.Role == "option" || e.Role == "note":
 		e.Name = allText(n)
 	case e.Role == "select":
 		if v := within(n, "value"); v != nil {
@@ -140,6 +143,11 @@ func (s *Scene) describeBox(n *Node, e *backend.Element) {
 	case "row", "cell":
 		if slices.Contains(n.el.Classes, "current") {
 			e.States = append(e.States, "current")
+		}
+		for _, class := range []string{"open", "closed"} { // a branch of a tree
+			if slices.Contains(n.el.Classes, class) {
+				e.States = append(e.States, class)
+			}
 		}
 	case "option", "menu item":
 		if n.el.State&style.Selected != 0 && !b.Focusable { // in a bar, it is the open one
@@ -168,6 +176,12 @@ func (s *Scene) describeBox(n *Node, e *backend.Element) {
 	}
 	if !enabled(n) {
 		return
+	}
+	switch is := func(state string) bool { return slices.Contains(e.States, state) }; {
+	case is("open"):
+		e.Actions |= backend.ActionClose
+	case is("closed") || e.Role == "select" || e.Role == "menu item" && b.Focusable:
+		e.Actions |= backend.ActionOpen
 	}
 	if b.Focusable {
 		e.Actions |= backend.ActionFocus
@@ -221,6 +235,12 @@ func (s *Scene) nodeOf(id uint64) *Node {
 
 // Has reports whether an Element is in this scene.
 func (s *Scene) Has(id uint64) bool { return id != 0 && s.nodeOf(id) != nil }
+
+// IsRow reports whether an Element is a row of a list or tree.
+func (s *Scene) IsRow(id uint64) bool {
+	n := s.nodeOf(id)
+	return n != nil && role(n) == "row"
+}
 
 // Show scrolls until an Element is visible.
 func (s *Scene) Show(id uint64) {

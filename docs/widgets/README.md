@@ -158,7 +158,7 @@ The [reference](../reference/widgets.md) names the parts of each component. The 
   read yet.
 - **Screen readers** receive what is on screen, and can use it: Narrator and NVDA on Windows, VoiceOver on macOS, Orca on Linux. This is new. Programs check it on all three systems, but nobody who needs a screen reader has tried it yet; [tell us](../testing-by-hand.md) if you do. With `backend/ebitengine`, they see nothing.
 - Your part is names. Text on a button and the label of a `Field` are names already. For a button with only an icon, set `Label`, and for a picture `ui.ImageProps.Label`. [A test](../testing.md#checking-the-result) can find what has none.
-- Not there yet: charts are only an image, and trees do not say which branches are open.
+- In a chart, the arrow keys go from value to value, and each is read. Give it a `Title`, which is its name.
 
 ## Performance
 

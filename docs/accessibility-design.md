@@ -50,8 +50,8 @@ Elements have names for stylesheets, and most names say the role:
 
 ## What is missing
 
-- **Charts** are an image with a name at best. They need a description, or their numbers as a table.
-- **Trees** do not say which branches are open, and **tables** do not connect a cell with the title of its column.
+- **Charts** read the value that the arrow keys are at, but have no summary. Pies and heatmaps have no name of their own.
+- **The level of a branch** in a tree.
 - **Rows that are not on screen.** Each row says its place, such as 5 of 100,000, but a reader only finds the visible ones. With the arrow keys, all can be reached.
 - **The place of each letter,** for a magnifier that follows the caret.
 - **Ebitengine** is not connected.

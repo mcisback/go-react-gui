@@ -40,6 +40,8 @@ const akDataValue = 1
 const (
 	akClick          = 0
 	akFocus          = 1
+	akCollapse       = 3
+	akExpand         = 4
 	akDecrement      = 6
 	akIncrement      = 7
 	akScrollIntoView = 15

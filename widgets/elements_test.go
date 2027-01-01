@@ -152,6 +152,11 @@ func TestScreenReader(t *testing.T) {
 			t.Errorf("%+v", e)
 		}
 
+		w.Act(find("select", "Fruit"), backend.ActionOpen, "")
+		if w.Act(find("select", "Fruit"), backend.ActionClose, ""); slices.Contains(find("select", "Fruit").States, "open") {
+			t.Error("the list is still open")
+		}
+
 		w.Act(find("menu item", "File"), backend.ActionClick, "")
 		w.Press(backend.KeyArrowDown, 0)
 		focused("Open")
@@ -171,5 +176,62 @@ func TestScreenReader(t *testing.T) {
 			t.Errorf("%+v", e)
 		}
 		w.Act(backend.Element{ID: 1 << 40}, backend.ActionClick, "") // it may have disappeared
+	})
+}
+
+// TestTablesAndTreesForScreenReaders checks what is said about the current place.
+func TestTablesAndTreesForScreenReaders(t *testing.T) {
+	type city struct {
+		name   string
+		people int
+	}
+	run(t, func(ctx ui.Context) ui.Node {
+		return page(
+			DataGrid(DataGridProps[city, string]{
+				Rows: []city{{"Rome", 3}, {"Oslo", 1}}, Key: func(c city) string { return c.name }, Style: ui.Style{Height: ui.Px(150)},
+				Columns: []Column[city]{{Title: "City", Value: func(c city) string { return c.name }}, {Title: "Millions", Value: func(c city) string { return fmt.Sprint(c.people) }}},
+			}),
+			Tree(TreeProps[string]{
+				Roots: []string{"Fruit"}, Label: func(s string) string { return s }, Style: ui.Style{Height: ui.Px(150)},
+				Children: func(s string) []string {
+					if s == "Fruit" {
+						return []string{"Apple"}
+					}
+					return nil
+				},
+			}),
+		)
+	}, func(w window) {
+		w.Click("Oslo")
+		if e, _ := w.Focused(); e.Role != "cell" || e.Name != "City" || e.Value != "Oslo" {
+			t.Errorf("%+v", e)
+		}
+		w.Press(backend.KeyArrowRight, 0)
+		if e, _ := w.Focused(); e.Name != "Millions" || e.Value != "1" {
+			t.Errorf("%+v", e)
+		}
+		w.Click("Fruit")
+		if e, _ := w.Focused(); e.Role != "row" || e.Name != "Fruit" || !slices.Contains(e.States, "closed") {
+			t.Errorf("%+v", e)
+		}
+		w.Press(backend.KeyArrowRight, 0)
+		if e, _ := w.Focused(); !slices.Contains(e.States, "open") {
+			t.Errorf("%+v", e)
+		}
+		w.Press(backend.KeyArrowRight, 0)
+		if e, _ := w.Focused(); e.Name != "Apple" || slices.Contains(e.States, "closed") {
+			t.Errorf("%+v", e)
+		}
+		w.Press(backend.KeyArrowLeft, 0)
+		for _, c := range []struct {
+			action backend.Action
+			state  string
+		}{{backend.ActionClose, "closed"}, {backend.ActionOpen, "open"}} {
+			e, _ := w.Focused()
+			w.Act(e, c.action, "")
+			if e, _ := w.Focused(); e.Name != "Fruit" || !slices.Contains(e.States, c.state) {
+				t.Errorf("not %s: %+v", c.state, e)
+			}
+		}
 	})
 }

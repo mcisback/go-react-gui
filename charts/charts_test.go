@@ -309,3 +309,28 @@ func TestNarrowPie(t *testing.T) {
 		})
 	}
 }
+
+// Somebody who cannot see a chart can go through its values, and hears each of them.
+func TestChartForScreenReaders(t *testing.T) {
+	run(t, func(ui.Context) ui.Node {
+		return Chart(ChartProps{Title: "Sales", Labels: []string{"Mon", "Tue"}, Series: []Series{{Name: "Shop", Y: []float64{3, 5}}}, Style: fill})
+	}, func(w *headless.Window) {
+		chart := w.Elements()[0]
+		if chart.Role != "image" || chart.Name != "Sales" {
+			t.Fatalf("%+v", chart)
+		}
+		w.Act(chart, backend.ActionFocus, "")
+		var said []string
+		for range 2 {
+			w.Press(backend.KeyArrowRight, 0)
+			for _, e := range w.Elements()[0].Inside {
+				if e.Role == "note" {
+					said = append(said, e.Name)
+				}
+			}
+		}
+		if s := strings.Join(said, "; "); s != "Mon, Shop, 3.000; Tue, Shop, 5.000" {
+			t.Errorf("it says %q", s)
+		}
+	})
+}

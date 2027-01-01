@@ -682,6 +682,12 @@ func (v *View) act(ev *backend.Event) {
 		t.scene.Focus(ev.Element)
 	case backend.ActionClick:
 		t.scene.Click(ev.Element)
+	case backend.ActionOpen, backend.ActionClose:
+		t.scene.Click(ev.Element)
+		v.engine.update()
+		if t.scene.IsRow(ev.Element) { // the click has only selected it
+			press(map[backend.Action]backend.Key{backend.ActionOpen: backend.KeyArrowRight, backend.ActionClose: backend.KeyArrowLeft}[ev.Action], 0)
+		}
 	case backend.ActionMore, backend.ActionLess, backend.ActionSetValue:
 		if !t.scene.Focus(ev.Element) {
 			return

@@ -886,7 +886,7 @@ Not implemented yet:
 - Docking, code and rich text editors, and more; see what is
   [planned](docs/widgets/README.md#planned).
 - Screen readers are connected with SDL, but not with Ebitengine. This is new, and nobody who needs one has tried it yet.
-  Charts and trees say too little. See [Accessibility](docs/widgets/README.md#accessibility).
+  See [Accessibility](docs/widgets/README.md#accessibility).
 - System tray icons.
 - Baseline alignment, and grids with columns of different width.
 - Radial gradients and text shadows. The system's settings for reduced motion and high contrast

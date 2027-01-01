@@ -86,7 +86,7 @@ var readerCallbacks = sync.OnceValue(func() callbacks {
 			r := readerOf(key)
 			action := map[uint8]backend.Action{
 				akClick: backend.ActionClick, akFocus: backend.ActionFocus, akIncrement: backend.ActionMore, akDecrement: backend.ActionLess,
-				akScrollIntoView: backend.ActionShow, akSetValue: backend.ActionSetValue,
+				akScrollIntoView: backend.ActionShow, akSetValue: backend.ActionSetValue, akExpand: backend.ActionOpen, akCollapse: backend.ActionClose,
 			}[q.action]
 			if r == nil || action == 0 {
 				return 0
@@ -254,6 +254,7 @@ var akRoles = map[string]uint8{
 	"navigation":     98,
 	"dialog":         66,
 	"message":        44,
+	"note":           3,
 	"tooltip":        128,
 	"group":          78,
 	"calendar":       78,
@@ -294,7 +295,7 @@ func (n *akNode) build(id uint64) uintptr {
 	}
 	switch name := clean(e.Name); {
 	case name == "":
-	case e.Role == "text":
+	case e.Role == "text" || e.Role == "note":
 		ak.SetValue(o, name) // of a label
 	default:
 		ak.SetLabel(o, name)
@@ -339,8 +340,11 @@ func (n *akNode) build(id uint64) uintptr {
 		}
 	case "select":
 		ak.SetExpanded(o, is("open"))
-	case "message":
+	case "message", "note":
 		ak.SetLive(o, 1) // read when it appears, after what is being said
+	}
+	if e.Role == "row of tree" && (is("open") || is("closed")) {
+		ak.SetExpanded(o, is("open"))
 	}
 	if is("disabled") {
 		ak.SetDisabled(o)
@@ -356,7 +360,7 @@ func (n *akNode) build(id uint64) uintptr {
 	}
 	for a, number := range map[backend.Action]uint8{
 		backend.ActionClick: akClick, backend.ActionFocus: akFocus, backend.ActionMore: akIncrement, backend.ActionLess: akDecrement,
-		backend.ActionShow: akScrollIntoView, backend.ActionSetValue: akSetValue,
+		backend.ActionShow: akScrollIntoView, backend.ActionSetValue: akSetValue, backend.ActionOpen: akExpand, backend.ActionClose: akCollapse,
 	} {
 		if e.Actions&a != 0 {
 			ak.AddAction(o, number)

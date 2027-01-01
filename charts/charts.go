@@ -264,7 +264,7 @@ func chart(ctx ui.Context, p ChartProps) ui.Node {
 		title = ui.TextWithProps(ui.TextProps{Part: "title"}, p.Title)
 	}
 	return ui.BoxWithProps(ui.BoxProps{
-		Name: "chart", ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true,
+		Name: "chart", Label: p.Title, ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Style: p.Style, Focusable: true,
 		OnBlur: func() { set(spot{}) },
 		OnKeyDown: func(e *ui.KeyEvent) {
 			switch e.Key {

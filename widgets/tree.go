@@ -79,7 +79,8 @@ type TreePlace[K comparable] struct {
 
 // Tree shows a hierarchy. The right and left arrow keys open and close nodes, all other keys
 // work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its
-// name in stylesheets is "tree"; its parts are row and dropline. While something would be dropped into a
+// name in stylesheets is "tree"; its parts are row and dropline. A row with something inside has the
+// class "open" or "closed". While something would be dropped into a
 // row, it has the class "into".
 func Tree[K comparable](p TreeProps[K]) ui.Node { return ui.ComponentWithProps(tree[K], p) }
 
@@ -242,6 +243,11 @@ func tree[K comparable](ctx ui.Context, p TreeProps[K]) ui.Node {
 				}
 				if i == r.at.Get() {
 					b.CSSClasses = []string{"current"}
+				}
+				if t.open {
+					b.CSSClasses = append(b.CSSClasses, "open")
+				} else if t.branch {
+					b.CSSClasses = append(b.CSSClasses, "closed")
 				}
 				mark, into := d.mark(i)
 				if into {

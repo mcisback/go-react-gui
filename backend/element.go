@@ -42,6 +42,8 @@ const (
 	ActionMore                        // one step up, for a slider
 	ActionLess                        // one step down
 	ActionShow                        // scroll until it is visible
+	ActionOpen                        // a list of options, a menu, or a branch of a tree
+	ActionClose                       // the same
 )
 
 // Accessible is implemented by an Application that describes what is on screen. A backend that connects screen readers asks for

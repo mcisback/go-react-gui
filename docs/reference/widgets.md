@@ -1239,7 +1239,7 @@ Tooltip explains its child after the pointer has rested on it for a moment.
 func Tree[K comparable](p TreeProps[K]) ui.Node
 ```
 
-Tree shows a hierarchy. The right and left arrow keys open and close nodes, all other keys work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its name in stylesheets is "tree"; its parts are row and dropline. While something would be dropped into a row, it has the class "into".
+Tree shows a hierarchy. The right and left arrow keys open and close nodes, all other keys work as in a List. Only the visible rows are evaluated, so trees of any size are fine. Its name in stylesheets is "tree"; its parts are row and dropline. A row with something inside has the class "open" or "closed". While something would be dropped into a row, it has the class "into".
 
 | Property | Type | |
 | --- | --- | --- |

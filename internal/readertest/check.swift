@@ -68,6 +68,5 @@ if let volume = find("Volume", kAXSliderRole) {
 let fruit = all().first { title($0) == "Fruit" && text($0, kAXRoleAttribute) != kAXStaticTextRole }
 check("a list opens", press(fruit) && until { find("Cherry") != nil })
 check("the keyboard is at the chosen option", until { get(app, kAXFocusedUIElementAttribute).map { title($0 as! AXUIElement) } == "Apple" })
-let cherry = all().first { title($0) == "Cherry" && text($0, kAXRoleAttribute) != kAXStaticTextRole }
-check("one of them is chosen", press(cherry) && said("fruit: Cherry"))
+check("one of them is chosen", press(find("Cherry")) && said("fruit: Cherry"))
 exit(status)
