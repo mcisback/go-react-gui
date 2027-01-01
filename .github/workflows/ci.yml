@@ -61,8 +61,14 @@ jobs:
           deps=$(go list -deps -tags nodefaultbackend ./ui)
           if grep -E "ebiten/|backend/sdl" <<< "$deps"; then exit 1; fi
 
+      # Its code is only there with this tag.
+      - name: The inspector
+        run: |
+          go vet -tags goreactgui_inspector ./...
+          go test -tags goreactgui_inspector ./inspector ./ui ./widgets ./style ./internal/engine ./internal/scene ./internal/runtime
+
       - name: Generated stylesheets are up to date
-        run: go run ./greg styles build -check themes examples
+        run: go run ./greg styles build -check themes examples internal/inspectorlook
 
       # In an application, packages are found through its own go.mod. What works in this
       # repository can fail there.

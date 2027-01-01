@@ -349,10 +349,10 @@ func clicked(fn func()) func(*PointerEvent) {
 	if fn == nil {
 		return ignored
 	}
-	return func(e *PointerEvent) {
+	return remember(func(e *PointerEvent) {
 		e.StopPropagation()
 		trace.Called("OnClick", fn)()
-	}
+	}, fn)
 }
 
 // ignored makes a control without a function react to the keyboard like the others, for those around it.
