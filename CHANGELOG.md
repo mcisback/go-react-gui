@@ -3,7 +3,9 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.12.1 (2027-01-01)
+
+Fixes for the inspector, and for extreme sizes in all applications. Existing code does not have to change.
 
 ### Fixed
 
