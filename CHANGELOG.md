@@ -3,13 +3,16 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.14.0 (2027-01-01)
+
+Installers, the menu bar of macOS, and applications that run only once. Existing code does not have to change.
 
 ### Added
 
 - **The menu bar of macOS:** `widgets.SystemMenuBar` shows menus at the top of the screen on a Mac, and as a `MenuBar` elsewhere. `MenuBar` stays as it is.
 - **Running only once:** with `ui.WindowOptions.OnStartedAgain`, a second start brings the first window to the front and passes its arguments on. See [Running only once](docs/recipes.md#running-only-once).
 - **Installers:** `greg package -installer` makes a setup program for Windows, with the free program NSIS, and a `.deb` for Linux. See [Installers](docs/packaging.md#installers).
+- **Recipes** for [telling users about a new version](docs/recipes.md#telling-users-about-a-new-version) and for [notifications of the system](docs/recipes.md#a-notification-of-the-system).
 
 ## 0.13.0 (2027-01-01)
 

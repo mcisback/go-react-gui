@@ -867,7 +867,7 @@ to use these features and how to find out what is available. To write your own b
 | Compiles, `go vet` | yes | yes | yes | yes |
 | Conformance suite, Ebitengine | yes | – | yes, with DirectX | yes, with Metal |
 | Conformance suite, SDL | yes | yes, on Sway | yes | yes |
-| Used by a person | **not yet** | **not yet** | **not yet** | **not yet** |
+| Used by a person | **not yet** | **not yet** | **not yet** | the menu bar, its shortcuts, and windows |
 
 The conformance suite opens real windows and compares the pixels that a backend draws. It runs
 in CI on Windows, macOS and Linux (X11) for every push; Wayland was tested by hand. It cannot
