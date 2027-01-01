@@ -41,6 +41,8 @@ type BoxProps struct {
 	Label string
 	// Value is what a control of your own is set to, for example "30 %". It is only for descriptions of the window, too.
 	Value string
+	// Min and Max are the limits of a Value that is a number.
+	Min, Max float64
 
 	// Disabled makes the box and everything inside ignore all input.
 	Disabled bool
@@ -86,6 +88,8 @@ type BoxProps struct {
 	follow   *scene.Scroller
 	stick    *scene.Scroller
 	slot     bool
+	row      int // in a list, from 1
+	rows     int
 	secret   bool // what the user types is not shown in traces
 }
 
@@ -134,6 +138,10 @@ func box(p *BoxProps, composite bool, children []Node) Node {
 		OnShortcut:     p.OnShortcut,
 		Label:          p.Label,
 		Value:          p.Value,
+		Min:            p.Min,
+		Max:            p.Max,
+		Row:            p.row,
+		Rows:           p.rows,
 		Handle:         p.Handle,
 		Drag:           p.Drag,
 		Drop:           p.Drop,
@@ -257,6 +265,8 @@ type ImageProps struct {
 	Margin        Edges
 	AlignSelf     Align // AlignStart unless set, so that images are not stretched
 	Opacity       float64
+	// Label says what the image shows, for people who cannot see it. Leave it empty for decoration.
+	Label string
 }
 
 // Image shows a bitmap, by default at one logical unit per pixel. Its name in stylesheets
@@ -265,7 +275,7 @@ func Image(b *Bitmap, p ImageProps) Node {
 	return runtime.Primitive(scene.ImageKind, &scene.ImageProps{
 		Meta:   scene.Meta{ID: p.ID, Classes: p.CSSClasses},
 		Layout: layout.Style{Width: p.Width, Height: p.Height, Margin: p.Margin, AlignSelf: p.AlignSelf},
-		Bitmap: b, Opacity: p.Opacity,
+		Bitmap: b, Opacity: p.Opacity, Label: p.Label,
 	}, nil)
 }
 

@@ -108,6 +108,8 @@ func TestButtonsHaveNames(t *testing.T) {
 
 Elements can contain others, in `Inside`. Text on a button, the label of a `Field` and the one of an `IconButton` are names. For everything else, there is `Label`, for example in `ui.ButtonProps` and `ui.BoxProps`. It is not shown.
 
+Screen readers receive the same elements. `w.Focused()` returns the one that they announce, and `w.Act(e, backend.ActionClick, "")` uses an element as they do, without the mouse.
+
 Text that is fully transparent or outside of the visible area does not count as visible.
 
 ## Time and animations

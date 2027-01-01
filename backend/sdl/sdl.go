@@ -6,7 +6,8 @@
 // SDL is written in C. This package contains it as a precompiled library and calls
 // it without CGO. At the first start of an application the library is unpacked to
 // the user's cache folder. The environment variable GOREACTGUI_SDL can be set to the
-// path of another library, for example the one of the system.
+// path of another library, for example the one of the system. The library AccessKit, which connects
+// screen readers, is included in the same way; with GOREACTGUI_ACCESSKIT=off it is not used.
 package sdl
 
 import (
@@ -155,6 +156,9 @@ func (b *Backend) Run(o backend.WindowOptions, app backend.Application) error {
 			}
 		}
 		l.afterFrames()
+		if !main.closing {
+			l.readers()
+		}
 	}
 	return main.err
 }

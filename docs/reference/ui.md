@@ -50,6 +50,8 @@ BoxWithProps is a rectangle that can be styled, react to the pointer and arrange
 | `Focusable` | `bool` | Focusable lets the box receive keyboard input. It is focused by a click, with Tab, and in the order of the tree. Enter and Space click it. |
 | `Label` | `string` | Label is the name of something that shows none, such as a button with only an icon. Tests find it by this name, and descriptions of the window contain it. |
 | `Value` | `string` | Value is what a control of your own is set to, for example "30 %". It is only for descriptions of the window, too. |
+| `Min` | `float64` | Min and Max are the limits of a Value that is a number. |
+| `Max` | `float64` | Min and Max are the limits of a Value that is a number. |
 | `Disabled` | `bool` | Disabled makes the box and everything inside ignore all input. |
 | `OnClick` | `func(*PointerEvent)` | OnClick runs when the primary button is pressed and released on the box. |
 | `OnPointerDown` | `func(*PointerEvent)` | Is called when a mouse button is pressed on the element. |
@@ -283,6 +285,7 @@ Image shows a bitmap, by default at one logical unit per pixel. Its name in styl
 | `Margin` | [`Edges`](#edges) | Space around the element. |
 | `AlignSelf` | [`Align`](#align) | AlignStart unless set, so that images are not stretched |
 | `Opacity` | `float64` | From 0 to 1. 0 means "not set", which is opaque. |
+| `Label` | `string` | Label says what the image shows, for people who cannot see it. Leave it empty for decoration. |
 
 ### Keyed
 

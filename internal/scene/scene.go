@@ -118,6 +118,10 @@ type BoxProps struct {
 	Contents bool
 	// Label is the name of a box that shows none, and Value what it is set to.
 	Label, Value string
+	// Min and Max are the limits of a Value that is a number.
+	Min, Max float64
+	// Row is the place among the Rows of a list, from 1.
+	Row, Rows int
 	// Secret keeps what the user types out of traces.
 	Secret bool
 	// OnShortcut receives keys that no box around the focus wanted.
@@ -149,6 +153,7 @@ type ImageProps struct {
 	Layout  layout.Style
 	Bitmap  *Bitmap
 	Opacity float64 // 0 means not set
+	Label   string  // what it shows, for people who cannot see it
 }
 
 // PortalMode selects what a portal opens.
@@ -235,6 +240,7 @@ type Node struct {
 	scene *Scene // set only for the root of a scene
 
 	pressed bool
+	id      uint64 // of its Element, or 0 if it was never described
 	styling
 }
 
@@ -292,6 +298,7 @@ type Host struct {
 	edits     edits   // of the inspector, which is not part of normal builds
 	targets   []*Node // with a DropTarget
 	drag      *Drag   // in progress
+	described uint64  // the last id of a node
 
 	// Trace reports what the user does. It can be nil.
 	Trace *trace.Tracer

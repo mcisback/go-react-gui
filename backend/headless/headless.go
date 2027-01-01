@@ -347,12 +347,39 @@ func (w *Window) Outline() string {
 }
 
 // Elements describes what is on screen in this window as data: what each thing is, how it is called, and what it is set to. It
-// contains what a person has to know who cannot see the window. Outline is the same as text.
+// contains what a person has to know who cannot see the window, and what screen readers receive. Popups are at the end. Outline is
+// similar, as text.
 func (w *Window) Elements() []backend.Element {
-	if a, ok := w.app.(interface{ Elements() []backend.Element }); ok {
-		return a.Elements()
+	list, _ := w.describe()
+	return list
+}
+
+// Focused returns the element that the keyboard belongs to, which screen readers announce. In a list, that is the current row.
+func (w *Window) Focused() (e backend.Element, ok bool) {
+	list, id := w.describe()
+	var find func([]backend.Element)
+	find = func(list []backend.Element) {
+		for _, o := range list {
+			if o.ID == id {
+				e, ok = o, true
+			}
+			find(o.Inside)
+		}
 	}
-	return nil
+	find(list)
+	return e, ok
+}
+
+func (w *Window) describe() ([]backend.Element, uint64) {
+	if a, ok := w.app.(backend.Accessible); ok {
+		return a.Describe()
+	}
+	return nil, 0
+}
+
+// Act does something with an element, as a screen reader would. value is only for backend.ActionSetValue.
+func (w *Window) Act(e backend.Element, a backend.Action, value string) {
+	w.Frame(backend.Event{Kind: backend.EventAction, Element: e.ID, Action: a, Text: value})
 }
 
 // Text returns all visible lines of text in drawing order, separated by "|".

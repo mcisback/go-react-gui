@@ -156,8 +156,9 @@ The [reference](../reference/widgets.md) names the parts of each component. The 
 - Dialogs keep the focus inside.
 - `Theme.SetReducedMotion` and `SetHighContrast` affect all components. The settings of the system are not
   read yet.
-- **Screen readers see nothing**, with either backend. Roles, names and values are not reported, because
-  the connection to the systems is missing. That is planned, and a large piece of work.
+- **Screen readers** receive what is on screen, and can use it: Narrator and NVDA on Windows, VoiceOver on macOS, Orca on Linux. This is new. Programs check it on all three systems, but nobody who needs a screen reader has tried it yet; [tell us](../testing-by-hand.md) if you do. With `backend/ebitengine`, they see nothing.
+- Your part is names. Text on a button and the label of a `Field` are names already. For a button with only an icon, set `Label`, and for a picture `ui.ImageProps.Label`. [A test](../testing.md#checking-the-result) can find what has none.
+- Not there yet: charts are only an image, and trees do not say which branches are open.
 
 ## Performance
 
@@ -186,4 +187,4 @@ None of this exists yet. The order is that of the plan, not a promise.
 | **Next** | property grid; date ranges in a `DatePicker`; tree with columns; thumbnails; more charts (radar, tree map, funnel) |
 | **Then** | docking and saved workspaces; code editor with highlighting; log, diff and JSON viewers; Markdown; image viewer |
 | **Later** | rich text; node editor and diagrams; Gantt charts and boards; terminal; audio and video in separate modules |
-| **Platform** | accessibility; native menu bar; custom title bars; dragging files out of the window |
+| **Platform** | custom title bars; dragging files out of the window |

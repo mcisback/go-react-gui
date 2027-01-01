@@ -52,6 +52,17 @@ func caption(n *Node) string {
 			return s
 		}
 	}
+	if s := fieldLabel(n); s != "" {
+		return s
+	}
+	if p := within(n, "placeholder"); p != nil {
+		return p.text.Text
+	}
+	return ""
+}
+
+// fieldLabel returns the label of the field around a control, or the text of the row that it is in front of.
+func fieldLabel(n *Node) string {
 	for o, i := n.parent, 0; o != nil && i < 5; o, i = o.parent, i+1 {
 		if o.el.Name == "listrow" {
 			return firstText(o) // a checkbox in front of it
@@ -61,9 +72,6 @@ func caption(n *Node) string {
 				return firstText(l)
 			}
 		}
-	}
-	if p := within(n, "placeholder"); p != nil {
-		return p.text.Text
 	}
 	return ""
 }

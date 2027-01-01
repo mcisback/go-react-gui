@@ -1,7 +1,9 @@
 # Design: accessibility
 
-**This is a plan. Only the first step is done: the list of what is on screen. Screen readers still see nothing.** It says how screen readers such as VoiceOver, Narrator, NVDA and Orca could use applications made with GoReactGUI, and what that changes for existing code. For what works today, see
+**Screen readers are connected on all three systems with the default backend. Only programs have checked it so far, not people who need it.** This page says how screen readers such as VoiceOver, Narrator, NVDA and Orca could use applications made with GoReactGUI, and what that changes for existing code. For what works today, see
 [Accessibility](widgets/README.md#accessibility) in the widget guide.
+
+The translation for the systems is done by [AccessKit](https://accesskit.dev), a library that is included precompiled, as SDL is. That replaced the idea of writing three of our own.
 
 - [Goals](#goals)
 - [Three layers](#three-layers)
@@ -10,7 +12,6 @@
 - [What changes for applications](#what-changes-for-applications)
 - [The systems](#the-systems)
 - [Steps](#steps)
-- [Open questions](#open-questions)
 
 ## Goals
 
@@ -49,45 +50,34 @@ Elements have names for stylesheets, and most names say the role:
 
 ## What is missing
 
-- **Limits of sliders and ratings.** Their value is known, but not the minimum and the maximum.
-- **Images and charts** need a description.
-- **Headings** are texts with a class.
-- **Rows that are not on screen.** A list with 100,000 rows creates only the visible ones. The tree has to say how many there are, and scroll when the reader moves on.
-- **Positions in text fields,** so that a reader can read letter by letter.
+- **Charts** are an image with a name at best. They need a description, or their numbers as a table.
+- **Trees** do not say which branches are open, and **tables** do not connect a cell with the title of its column.
+- **Rows that are not on screen.** Each row says its place, such as 5 of 100,000, but a reader only finds the visible ones. With the arrow keys, all can be reached.
+- **The place of each letter,** for a magnifier that follows the caret.
+- **Ebitengine** is not connected.
 
 ## What changes for applications
 
-Nothing has to. New and optional would be properties for what the framework cannot know, for example:
-
-- a label for a box or button that has no text
-- a role for a control of your own
-- a description for an image or a chart
-- "leave this out", for decoration
-
-Properties are added to structs such as `BoxProps`, so existing code compiles as before. The names are to be decided with the first version, before 1.0.
+Nothing has to. New and optional are properties for what the framework cannot know: `Label` for a box, button or picture without text, and `Value`, `Min` and `Max` for a control of your own.
 
 ## The systems
 
-| | Interface | Without CGO | Most difficult |
-| --- | --- | --- | --- |
-| Linux | AT-SPI | messages over D-Bus, which can be written in Go | the protocol for texts |
-| macOS | NSAccessibility | Objective-C through `purego`, which the SDL backend already uses | objects that live as long as the system uses them |
-| Windows | UI Automation | COM objects made of callbacks | calls that arrive on other threads, and the number of interfaces |
+| | Interface | |
+| --- | --- | --- |
+| Linux | AT-SPI | over D-Bus, on a thread of AccessKit |
+| macOS | NSAccessibility | the class of the view in the window is extended |
+| Windows | UI Automation | the window procedure is extended, before the window is visible |
 
-SDL gives access to the native window on all three, which is where each of them begins. Ebitengine might follow later.
+`backend/sdl/reader.go` asks the application for its elements (`backend.Accessible`) after frames, and only while a screen reader is running. It sends those that have changed. What the reader does arrives as `backend.EventAction`, on any thread, and is handled in the next frame.
+
+Popups are windows of their own with SDL. They are described as a part of the window that opened them, and have no connection of their own.
+
+`internal/readertest/check.sh` reads and uses a real window through the interface of each system. CI runs it on all three.
 
 ## Steps
 
-1. *Done:* the tree of nodes, as `Elements` of the [backend for tests](testing.md), with a test that every control of the gallery has a name.
-2. *Partly done:* `Label` and `Value` for boxes and buttons. Headings, descriptions of images, and the number of rows that are not on screen are missing.
-3. One system completely. **Linux first** is the suggestion: D-Bus needs no native code, and CI can read the tree with the programs that exist for it.
-4. Windows and macOS.
-5. People who use a screen reader every day try it. Only then may the README say that it works.
-
-Step 1 is useful on its own, because `Outline`, `greg drive` and tests can use the same tree.
-
-## Open questions
-
-- Whether COM objects made of Go callbacks are reliable enough on Windows, or whether a small library in C, included precompiled as SDL is, is the better way. A small trial has to answer that before step 4.
-- Whether D-Bus is a new dependency, or a few hundred lines of our own.
-- Popups are windows of their own with SDL. Each system has to learn that they belong to the button that opened them.
+1. *Done:* the tree of elements, with a test that every control of the gallery has a name.
+2. *Done:* names and values, headings, pictures, places in lists, texts in fields.
+3. *Done:* Linux, Windows and macOS.
+4. People who use a screen reader every day try it. Only then may the README say that it works well.
+5. What is missing above.

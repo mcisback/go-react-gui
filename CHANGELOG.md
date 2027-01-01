@@ -10,7 +10,9 @@ Existing code does not have to change.
 ### Added
 
 - **Names for things without text:** `Label` of `ui.ButtonProps`, `ui.BoxProps`, `ToggleButtonProps` and `MenuButtonProps`. It is not shown. `Value` of `ui.BoxProps` says what a control of your own is set to.
-- **`Elements` of `headless.Window`** describes what is on screen as data: role, name, value, states and place. With it, a test can find buttons without a name. It is the first step towards screen readers, which still see nothing. See [Testing](docs/testing.md).
+- **`Elements` of `headless.Window`** describes what is on screen as data: role, name, value, states and place. With it, a test can find buttons without a name. `Focused` returns the element that a screen reader announces, and `Act` uses one as it does. See [Testing](docs/testing.md).
+- **Screen readers:** with the default backend, Narrator, NVDA, VoiceOver and Orca receive what is on screen and can use it. Applications only have to be compiled again. It is new, and checked by programs on all three systems, but not yet by people who need it. See [Accessibility](docs/widgets/README.md#accessibility). The library [AccessKit](https://accesskit.dev) does the translation; it adds 0.3 to 1 MB to a program. The environment variable `GOREACTGUI_ACCESSKIT=off` turns it off.
+- **`Label` of `ui.ImageProps`** says what a picture shows, and `Min` and `Max` of `ui.BoxProps` are the limits of a `Value`.
 
 ### Changed
 

@@ -62,6 +62,11 @@ type window struct {
 	indices    []int32
 	typing     bool
 	composing  bool
+
+	reader    *reader // nil for popups, and if screen readers cannot be used
+	title     string
+	described bool // there was a frame since the last description
+	changed   bool // here or in a popup
 }
 
 type texture struct {
@@ -135,6 +140,9 @@ func (w *window) create() error {
 	w.x, w.y = -1, -1
 	w.measure()
 	w.loop.icon.set(w)
+	if w.title = o.Title; !o.Popup {
+		w.reader = newReader(w)
+	}
 	return nil
 }
 
@@ -222,6 +230,10 @@ func (w *window) destroy() {
 		w.loop.mouse = nil
 	}
 	clear(w.textures)
+	w.reader.close()
+	if w.options.Popup && w.parent != nil {
+		w.parent.described = true
+	}
 	api.DestroyRenderer(w.renderer) // and its textures
 	api.DestroyWindow(w.ptr)
 }
@@ -273,7 +285,8 @@ func (w *window) frame() {
 	w.in.Appearance = appearance()
 	w.in.Width, w.in.Height, w.in.Scale = float64(w.pixelW)/w.scale, float64(w.pixelH)/w.scale, w.scale
 	// Events that arrive during the frame belong to the next one.
-	w.in.Events, w.events = w.events, w.in.Events[:0]
+	w.in.Events, w.events = append(w.events, w.reader.events()...), w.in.Events[:0]
+	w.described = true
 	w.output = w.app.Frame(&w.in)
 	w.in.TexturesLost = false
 	if w.closing {
@@ -524,7 +537,10 @@ func (w *window) Wake() {
 }
 
 // SetTitle implements backend.Window.
-func (w *window) SetTitle(s string) { api.SetWindowTitle(w.ptr, s) }
+func (w *window) SetTitle(s string) {
+	w.title = s
+	api.SetWindowTitle(w.ptr, s)
+}
 
 // SetSize implements backend.Window.
 func (w *window) SetSize(width, height int) {

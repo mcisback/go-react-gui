@@ -68,6 +68,9 @@ const (
 	// characters between From and To, and the caret is at To. At the end, Text is empty; an
 	// EventText follows if something is entered.
 	EventCompose
+	// EventAction: a screen reader, or a similar program, does Action with an Element. Text is the new value for
+	// ActionSetValue.
+	EventAction
 )
 
 // Event is one input event. It is a plain value, so that a frame's events fit
@@ -84,6 +87,9 @@ type Event struct {
 	Text   string
 	// From and To are characters of the Text of an EventCompose.
 	From, To int
+	// Element is the ID of the one that Action belongs to.
+	Element uint64
+	Action  Action
 }
 
 // MouseButton is a button of the mouse.

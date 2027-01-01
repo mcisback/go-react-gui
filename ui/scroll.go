@@ -229,7 +229,7 @@ func virtualList(ctx Context, p VirtualListProps) Node {
 		if p.Key != nil {
 			key = p.Key(i)
 		}
-		rows = append(rows, Keyed(key, BoxWithProps(BoxProps{Name: "listrow", Style: Style{Height: Px(p.RowHeight), Clip: true}}, p.Row(i))))
+		rows = append(rows, Keyed(key, BoxWithProps(BoxProps{Name: "listrow", row: i + 1, rows: p.Count, Style: Style{Height: Px(p.RowHeight), Clip: true}}, p.Row(i))))
 	}
 	if n := p.Count - last; n > 0 {
 		rows = append(rows, BoxWithProps(BoxProps{Style: Style{Height: Px(float64(n) * p.RowHeight)}}))

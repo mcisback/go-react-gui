@@ -2,6 +2,7 @@ package engine
 
 import (
 	"math"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -45,7 +46,10 @@ type View struct {
 	px, py float64 // pointer
 }
 
-var _ backend.Application = (*View)(nil)
+var (
+	_ backend.Application = (*View)(nil)
+	_ backend.Accessible  = (*View)(nil)
+)
 
 func (v *View) props() *scene.PortalProps {
 	p, _ := v.portal.Portal()
@@ -437,6 +441,8 @@ func (v *View) handle(ev *backend.Event) {
 		s.Text(ev.Text)
 	case backend.EventCompose:
 		v.keyTarget().scene.Compose(ev.Text, ev.From, ev.To)
+	case backend.EventAction:
+		v.act(ev)
 	}
 }
 
@@ -578,13 +584,127 @@ func (v *View) Outline() string {
 	return b.String()
 }
 
-// Elements describes what is on screen in the window as data.
-func (v *View) Elements() []backend.Element {
-	out := v.scene.Elements()
-	for _, o := range v.overlays() {
-		out = append(out, o.scene.Elements()...)
+// Describe implements backend.Accessible.
+func (v *View) Describe() (out []backend.Element, focus uint64) {
+	out = v.scene.Elements(0, 0)
+	target := v.keyTarget()
+	focus = focused(out, false)
+	for _, o := range v.popups() {
+		list := o.scene.Elements(o.from(v))
+		if o == target {
+			focus = focused(list, true)
+		}
+		out = append(out, list...)
+	}
+	return out, focus
+}
+
+// popups returns those that belong to this window or popup, also if they have a window of their own.
+func (v *View) popups() (out []*View) {
+	for _, o := range v.engine.views {
+		if o != v && o.popup && o.inside(v) && o.window() == v.window() {
+			out = append(out, o)
+		}
 	}
 	return out
+}
+
+// from returns the position of a popup in the window or popup that it belongs to.
+func (v *View) from(window *View) (x, y float64) {
+	for ; v != window; v = v.parent {
+		x, y = x+v.x, y+v.y
+	}
+	return x, y
+}
+
+// focused returns the element that the keyboard belongs to: the one with the focus, or the current row in it. Menus and lists of
+// options work without the focus, so their current row counts as well.
+func focused(list []backend.Element, popup bool) uint64 {
+	var find func(list []backend.Element, match func(*backend.Element) bool) *backend.Element
+	find = func(list []backend.Element, match func(*backend.Element) bool) *backend.Element {
+		for i := range list {
+			e := &list[i]
+			if o := find(e.Inside, match); o != nil {
+				return o
+			}
+			if match(e) {
+				return e
+			}
+		}
+		return nil
+	}
+	is := func(state string) func(*backend.Element) bool {
+		return func(e *backend.Element) bool { return slices.Contains(e.States, state) }
+	}
+	if popup {
+		if o := find(list, func(e *backend.Element) bool {
+			return (e.Role == "option" || e.Role == "menu item") && is("current")(e)
+		}); o != nil {
+			return o.ID
+		}
+	}
+	if e := find(list, is("focused")); e != nil {
+		if row := find(e.Inside, is("current")); row != nil {
+			return row.ID
+		}
+		return e.ID
+	}
+	if popup && len(list) > 0 {
+		return list[0].ID
+	}
+	return 0
+}
+
+// act does what a screen reader asks for.
+func (v *View) act(ev *backend.Event) {
+	t := v
+	for _, o := range v.popups() {
+		if o.scene.Has(ev.Element) {
+			t = o
+		}
+	}
+	if !t.scene.Has(ev.Element) {
+		return // it has disappeared in the meantime
+	}
+	// As with the mouse, something outside of an open menu only closes the menu.
+	if ev.Action != backend.ActionShow && v.engine.dismiss(func(p *View) bool { return !t.inside(p) && !(p.parent == t && p.props().Attached) }) {
+		return
+	}
+	press := func(k backend.Key, mods backend.Modifiers) {
+		t.scene.Key(k, true, false, mods)
+		v.engine.update()
+		t.scene.Key(k, false, false, 0)
+	}
+	switch ev.Action {
+	case backend.ActionShow:
+		t.scene.Show(ev.Element)
+	case backend.ActionFocus:
+		t.scene.Focus(ev.Element)
+	case backend.ActionClick:
+		t.scene.Click(ev.Element)
+	case backend.ActionMore, backend.ActionLess, backend.ActionSetValue:
+		if !t.scene.Focus(ev.Element) {
+			return
+		}
+		v.engine.update()
+		switch {
+		case ev.Action == backend.ActionMore:
+			press(backend.KeyArrowRight, 0)
+		case ev.Action == backend.ActionLess:
+			press(backend.KeyArrowLeft, 0)
+		default:
+			all := backend.ModControl
+			if runtime.GOOS == "darwin" {
+				all = backend.ModMeta
+			}
+			press(backend.KeyA, all)
+			if ev.Text == "" {
+				press(backend.KeyDelete, 0)
+			} else {
+				t.scene.Text(ev.Text)
+			}
+		}
+	}
 }
 
 // Locate returns the middle of the element that people would call by a text.

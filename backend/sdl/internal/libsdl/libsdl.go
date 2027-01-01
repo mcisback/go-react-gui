@@ -24,26 +24,36 @@ var fileNames = map[string]string{"windows": "SDL3.dll", "darwin": "libSDL3.dyli
 
 // Load loads the library and returns a handle for looking up functions.
 func Load() (uintptr, error) {
-	path := os.Getenv(EnvPath)
+	name := fileNames[runtime.GOOS]
+	if name == "" {
+		name = "libSDL3.so.0"
+	}
+	return Open("SDL", "sdl-"+Version, name, EnvPath, compressed)
+}
+
+// Open loads another library that is included in the same way. folder contains its version, and env is the environment variable
+// that selects another file.
+func Open(title, folder, name, env string, compressed []byte) (uintptr, error) {
+	path := os.Getenv(env)
 	if path == "" {
+		if len(compressed) == 0 {
+			return 0, fmt.Errorf("there is no %s library for %s/%s; set %s to the path of one", title, runtime.GOOS, runtime.GOARCH, env)
+		}
 		var err error
-		if path, err = unpack(); err != nil {
-			return 0, fmt.Errorf("unpack SDL: %w", err)
+		if path, err = unpack(folder, name, compressed); err != nil {
+			return 0, fmt.Errorf("unpack %s: %w", title, err)
 		}
 	}
 	h, err := open(path)
 	if err != nil {
-		return 0, fmt.Errorf("load SDL: %w", err)
+		return 0, fmt.Errorf("load %s: %w", title, err)
 	}
 	return h, nil
 }
 
 // unpack writes the library to the user's cache folder, unless it is there
 // already, and returns its path. Systems can load libraries only from files.
-func unpack() (string, error) {
-	if len(compressed) == 0 {
-		return "", fmt.Errorf("there is no SDL library for %s/%s; set %s to the path of one", runtime.GOOS, runtime.GOARCH, EnvPath)
-	}
+func unpack(folder, name string, compressed []byte) (string, error) {
 	r, err := gzip.NewReader(bytes.NewReader(compressed))
 	if err != nil {
 		return "", err
@@ -52,14 +62,10 @@ func unpack() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	name := fileNames[runtime.GOOS]
-	if name == "" {
-		name = "libSDL3.so.0"
-	}
 	cache, err := os.UserCacheDir()
 	if err == nil {
 		var path string
-		if path, err = store(filepath.Join(cache, "goreactgui"), name, lib); err == nil {
+		if path, err = store(filepath.Join(cache, "goreactgui"), folder, name, lib); err == nil {
 			return path, nil
 		}
 	}
@@ -68,13 +74,13 @@ func unpack() (string, error) {
 	if tmpErr != nil {
 		return "", errors.Join(err, tmpErr)
 	}
-	return store(tmp, name, lib)
+	return store(tmp, folder, name, lib)
 }
 
 // store makes sure that a folder below base contains exactly the library.
-func store(base, name string, lib []byte) (string, error) {
+func store(base, folder, name string, lib []byte) (string, error) {
 	sum := sha256.Sum256(lib)
-	dir := filepath.Join(base, fmt.Sprintf("sdl-%s-%x", Version, sum[:6]))
+	dir := filepath.Join(base, fmt.Sprintf("%s-%x", folder, sum[:6]))
 	path := filepath.Join(dir, name)
 	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, lib) {
 		return path, nil

@@ -9,14 +9,14 @@ import (
 
 func TestStore(t *testing.T) {
 	base := t.TempDir()
-	path, err := store(base, "lib", []byte("content"))
+	path, err := store(base, "lib-1", "lib", []byte("content"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, []byte("damaged"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	again, err := store(base, "lib", []byte("content"))
+	again, err := store(base, "lib-1", "lib", []byte("content"))
 	if err != nil || again != path {
 		t.Fatalf("%q, %v", again, err)
 	}
@@ -46,7 +46,7 @@ func TestUnpackWithoutACacheFolder(t *testing.T) {
 	for _, name := range []string{"XDG_CACHE_HOME", "HOME", "LocalAppData"} {
 		t.Setenv(name, file)
 	}
-	path, err := unpack()
+	path, err := unpack("sdl-"+Version, "lib", compressed)
 	if err != nil {
 		t.Fatal(err)
 	}

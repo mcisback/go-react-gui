@@ -96,7 +96,7 @@ return ui.Column(
 - **You come from Tauri or Wails?** The window looks the same on every system, because the same code draws it. There are no versions of a browser to test, and no bridge between two languages.
 - **You come from Fyne?** No C compiler anymore, so every system is one flag away. The interface follows your data by itself, stylesheets change it while it runs, and data grid, charts and file explorer are already there.
 
-**When is another one the better choice?** If you already have a web application, Electron and Tauri can show it. If you need phones, look at Tauri or Fyne. And screen readers cannot use applications made with GoReactGUI [yet](#limitations). For a desktop application in Go, start here:
+**When is another one the better choice?** If you already have a web application, Electron and Tauri can show it. If you need phones, look at Tauri or Fyne. And if people depend on a screen reader, keep in mind that its support here is [new](#limitations). For a desktop application in Go, start here:
 
 ```sh
 go install github.com/mcisback/go-react-gui/greg@latest
@@ -847,6 +847,7 @@ ui.Run(ui.WindowOptions{Title: "App", Backend: ebitengine.New()}, App)
 | Message and file dialogs | yes | no: `ui.ErrUnsupported` |
 | Linux | X11 and Wayland | X11 or XWayland |
 | Clipboard (text) | yes | yes; at most 256 kB on Linux |
+| Screen readers | yes, new | no |
 | Input methods | yes; text fields show the text being composed | no |
 | Implementation | C library, included precompiled and called without CGO | Go |
 
@@ -872,7 +873,7 @@ to use these features and how to find out what is available. To write your own b
 The conformance suite opens real windows and compares the pixels that a backend draws. It runs
 in CI on Windows, macOS and Linux (X11) for every push; Wayland was tested by hand. It cannot
 simulate native input. [Another test](internal/droptest) moves the real mouse in CI on Windows, macOS and Linux (X11): it drags
-something inside of a window, and files from another application into it. The keyboard was tried only on Linux, with simulated events.
+something inside of a window, and files from another application into it. [A third one](internal/readertest) reads and uses a window in the way of a screen reader, on the same systems. The keyboard was tried only on Linux, with simulated events.
 You have half an hour and a real computer? [Here is a list](docs/testing-by-hand.md) of what to try.
 
 Programs for 32-bit processors use Ebitengine. On Windows, the suite runs with them, too. On Linux, only the tests
@@ -884,8 +885,8 @@ Not implemented yet:
 
 - Docking, code and rich text editors, and more; see what is
   [planned](docs/widgets/README.md#planned).
-- Accessibility: neither backend offers anything. It needs UI Automation on Windows,
-  NSAccessibility on macOS and AT-SPI on Linux. There is [a plan](docs/accessibility-design.md).
+- Screen readers are connected with SDL, but not with Ebitengine. This is new, and nobody who needs one has tried it yet.
+  Charts and trees say too little. See [Accessibility](docs/widgets/README.md#accessibility).
 - System tray icons.
 - Baseline alignment, and grids with columns of different width.
 - Radial gradients and text shadows. The system's settings for reduced motion and high contrast
@@ -984,7 +985,7 @@ style property or a theme.
 - [x] Controllers, events between components, tools that show what happens
 - [ ] Docking, code editor
 - [x] Input methods with a preview in the text, characters of all languages, color emoji
-- [ ] Accessibility
+- [x] Screen readers, still to be tried by people who need them
 
 ## License
 

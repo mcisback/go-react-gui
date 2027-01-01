@@ -197,7 +197,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool python3-gi gir1.2-gtk-3.0 libgl1 libegl1 libgles2 libgl1-mesa-dri libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1
+          sudo apt-get install -y xvfb xdotool python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 at-spi2-core dbus libgl1 libegl1 libgles2 libgl1-mesa-dri libx11-6 libxcursor1 libxext6 libxi6 libxinerama1 libxrandr2 libxrender1
       - name: Drag and drop with the mouse
         run: |
           run=""
@@ -207,3 +207,12 @@ jobs:
             eval "$run bash internal/droptest/check.sh ./droptest.exe $backend" || status=1
           done
           exit $status
+      # Reads the window through the interface of the system, and uses it without the mouse.
+      - name: Screen readers
+        if: always()
+        timeout-minutes: 4
+        run: |
+          go build -o readertest.exe ./internal/readertest
+          run=""
+          if [ "$RUNNER_OS" = Linux ]; then run='dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24"'; fi
+          eval "$run bash internal/readertest/check.sh ./readertest.exe"

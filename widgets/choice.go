@@ -558,7 +558,7 @@ func sliderBox(ctx ui.Context, p SliderProps, values []float64, set func(int, fl
 	}
 	text := strings.Trim(strings.ReplaceAll(fmt.Sprint(values), " ", " – "), "[]")
 	return ui.BoxWithProps(ui.BoxProps{
-		Name: "slider", Value: text, ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
+		Name: "slider", Value: text, Min: p.Min, Max: p.Max, ID: p.ID, CSSClasses: p.CSSClasses, Composite: true, Focusable: true, Disabled: p.Disabled,
 		OnKeyDown: func(e *ui.KeyEvent) {
 			i := active.Current
 			v := values[i]

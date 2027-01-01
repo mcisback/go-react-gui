@@ -91,6 +91,7 @@ Window drives an application and records its output.
 
 | Method | |
 | --- | --- |
+| `Act(e backend.Element, a backend.Action, value string)` | Act does something with an element, as a screen reader would. value is only for backend.ActionSetValue. |
 | `Advance(d time.Duration) (changed bool)` | Advance lets time pass and shows the next frame. |
 | `Button(down bool)` | Button presses or releases the primary mouse button. |
 | `Click(s string)` | Click clicks the first line of text that equals s. It panics if there is none. |
@@ -106,8 +107,9 @@ Window drives an application and records its output.
 | `Drag(fromX, fromY, toX, toY float64)` | Drag presses the primary button at one position, moves the pointer to another and releases the button there. |
 | `DragTo(from, to string)` | DragTo drags the first line of text that equals from to the one that equals to. It panics if one of them is missing. |
 | `DropFiles(x, y float64, paths ...string)` | DropFiles simulates that the user drags files from another application over the window and drops them at a position. |
-| `Elements() []backend.Element` | Elements describes what is on screen in this window as data: what each thing is, how it is called, and what it is set to. It contains what a person has to know who cannot see the window. Outline is the same as text. |
+| `Elements() []backend.Element` | Elements describes what is on screen in this window as data: what each thing is, how it is called, and what it is set to. It contains what a person has to know who cannot see the window, and what screen readers receive. Popups are at the end. Outline is similar, as text. |
 | `Find(s string) geom.Rect` | Find returns the bounds of the first line of text that equals s. It panics if there is none. |
+| `Focused() (e backend.Element, ok bool)` | Focused returns the element that the keyboard belongs to, which screen readers announce. In a list, that is the current row. |
 | `Frame(events ...backend.Event) (changed bool)` | Frame runs one frame with the given events and reports whether the application drew something new. Afterwards it also runs frames of the other windows that were opened or woken. |
 | `Fullscreen() bool` | Fullscreen implements backend.Window. |
 | `Locate(text string) (x, y float64, ok bool)` | Locate returns the middle of the element that people would call by a text: a button with this caption, a field with this label, or else the text itself. It prefers what matches exactly, but also finds a part of a caption. |

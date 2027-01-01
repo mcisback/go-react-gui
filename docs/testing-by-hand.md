@@ -47,6 +47,13 @@ Leave the terminal visible. If something fails inside, the message appears there
 - [ ] Copy, cut, paste and undo, also from and to other applications. Use the shortcuts of your system: Cmd on macOS, Ctrl elsewhere.
 - [ ] Hold a key until it repeats.
 
+**Screen reader** (`gallery`, `tasks`)
+
+- [ ] Start the one of your system, and then the application: Narrator with Ctrl+Windows+Enter, VoiceOver with Cmd+F5, Orca with Super+Alt+S. Go through a page with Tab. It says what each thing is, its name, and what it is set to.
+- [ ] Type in a field, and move through the text with the arrow keys. It reads letter by letter.
+- [ ] Open a menu and a list of options, and move with the arrow keys. It reads each row.
+- [ ] If you use a screen reader every day, your opinion counts more than this list: what is missing, what is too much?
+
 **Dialogs and several windows** (`windows`)
 
 - [ ] On macOS: the menu *Count* is at the top of the screen. Choose *Add one* there, and press Cmd+U and Cmd+I. Each does it exactly once.

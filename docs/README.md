@@ -38,7 +38,7 @@
 
 - [Architecture](architecture.md): packages, the path of a frame, and why things are as they are
 - [Writing a backend](backends.md)
-- [Design: accessibility](accessibility-design.md): the plan for screen readers
+- [Design: accessibility](accessibility-design.md): how screen readers are connected, and what is missing
 - [Testing by hand](testing-by-hand.md): a list for half an hour with a real computer. No knowledge needed
 - [Contributing](../CONTRIBUTING.md): setup, tests, and how to add a widget, property or theme
 
