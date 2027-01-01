@@ -18,6 +18,7 @@ Short answers to "How do I …?". Ready-made menus, dialogs, messages, dropdowns
 - [Opening a web page](#opening-a-web-page)
 - [Letting the user choose the theme](#letting-the-user-choose-the-theme)
 - [Error reports from your users](#error-reports-from-your-users)
+- [Telling users about a new version](#telling-users-about-a-new-version)
 
 ## Loading data
 
@@ -565,3 +566,62 @@ func runWithReports() error {
 - `Crash` tells whether the error ended the application. A crash inside of the graphics driver, or a computer that is switched off, leaves no report.
 - The same error is saved once in each run, and the folder keeps the latest 50.
 - If you have an `OnError` already, call `reports.Save(err)` in it. It also writes to the log.
+
+## Telling users about a new version
+
+If you publish with GitHub, as in [the tutorial](tutorials/12-publishing.md#step-6-let-github-do-it), the application can ask there for the latest version. Put your own address and version here:
+
+```go
+const version = "1.0.0"
+
+// newVersion returns the latest version and its page, or nothing if this is the latest one.
+func newVersion() (name, page string, err error) {
+	client := http.Client{Timeout: 10 * time.Second}
+	r, err := client.Get("https://api.github.com/repos/you/notes/releases/latest")
+	if err != nil {
+		return "", "", err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		return "", "", fmt.Errorf("looking for a new version: %s", r.Status)
+	}
+	var latest struct {
+		Tag  string `json:"tag_name"`
+		Page string `json:"html_url"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&latest); err != nil {
+		return "", "", err
+	}
+	if latest.Tag == "v"+version {
+		return "", "", nil
+	}
+	return latest.Tag, latest.Page, nil
+}
+
+func NewVersion(ctx ui.Context) ui.Node {
+	name, page := ui.UseState(ctx, "name", ""), ui.UseState(ctx, "page", "")
+	ui.UseEffect(ctx, "look", func() func() {
+		go func() {
+			n, p, err := newVersion()
+			if err != nil {
+				log.Print(err) // no internet, for example; that is no reason to bother anybody
+				return
+			}
+			page.Set(p)
+			name.Set(n)
+		}()
+		return nil
+	}, ui.Once())
+	if name.Get() == "" {
+		return nil
+	}
+	return ui.Row(
+		ui.Text("Version "+name.Get()+" is available."),
+		widgets.Link("Download", func() { openWith(page.Get()) }),
+	)
+}
+```
+
+Put `ui.Component(NewVersion)` at the top of your window. `openWith` is from [Opening a web page](#opening-a-web-page). The user downloads and installs the new version like the first one, and the data stays.
+
+Some people do not want an application to use the internet by itself. You might ask first, or offer a button for it.
