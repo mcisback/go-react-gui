@@ -308,7 +308,7 @@ func (c *Painter) strip(a, b [4]uint32) {
 
 // fan draws a part of a disc around p, beginning at an angle.
 func (c *Painter) fan(p geom.Point, from, angle, inner, outer float64, color, clear backend.Color) {
-	steps := max(4, int(angle*math.Sqrt(outer/c.pixel)*0.9))
+	steps := max(4, int(min(angle*math.Sqrt(outer/c.pixel)*0.9, maxSteps)))
 	center := c.vertex(p.X, p.Y, color)
 	var a, b uint32
 	for i := range steps + 1 {

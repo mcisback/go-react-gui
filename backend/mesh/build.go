@@ -8,6 +8,10 @@ import (
 	"github.com/mcisback/go-react-gui/geom"
 )
 
+// largest limits blur and refraction, in physical pixels. With more, nothing can be recognized anyway, and the sizes of the
+// layers would not fit into integers.
+const largest = 8192
+
 // Batch is a part of the indices of a Builder that can be drawn at once, or a step that
 // concerns layers. See Compositor, which carries them out.
 type Batch struct {
@@ -113,7 +117,7 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 			continue
 		case backend.KindLayer:
 			b.Layered = true
-			b.Batches = append(b.Batches, Batch{Step: StepLayer, Clip: area(c.Rect), Blur: c.Width * scale, Opacity: float64(c.Color.A) / 255})
+			b.Batches = append(b.Batches, Batch{Step: StepLayer, Clip: area(c.Rect), Blur: min(c.Width*scale, largest), Opacity: float64(c.Color.A) / 255})
 			continue
 		case backend.KindLayerEnd:
 			b.Batches = append(b.Batches, Batch{Step: StepLayerEnd, Clip: clip})
@@ -157,7 +161,7 @@ func (b *Builder) Build(commands []backend.Command, scale float64, width, height
 		}
 		b.Batches = append(b.Batches, Batch{
 			Step: step, Texture: c.Texture, Clip: clip, Scaled: scaled, First: first, Last: len(b.Indices),
-			FirstVertex: firstVertex, LastVertex: len(b.Vertices), Blur: c.Width * scale, Bend: float64(c.Bend) * scale,
+			FirstVertex: firstVertex, LastVertex: len(b.Vertices), Blur: min(c.Width*scale, largest), Bend: min(float64(c.Bend)*scale, largest),
 		})
 	}
 }

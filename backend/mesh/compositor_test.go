@@ -1,6 +1,8 @@
 package mesh
 
 import (
+	"math"
+	"slices"
 	"testing"
 
 	"github.com/mcisback/go-react-gui/backend"
@@ -88,5 +90,21 @@ func TestPlainFramesNeedNoTargets(t *testing.T) {
 	}
 	if err := c.Render(0, commands, 1, 200, 200); err != nil || dev.next != 0 || dev.draws != 1 {
 		t.Errorf("%v, %d targets, %d draw calls", err, dev.next, dev.draws)
+	}
+}
+
+func TestExtremeBlurHasFewWeights(t *testing.T) {
+	for _, sigma := range []float64{0.3, 4, 64, 1e4, 1e12, math.Inf(1)} {
+		offsets, weights := kernel(sigma)
+		sum := float32(0)
+		for _, w := range weights {
+			sum += w
+		}
+		if len(offsets) != len(weights) || len(weights) > 200 || math.Abs(float64(sum-1)) > 1e-4 {
+			t.Errorf("sigma %v: %d weights, sum %v", sigma, len(weights), sum)
+		}
+		if middle := slices.Max(weights); sigma >= 64 && middle > 0.2 {
+			t.Errorf("sigma %v: the middle has the weight %v, so the picture stays sharp", sigma, middle)
+		}
 	}
 }

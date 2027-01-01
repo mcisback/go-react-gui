@@ -118,6 +118,11 @@ func (a *Atlas) draw(k key) entry {
 			minX, minY, maxX, maxY = min(minX, x), min(minY, y), max(maxX, x), max(maxY, y)
 		}
 	}
+	// A glyph that cannot fit into any texture is not drawn. Checked before the conversion to integers, which extreme sizes
+	// overflow. The comparisons are false for NaN.
+	if most := float32(a.limit - 2); !(maxX-minX < most && maxY-minY < most && max(-minX, maxX, -minY, maxY) < 1<<24) {
+		return entry{}
+	}
 	x0, y0 := floor(minX), floor(minY)
 	w, h := floor(maxX)+1-x0, floor(maxY)+1-y0
 	at, ok := a.place(w, h)

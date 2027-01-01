@@ -396,6 +396,9 @@ func (m *Mesh) shifted(dw, dh, w, h int, f, dx, dy, k float32) {
 // at once by sampling between them. The weights are multiples of 1/255 with the sum 1,
 // so that rounding does not make a plain color darker.
 func kernel(sigma float64) (offsets, weights []float32) {
+	// More is left only if the picture cannot be reduced further, since it has just a few pixels. The weights would be too
+	// small for 1/255, and their number has no limit.
+	sigma = min(sigma, 64)
 	n := int(math.Ceil(2.5 * sigma))
 	g := func(i int) float64 { return math.Exp(-float64(i*i) / (2 * sigma * sigma)) }
 	var at, w []float64

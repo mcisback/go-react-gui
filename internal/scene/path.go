@@ -8,6 +8,10 @@ import (
 	"github.com/mcisback/go-react-gui/geom"
 )
 
+// maxSteps limits the number of lines that form an arc. A circle with a radius of 20,000 pixels needs fewer, but extreme
+// scales and sizes would ask for so many that the memory ends.
+const maxSteps = 2048
+
 // Path is a shape of lines and curves. The zero Path is empty.
 type Path struct {
 	parts []part
@@ -72,7 +76,7 @@ func (p *Path) CubeTo(cx, cy, dx, dy, x, y float64) {
 func (p *Path) Arc(cx, cy, radius, from, to float64) { p.ellipse(cx, cy, radius, radius, 0, from, to) }
 
 func (p *Path) ellipse(cx, cy, rx, ry, turned, from, to float64) {
-	steps := max(2, int(math.Ceil(math.Abs(to-from)/360*max(24, math.Sqrt(max(rx, ry))*14))))
+	steps := max(2, int(min(math.Ceil(math.Abs(to-from)/360*max(24, math.Sqrt(max(rx, ry))*14)), maxSteps)))
 	sin, cos := math.Sincos(turned * math.Pi / 180)
 	for i := range steps + 1 {
 		s, c := math.Sincos((from + (to-from)*float64(i)/float64(steps)) * math.Pi / 180)

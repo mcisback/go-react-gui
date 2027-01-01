@@ -9,6 +9,7 @@ import (
 
 	"github.com/mcisback/go-react-gui/backend"
 	"github.com/mcisback/go-react-gui/backend/headless"
+	"github.com/mcisback/go-react-gui/icons"
 	"github.com/mcisback/go-react-gui/internal/stylecompiler"
 	"github.com/mcisback/go-react-gui/themes"
 )
@@ -480,5 +481,27 @@ func BenchmarkAnimate100Elements(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		w.Advance(time.Millisecond)
+	}
+}
+
+// Extreme sizes come from animations, from mistakes, and from typing into the inspector. They do not have to look good, but
+// they must neither end the application nor use up the memory.
+func TestExtremeSizes(t *testing.T) {
+	for _, css := range []string{
+		"transform: scale(1e30)", "transform: scale(1e30) rotate(1e30deg)", "transform: scale(100000)", "transform: scale(0)", "font-size: 1e30px", "font-size: 5000px", "font-size: 0px",
+		"filter: blur(1e38px)", "backdrop-filter: blur(1e38px) refract(1e38px)", "box-shadow: 0 0 1e38px red", "border: 1e38px solid red", "border-radius: 1e38px", "width: 1e38px; height: 1e38px",
+	} {
+		w := styled(t, "box { "+css+" }", func(ctx Context) Node {
+			return column(BoxWithProps(BoxProps{Style: Style{Background: Hex("#ffffff")}}, Text("Some text"), Icon(IconProps{Icon: icons.Check, Size: 16}), Icon(IconProps{Icon: icons.Search, Size: 16})))
+		})
+		points := 0
+		for _, c := range w.Output.Commands {
+			if c.Mesh != nil {
+				points += len(c.Mesh.Vertices)
+			}
+		}
+		if points > 100_000 {
+			t.Errorf("%s: %d points", css, points)
+		}
 	}
 }
