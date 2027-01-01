@@ -119,3 +119,54 @@ func TestSuggestions(t *testing.T) {
 		}
 	}
 }
+
+// While the user types, every quote, bracket and comment is open for a moment.
+func TestUnfinishedDeclarations(t *testing.T) {
+	for text, want := range map[string]string{
+		`color: "re`: `closing "`, `font-family: "Ar`: `closing "`, `font-family: 'Ar`: "closing '", `font-family: "`: `closing "`, `font-family: "a\`: `closing "`,
+		`font-family: "a\"`: `closing "`, `"`: `closing "`, "color: rgb(1, 2": "closing )", "font-family: Arial, (": "closing )", "gap: 1px; /*": "closing */",
+		"gap: 1px /*/": "closing */", "font-family: a)": "no (", "color: red}": "like in a stylesheet", "gap: 1px {": "like in a stylesheet", "}": "like in a stylesheet", "": "like in a stylesheet",
+	} {
+		if d, err := Declarations(text); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, %v, want %q", text, d, err, want)
+		}
+	}
+	for _, text := range []string{`font-family: "Arial", 'x(}'`, "gap: 1px /* ( } \" */", "color: rgb(1, 2, 3);", `font-family: "a\"b"`, "/**/ gap: 1px"} {
+		if d, err := Declarations(text); err != nil || len(d) != 1 {
+			t.Errorf("%s: %v, %v", text, d, err)
+		}
+	}
+	// The compiler itself survives it, too.
+	for _, css := range []string{`a { b: "c`, `a { b: "c\`, `a { b: 'c }`, `"`, `a { b: (`, "a { /*", "a {", "}"} {
+		parseBlocks(css, 0, &block{})
+	}
+}
+
+// TestTypingEverything types all values of all properties one character after the other, with something unexpected in
+// between. Nothing may panic.
+func TestTypingEverything(t *testing.T) {
+	if testing.Short() {
+		t.Skip("millions of texts")
+	}
+	unexpected := []string{"", `"`, "'", `\`, `"\`, "(", ")", "{", "}", "/", "/*", "*/", ",", ";", ":", "-", ".", "#", "%", "!", "@", "é", "\x00", "var(", "0", "1e", "+"}
+	more := []string{`"Arial", 'x'`, "rgb(1, 2, 3)", "var(--a, var(--b, 2px))", "1px solid red", "linear-gradient(to right, red 10%, blue)", "2s ease, color 1s cubic-bezier(1, 2, 3, 4)", "1e99px", "-1", ""}
+	text := ""
+	defer func() {
+		if r := recover(); r != nil {
+			t.Fatalf("%q: panic: %v", text, r)
+		}
+	}()
+	for _, name := range append(Properties(), "--x", "nonsense") {
+		for _, v := range append(Values(name), more...) {
+			full := name + ": " + v + ";"
+			for i := range len(full) + 1 {
+				for _, u := range unexpected {
+					text = full[:i] + u
+					Declarations(text)
+					text += full[i:]
+					Declarations(text)
+				}
+			}
+		}
+	}
+}

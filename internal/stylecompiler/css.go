@@ -136,6 +136,10 @@ func parseBlocks(s string, i int, b *block) int {
 					i++
 				}
 			}
+			if i >= len(s) { // it has no end
+				i = len(s)
+				continue
+			}
 		case '(':
 			depth := 1
 			for i++; i < len(s) && depth > 0; i++ {

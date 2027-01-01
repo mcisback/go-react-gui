@@ -14,12 +14,12 @@ import (
 
 // Declarations compiles declarations such as "padding: 4px 8px; color: red" for the inspector.
 func Declarations(text string) (out []style.Decl, err error) {
-	var root block
-	parseBlocks("x{"+text+"}", 0, &root)
-	if len(root.blocks) != 1 || len(root.decls) > 0 || len(root.blocks[0].blocks) > 0 {
-		return nil, errors.New("write it like in a stylesheet: color: red")
+	if err := complete(text); err != nil {
+		return nil, err
 	}
-	for _, d := range root.blocks[0].decls {
+	var root block
+	parseBlocks(text, 0, &root)
+	for _, d := range root.decls {
 		var found []style.Decl
 		var p *problem
 		switch {
@@ -43,6 +43,45 @@ func Declarations(text string) (out []style.Decl, err error) {
 		return nil, errors.New("write it like in a stylesheet: color: red")
 	}
 	return out, nil
+}
+
+// complete checks that everything that begins in a text also ends. While the user types, that is often not the case, and the
+// compiler does not expect it, since Sass has checked its input.
+func complete(text string) error {
+	depth := 0
+	for i := 0; i < len(text); i++ {
+		switch c := text[i]; c {
+		case '"', '\'':
+			for i++; i < len(text) && text[i] != c; i++ {
+				if text[i] == '\\' {
+					i++
+				}
+			}
+			if i >= len(text) {
+				return errors.New("the closing " + string(c) + " is missing")
+			}
+		case '/':
+			if strings.HasPrefix(text[i:], "/*") {
+				n := strings.Index(text[i+2:], "*/")
+				if n < 0 {
+					return errors.New("the closing */ is missing")
+				}
+				i += n + 3
+			}
+		case '(':
+			depth++
+		case ')':
+			if depth--; depth < 0 {
+				return errors.New("there is no ( for this )")
+			}
+		case '{', '}':
+			return errors.New("write it like in a stylesheet: color: red")
+		}
+	}
+	if depth > 0 {
+		return errors.New("the closing ) is missing")
+	}
+	return nil
 }
 
 // Properties returns the names of all properties that stylesheets can use, in alphabetical order.

@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
+## Unreleased
+
+### Fixed
+
+- **The inspector:** typing a quote, as in `font-family: "Arial"`, caused a panic in the log, and the value was not applied. Everything that is still open while you type is fine now, and with Enter the field says what is missing.
+
 ## 0.12.0 (2027-01-01)
 
 Developer tools as in a browser: see what each thing on screen is, and change it while your application runs. Existing code does not have to change.
