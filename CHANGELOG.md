@@ -3,7 +3,9 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version (0.2, 0.3, …)
 may change the API; changes that break applications are listed here.
 
-## Unreleased
+## 0.12.0 (2027-01-01)
+
+Developer tools as in a browser: see what each thing on screen is, and change it while your application runs. Existing code does not have to change.
 
 ### Added
 
@@ -11,12 +13,12 @@ may change the API; changes that break applications are listed here.
   with properties and states, its events, and the rules of the stylesheets. **Change them live:** click a value and type, choose colors with sliders, switch lines off, add new ones, try other properties and states. Suggestions complete the names and values of properties while you type, and trying them out takes one key. No file is modified; "Copy as CSS" gives you the result. It is only for development: no build contains it. See [The inspector](docs/inspector.md).
 - **`ui.SystemFonts()`** returns the font of the system for `WindowOptions.Fonts`: San Francisco on macOS, Segoe UI on Windows. It fits to themes such as `themes.MacOSTahoe` and `themes.Windows11`.
 - `ui.TextFieldProps` has `SelectAll`: with `AutoFocus`, the whole text is selected, so that typing replaces it.
-- If the application replaces the text of a field, for example to format it, a caret at the end stays at the end.
 - `ui.FontFile` has `Axes` for variable fonts, which contain all weights in one file.
 
 ### Fixed
 
 - `greg themes` lines up its columns again.
+- If the application replaces the text of a field, for example to format it, a caret at the end stays at the end.
 
 ## 0.11.0 (2027-01-01)
 
