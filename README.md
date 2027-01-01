@@ -892,8 +892,8 @@ Not implemented yet:
 
 Restrictions of what exists:
 
-- The built-in fonts (Go fonts) cover Latin, Greek and Cyrillic. Other scripts
-  need a font in `WindowOptions.Fonts`. System fonts are not looked up.
+- The built-in fonts (Go fonts) cover Latin, Greek and Cyrillic. Other scripts come from
+  the fonts of the system, if it has them, or from a font in `WindowOptions.Fonts`.
 - Color emoji are not drawn. Right-to-left text is ordered correctly, but interfaces are
   not mirrored.
 - Clipping is rectangular, even for boxes with rounded corners.

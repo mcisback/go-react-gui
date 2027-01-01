@@ -337,6 +337,7 @@ func newApplication(o WindowOptions, app func(Context) Node, c backend.Capabilit
 	return engine.New(engine.Config{
 		Capabilities: c,
 		Fonts:        f,
+		SystemFonts:  c.GPUAcceleration, // tests without a window give the same result on each system
 		Report:       report,
 		ErrorNode:    errorNode,
 		Trace:        o.Trace,

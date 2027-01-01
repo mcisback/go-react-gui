@@ -11,6 +11,7 @@ Existing code does not have to change.
 
 - **Error reports:** `ui.OpenErrorReports` saves errors in a folder, also those that end the application, so that your users can send them to you. Nothing is sent by itself. See [Error reports from your users](docs/recipes.md#error-reports-from-your-users).
 - **Chinese, Japanese and Korean:** text fields show what the input method is working on, underlined at the caret, and its suggestions appear there. Enter and the arrow keys belong to it in the meantime. `ui.BoxProps.OnCompose` is for controls of your own, and `headless.Window.Compose` for tests. It works with SDL.
+- **Characters of all languages:** what is in none of your fonts comes from the fonts of the system, instead of being shown as a box. All other text looks the same as before. Tests without a window do not use them, so their results are the same on each computer.
 
 ### Fixed
 

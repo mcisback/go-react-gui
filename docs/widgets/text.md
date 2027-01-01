@@ -36,7 +36,8 @@ surroundings: `Family`, `Size`, `Weight`, `Italic`, `LineHeight`, `Color`, `Alig
 A text has one style. To mix several on a line, put them into a `Row`.
 
 **Your own font.** Two families are built in: a sans-serif one, with the empty name, and `ui.FamilyMonospace`. Add others
-when the window opens. Fonts of the system are not available, so the application looks the same everywhere.
+when the window opens. Text looks the same everywhere, because it does not use the fonts of the system. Only characters that are in none of your fonts come from there, such as Chinese, Japanese, Korean, Arabic or Thai in an
+application with the built-in fonts. They appear a moment later, since a font has to be found first. If the system has none, you see a box. To be sure, add a font of your own.
 
 ```go
 //go:embed Inter-Regular.ttf

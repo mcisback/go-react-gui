@@ -76,6 +76,9 @@ func NewEngine(f *Fonts) *Engine {
 	return &Engine{Fonts: f, young: map[cacheKey]*Layout{}}
 }
 
+// Reset forgets all layouts, after the fonts have changed.
+func (e *Engine) Reset() { e.young, e.old = map[cacheKey]*Layout{}, nil }
+
 // Layout wraps s to maxW, which may be infinite. lineHeight is a multiple of
 // the font size; 0 selects the font's natural line height. If maxLines is not 0, text beyond
 // that many lines is replaced by an ellipsis.

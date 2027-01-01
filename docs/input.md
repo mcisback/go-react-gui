@@ -120,7 +120,7 @@ you use a [`TextField`](widgets/inputs.md#textfield-and-textarea).
 
 For Chinese, Japanese and Korean, several keys make one character. An input method of the system turns them into text, and shows suggestions. Text fields show what it is working on, underlined, at the caret. The value
 changes when the user confirms it, or goes on with something else, such as a click on "Save". Until then, Enter, Tab and the arrow keys belong to the input method, and your handlers do not get them. This works with the
-SDL backend. The characters also need a [font](widgets/text.md) that contains them.
+SDL backend. The characters come from a [font](widgets/text.md) of the system, unless one of yours contains them.
 
 For a control of your own with `OnText`, the unfinished text appears in a small box below it. To show it in place, use `OnCompose`:
 

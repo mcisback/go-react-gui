@@ -35,6 +35,8 @@ type Fonts struct {
 	Faces []*font.Face
 	// matches caches the faces to search for a font, by everything but size.
 	matches map[Font]*fontmap
+
+	fallback fallback
 }
 
 // LoadFonts parses font files. Earlier files take precedence over later ones.
@@ -76,6 +78,8 @@ func LoadFonts(files []FontFile) (*Fonts, error) {
 type fontmap struct {
 	faces []*font.Face // in order of preference
 	index []uint16     // of these faces in Fonts.Faces
+	fonts *Fonts
+	bold  bool
 }
 
 func (m *fontmap) ResolveFace(r rune) *font.Face {
@@ -84,6 +88,7 @@ func (m *fontmap) ResolveFace(r rune) *font.Face {
 			return f
 		}
 	}
+	m.fonts.miss(r, m.bold)
 	return m.faces[0]
 }
 
@@ -94,10 +99,18 @@ func (f *Fonts) match(font Font) *fontmap {
 	if m := f.matches[font]; m != nil {
 		return m
 	}
-	m := &fontmap{}
+	m := &fontmap{fonts: f, bold: normalWeight(int(font.Weight)) >= 600}
 	for _, i := range matchFiles(f.files, font) {
 		m.faces = append(m.faces, f.Faces[i])
 		m.index = append(m.index, uint16(i))
+	}
+	i := 0
+	if m.bold {
+		i = 1
+	}
+	for _, at := range f.fallback.faces[i] {
+		m.faces = append(m.faces, f.Faces[at])
+		m.index = append(m.index, at)
 	}
 	f.matches[font] = m
 	return m

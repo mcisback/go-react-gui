@@ -304,6 +304,24 @@ func NewHost(f *text.Fonts, panics func(phase, path string, v any)) *Host {
 	return &Host{text: text.NewEngine(f), images: images{users: map[*Bitmap]int{}}, panics: panics, themes: map[*style.Theme]uint64{}}
 }
 
+// FontsChanged forgets how text was laid out.
+func (h *Host) FontsChanged() { h.text.Reset() }
+
+// FontsChanged lays out all text again.
+func (s *Scene) FontsChanged() {
+	var visit func(n *Node)
+	visit = func(n *Node) {
+		if n.text != nil {
+			n.Layout.MarkDirty()
+		}
+		for _, c := range n.children {
+			visit(c)
+		}
+	}
+	visit(s.Root)
+	s.paintDirty = true
+}
+
 // Scene is the content of one window or popup.
 type Scene struct {
 	Root *Node

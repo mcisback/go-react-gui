@@ -25,6 +25,7 @@ import (
 type Config struct {
 	Capabilities backend.Capabilities
 	Fonts        *text.Fonts
+	SystemFonts  bool // for characters that are not in Fonts
 	Report       func(error)
 	ErrorNode    func(error) runtime.Node
 	// Root is the outermost node, which must be a box.
@@ -75,6 +76,15 @@ func (e *Engine) start(h backend.Host) {
 		Host: e.nodes, Report: e.config.Report, ErrorNode: e.config.ErrorNode, Wake: h.Wake, Context: e.config.Context, Trace: e.tracer,
 	}, e.config.Root)
 	e.main.scene = e.nodes.NewScene(e.runtime.Root().(*scene.Node))
+	if e.config.SystemFonts {
+		e.config.Fonts.UseSystem(e.runtime.Dispatch, func() {
+			e.nodes.FontsChanged()
+			e.main.scene.FontsChanged()
+			for _, v := range e.views {
+				v.scene.FontsChanged()
+			}
+		})
+	}
 }
 
 // Handle refers to a window that may not be open yet or not anymore.
