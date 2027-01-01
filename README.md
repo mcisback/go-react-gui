@@ -872,6 +872,7 @@ The conformance suite opens real windows and compares the pixels that a backend 
 in CI on Windows, macOS and Linux (X11) for every push; Wayland was tested by hand. It cannot
 simulate native input. [Another test](internal/droptest) moves the real mouse in CI on Windows, macOS and Linux (X11): it drags
 something inside of a window, and files from another application into it. The keyboard was tried only on Linux, with simulated events.
+You have half an hour and a real computer? [Here is a list](docs/testing-by-hand.md) of what to try.
 
 Programs for 32-bit processors use Ebitengine. On Windows, the suite runs with them, too. On Linux, only the tests
 without a window do.
