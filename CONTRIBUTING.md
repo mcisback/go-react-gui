@@ -72,6 +72,14 @@ go test -tags goreactgui_inspector ./internal/stylecompiler -run xxx -fuzz FuzzD
 If one fails, it writes the input into `testdata`. Fix the cause, and add the input to the examples of the test with `f.Add`. If a
 process ends without a message, it may have used up the memory: try again with `-parallel 2`.
 
+`TestLongRun` in the gallery uses all pages again and again, and checks that memory does not grow. To let it run for hours:
+
+```sh
+GOREACTGUI_LONGRUN=3h go test ./examples/gallery -v -run LongRun -timeout 4h
+```
+
+What only a person can find out is in [Testing by hand](docs/testing-by-hand.md).
+
 The tests of [greg](docs/greg.md) in `internal/greg` create real projects from the templates and use all generated code. They
 take about ten seconds; `go test -short` leaves them out. To try a changed greg by hand:
 
